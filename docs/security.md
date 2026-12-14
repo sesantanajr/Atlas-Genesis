@@ -199,6 +199,28 @@ C11 still hold for `atlas_genesis` ([ADR-0011](adr/0011-local-lab-app.md)).
   connections. One worker thread owns the cognitive system, and every library
   change still goes through the gate (C6, C7).
 
+### Conversation and the Windows app (v0.2)
+
+- **The dialogue core describes, the host acts.** `atlas_genesis.dialogue`
+  has no OS or network code; it returns action descriptors and refuses
+  destructive requests (shut down, delete, install, format, registry,
+  terminals) itself, writing the refusal to the audit log.
+- **Fixed targets.** `atlas_desktop.actions` opens only listed programs and
+  known folders, started without a shell; `http`/`https` sites need a
+  single-use confirmation token (10 minutes). Every executed action is audited.
+- **Data, not code.** Literals in messages are read with `ast.literal_eval`;
+  arithmetic is evaluated by walking a restricted AST (bounded exponents).
+- **Secrets.** Requests to remember passwords, tokens, cards or personal
+  documents are refused.
+- **Language bridge.** Off by default; loopback addresses only, proxies
+  bypassed; the model's text is shown labelled and cannot trigger actions.
+- **Installer.** The Python runtime is the official embeddable package,
+  checked against a pinned SHA-256 at build time; the `._pth` file limits
+  imports to the runtime and the app folder. The program folder is in Program
+  Files (not writable by standard users). The MSI is **not code-signed** yet.
+- **No authentication.** Like Atlas Lab, the app trusts every local user
+  session that can reach the loopback port; use it on a single-user computer.
+
 ## What is not guaranteed
 
 **N1 — The audit chain has no external anchor.** Anyone with write access to

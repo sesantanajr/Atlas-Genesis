@@ -112,5 +112,6 @@ foreach ($culture in $Cultures) {
     $Sums += "$hash  $(Split-Path -Leaf $Msi)"
     Write-Host "built $Msi"
 }
+Get-ChildItem $OutDir -Filter '*.wixpdb' | Remove-Item -Force   # debug symbols, not shipped
 Set-Content -Path (Join-Path $OutDir 'SHA256SUMS.txt') -Value $Sums -Encoding ascii
 Write-Host 'done'

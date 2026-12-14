@@ -189,6 +189,65 @@ memória de conhecimento com contradições e trilha de auditoria. Outros comand
 `learn`, `stats`, `abstractions`, `history`, `rollback`, `profiles` — veja o
 [guia de instalação](docs/installation.md).
 
+## Converse com ele — e veja a linguagem dele crescer (v0.2)
+
+Agora o Atlas Genesis tem uma **conversa**: escreva uma mensagem em português
+ou inglês e ele responde ou age. Nada nela é um modelo de linguagem.
+
+```text
+você  > transforme [1, 2, 3] em [3, 2, 1] e [4, 5] em [5, 4]
+atlas > Entendi a regra.  (reverse x0)   confiança 38% · 2.088 candidatos · busca
+você  > chame isso de espelhar
+atlas > Pronto! "espelhar" agora é um comando meu.
+você  > espelhar [7, 8, 9]
+atlas > [7, 8, 9] → [9, 8, 7]
+você  > organiza pra mim [3, 1, 2]
+atlas > Não entendi esse pedido. … diga: quero dizer <um comando que eu conheço>
+você  > quero dizer ordene [3, 1, 2]
+atlas > Aprendi uma expressão nova: da próxima vez, "organiza pra mim …" já vai funcionar.
+```
+
+O que o torna diferente:
+
+- **Uma linguagem que cresce com você.** Os programas que ele aprende com os
+  seus exemplos viram verbos novos; frases que ele não entendeu viram moldes
+  quando você corrige ("quero dizer …"); "quando eu disser X, faça Y" cria
+  atalhos. Tudo fica na memória, auditado e reversível.
+- **Ele mostra como entendeu.** Cada resposta traz a intenção reconhecida, a
+  regra e a certeza dessa leitura — e, para programas aprendidos, o programa,
+  o significado em inglês controlado, o esforço de busca e a confiança
+  calibrada.
+- **Ele lembra sem sobrescrever.** "Lembre que a reunião é às 15h" e depois
+  "…às 16h": o fato novo encerra o antigo no tempo; o histórico fica. Ele se
+  recusa a guardar senhas e outros segredos.
+- **Ele age no computador, dentro de uma cerca.** Apps e pastas conhecidos
+  abrem na hora; sites só depois da sua confirmação; desligar, apagar,
+  instalar ou abrir terminal são recusados e auditados.
+- **Ponte de linguagem opcional, local e consultiva.** Para conversa livre,
+  ele pode consultar um modelo que você mesmo roda com o Ollama — desligada
+  por padrão, só no próprio computador, sem poder executar nada.
+
+Guia (em inglês): [docs/conversation.md](docs/conversation.md) ·
+Registro de decisão: [ADR-0012](docs/adr/0012-conversation-and-windows-app.md).
+
+### App para Windows (MSI)
+
+Baixe `AtlasGenesis-0.2.0-x64-pt-BR.msi` ou `…-en-US.msi` nas
+[releases](https://github.com/sesantanajr/Atlas-Genesis/releases) (ou no
+artefato do workflow `windows-msi`), confira o `SHA256SUMS.txt` e instale. O
+Python vai junto; não precisa de GPU nem de internet. Você ganha uma janela
+própria, um atalho no menu Iniciar e o comando `atlas` para terminais:
+
+```powershell
+atlas "quanto é 15% de 240?"
+atlas                          # uma conversa no terminal
+```
+
+Detalhes, instalação silenciosa e como gerar o MSI:
+[docs/windows-app.md](docs/windows-app.md). Em qualquer sistema, a partir de
+um clone: `python -m atlas_desktop` (app) ou `python -m atlas_desktop.cli`
+(terminal).
+
 ## Atlas Lab — o app local de testes
 
 O Atlas Lab é o app do próprio projeto para ensinar e testar o Atlas Genesis
@@ -199,6 +258,7 @@ Não precisa de nada além do repositório:
 python -m atlas_lab        # mostra http://127.0.0.1:8765/ para abrir no navegador
 ```
 
+- **Conversa** — a página inicial (acima).
 - **Laboratório** — ensine uma tarefa com exemplos e veja:
   - o programa;
   - a estratégia que o encontrou (lembrar, reusar ou buscar);
@@ -255,6 +315,7 @@ tem uma página inicial em português.
 | [Manifesto](docs/manifesto.md) | os princípios que o projeto se compromete a seguir |
 | [Arquitetura](docs/architecture.md) · [Especificação da ACR](docs/acr-specification.md) · [Runtime](docs/runtime.md) · [Metacognição](docs/metacognition.md) | como o sistema é construído |
 | [Instalação](docs/installation.md) · [Desenvolvimento](docs/development.md) · [Experimentação](docs/experimentation.md) | como usar, estender e avaliar |
+| [Conversa](docs/conversation.md) · [App para Windows](docs/windows-app.md) | conversar com o Atlas, a linguagem que ele aprende, o MSI e o comando `atlas` |
 | [Atlas Lab](docs/lab.md) | o app local de testes: guia, arquitetura, API e modelo de segurança |
 | [Benchmarks](docs/benchmarks.md) · [Relatório de experimentos](experiments/results/REPORT.md) | o que é medido e todos os números, positivos e negativos |
 | [Segurança](docs/security.md) | modelo de ameaças, controles e o que **não** é garantido |
@@ -277,7 +338,10 @@ atlas_genesis/          o sistema cognitivo (um único pacote, só biblioteca pa
   learning/             currículo procedural
   compute/  sandbox/    perfis de recursos, medidores, limites da sandbox
   validation/           CEI e o arcabouço de experimentos
+atlas_genesis/dialogue/ a conversa: intenções, comandos ensinados, expressões aprendidas, fatos, comandos ao PC
 atlas_lab/              Atlas Lab, o app local de testes: servidor, trabalhador, app web (static/)
+atlas_desktop/          app para Windows: janela, ações permitidas, comando `atlas`, autoteste
+packaging/windows/      MSI (WiX), lançadores, ícone, script de build
 benchmarks/             execução dos experimentos e geração do relatório
 experiments/results/    JSON brutos, resumo e o relatório gerado
 docs/                   whitepaper, especificações, guias, ADRs, figuras

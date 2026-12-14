@@ -82,6 +82,15 @@ python -m unittest discover -s tests
 
 Detalhes em [Getting Started](Getting-Started); para contribuir, [Developer Guide](Developer-Guide).
 
+### Converse com ele (v0.2)
+
+A [Conversa](Conversation) aprende com os seus exemplos e cria a própria
+linguagem com você: os programas que ele aprende viram comandos ("chame isso
+de …"), frases que ele não entendeu viram moldes quando você corrige ("quero
+dizer …") e atalhos ("quando eu disser X, faça Y") ficam na memória. Tudo
+local, sem modelo de linguagem. No Windows, instale o [MSI](Windows-App): o
+Python vai junto, e você ganha janela própria e o comando `atlas`.
+
 ### Atlas Lab: o app local de testes
 
 Para ensinar tarefas, dar feedback, treinar e ver o aprendizado contínuo

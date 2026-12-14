@@ -28,6 +28,8 @@
 
 **Using and building**
 - [Getting Started](Getting-Started)
+- [Conversation](Conversation)
+- [Windows App (MSI)](Windows-App)
 - [Atlas Lab (local test app)](Atlas-Lab)
 - [Developer Guide](Developer-Guide)
 - [Decision Log](Decision-Log)
