@@ -50,6 +50,11 @@ def _chat(base: str, message: str) -> dict:
 def run_selftest() -> int:
     from atlas_lab.server import LabApp
 
+    for stream in (sys.stdout, sys.stderr):   # Windows consoles default to a legacy code page
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
     opened = []
     checks = []
 
