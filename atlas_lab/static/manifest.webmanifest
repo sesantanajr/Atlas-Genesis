@@ -1,8 +1,8 @@
 {
-  "name": "Atlas Lab",
-  "short_name": "Atlas Lab",
-  "description": "Local test app of Atlas Genesis: teach by example, test programs, watch continual learning.",
-  "start_url": "/#/lab",
+  "name": "Atlas Genesis",
+  "short_name": "Atlas Genesis",
+  "description": "Talk to Atlas Genesis, teach it by example and watch continual learning - all on this computer.",
+  "start_url": "/#/chat",
   "scope": "/",
   "display": "standalone",
   "background_color": "#0a0f1e",

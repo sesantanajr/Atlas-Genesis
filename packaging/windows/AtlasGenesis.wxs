@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Atlas Genesis - Windows installer (WiX Toolset 5).
+  Built by build.ps1, which stages the files first:
+
+    stage\AtlasGenesis.exe        window launcher (GUI)
+    stage\bin\atlas.exe           terminal command (added to PATH)
+    stage\runtime\                Python embeddable distribution (no system Python needed)
+    stage\app\                    atlas_genesis, atlas_lab, atlas_desktop (+ compiled .pyc)
+
+  Per-machine install in Program Files. The memory of each user stays in
+  %LOCALAPPDATA%\AtlasGenesis and is not removed on uninstall.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="Atlas Genesis"
+           Manufacturer="Atlas Genesis project"
+           Version="$(var.Version)"
+           UpgradeCode="{6B7C1A9E-3F2D-4E8B-9A61-0C5D7E2F4B13}"
+           Scope="perMachine"
+           Compressed="yes">
+    <SummaryInformation Description="Atlas Genesis - Universal Adaptive Intelligence" />
+
+    <MajorUpgrade DowngradeErrorMessage="$(var.DowngradeText)" Schedule="afterInstallInitialize" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="AtlasIcon" SourceFile="$(var.IconFile)" />
+    <Property Id="ARPPRODUCTICON" Value="AtlasIcon" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/sesantanajr/Atlas-Genesis" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/sesantanajr/Atlas-Genesis/wiki" />
+    <Property Id="ARPCOMMENTS" Value="$(var.Comments)" />
+    <Property Id="INSTALLDESKTOPSHORTCUT" Value="1" Secure="yes" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Atlas Genesis" />
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="Atlas Genesis" Level="1" AllowAbsent="no"
+             ConfigurableDirectory="INSTALLFOLDER">
+      <Files Directory="INSTALLFOLDER" Include="!(bindpath.stage)**" />
+      <ComponentRef Id="StartMenuShortcut" />
+      <ComponentRef Id="DesktopShortcut" />
+      <ComponentRef Id="PathEntry" />
+    </Feature>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartMenuShortcut" Guid="{0F6E2B44-8C1D-4A5F-B7E3-2D9A1C6B8E70}">
+        <Shortcut Id="StartMenuShortcutFile" Name="Atlas Genesis" Description="$(var.Comments)"
+                  Target="[INSTALLFOLDER]AtlasGenesis.exe" WorkingDirectory="INSTALLFOLDER"
+                  Icon="AtlasIcon" />
+        <RegistryValue Root="HKLM" Key="Software\Atlas Genesis" Name="StartMenuShortcut"
+                       Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder">
+      <Component Id="DesktopShortcut" Guid="{9A3D5E71-2B6C-4F08-8E14-7C0B3A5D9F26}"
+                 Condition="INSTALLDESKTOPSHORTCUT = 1">
+        <Shortcut Id="DesktopShortcutFile" Name="Atlas Genesis" Description="$(var.Comments)"
+                  Target="[INSTALLFOLDER]AtlasGenesis.exe" WorkingDirectory="INSTALLFOLDER"
+                  Icon="AtlasIcon" />
+        <RegistryValue Root="HKLM" Key="Software\Atlas Genesis" Name="DesktopShortcut"
+                       Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+
+    <DirectoryRef Id="INSTALLFOLDER">
+      <Component Id="PathEntry" Guid="{C2E8B1F4-5D7A-4C3E-A9B6-1F0E8D2C7A45}">
+        <!-- bin\atlas.exe becomes the "atlas" command in new terminals. -->
+        <Environment Id="AtlasOnPath" Name="PATH" Value="[INSTALLFOLDER]bin" Part="last"
+                     Action="set" System="yes" Permanent="no" />
+        <RegistryValue Root="HKLM" Key="Software\Atlas Genesis" Name="InstallFolder"
+                       Type="string" Value="[INSTALLFOLDER]" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <!-- Interface: welcome, notice, folder, progress, finish (with "open now"). -->
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.NoticeFile)" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="$(var.LaunchText)" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <CustomAction Id="LaunchAtlasGenesis" BinaryRef="Wix4UtilCA_X64" DllEntry="WixShellExec"
+                  Impersonate="yes" />
+    <UI>
+      <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+      <!-- Publish values are formatted, so the chosen folder is used. -->
+      <Publish Dialog="ExitDialog" Control="Finish" Property="WixShellExecTarget"
+               Value="[INSTALLFOLDER]AtlasGenesis.exe" Order="1"
+               Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 and NOT Installed" />
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchAtlasGenesis"
+               Order="2" Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 and NOT Installed" />
+    </UI>
+  </Package>
+</Wix>

@@ -20,7 +20,8 @@ PKG = pathlib.Path(__file__).resolve().parents[1] / "atlas_genesis"
 FORBIDDEN_IMPORTS = ("socket", "urllib", "http", "requests", "subprocess", "multiprocessing",
                      "pickle", "marshal", "shelve", "importlib", "ftplib", "smtplib",
                      "telnetlib", "asyncio", "threading", "webbrowser")
-FORBIDDEN_CALLS = (r"\beval\(", r"\bexec\(", r"\bcompile\(", r"os\.system", r"os\.popen",
+# Built-in eval/exec/compile (re.compile, a method, is fine).
+FORBIDDEN_CALLS = (r"(?<![\w.])eval\(", r"(?<![\w.])exec\(", r"(?<![\w.])compile\(", r"os\.system", r"os\.popen",
                    r"__import__")
 # Calls that start a process without importing subprocess directly. On Linux and
 # macOS, platform.processor() runs `uname -p`, platform.platform() may call it, and

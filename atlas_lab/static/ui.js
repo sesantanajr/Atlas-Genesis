@@ -96,6 +96,8 @@ const ICONS = {
   archive: [['rect', { x: 3, y: 4, width: 18, height: 4, rx: 1 }], ['path', { d: 'M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4' }]],
   user: [['circle', { cx: 12, cy: 8, r: 4 }], ['path', { d: 'M4 21a8 8 0 0 1 16 0' }]],
   bot: [['rect', { x: 4, y: 8, width: 16, height: 12, rx: 3 }], ['path', { d: 'M12 4v4M9 13h.01M15 13h.01M9 17h6' }]],
+  chat: [['path', { d: 'M20 12.5a7.5 7.5 0 0 1-11 6.6L4 20.5l1.4-4.6A7.5 7.5 0 1 1 20 12.5z' }], ['path', { d: 'M9 12.5h.01M12.5 12.5h.01M16 12.5h.01', 'stroke-width': 2.6 }]],
+  send: [['path', { d: 'M4 12l16-8-6 16-2.5-6.5z' }], ['path', { d: 'M11.5 13.5L20 4' }]],
 };
 
 export function icon(name, cls) {

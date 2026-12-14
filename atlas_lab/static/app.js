@@ -2,14 +2,15 @@
 import { get } from './api.js';
 import { t, lang, setLang } from './i18n.js';
 import { h, icon, mount, clear, emptyState } from './ui.js';
+import * as chat from './pages/chat.js';
 import * as lab from './pages/lab.js';
 import * as evolution from './pages/evolution.js';
 import * as training from './pages/training.js';
 import * as memory from './pages/memory.js';
 import * as safety from './pages/safety.js';
 
-const PAGES = { lab, evolution, training, memory, safety };
-const ORDER = ['lab', 'evolution', 'training', 'memory', 'safety'];
+const PAGES = { chat, lab, evolution, training, memory, safety };
+const ORDER = ['chat', 'lab', 'evolution', 'training', 'memory', 'safety'];
 const THEME_KEY = 'atlas-lab-theme';
 
 const state = {
@@ -86,7 +87,7 @@ function renderWorker() {
     bar = h('div', { class: 'bar' }, fill);
   }
   mount(el, head(job || w.queued ? 'busy' : null, label), h('div', { class: 'meta', text: meta }), bar);
-  document.getElementById('brand-sub').textContent = `Atlas Genesis ${st.version}`;
+  document.getElementById('brand-sub').textContent = `v${st.version} · ${t('brand.local')}`;
 }
 
 function renderBanner() {
@@ -101,7 +102,7 @@ function renderBanner() {
 // ------------------------------------------------------------------ router
 function route(focus) {
   const name = (location.hash.match(/^#\/([a-z]+)/) || [])[1];
-  const page = PAGES[name] ? name : 'lab';
+  const page = PAGES[name] ? name : 'chat';
   if (state.cleanup) {
     try { state.cleanup(); } catch (e) { console.error(e); }
   }
@@ -120,7 +121,7 @@ function route(focus) {
     console.error(e);
     mount(view, h('section', { class: 'card' }, emptyState('alert', t('err.renderTitle'), String(e && e.message))));
   }
-  document.title = `${t(`${page}.title`)} · Atlas Lab`;
+  document.title = `${t(`${page}.title`)} · Atlas Genesis`;
   if (focus) document.getElementById('page-title').focus();
 }
 
@@ -172,6 +173,14 @@ setTheme(storedTheme());
 setLang(lang());
 renderAll();
 poll().then(schedule);
+
+// The desktop app stops its server when no window is left: say goodbye on close
+// (a reload says goodbye too, then comes straight back).
+window.addEventListener('pagehide', () => {
+  try {
+    fetch('/api/bye', { method: 'POST', keepalive: true, headers: { 'X-Atlas-Lab': '1', 'Content-Type': 'application/json' }, body: '{}' });
+  } catch (_) { /* closing */ }
+});
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').catch(() => { /* optional: install as an app */ });
