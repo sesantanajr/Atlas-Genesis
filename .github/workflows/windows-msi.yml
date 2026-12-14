@@ -1,0 +1,108 @@
+name: windows-msi
+
+# Builds the Windows installer, installs it on a clean runner, checks the
+# installed app with its self-test and the `atlas` command, uninstalls it, and
+# keeps the MSI as an artifact. A release is created only when a maintainer
+# pushes a version tag (v*): nothing is published automatically otherwise.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  WIX_VERSION: "5.0.2"
+
+jobs:
+  msi:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install WiX Toolset
+        shell: pwsh
+        run: |
+          dotnet tool install --global wix --version $env:WIX_VERSION
+          wix extension add -g "WixToolset.UI.wixext/$env:WIX_VERSION"
+          wix extension add -g "WixToolset.Util.wixext/$env:WIX_VERSION"
+          wix --version
+
+      - name: Build the MSI (Python embedded, self-test of the staged app)
+        shell: pwsh
+        run: ./packaging/windows/build.ps1
+
+      - name: Install, check and uninstall
+        shell: pwsh
+        run: |
+          $msi = Get-ChildItem dist -Filter '*-pt-BR.msi' | Select-Object -First 1
+          $log = Join-Path $env:RUNNER_TEMP 'install.log'
+          $p = Start-Process msiexec.exe -Wait -PassThru -ArgumentList @('/i', "`"$($msi.FullName)`"", '/qn', '/norestart', '/l*v', "`"$log`"")
+          if ($p.ExitCode -ne 0) { Get-Content $log -Tail 80; throw "install failed: $($p.ExitCode)" }
+          $root = Join-Path $env:ProgramFiles 'Atlas Genesis'
+          foreach ($f in 'AtlasGenesis.exe', 'bin\atlas.exe', 'runtime\python.exe', 'runtime\pythonw.exe',
+                         'app\atlas_genesis\__init__.py', 'app\atlas_lab\static\index.html', 'app\atlas_desktop\__main__.py') {
+            if (-not (Test-Path (Join-Path $root $f))) { throw "missing after install: $f" }
+          }
+          $menu = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Atlas Genesis.lnk'
+          if (-not (Test-Path $menu)) { throw 'Start menu shortcut missing' }
+          $path = [Environment]::GetEnvironmentVariable('PATH', 'Machine')
+          if ($path -notlike "*Atlas Genesis\bin*") { throw 'bin folder not on the system PATH' }
+
+          & (Join-Path $root 'runtime\python.exe') -m atlas_desktop --selftest
+          if ($LASTEXITCODE -ne 0) { throw 'self-test of the installed app failed' }
+          $out = & (Join-Path $root 'bin\atlas.exe') --offline --data "$env:RUNNER_TEMP\atlas-data" 'quanto é 6 x 7?'
+          Write-Host $out
+          if (-not ($out -match '= 42')) { throw "atlas.exe did not answer: $out" }
+
+          # The window launcher starts the server; the server answers on loopback.
+          Start-Process (Join-Path $root 'AtlasGenesis.exe') -ArgumentList '--no-window', '--port', '18765'
+          $ok = $false
+          foreach ($i in 1..40) {
+            Start-Sleep -Milliseconds 500
+            try {
+              $r = Invoke-RestMethod -Uri 'http://127.0.0.1:18765/api/status' -Headers @{ 'X-Atlas-Lab' = '1' } -TimeoutSec 2
+              if ($r.version) { $ok = $true; break }
+            } catch { }
+          }
+          Get-Process pythonw -ErrorAction SilentlyContinue | Stop-Process -Force
+          if (-not $ok) { throw 'AtlasGenesis.exe did not start the server' }
+
+          $p = Start-Process msiexec.exe -Wait -PassThru -ArgumentList @('/x', "`"$($msi.FullName)`"", '/qn', '/norestart')
+          if ($p.ExitCode -ne 0) { throw "uninstall failed: $($p.ExitCode)" }
+          if (Test-Path (Join-Path $root 'runtime')) { throw 'files left after uninstall' }
+          Write-Host 'install, self-test, command, window launcher and uninstall: OK'
+
+      - name: Upload the installers
+        uses: actions/upload-artifact@v7
+        with:
+          name: atlas-genesis-windows
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: msi
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: atlas-genesis-windows
+          path: dist
+      - name: Create the release (never overwrites an existing one)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "release $tag already exists; not touching it"; exit 0
+          fi
+          awk -v v="${tag#v}" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ && f {exit} f' CHANGELOG.md > notes.md
+          gh release create "$tag" dist/* --title "Atlas Genesis ${tag#v}" --notes-file notes.md

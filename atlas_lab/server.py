@@ -26,6 +26,7 @@ import re
 import socket
 import sys
 import threading
+import time
 import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -34,7 +35,7 @@ from urllib.parse import parse_qs
 
 from atlas_genesis import __version__
 
-from . import service
+from . import bridge, service
 from .views import Views
 from .worker import CognitiveWorker
 
@@ -94,8 +95,15 @@ class LabApp:
     """The worker, the read-only views and the HTTP server, wired together."""
 
     def __init__(self, db_path: str, profile: str = "medium-8gb", *, autopilot: bool = True,
-                 idle_seconds: float = 20.0, verbose: bool = False):
+                 idle_seconds: float = 20.0, verbose: bool = False, host_actions=None):
         self.db_path = str(db_path)
+        self.chat_host = service.ChatHost(host_actions)
+        self.last_request = 0.0          # monotonic time of the last API request (0: none yet)
+        self.goodbye = 0.0               # when a page said it was closing (0: none)
+        self._bridge_lock = threading.Lock()
+        self._bridge_file = (None if self.db_path == ":memory:"
+                             else Path(self.db_path).with_name("bridge.json"))
+        self._bridge = bridge.settings_from(self._load_bridge())
         self.profile = profile
         self.verbose = verbose
         self.worker = CognitiveWorker(self.db_path, profile, autopilot=autopilot,
@@ -127,6 +135,15 @@ class LabApp:
             ("POST", re.compile(r"^/api/rollback$"), self.h_rollback),
             ("POST", re.compile(r"^/api/autopilot$"), self.h_autopilot),
             ("POST", re.compile(r"^/api/jobs/(j\d{1,12})/cancel$"), self.h_cancel),
+            ("GET", re.compile(r"^/api/chat/history$"), self.h_chat_history),
+            ("GET", re.compile(r"^/api/chat/skills$"), self.h_chat_skills),
+            ("POST", re.compile(r"^/api/chat$"), self.h_chat),
+            ("POST", re.compile(r"^/api/chat/confirm$"), self.h_chat_confirm),
+            ("POST", re.compile(r"^/api/chat/clear$"), self.h_chat_clear),
+            ("POST", re.compile(r"^/api/chat/bridge$"), self.h_chat_bridge),
+            ("POST", re.compile(r"^/api/bye$"), self.h_bye),
+            ("GET", re.compile(r"^/api/bridge$"), self.h_bridge_get),
+            ("POST", re.compile(r"^/api/bridge$"), self.h_bridge_set),
         ]
 
     # ---------------------------------------------------------- lifecycle
@@ -299,6 +316,100 @@ class LabApp:
             raise ApiError(404, "not_found", f"no job {job_id}")
         return {"job": self.worker.snapshot(job)}
 
+    # -------------------------------------------------------------- chat
+    def h_chat_history(self, q, body):
+        return {"messages": self.views.chat_history(_int(q, "limit", 200, 1, 300)),
+                "bridge": {"enabled": bool(self._bridge["enabled"]), "model": self._bridge["model"]}}
+
+    def h_chat_skills(self, q, body):
+        return self.views.skills()
+
+    def h_chat(self, q, body):
+        message = _field(body, "message", str, max_len=4_000).strip()
+        if not message:
+            raise ApiError(400, "empty_message", "the message is empty")
+        lang = _field(body, "lang", str, default=None, max_len=8)
+        job = self._submit("chat", service.op_chat, self.chat_host, message,
+                           lang if lang in ("pt-BR", "en") else None, label="message")
+        return self._job_response(job, wait=3.0)
+
+    def h_chat_confirm(self, q, body):
+        token = _field(body, "token", str, max_len=64)
+        lang = _field(body, "lang", str, default="pt-BR", max_len=8)
+        action = self.chat_host.take(token)
+        if action is None:
+            raise ApiError(404, "expired", "this confirmation is no longer valid")
+        out = self.chat_host.actions.execute(action, lang, confirmed=True)
+        entry = {"role": "atlas", "lang": lang, "text": out.get("message") or "",
+                 "intent": {"name": "command", "rule": "confirmação", "confidence": 1.0},
+                 "actions": [dict(action, status=out["status"], confirm=False)]}
+        audit = {"kind": action["kind"], "target": action["target"], "status": out["status"]}
+        job = self._submit("chat", service.op_chat_record, entry, audit, label="confirmation")
+        return self._job_response(job)
+
+    def h_chat_clear(self, q, body):
+        return self._job_response(self._submit("chat", service.op_chat_clear, label="clear"))
+
+    def h_chat_bridge(self, q, body):
+        message = _field(body, "message", str, max_len=4_000)
+        lang = _field(body, "lang", str, default="pt-BR", max_len=8)
+        with self._bridge_lock:
+            settings = dict(self._bridge)
+        if not settings["enabled"]:
+            raise ApiError(409, "bridge_off", "the language bridge is off")
+        history = [m for m in self.views.chat_history(12) if m.get("text")]
+        try:
+            text, model = bridge.chat(settings, message, lang, history[:-2])
+        except bridge.BridgeError as exc:
+            raise ApiError(502, "bridge_failed", str(exc)) from None
+        entry = {"role": "atlas", "lang": lang, "text": text, "source": "bridge", "model": model,
+                 "intent": {"name": "bridge", "rule": "ponte de linguagem (modelo local)",
+                            "confidence": None}}
+        job = self._submit("chat", service.op_chat_record, entry, None, label="bridge")
+        return self._job_response(job)
+
+    def h_bye(self, q, body):
+        """A page is closing (or reloading). A host may stop if no page returns."""
+        self.goodbye = time.monotonic()
+        return {"ok": True}
+
+    # ------------------------------------------------------------ bridge
+    def _load_bridge(self) -> dict:
+        if self._bridge_file is None or not self._bridge_file.is_file():
+            return {}
+        try:
+            return json.loads(self._bridge_file.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+
+    def h_bridge_get(self, q, body):
+        with self._bridge_lock:
+            out = dict(self._bridge)
+        if _str(q, "probe", "") == "1":
+            try:
+                out["models"] = bridge.models(out["url"])
+                out["reachable"] = True
+            except bridge.BridgeError as exc:
+                out["models"], out["reachable"], out["error"] = [], False, str(exc)
+        return out
+
+    def h_bridge_set(self, q, body):
+        enabled = _field(body, "enabled", bool, default=False)
+        url = _field(body, "url", str, default=bridge.DEFAULT["url"], max_len=200)
+        model = _field(body, "model", str, default="", max_len=120)
+        if model and not re.fullmatch(r"[A-Za-z0-9._:/-]{1,120}", model):
+            raise ApiError(400, "bad_model", "not a model name")
+        try:
+            url = bridge.loopback_url(url)
+        except bridge.BridgeError as exc:
+            raise ApiError(400, "bad_url", str(exc)) from None
+        settings = {"enabled": enabled, "url": url, "model": model}
+        with self._bridge_lock:
+            self._bridge = settings
+            if self._bridge_file is not None:
+                self._bridge_file.write_text(json.dumps(settings), encoding="utf-8")
+        return settings
+
 
 # ==================================================================== server
 class LabHTTPServer(ThreadingHTTPServer):
@@ -376,6 +487,10 @@ class LabHandler(BaseHTTPRequestHandler):
             raise ApiError(403, "cross_origin", "cross-origin requests are refused")
         if self.headers.get("Sec-Fetch-Site", "same-origin") not in ("same-origin", "none"):
             raise ApiError(403, "cross_site", "cross-site requests are refused")
+        app = self.server.app
+        app.last_request = time.monotonic()
+        if path != "/api/bye":
+            app.goodbye = 0.0
         body: dict = {}
         if method == "POST":
             body = self._read_json()

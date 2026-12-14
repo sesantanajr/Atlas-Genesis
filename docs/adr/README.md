@@ -19,6 +19,7 @@ what evidence would justify revisiting it.
 | [0009](0009-language-as-interface.md) | Language as an interface, not as the substrate of thought | Accepted | 2026-12-14 |
 | [0010](0010-cpu-first-profiles.md) | CPU-first resource profiles | Accepted | 2026-12-14 |
 | [0011](0011-local-lab-app.md) | Atlas Lab, a local web app in a separate package | Accepted | 2026-12-14 |
+| [0012](0012-conversation-and-windows-app.md) | A symbolic conversation that grows its language, and a Windows app | Accepted | 2026-12-14 |
 
 ## How the decisions fit together
 

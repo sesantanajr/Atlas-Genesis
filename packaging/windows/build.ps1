@@ -1,0 +1,117 @@
+<#
+.SYNOPSIS
+  Builds the Atlas Genesis Windows installer (.msi) with every dependency inside.
+
+.DESCRIPTION
+  1. Downloads the official Python embeddable distribution (pinned version and SHA-256).
+  2. Stages the application: runtime\ (Python), app\ (the three packages, precompiled).
+  3. Compiles the two launchers (AtlasGenesis.exe, bin\atlas.exe) with the C# compiler
+     of the .NET Framework 4.x that ships with Windows.
+  4. Builds one MSI per culture with WiX Toolset 5 (wix.exe must be on PATH, with the
+     WixToolset.UI.wixext and WixToolset.Util.wixext extensions).
+
+  Output: dist\AtlasGenesis-<version>-x64-<culture>.msi and dist\SHA256SUMS.txt
+
+.EXAMPLE
+  powershell -ExecutionPolicy Bypass -File packaging\windows\build.ps1
+#>
+[CmdletBinding()]
+param(
+    [string]$PythonVersion = '3.14.11',
+    [string]$PythonSha256  = '52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964',
+    [string[]]$Cultures    = @('pt-BR', 'en-US'),
+    [string]$OutDir        = ''
+)
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+
+$Here = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Repo = (Resolve-Path (Join-Path $Here '..\..')).Path
+if (-not $OutDir) { $OutDir = Join-Path $Repo 'dist' }
+$Work  = Join-Path $Repo 'build\windows'
+$Stage = Join-Path $Work 'stage'
+
+# ---------------------------------------------------------------- version
+$Version = (Select-String -Path (Join-Path $Repo 'atlas_genesis\__init__.py') `
+            -Pattern '^__version__ = "([0-9]+\.[0-9]+\.[0-9]+)"').Matches[0].Groups[1].Value
+Write-Host "Atlas Genesis $Version  (Python $PythonVersion)"
+
+if (Test-Path $Work) { Remove-Item -Recurse -Force $Work }
+New-Item -ItemType Directory -Force -Path $Stage, $OutDir | Out-Null
+
+# ---------------------------------------------------------------- python
+$Zip = Join-Path $Work "python-$PythonVersion-embed-amd64.zip"
+$Url = "https://www.python.org/ftp/python/$PythonVersion/python-$PythonVersion-embed-amd64.zip"
+Write-Host "Downloading $Url"
+Invoke-WebRequest -Uri $Url -OutFile $Zip -UseBasicParsing
+$Actual = (Get-FileHash -Algorithm SHA256 $Zip).Hash.ToLowerInvariant()
+if ($Actual -ne $PythonSha256.ToLowerInvariant()) {
+    throw "SHA-256 mismatch for the Python embeddable package: $Actual (expected $PythonSha256)"
+}
+$Runtime = Join-Path $Stage 'runtime'
+Expand-Archive -Path $Zip -DestinationPath $Runtime
+$Pth = Get-ChildItem $Runtime -Filter 'python*._pth' | Select-Object -First 1
+$ZipName = (Get-ChildItem $Runtime -Filter 'python*.zip' | Select-Object -First 1).Name
+# Paths are relative to the runtime folder; no "import site": nothing outside is loaded.
+Set-Content -Path $Pth.FullName -Encoding ascii -Value @($ZipName, '.', '..\app')
+
+# ------------------------------------------------------------------- app
+$App = Join-Path $Stage 'app'
+New-Item -ItemType Directory -Force -Path $App | Out-Null
+foreach ($pkg in 'atlas_genesis', 'atlas_lab', 'atlas_desktop') {
+    Copy-Item -Recurse (Join-Path $Repo $pkg) (Join-Path $App $pkg)
+}
+Get-ChildItem $App -Recurse -Directory -Filter '__pycache__' | Remove-Item -Recurse -Force
+$Py = Join-Path $Runtime 'python.exe'
+& $Py -I -m compileall -q -j 0 $App
+if ($LASTEXITCODE -ne 0) { throw 'compileall failed' }
+& $Py -I -c "import sys; sys.path.insert(0, r'$App'); import atlas_desktop.__main__, atlas_desktop.cli, atlas_lab.server; print('imports ok')"
+if ($LASTEXITCODE -ne 0) { throw 'the staged application does not import' }
+Copy-Item (Join-Path $Repo 'README.md'), (Join-Path $Repo 'README.pt-BR.md') $Stage
+Copy-Item (Join-Path $Runtime 'LICENSE.txt') (Join-Path $Stage 'PYTHON-LICENSE.txt')
+
+# -------------------------------------------------------------- launchers
+$Icon = Join-Path $Here 'atlas-genesis.ico'
+Copy-Item $Icon (Join-Path $Stage 'AtlasGenesis.ico')
+$Csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+if (-not (Test-Path $Csc)) { throw "C# compiler not found at $Csc" }
+$Source = Join-Path $Work 'Launcher.cs'
+(Get-Content -Raw (Join-Path $Here 'launcher\Launcher.cs')).Replace('"0.2.0.0"', "`"$Version.0`"") |
+    Set-Content -Encoding utf8 $Source
+New-Item -ItemType Directory -Force -Path (Join-Path $Stage 'bin') | Out-Null
+& $Csc /nologo /optimize+ /platform:anycpu /target:winexe /define:GUI /r:System.Windows.Forms.dll `
+       "/win32icon:$Icon" "/out:$(Join-Path $Stage 'AtlasGenesis.exe')" $Source
+if ($LASTEXITCODE -ne 0) { throw 'compiling AtlasGenesis.exe failed' }
+& $Csc /nologo /optimize+ /platform:anycpu /target:exe "/win32icon:$Icon" `
+       "/out:$(Join-Path $Stage 'bin\atlas.exe')" $Source
+if ($LASTEXITCODE -ne 0) { throw 'compiling atlas.exe failed' }
+
+# ------------------------------------------------------------ smoke test
+& (Join-Path $Stage 'bin\atlas.exe') --version
+if ($LASTEXITCODE -ne 0) { throw 'atlas.exe --version failed' }
+& $Py -I -c "import sys; sys.path.insert(0, r'$App'); from atlas_desktop.selftest import run_selftest; sys.exit(run_selftest())"
+if ($LASTEXITCODE -ne 0) { throw 'self-test of the staged application failed' }
+Get-ChildItem $App -Recurse -Directory -Filter '__pycache__' | Out-Null   # kept: precompiled
+
+# -------------------------------------------------------------------- msi
+# Texts with accents live in a UTF-8 JSON file (Windows PowerShell reads .ps1 files as ANSI).
+$Texts = Get-Content -Raw -Encoding UTF8 (Join-Path $Here 'texts.json') | ConvertFrom-Json
+$Sums = @()
+foreach ($culture in $Cultures) {
+    $t = $Texts.$culture
+    $Msi = Join-Path $OutDir "AtlasGenesis-$Version-x64-$culture.msi"
+    & wix build (Join-Path $Here 'AtlasGenesis.wxs') -arch x64 -culture $culture `
+        -ext WixToolset.UI.wixext -ext WixToolset.Util.wixext `
+        -bindpath "stage=$Stage\" `
+        -d "Version=$Version" -d "IconFile=$Icon" -d "NoticeFile=$(Join-Path $Here 'notice.rtf')" `
+        -d "LaunchText=$($t.Launch)" -d "DowngradeText=$($t.Downgrade)" -d "Comments=$($t.Comments)" `
+        -o $Msi
+    if ($LASTEXITCODE -ne 0) { throw "wix build failed for $culture" }
+    $hash = (Get-FileHash -Algorithm SHA256 $Msi).Hash.ToLowerInvariant()
+    $Sums += "$hash  $(Split-Path -Leaf $Msi)"
+    Write-Host "built $Msi"
+}
+Get-ChildItem $OutDir -Filter '*.wixpdb' | Remove-Item -Force   # debug symbols, not shipped
+Set-Content -Path (Join-Path $OutDir 'SHA256SUMS.txt') -Value $Sums -Encoding ascii
+Write-Host 'done'

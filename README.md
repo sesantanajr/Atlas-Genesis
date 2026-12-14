@@ -183,9 +183,67 @@ memory with contradictions and an audit trail. Other commands: `learn`, `stats`,
 `abstractions`, `history`, `rollback`, `profiles` — see
 [installation](docs/installation.md).
 
+## Talk to it — and watch its language grow (v0.2)
+
+Atlas Genesis now has a **conversation**: type a message, in Portuguese or
+English, and it answers or acts. Nothing in it is a language model.
+
+```text
+you   > turn [1, 2, 3] into [3, 2, 1] and [4, 5] into [5, 4]
+atlas > I found the rule.  (reverse x0)   confidence 38% · 2,088 candidates · search
+you   > call it mirror
+atlas > Done! "mirror" is now one of my commands.
+you   > mirror [7, 8, 9]
+atlas > [7, 8, 9] → [9, 8, 7]
+you   > put these in order for me [3, 1, 2]
+atlas > I didn't understand that request. … say: I mean <a command I know>
+you   > I mean sort [3, 1, 2]
+atlas > I learned a new phrase: next time, "put these in order for me …" will just work.
+```
+
+What makes it different:
+
+- **A language that grows with you.** Programs it learns from your examples
+  become new verbs; phrases it misread become patterns once you correct them
+  ("I mean …"); "when I say X, do Y" creates shortcuts. All of it is stored in
+  the memory, audited and reversible.
+- **It shows how it understood you.** Every answer carries the recognised
+  intent, the rule and how sure that reading is — and, for learned programs,
+  the program, its controlled-English meaning, the search effort and the
+  calibrated confidence.
+- **It remembers without overwriting.** "Remember that the meeting is at
+  3 pm", then "…at 4 pm": the new fact closes the old one in time; the history
+  stays. It refuses to store passwords and other secrets.
+- **It acts on the computer, inside a fence.** Known apps and folders open at
+  once; web sites only after you confirm; shutting down, deleting, installing
+  or opening a terminal are refused and audited.
+- **Optional, local, advisory language bridge.** For free-form chat it can
+  ask a model you run yourself with Ollama — off by default, loopback only,
+  unable to execute anything.
+
+Guide: [docs/conversation.md](docs/conversation.md) ·
+Decision record: [ADR-0012](docs/adr/0012-conversation-and-windows-app.md).
+
+### Windows app (MSI)
+
+Download `AtlasGenesis-0.2.0-x64-pt-BR.msi` or `…-en-US.msi` from the
+[releases](https://github.com/sesantanajr/Atlas-Genesis/releases) (or the
+`windows-msi` workflow artifact), check `SHA256SUMS.txt` and install. Python
+is bundled; no GPU and no internet are needed. You get a window of its own, a
+Start menu entry and the `atlas` command for terminals:
+
+```powershell
+atlas "quanto é 15% de 240?"
+atlas                          # a conversation in the terminal
+```
+
+Details, silent install and building the MSI: [docs/windows-app.md](docs/windows-app.md).
+On any system, from a clone: `python -m atlas_desktop` (app) or
+`python -m atlas_desktop.cli` (terminal).
+
 ## Atlas Lab — the local test app
 
-Atlas Lab is the project's own app for teaching and testing Atlas Genesis on
+Atlas Lab is the app behind the conversation, and the project's own app for teaching and testing Atlas Genesis on
 your computer, and for watching its continual learning as it happens. It
 needs nothing beyond the repository:
 
@@ -193,6 +251,7 @@ needs nothing beyond the repository:
 python -m atlas_lab        # prints http://127.0.0.1:8765/ to open in a browser
 ```
 
+- **Conversation** — the home page (above).
 - **Lab** — teach a task with examples and see:
   - the program;
   - the strategy that found it (recall, reuse or search);
@@ -244,6 +303,7 @@ The programme set these as **goals, not results**. Their status in v0.1:
 | [Manifesto](docs/manifesto.md) | the principles the project holds itself to |
 | [Architecture](docs/architecture.md) · [ACR specification](docs/acr-specification.md) · [Runtime](docs/runtime.md) · [Metacognition](docs/metacognition.md) | how it is built |
 | [Installation](docs/installation.md) · [Development](docs/development.md) · [Experimentation](docs/experimentation.md) | how to use, extend and evaluate it |
+| [Conversation](docs/conversation.md) · [Windows app](docs/windows-app.md) | talking to Atlas, the language it learns, the MSI and the `atlas` command |
 | [Atlas Lab](docs/lab.md) | the local test app: guide, architecture, API and security model |
 | [Benchmarks](docs/benchmarks.md) · [Experiment report](experiments/results/REPORT.md) | what is measured and every number, positive and negative |
 | [Security](docs/security.md) | threat model, controls and explicit non-guarantees |
@@ -267,7 +327,10 @@ atlas_genesis/          the cognitive system (one installable package, stdlib on
   learning/             procedural curriculum
   compute/  sandbox/    resource profiles, meters, sandbox limits
   validation/           CEI and the experiment harness
+atlas_genesis/dialogue/ the conversation: intents, skills, learned phrases, facts, commands
 atlas_lab/              Atlas Lab, the local test app: server, worker, web app (static/)
+atlas_desktop/          Windows app: window, allowed actions, `atlas` command, self-test
+packaging/windows/      MSI (WiX), launchers, icon, build script
 benchmarks/             experiment runners and report generator
 experiments/results/    raw JSON, summary and the generated report
 docs/                   whitepaper, specifications, guides, ADRs, figures

@@ -59,6 +59,11 @@ install it in its own window. Installed or not, it needs the server running.
 
 ## The pages
 
+### Conversation (home page)
+
+Talk to Atlas Genesis and give it commands; it learns from your examples and
+grows its own language with you. See [conversation.md](conversation.md).
+
 ### Lab: teach and test
 
 1. **Write examples**, one per line, as `input -> output`.

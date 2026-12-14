@@ -81,8 +81,14 @@ needs), learned escalation policy, parallel search inside one task.
   as programs from transitions; active experiments to disambiguate; prediction,
   BFS planning and counterfactual simulation.
 
+- Conversation (v0.2): a deterministic, bilingual dialogue layer whose
+  vocabulary grows by use — named skills, learned phrase patterns and
+  shortcuts ([docs/conversation.md](docs/conversation.md)). Still not
+  open-ended natural-language understanding.
+
 Missing: stochastic and partially observable worlds, causal discovery beyond
-single-action effects, a broad language interface.
+single-action effects, a broad language interface (a small learned intent
+model could use the phrases users teach; not started).
 
 ## Phase 6 — Multidisciplinary generalization · **Partial (early evidence only)**
 

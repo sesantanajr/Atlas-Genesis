@@ -5,6 +5,48 @@ All notable changes to Atlas Genesis are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project intends to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] — 2026-12-14
+
+Conversation, a language that grows with its user, and a Windows app.
+
+### Added
+- **Conversation** (`atlas_genesis.dialogue`): talk to Atlas Genesis and give it
+  commands in Portuguese or English. Deterministic and symbolic — no language
+  model, no tokens, no network. Every answer shows how the message was
+  understood (intent, rule, reading confidence).
+  - Learn tasks from examples written as prose ("transforme [1, 2] em [2, 1] e …")
+    or as `input -> output`; answer ambiguity questions; apply, explain, judge.
+  - **Skills**: a verified program, once named ("chame isso de espelhar"),
+    becomes a new verb.
+  - **Learned phrases**: after a message it did not understand,
+    "quero dizer <command>" stores the message as a pattern over its data.
+  - **Shortcuts**: "quando eu disser X, faça Y".
+  - **Facts** in the semantic memory with validity time: a newer statement closes
+    the older one; secrets are refused.
+  - Built-in verbs, safe arithmetic, time, date, status, help.
+  - Computer commands as action descriptors; destructive requests refused and audited.
+- **Conversation page** in the app (now the home page), with options, feedback
+  buttons, reasoning details, confirmation of web sites, the learned-language
+  view, optional read-aloud with local voices.
+- **Optional language bridge** to a local Ollama model: off by default,
+  loopback only, advisory (it cannot execute anything).
+- **Windows app** (`atlas_desktop`): an Edge app window over the loopback
+  server, fixed-list actions (apps, known folders, web sites after
+  confirmation, system information), the `atlas` terminal command and
+  `--selftest`.
+- **MSI installer** (`packaging/windows`): Python embeddable runtime with a
+  pinned SHA-256, native launchers, Start menu and desktop shortcuts, `atlas` on
+  PATH, pt-BR and en-US builds. The `windows-msi` workflow builds, installs,
+  self-tests and uninstalls it on every pull request; releases only on `v*` tags.
+- Docs: [conversation](docs/conversation.md), [Windows app](docs/windows-app.md),
+  [ADR-0012](docs/adr/0012-conversation-and-windows-app.md); tests
+  `test_dialogue.py` and `test_desktop.py`.
+
+### Changed
+- The app is branded Atlas Genesis (Atlas Lab remains the name of its pages).
+- The static safety test bans the `eval`/`exec`/`compile` built-ins only;
+  `re.compile` is allowed.
+
 ## [0.1.0] — Unreleased
 
 > **No release or tag has been published.** `0.1.0` is the version declared in

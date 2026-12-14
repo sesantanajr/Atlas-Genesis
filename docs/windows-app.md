@@ -1,0 +1,122 @@
+# Atlas Genesis for Windows
+
+The Windows installer gives Atlas Genesis a window of its own, a Start menu
+entry and the `atlas` command, with **every dependency inside**: no Python, no
+GPU and no internet connection are needed on the computer.
+
+## Install
+
+1. Download `AtlasGenesis-<version>-x64-pt-BR.msi` (Portuguese) or
+   `…-en-US.msi` (English) from the
+   [releases](https://github.com/sesantanajr/Atlas-Genesis/releases) or from
+   the artifact of the `windows-msi` workflow.
+2. Check its SHA-256 against `SHA256SUMS.txt`:
+   `Get-FileHash .\AtlasGenesis-0.2.0-x64-pt-BR.msi`.
+3. Run it. Windows asks for administrator rights (the app goes to Program
+   Files). The installer is not code-signed yet, so SmartScreen may warn:
+   *More info → Run anyway*.
+
+Silent install (for example with Intune or another deployment tool):
+
+```powershell
+msiexec /i AtlasGenesis-0.2.0-x64-pt-BR.msi /qn /norestart
+msiexec /i AtlasGenesis-0.2.0-x64-pt-BR.msi /qn INSTALLDESKTOPSHORTCUT=0   # no desktop icon
+msiexec /x AtlasGenesis-0.2.0-x64-pt-BR.msi /qn                             # uninstall
+```
+
+Requirements: Windows 10 or 11, 64-bit (x64), a 12 MB download and about 30 MB of disk. Microsoft
+Edge, which ships with Windows, shows the window.
+
+## What is installed
+
+```text
+C:\Program Files\Atlas Genesis\
+  AtlasGenesis.exe        opens the app (Start menu and desktop shortcuts)
+  bin\atlas.exe           the terminal command (this folder is added to PATH)
+  runtime\                the official Python embeddable distribution (pinned, SHA-256 checked)
+  app\                    atlas_genesis, atlas_lab, atlas_desktop (precompiled)
+```
+
+Each user's data lives in `%LOCALAPPDATA%\AtlasGenesis`:
+
+| File | Content |
+|---|---|
+| `atlas-lab.db` | the memory: episodes, library, facts, skills, conversation, audit log |
+| `bridge.json` | language bridge settings (if you changed them) |
+| `window-profile\` | the private browser profile of the app window |
+| `desktop.log` | messages of the app when something goes wrong |
+
+Uninstalling removes Program Files, the shortcuts and the PATH entry. **The
+memory is kept**, so a reinstall or an upgrade continues where it was. Delete
+`%LOCALAPPDATA%\AtlasGenesis` to start from zero.
+
+## How the app works
+
+`AtlasGenesis.exe` starts `runtime\pythonw.exe -m atlas_desktop`, which:
+
+1. starts the Atlas Lab server on `127.0.0.1` (port 8765, or a free one);
+2. opens Edge in app mode (`--app=`) with a private profile: a window without
+   tabs or address bar;
+3. stops the server and saves the memory when the window closes (the page
+   says goodbye; a window silent for 90 s also counts as closed).
+
+Opening the app again while it runs only opens another window on the same
+server. If neither Edge nor Chrome is found, the default browser opens the page
+and a small dialog lets you quit.
+
+## The `atlas` command
+
+```powershell
+atlas "quanto é 15% de 240?"
+atlas "ordene [5, 3, 9, 1]"
+atlas                    # a conversation; empty line to leave
+atlas -v "bom dia"       # also shows how each message was understood
+```
+
+When the app is open, `atlas` talks to it, so the window and the terminal
+share one conversation. Otherwise it opens the memory file directly.
+
+## Check an installation
+
+```powershell
+& "C:\Program Files\Atlas Genesis\runtime\python.exe" -m atlas_desktop --selftest
+```
+
+It starts a private server with a throw-away memory, holds a short
+conversation (arithmetic, a built-in verb, learning by example, naming and
+using a skill, a fact, a computer command sent to a stand-in, a refused
+command) and prints one line per check.
+
+## Build the installer
+
+On Windows, with the .NET SDK and PowerShell 7:
+
+```powershell
+dotnet tool install --global wix --version 5.0.2
+wix extension add -g WixToolset.UI.wixext/5.0.2
+wix extension add -g WixToolset.Util.wixext/5.0.2
+./packaging/windows/build.ps1
+```
+
+`build.ps1` downloads the pinned Python embeddable package and checks its
+SHA-256, stages the app and compiles it, builds the two launchers with the C#
+compiler of the .NET Framework that ships with Windows, runs the self-test on
+the staged copy, and produces one MSI per language plus `SHA256SUMS.txt` in
+`dist\`. The icon is drawn by `packaging/windows/make_icon.py` (standard
+library only).
+
+The `windows-msi` workflow does the same on every pull request, then
+installs the MSI on a clean runner, checks files, shortcut and PATH, runs the
+self-test and the `atlas` command, starts the window launcher, uninstalls and
+checks that nothing is left. A release is created only when a maintainer
+pushes a `v*` tag.
+
+## Troubleshooting
+
+| Symptom | What to do |
+|---|---|
+| The window does not open | Read `%LOCALAPPDATA%\AtlasGenesis\desktop.log`. Run the self-test above. |
+| "port in use" | Another program uses 8765; the app picks a free port by itself. |
+| `atlas` is not recognised | Open a **new** terminal after installing (PATH changes reach new terminals only). |
+| Opening apps does nothing | Only the apps and folders listed in [conversation.md](conversation.md#commands-to-the-computer) are allowed. |
+| Language bridge "not found" | Install and start [Ollama](https://ollama.com) and pull a model; the bridge is optional. |

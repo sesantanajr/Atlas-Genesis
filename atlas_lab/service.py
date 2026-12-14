@@ -14,11 +14,14 @@ each round, and full-cost accounting of the evolution gate.
 from __future__ import annotations
 
 import math
+import secrets
+import threading
 import time
 from typing import List, Optional, Sequence
 
 from atlas_genesis.core.atlas import AtlasConfig, AtlasGenesis
 from atlas_genesis.core.task import Task
+from atlas_genesis.dialogue import Conversation
 from atlas_genesis.language.controlled import format_value, parse_examples, parse_inputs
 from atlas_genesis.learning.curriculum import build_suite, generate
 from atlas_genesis.representation import types as T
@@ -149,6 +152,68 @@ def op_autopilot(atlas: AtlasGenesis, job, worker, enabled: bool) -> dict:
     atlas.record_operator_action("autopilot", {"enabled": bool(enabled)})
     worker.set_autopilot(enabled)
     return {"enabled": bool(enabled)}
+
+
+# ================================================================= chat
+class ChatHost:
+    """Carries out the actions a conversation asks for, and holds the ones
+    that wait for the user's confirmation (tokens expire after 10 minutes)."""
+
+    TTL = 600.0
+
+    def __init__(self, actions=None):
+        if actions is None:
+            from atlas_desktop.actions import HostActions
+            actions = HostActions()
+        self.actions = actions
+        self._held: dict = {}
+        self._lock = threading.Lock()
+
+    def hold(self, action: dict) -> str:
+        token = secrets.token_urlsafe(16)
+        now = time.monotonic()
+        with self._lock:
+            self._held = {k: v for k, v in self._held.items() if now - v[0] < self.TTL}
+            self._held[token] = (now, dict(action))
+        return token
+
+    def take(self, token: str) -> Optional[dict]:
+        with self._lock:
+            item = self._held.pop(token, None)
+        if item is None or time.monotonic() - item[0] >= self.TTL:
+            return None
+        return item[1]
+
+
+def op_chat(atlas: AtlasGenesis, job, host: ChatHost, message: str, lang: Optional[str]) -> dict:
+    def act(reply: dict) -> None:
+        for a in reply["actions"]:
+            if a["kind"] in ("consolidate", "navigate"):
+                a["status"] = "client"          # the page does these itself
+                continue
+            if a.get("confirm"):
+                a["token"] = host.hold(a)
+                a["status"] = "pending"
+                continue
+            out = host.actions.execute(a, reply["lang"])
+            a["status"] = out["status"]
+            atlas.memory.ucs.audit("desktop", a["kind"], {"target": a["target"], "status": out["status"]})
+            if out.get("message"):
+                reply["text"] += "\n" + out["message"]
+    return Conversation(atlas).handle(message, lang, act=act)
+
+
+def op_chat_record(atlas: AtlasGenesis, job, entry: dict, audit: Optional[dict] = None) -> dict:
+    if audit:
+        atlas.memory.ucs.audit("desktop", audit["kind"], {"target": audit["target"],
+                                                          "status": audit["status"]})
+    Conversation(atlas).record(entry)
+    return entry
+
+
+def op_chat_clear(atlas: AtlasGenesis, job) -> dict:
+    Conversation(atlas).clear_history()
+    return {"cleared": True}
 
 
 # ============================================================= background

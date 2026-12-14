@@ -38,6 +38,18 @@ class Views:
         finally:
             m.close()
 
+    # ----------------------------------------------------------------- chat
+    def chat_history(self, limit: int = 200) -> list:
+        with self.memory() as m:
+            return (m.get("dialogue.history") or [])[-limit:]
+
+    def skills(self) -> list:
+        with self.memory() as m:
+            skills = m.get("dialogue.skills") or {}
+            aliases = m.get("dialogue.aliases") or {}
+        return {"skills": sorted(skills.values(), key=lambda s: s.get("name", "")),
+                "aliases": sorted(aliases.values(), key=lambda a: a.get("phrase", ""))}
+
     # ---------------------------------------------------------------- pulse
     def pulse(self) -> dict:
         """Cheap counters that change whenever the memory does; the app polls
