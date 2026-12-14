@@ -9,7 +9,7 @@ GPU and no internet connection are needed on the computer.
 <p align="center">
   <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.2.0-x64-en-US.msi"><img src="assets/download-msi-en.svg" alt="Download Atlas Genesis 0.2.0 for Windows (MSI x64, English)" width="340"></a>
   <br>
-  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.2.0-x64-pt-BR.msi">Portuguese installer</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">All releases</a></sub>
+  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.3.0-x64-pt-BR.msi">Portuguese installer</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">All releases</a></sub>
 </p>
 
 1. Download `AtlasGenesis-<version>-x64-pt-BR.msi` (Portuguese) or
@@ -17,7 +17,7 @@ GPU and no internet connection are needed on the computer.
    [releases](https://github.com/sesantanajr/Atlas-Genesis/releases) or from
    the artifact of the `windows-msi` workflow.
 2. Check its SHA-256 against `SHA256SUMS.txt`:
-   `Get-FileHash .\AtlasGenesis-0.2.0-x64-pt-BR.msi`.
+   `Get-FileHash .\AtlasGenesis-0.3.0-x64-pt-BR.msi`.
 3. Run it. Windows asks for administrator rights (the app goes to Program
    Files). The installer is not code-signed yet, so SmartScreen may warn:
    *More info → Run anyway*.
@@ -25,9 +25,9 @@ GPU and no internet connection are needed on the computer.
 Silent install (for example with Intune or another deployment tool):
 
 ```powershell
-msiexec /i AtlasGenesis-0.2.0-x64-pt-BR.msi /qn /norestart
-msiexec /i AtlasGenesis-0.2.0-x64-pt-BR.msi /qn INSTALLDESKTOPSHORTCUT=0   # no desktop icon
-msiexec /x AtlasGenesis-0.2.0-x64-pt-BR.msi /qn                             # uninstall
+msiexec /i AtlasGenesis-0.3.0-x64-pt-BR.msi /qn /norestart
+msiexec /i AtlasGenesis-0.3.0-x64-pt-BR.msi /qn INSTALLDESKTOPSHORTCUT=0   # no desktop icon
+msiexec /x AtlasGenesis-0.3.0-x64-pt-BR.msi /qn                             # uninstall
 ```
 
 Requirements: Windows 10 or 11, 64-bit (x64), a 12 MB download and about 30 MB of disk. Microsoft
@@ -40,7 +40,7 @@ C:\Program Files\Atlas Genesis\
   AtlasGenesis.exe        opens the app (Start menu and desktop shortcuts)
   bin\atlas.exe           the terminal command (this folder is added to PATH)
   runtime\                the official Python embeddable distribution (pinned, SHA-256 checked)
-  app\                    atlas_genesis, atlas_lab, atlas_desktop (precompiled)
+  app\                    atlas_genesis, atlas_lab, atlas_desktop, atlas_research (precompiled)
 ```
 
 Each user's data lives in `%LOCALAPPDATA%\AtlasGenesis`:
@@ -49,6 +49,7 @@ Each user's data lives in `%LOCALAPPDATA%\AtlasGenesis`:
 |---|---|
 | `atlas-lab.db` | the memory: episodes, library, facts, skills, conversation, audit log |
 | `bridge.json` | language bridge settings (if you changed them) |
+| `research.json` | internet research settings: ask / allow / off, engines, pages (if you changed them) |
 | `window-profile\` | the private browser profile of the app window |
 | `desktop.log` | messages of the app when something goes wrong |
 
@@ -91,7 +92,10 @@ share one conversation. Otherwise it opens the memory file directly.
 It starts a private server with a throw-away memory, holds a short
 conversation (arithmetic, a built-in verb, learning by example, naming and
 using a skill, a fact, a computer command sent to a stand-in, a refused
-command) and prints one line per check.
+command), checks that HTTPS root certificates load, then researches a sample
+page **offline** (a stand-in replaces the internet): it asks for consent,
+learns the page's three steps, takes "ajudou" and answers the same question
+again from memory. It prints one line per check (16 in 0.3.0).
 
 ## Build the installer
 
@@ -126,3 +130,6 @@ pushes a `v*` tag.
 | `atlas` is not recognised | Open a **new** terminal after installing (PATH changes reach new terminals only). |
 | Opening apps does nothing | Only the apps and folders listed in [conversation.md](conversation.md#commands-to-the-computer) are allowed. |
 | Language bridge "not found" | Install and start [Ollama](https://ollama.com) and pull a model; the bridge is optional. |
+| Research: "could not reach the sources" | Check the internet connection. Behind a proxy, the Windows proxy setting (a fixed proxy; automatic PAC scripts are not read) or `HTTPS_PROXY` is used; certificates come from the Windows certificate store, so a company's inspection certificate installed there is trusted. |
+| Research: "DuckDuckGo paused" | The engine asked for a human check; it is paused for 10 minutes. Microsoft Learn and Wikipedia keep working; a SearXNG address (public `https`) can be set on the Knowledge page. |
+| Research never starts | Internet research may be *Off*: Knowledge page → Internet → *Always ask* or *Allow*. |

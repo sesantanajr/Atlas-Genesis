@@ -13,6 +13,12 @@ symbolic and deterministic, like the rest of the core:
 - anything that is learned goes to the same memory, the same library and the
   same audit log as the rest of the system.
 
+Version 0.3 adds **research**: questions about the world ("pesquise como
+criar uma política de conformidade no Intune", "o que é BitLocker?") are
+researched in public sources with your permission and answered with a lesson
+that cites them; "ajudou", "está errado" and corrections teach it. See
+[research.md](research.md).
+
 ## What is different: a language that grows
 
 Most assistants come with a fixed vocabulary or a model trained on someone
@@ -58,9 +64,15 @@ grids, text in quotes, integers) replaced by `§`. Literals are read with
 | computer commands | `abra a calculadora` · `abra a pasta Downloads` · `abra github.com` · `como está o computador?` |
 | navigation | `vá para a página de memória` · `go to the memory page` |
 | time, date, status, help | `que horas são?` · `que dia é hoje?` · `o que você aprendeu?` · `ajuda` |
+| research and lessons (v0.3) | `pesquise sobre X` · `me ensine como …` · `o que é …?` · `aprenda com https://…` (`research X` · `teach me how to …` · `what is …?`) |
+| feedback on a lesson | `ajudou` · `está errado` · `passo 2: …` · `correção: …` · `pesquise de novo` (`it helped` · `that's wrong` · `step 2: …`) |
+| what it learned | `o que você aprendeu sobre X?` · `o que aprendeu com os erros?` · `estude as pendências` · `esqueça o que aprendeu sobre X` |
 
-When nothing matches, Atlas says so, suggests close commands and invites the
-correction `quero dizer …`. It does not guess.
+When nothing matches, Atlas says so, suggests close commands — including
+"pesquise sobre …" for the words it did not understand — and invites the
+correction `quero dizer …`. It does not guess, and it does not search the
+internet on its own: research starts only from an explicit request or a
+question, and asks for permission by default.
 
 ## Facts
 
@@ -144,6 +156,9 @@ receives the reply when it carries actions, before the turn is stored.
 - The vocabulary is small and rule-based. It understands what it was built
   to understand, plus what you teach it; it does not understand arbitrary
   prose. This is a deliberate trade: every interpretation is inspectable.
+- Lessons are extractive: they repeat what the sources say, with citations;
+  they do not write new text or reconcile sources that disagree
+  ([research.md](research.md#limits)).
 - Learning by example inherits the limits of the core: small programs over
   lists, text, integers and grids ([whitepaper](whitepaper.md)).
 - The conversation layer is engineering, not a scientific result: no

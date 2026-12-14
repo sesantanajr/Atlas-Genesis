@@ -13,9 +13,9 @@
 ![status: protótipo de pesquisa](https://img.shields.io/badge/status-prot%C3%B3tipo%20de%20pesquisa-e76624)
 
 <p align="center">
-  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.2.0-x64-pt-BR.msi"><img src="docs/assets/download-msi-pt-BR.svg" alt="Baixar o Atlas Genesis 0.2.0 para Windows (MSI x64, português)" width="340"></a>
+  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/AtlasGenesis-0.3.0-x64-pt-BR.msi"><img src="docs/assets/download-msi-pt-BR.svg" alt="Baixar o Atlas Genesis 0.3.0 para Windows (MSI x64, português)" width="340"></a>
   <br>
-  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.2.0-x64-en-US.msi">Instalador em inglês</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">Todas as versões</a></sub>
+  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/AtlasGenesis-0.3.0-x64-en-US.msi">Instalador em inglês</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">Todas as versões</a></sub>
 </p>
 
 🇺🇸 [Read in English](README.md) · 📖 [Wiki](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · 📄 [Whitepaper](docs/whitepaper.md) · 📊 [Resultados](experiments/results/REPORT.md)
@@ -195,6 +195,46 @@ memória de conhecimento com contradições e trilha de auditoria. Outros comand
 `learn`, `stats`, `abstractions`, `history`, `rollback`, `profiles` — veja o
 [guia de instalação](docs/installation.md).
 
+## Pergunte — ele pesquisa, aprende e aprende com os erros (v0.3)
+
+Quando não sabe algo, o Atlas Genesis **pesquisa** em fontes públicas (com a
+sua permissão), **lê** as páginas, **guarda** o que leu e responde com uma
+**lição que cita as fontes**. Diga o que estava errado e ele **aprende com o
+erro** — a próxima resposta muda. Continua sem modelo de linguagem e sem API
+paga: cada frase de uma lição vem de uma página que ele leu ou de você.
+
+```text
+você  > pesquise sobre intune e me ensine como configurar uma politica de conformidade
+atlas > Vou pesquisar: “intune como configurar uma politica de conformidade”.   [Pesquisar agora · Sempre permitir · Não]
+        Buscando… lendo learn.microsoft.com (3/4)… seguindo links promissores…
+atlas > Criar políticas de conformidade do dispositivo no Microsoft Intune   pesquisei agora · confiança 90%
+        Antes de começar · Passo a passo (11 passos, fonte [1]) · Atenção · Fontes [1] [2]
+        [Ajudou] [Está errado] [Corrigir um passo] [Pesquisar de novo]
+você  > passo 2: Selecione Dispositivos > Conformidade
+atlas > Aprendi com o erro: passo 2 corrigido. Vou mostrar a versão corrigida sempre.
+você  > como configurar uma política de conformidade no intune?
+atlas > Já estudei isso (li as fontes em 14/12/2026) … passo 2 marcado “corrigido por você”
+```
+
+- **Pesquisa como uma pessoa.** Buscadores (DuckDuckGo, Microsoft Learn,
+  Wikipédia e, se quiser, o seu SearXNG), depois as páginas, depois os links
+  mais promissores dentro delas — uma página de visão geral costuma levar ao
+  procedimento.
+- **Responde com fontes.** Passos, pré-requisitos, avisos e fontes numeradas
+  com data e confiança. A confiança é calculada pelas evidências e fica em no
+  máximo 90% até você confirmar uma resposta.
+- **Aprende com os erros, à vista.** “Está errado” pergunta o porquê: outro
+  assunto, desatualizado, fonte não confiável, um passo errado ou a sua
+  própria correção — cada um com o seu conserto. As avaliações ajustam a
+  confiança em cada site e os pesos que ele usa para escolher trechos; a
+  página **Conhecimento** mostra tudo isso, inclusive o diário de erros.
+- **Pede licença antes de usar a internet** (padrão), não manda perguntas
+  pessoais a buscadores por conta própria, só lê endereços públicos, respeita
+  o robots.txt e trata o texto das páginas como dado.
+
+Guia (em inglês): [docs/research.md](docs/research.md) ·
+Registro de decisão: [ADR-0013](docs/adr/0013-research-knowledge-and-learning-from-errors.md).
+
 ## Converse com ele — e veja a linguagem dele crescer (v0.2)
 
 Agora o Atlas Genesis tem uma **conversa**: escreva uma mensagem em português
@@ -239,15 +279,16 @@ Registro de decisão: [ADR-0012](docs/adr/0012-conversation-and-windows-app.md).
 ### App para Windows (MSI)
 
 <p align="center">
-  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.2.0-x64-pt-BR.msi"><img src="docs/assets/download-msi-pt-BR.svg" alt="Baixar o Atlas Genesis 0.2.0 para Windows (MSI x64, português)" width="340"></a>
+  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/AtlasGenesis-0.3.0-x64-pt-BR.msi"><img src="docs/assets/download-msi-pt-BR.svg" alt="Baixar o Atlas Genesis 0.3.0 para Windows (MSI x64, português)" width="340"></a>
   <br>
-  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.2.0-x64-en-US.msi">Instalador em inglês</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">Todas as versões</a></sub>
+  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/AtlasGenesis-0.3.0-x64-en-US.msi">Instalador em inglês</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">Todas as versões</a></sub>
 </p>
 
-Ou baixe `AtlasGenesis-0.2.0-x64-pt-BR.msi` ou `…-en-US.msi` nas
+Ou baixe `AtlasGenesis-0.3.0-x64-pt-BR.msi` ou `…-en-US.msi` nas
 [releases](https://github.com/sesantanajr/Atlas-Genesis/releases) (ou no
 artefato do workflow `windows-msi`), confira o `SHA256SUMS.txt` e instale. O
-Python vai junto; não precisa de GPU nem de internet. Você ganha uma janela
+Python vai junto; não precisa de GPU, e a internet só é usada para pesquisar,
+com a sua permissão. Você ganha uma janela
 própria, um atalho no menu Iniciar e o comando `atlas` para terminais:
 
 ```powershell
@@ -327,6 +368,7 @@ tem uma página inicial em português.
 | [Manifesto](docs/manifesto.md) | os princípios que o projeto se compromete a seguir |
 | [Arquitetura](docs/architecture.md) · [Especificação da ACR](docs/acr-specification.md) · [Runtime](docs/runtime.md) · [Metacognição](docs/metacognition.md) | como o sistema é construído |
 | [Instalação](docs/installation.md) · [Desenvolvimento](docs/development.md) · [Experimentação](docs/experimentation.md) | como usar, estender e avaliar |
+| [Pesquisa](docs/research.md) | como ele pesquisa, lê, cita as fontes e aprende com as suas correções |
 | [Conversa](docs/conversation.md) · [App para Windows](docs/windows-app.md) | conversar com o Atlas, a linguagem que ele aprende, o MSI e o comando `atlas` |
 | [Atlas Lab](docs/lab.md) | o app local de testes: guia, arquitetura, API e modelo de segurança |
 | [Benchmarks](docs/benchmarks.md) · [Relatório de experimentos](experiments/results/REPORT.md) | o que é medido e todos os números, positivos e negativos |
@@ -350,7 +392,9 @@ atlas_genesis/          o sistema cognitivo (um único pacote, só biblioteca pa
   learning/             currículo procedural
   compute/  sandbox/    perfis de recursos, medidores, limites da sandbox
   validation/           CEI e o arcabouço de experimentos
-atlas_genesis/dialogue/ a conversa: intenções, comandos ensinados, expressões aprendidas, fatos, comandos ao PC
+atlas_genesis/dialogue/ a conversa: intenções, comandos ensinados, expressões aprendidas, fatos, comandos ao PC, pesquisa
+atlas_genesis/knowledge/ base de conhecimento: trechos, BM25, confiança nas fontes, critério, lições, erros (sem rede)
+atlas_research/         pesquisa na internet (lado do app): guarda de rede, leitor de HTML, buscadores
 atlas_lab/              Atlas Lab, o app local de testes: servidor, trabalhador, app web (static/)
 atlas_desktop/          app para Windows: janela, ações permitidas, comando `atlas`, autoteste
 packaging/windows/      MSI (WiX), lançadores, ícone, script de build
@@ -379,7 +423,10 @@ compilados em *closures* (nunca `eval`/`exec`) e o pacote não contém código d
 rede nem de criação de processos — o que é verificado por testes estáticos. O
 Atlas Lab é um pacote separado: escuta só no endereço local e verifica a origem
 de cada requisição. Ele não tem autenticação, então use-o num computador de um
-único usuário. Leia o
+único usuário. A pesquisa na internet fica num terceiro pacote,
+`atlas_research`: só depois do seu consentimento, só para endereços públicos
+(conferidos de novo a cada redirecionamento e depois de conectar), com
+robots.txt e limite de ritmo. Leia o
 [guia de segurança](docs/security.md), inclusive o que **não** é garantido. Para
 relatar uma vulnerabilidade, abra um *security advisory* privado neste repositório.
 

@@ -20,6 +20,7 @@ what evidence would justify revisiting it.
 | [0010](0010-cpu-first-profiles.md) | CPU-first resource profiles | Accepted | 2026-12-14 |
 | [0011](0011-local-lab-app.md) | Atlas Lab, a local web app in a separate package | Accepted | 2026-12-14 |
 | [0012](0012-conversation-and-windows-app.md) | A symbolic conversation that grows its language, and a Windows app | Accepted | 2026-12-14 |
+| [0013](0013-research-knowledge-and-learning-from-errors.md) | Research with consent, a cited knowledge base, and learning from errors | Accepted | 2026-12-14 |
 
 ## How the decisions fit together
 
@@ -42,7 +43,11 @@ what evidence would justify revisiting it.
   [0002](0002-single-package-layout.md)).
 - **How people try it** — Atlas Lab, a loopback-only web app in its own
   package, so that the core keeps no network or threading code (ADR
-  [0011](0011-local-lab-app.md)).
+  [0011](0011-local-lab-app.md)), and talk to it in a conversation that grows
+  its own language (ADR [0012](0012-conversation-and-windows-app.md)).
+- **How it learns about the world** — research of public sources with the
+  user's consent, in a host package, into a cited knowledge base that learns
+  from the user's corrections (ADR [0013](0013-research-knowledge-and-learning-from-errors.md)).
 
 ## Writing a new ADR
 

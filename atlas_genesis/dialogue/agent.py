@@ -19,7 +19,11 @@ What it can do:
 * **take shortcuts** - "quando eu disser bom dia, diga que horas são";
 * **calculate** - "quanto é 15% de 240?";
 * **ask the computer** - "abra a calculadora": an action descriptor that the
-  host carries out (see :mod:`.commands`); destructive commands are refused.
+  host carries out (see :mod:`.commands`); destructive commands are refused;
+* **research, learn and improve** - "pesquise como criar uma política de
+  conformidade no Intune": a ``research`` action the host carries out; what is
+  read becomes knowledge, answers cite their sources, and "está errado" makes
+  it learn from the mistake (see :mod:`.research`).
 
 State (last program, pending question, skills, shortcuts, history) lives in
 the memory file, so the conversation survives restarts.
@@ -37,12 +41,14 @@ from ..representation import types as T
 from ..representation.expr import operators_used, parse_sexpr, to_sexpr
 from ..representation.interpreter import run
 from . import arith, commands
+from .research import LESSON_INTENTS, ResearchMixin
 from .text import PLACEHOLDER, Literal, between, fold, scan_literals, skeleton, strip_quotes, tokens
 from .verbs import TABLE as VERBS
 
 MAX_MESSAGE = 4_000
 MAX_EXAMPLES = 40
 MAX_HISTORY = 300
+RICH_HISTORY = 30        # the latest messages keep their lesson cards and research details
 MAX_SKILLS = 500
 MAX_ALIASES = 200
 ALIAS_DEPTH = 3
@@ -62,21 +68,27 @@ SENSITIVE = re.compile(r"\b(senha|password|passwd|pin|token|cartao de credito|cr
 
 # --------------------------------------------------------------- phrasebook
 P = {
-    "greet": ("Olá! Eu sou o Atlas Genesis. Posso aprender tarefas pelos seus exemplos, "
-              "lembrar o que você me contar, fazer contas e abrir coisas no computador.",
-              "Hi! I'm Atlas Genesis. I can learn tasks from your examples, remember what "
-              "you tell me, do arithmetic and open things on your computer."),
-    "greet_tip": ("Experimente: transforme [1, 2, 3] em [3, 2, 1] e [4, 5] em [5, 4]",
-                  "Try: turn [1, 2, 3] into [3, 2, 1] and [4, 5] into [5, 4]"),
+    "greet": ("Olá! Eu sou o Atlas Genesis. Pergunte o que quiser: eu pesquiso em fontes públicas, "
+              "aprendo, guardo o que li e melhoro com as suas correções. Também aprendo tarefas pelos seus "
+              "exemplos, lembro o que você me contar e abro coisas no computador.",
+              "Hi! I'm Atlas Genesis. Ask me anything: I research public sources, learn, keep what I read "
+              "and improve with your corrections. I also learn tasks from your examples, remember what you "
+              "tell me and open things on your computer."),
+    "greet_tip": ("Experimente: pesquise como criar uma política de conformidade no Intune",
+                  "Try: research how to create a compliance policy in Intune"),
+    "how_are_you": ("Tudo certo por aqui, pronto para pesquisar e aprender. O que você quer saber?",
+                    "All good here, ready to research and learn. What would you like to know?"),
     "thanks": ("De nada! Quando quiser, é só pedir.", "You're welcome! Just ask whenever you want."),
-    "identity": ("Sou o Atlas Genesis: uma inteligência simbólica que roda só no seu computador, "
-                 "sem modelo de linguagem e sem internet. Raciocino escrevendo pequenos programas "
-                 "verificáveis e aprendo acumulando abstrações. Não tenho consciência nem "
-                 "sentimentos — mostro sempre como entendi cada pedido.",
-                 "I'm Atlas Genesis: a symbolic intelligence that runs only on your computer, "
-                 "with no language model and no internet. I reason by writing small verifiable "
-                 "programs and learn by accumulating abstractions. I have no consciousness or "
-                 "feelings — I always show how I understood each request."),
+    "identity": ("Sou o Atlas Genesis: uma inteligência simbólica que roda no seu computador, sem modelo "
+                 "de linguagem. Quando não sei algo, pesquiso em fontes públicas (com a sua permissão), "
+                 "guardo o que li, cito as fontes e aprendo com os erros que você me aponta. Também "
+                 "raciocino escrevendo pequenos programas verificáveis. Não tenho consciência nem "
+                 "sentimentos — mostro sempre como entendi cada pedido e de onde veio cada resposta.",
+                 "I'm Atlas Genesis: a symbolic intelligence that runs on your computer, without a language "
+                 "model. When I don't know something, I research public sources (with your permission), keep "
+                 "what I read, cite my sources and learn from the mistakes you point out. I also reason by "
+                 "writing small verifiable programs. I have no consciousness or feelings — I always show how "
+                 "I understood each request and where each answer came from."),
     "solved": ("Entendi a regra.", "I found the rule."),
     "solved_recall": ("Já conhecia esta tarefa: reconheci da memória.",
                       "I already knew this task: recalled from memory."),
@@ -151,10 +163,10 @@ P = {
                "Episodes: {episodes} ({solved} solved) · active abstractions: {abs} · "
                "library {version} · your commands: {skills} · memories: {facts} · shortcuts: {aliases}"),
     "help": ("Coisas que você pode me pedir:", "Things you can ask me:"),
-    "unknown": ("Não entendi esse pedido. Eu não sou um modelo de linguagem: entendo comandos e "
-                "aprendo com exemplos. Veja algumas sugestões.",
-                "I didn't understand that request. I'm not a language model: I understand "
-                "commands and learn from examples. Here are some suggestions."),
+    "unknown": ("Não entendi esse pedido. Se for uma pergunta, escreva-a por inteiro (por exemplo, "
+                "\"pesquise sobre …\" ou \"o que é …?\") que eu pesquiso. Veja algumas sugestões.",
+                "I didn't understand that request. If it is a question, write it in full (for example, "
+                "\"research …\" or \"what is …?\") and I'll research it. Here are some suggestions."),
     "learned_phrase": ("Aprendi uma expressão nova: da próxima vez, \"{phrase}\" já vai funcionar.",
                        "I learned a new phrase: next time, \"{phrase}\" will just work."),
     "unknown_tip": ("Se eu não entendi, diga: quero dizer <um comando que eu conheço>. Eu aprendo a frase.",
@@ -173,6 +185,9 @@ P = {
 
 HELP = {
     "pt-BR": [
+        "pesquise como criar uma política de conformidade no Intune",
+        "o que é BitLocker?",
+        "o que você aprendeu com os erros?",
         "transforme [1, 2, 3] em [3, 2, 1] e [4, 5] em [5, 4]",
         "chame isso de espelhar",
         "espelhar [7, 8, 9]",
@@ -189,6 +204,9 @@ HELP = {
         "consolide",
     ],
     "en": [
+        "research how to create a compliance policy in Intune",
+        "what is BitLocker?",
+        "what did you learn from your mistakes?",
         "turn [1, 2, 3] into [3, 2, 1] and [4, 5] into [5, 4]",
         "call it mirror",
         "mirror [7, 8, 9]",
@@ -227,6 +245,15 @@ RULES_EN = {
     "nenhuma regra reconheceu a mensagem": "no rule recognised the message",
     "quando eu disser X, faça Y": "when I say X, do Y", "quero dizer …": "I mean …",
     "pular": "skip", "confirmação": "confirmation", "limit": "limit",
+    "pesquisei e montei uma lição": "researched and wrote a lesson",
+    "respondi pelo que já estudei": "answered from what I studied", "pergunta que pede pesquisa": "question that "
+    "needs research", "avaliação de resposta": "rating an answer", "passo errado": "wrong step",
+    "era outro assunto": "another subject", "correção do usuário": "user correction",
+    "aprendi com o erro": "learned from the mistake", "o que você aprendeu sobre X?": "what did you learn about X?",
+    "o que aprendeu com os erros?": "what did you learn from mistakes?", "estude as pendências": "study the queue",
+    "esqueça o que aprendeu sobre X": "forget what you learned about X",
+    "pesquisa sem resposta confiável": "research without a reliable answer",
+    "pesquisa indisponível": "research unavailable",
 }
 RULE_PREFIXES_EN = {"comando aprendido: ": "taught command: ", "verbo embutido: ": "built-in verb: "}
 
@@ -320,7 +347,7 @@ def _pct(x: float) -> str:
 
 
 # ===================================================================== core
-class Conversation:
+class Conversation(ResearchMixin):
     """A conversation with an :class:`~atlas_genesis.AtlasGenesis` instance.
 
     ``handle(message)`` returns a JSON-ready reply::
@@ -364,6 +391,8 @@ class Conversation:
         reply["intent"]["rule"] = rule_text(reply["intent"]["rule"], reply["lang"])
         reply["role"] = "atlas"
         reply["time"] = self.clock()
+        if reply.get("program") and reply["intent"]["name"] not in LESSON_INTENTS:
+            self.state["last_kind"] = "program"
         if act is not None and reply["actions"]:
             act(reply)
         self._remember_turn(reply)
@@ -391,11 +420,11 @@ class Conversation:
         lits = scan_literals(text)
         sk = skeleton(text, lits)
         folded = fold(text)
-        handlers = (self._pending_answer, self._i_mean, self._define_alias, self._teach, self._name_skill,
-                    self._forget, self._remember_fact, self._list_facts, self._list_skills,
-                    self._invoke_skill, self._invoke_verb, self._apply_last, self._math,
+        handlers = (self._pending_answer, self._lesson_feedback, self._i_mean, self._define_alias, self._teach,
+                    self._name_skill, self._forget, self._remember_fact, self._list_facts, self._list_skills,
+                    self._knowledge_cmds, self._invoke_skill, self._invoke_verb, self._apply_last, self._math,
                     self._feedback, self._explain, self._consolidate, self._command,
-                    self._clock, self._status, self._help, self._small_talk, self._recall)
+                    self._clock, self._status, self._help, self._small_talk, self._recall, self._research)
         for handler in handlers:
             reply = handler(text, lits, sk, folded, lang)
             if reply is not None:
@@ -812,6 +841,9 @@ class Conversation:
             return None
         name = strip_quotes(m.group(1))
         key = fold(name)
+        kb_reply = self._knowledge_forget(name, lang)
+        if kb_reply is not None:
+            return kb_reply
         if key in self.skills:
             del self.skills[key]
             self.memory.put(K_SKILLS, self.skills)
@@ -958,6 +990,7 @@ class Conversation:
         text_ = _say("status", lang, episodes=s["episodes"], solved=s["solved_episodes"],
                      abs=s["active_abstractions"], version=s["library_version"], skills=len(self.skills),
                      facts=len(self._facts()), aliases=len(self.aliases))
+        text_ += "\n" + self.knowledge_status_line(lang)
         return self._reply("status", "o que você aprendeu?", 0.9, text_, details={"stats": s})
 
     def _help(self, text, lits, sk, folded, lang):
@@ -975,6 +1008,9 @@ class Conversation:
                         r"(?:,? atlas)?[!.]*", folded):
             return self._reply("greet", "saudação", 0.95, _say("greet", lang) + "\n" + _say("greet_tip", lang),
                                suggestions=HELP[lang][:4])
+        if re.fullmatch(rf"{POLITE}(?:tudo bem|tudo bom|como vai|beleza|e ai,? tudo bem|how are you doing|how'?s it going)"
+                        r"(?:,? atlas)?[?!.]*", folded):
+            return self._reply("greet", "saudação", 0.9, _say("how_are_you", lang), suggestions=HELP[lang][:4])
         if re.fullmatch(r"(?:muito )?(?:obrigad[oa]|valeu|brigad[oa]|thanks|thank you|thx)(?: atlas)?[!.]*", folded):
             return self._reply("thanks", "agradecimento", 0.95, _say("thanks", lang))
         if re.search(r"\b(quem (?:e|eh) voce|o que (?:e|eh) voce|voce (?:e|eh) uma ia|who are you|what are you|"
@@ -1016,6 +1052,9 @@ class Conversation:
         close = difflib.get_close_matches(fold(text), [fold(c) for c in candidates], n=3, cutoff=0.35)
         by_fold = {fold(c): c for c in candidates}
         suggestions = [by_fold[c] for c in close] or HELP[lang][:4]
+        offer = self.research_offer(text, lang)
+        if offer:
+            suggestions = [offer] + [x for x in suggestions if x != offer][:3]
         return self._reply("unknown", "nenhuma regra reconheceu a mensagem", 0.0,
                            _say("unknown", lang) + "\n" + _say("unknown_tip", lang),
                            suggestions=suggestions)
@@ -1026,7 +1065,13 @@ class Conversation:
         entry = dict(entry)
         entry.setdefault("time", self.clock())
         hist.append(entry)
-        self.memory.ucs.set_meta(K_HISTORY, hist[-MAX_HISTORY:])
+        hist = hist[-MAX_HISTORY:]
+        # Lessons carry their sources and how they were made; older ones keep only their text.
+        for old in hist[:-RICH_HISTORY]:
+            if "lesson" in old or (old.get("details") or {}).get("research"):
+                old.pop("lesson", None)
+                old.pop("details", None)
+        self.memory.ucs.set_meta(K_HISTORY, hist)
 
     def _save(self) -> None:
         self.memory.ucs.set_meta(K_STATE, self.state)

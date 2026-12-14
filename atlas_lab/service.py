@@ -161,11 +161,12 @@ class ChatHost:
 
     TTL = 600.0
 
-    def __init__(self, actions=None):
+    def __init__(self, actions=None, research=None):
         if actions is None:
             from atlas_desktop.actions import HostActions
             actions = HostActions()
         self.actions = actions
+        self.research = research          # an atlas_research.ResearchHost, or None (no internet)
         self._held: dict = {}
         self._lock = threading.Lock()
 
@@ -186,8 +187,17 @@ class ChatHost:
 
 
 def op_chat(atlas: AtlasGenesis, job, host: ChatHost, message: str, lang: Optional[str]) -> dict:
+    research = host.research
+    conversation = Conversation(atlas)
+    conversation.internet = research.mode() if research is not None else "deny"
+
     def act(reply: dict) -> None:
+        studies = [a for a in reply["actions"] if a["kind"] == "research"]
+        if studies:
+            _research(atlas, host, studies)
         for a in reply["actions"]:
+            if a["kind"] == "research":
+                continue
             if a["kind"] in ("consolidate", "navigate"):
                 a["status"] = "client"          # the page does these itself
                 continue
@@ -200,7 +210,46 @@ def op_chat(atlas: AtlasGenesis, job, host: ChatHost, message: str, lang: Option
             atlas.memory.ucs.audit("desktop", a["kind"], {"target": a["target"], "status": out["status"]})
             if out.get("message"):
                 reply["text"] += "\n" + out["message"]
-    return Conversation(atlas).handle(message, lang, act=act)
+    return conversation.handle(message, lang, act=act)
+
+
+def _research(atlas: AtlasGenesis, host: ChatHost, actions: List[dict]) -> None:
+    """Research is the only thing that reaches the internet: it runs only with
+    the user's consent (asked each time, or "always" in the settings)."""
+    research = host.research
+    mode = research.mode() if research is not None else "deny"
+    if mode == "allow":
+        for a, rid in zip(actions, research.start_many(actions)):
+            a["status"], a["research_id"] = "running", rid
+    elif mode == "ask":
+        token = host.hold({"kind": "research", "target": actions[0]["query"],
+                           "requests": [dict(a) for a in actions]})
+        for a in actions:
+            a["status"], a["token"] = "consent", token
+    else:
+        for a in actions:
+            a["status"] = "denied"
+    atlas.memory.ucs.audit("research", "request", {"queries": [str(a.get("query"))[:200] for a in actions],
+                                                   "status": actions[0]["status"]})
+
+
+def op_research_consent(atlas: AtlasGenesis, job, queries: List[str], always: bool, granted: bool) -> dict:
+    atlas.memory.ucs.audit("research", "consent", {"queries": [q[:200] for q in queries], "granted": granted,
+                                                   "always": bool(always)})
+    return {"granted": granted}
+
+
+def op_study(atlas: AtlasGenesis, job, docs: List[dict], request: dict, trace: Optional[dict]) -> dict:
+    """Learn what the research read, and answer the question with a lesson."""
+    job.progress = {"stage": "learn", "documents": len(docs)}
+    atlas.memory.ucs.audit("research", "read", {"query": str(request.get("query"))[:200],
+                                                "pages": [d.get("url") for d in docs][:12]})
+    return Conversation(atlas).study(docs, request, trace)
+
+
+def op_study_failed(atlas: AtlasGenesis, job, request: dict, error: str) -> dict:
+    atlas.memory.ucs.audit("research", "failed", {"query": str(request.get("query"))[:200], "error": error[:300]})
+    return Conversation(atlas).research_failed(request, error)
 
 
 def op_chat_record(atlas: AtlasGenesis, job, entry: dict, audit: Optional[dict] = None) -> dict:

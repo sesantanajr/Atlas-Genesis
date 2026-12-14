@@ -10,9 +10,9 @@
 *English: [Home](Home)* · *Resumo completo em português: [README.pt-BR.md](https://github.com/sesantanajr/Atlas-Genesis/blob/main/README.pt-BR.md)*
 
 <p align="center">
-  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.2.0-x64-pt-BR.msi"><img src="https://raw.githubusercontent.com/sesantanajr/Atlas-Genesis/main/docs/assets/download-msi-pt-BR.svg" alt="Baixar o Atlas Genesis 0.2.0 para Windows (MSI x64, português)" width="340"></a>
+  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/AtlasGenesis-0.3.0-x64-pt-BR.msi"><img src="https://raw.githubusercontent.com/sesantanajr/Atlas-Genesis/main/docs/assets/download-msi-pt-BR.svg" alt="Baixar o Atlas Genesis 0.3.0 para Windows (MSI x64, português)" width="340"></a>
   <br>
-  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.2.0-x64-en-US.msi">Instalador em inglês</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">Todas as versões</a></sub>
+  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/AtlasGenesis-0.3.0-x64-en-US.msi">Instalador em inglês</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">Todas as versões</a></sub>
 </p>
 
 O Atlas Genesis é um programa de pesquisa e engenharia de longo prazo organizado em torno de uma pergunta verificável: **um único runtime cognitivo integrado, executado apenas em CPU, pode se tornar mensuravelmente mais competente — e mais barato por resposta correta — à medida que acumula experiência, sem modelo de linguagem, sem GPU e sem retreinamento?**
@@ -88,6 +88,16 @@ python -m unittest discover -s tests
 
 Detalhes em [Getting Started](Getting-Started); para contribuir, [Developer Guide](Developer-Guide).
 
+### Pergunte: ele pesquisa, aprende e corrige os erros (v0.3)
+
+Quando não sabe, ele [pesquisa em fontes públicas](Research-and-Knowledge)
+(com a sua permissão), lê as páginas, guarda o que leu e responde com uma
+lição que cita as fontes — passos, pré-requisitos, avisos. Diga “ajudou” ou
+“está errado” (e por quê): ele ajusta a confiança nos sites e o critério de
+escolha, corrige passos e mostra tudo na página **Conhecimento**. Exemplo:
+“pesquise sobre intune e me ensine como configurar uma política de
+conformidade”.
+
 ### Converse com ele (v0.2)
 
 A [Conversa](Conversation) aprende com os seus exemplos e cria a própria
@@ -143,6 +153,7 @@ usuário. Guia completo (em inglês): [Atlas Lab](Atlas-Lab).
 | [Roadmap](Roadmap) | fases 0–8 e próximos passos |
 | [Decision Log](Decision-Log) | registros de decisões arquiteturais (ADRs) |
 | [Atlas Lab](Atlas-Lab) | o app local de testes: ensinar, testar, treinar e observar o aprendizado |
+| [Research and Knowledge](Research-and-Knowledge) | pesquisa com permissão, lições com fontes e aprendizado com os erros (v0.3) |
 | [FAQ](FAQ) · [Glossary](Glossary) | perguntas frequentes e glossário |
 
 ## Regras do projeto

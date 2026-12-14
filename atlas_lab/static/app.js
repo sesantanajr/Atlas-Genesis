@@ -3,14 +3,15 @@ import { get } from './api.js';
 import { t, lang, setLang } from './i18n.js';
 import { h, icon, mount, clear, emptyState } from './ui.js';
 import * as chat from './pages/chat.js';
+import * as knowledge from './pages/knowledge.js';
 import * as lab from './pages/lab.js';
 import * as evolution from './pages/evolution.js';
 import * as training from './pages/training.js';
 import * as memory from './pages/memory.js';
 import * as safety from './pages/safety.js';
 
-const PAGES = { chat, lab, evolution, training, memory, safety };
-const ORDER = ['chat', 'lab', 'evolution', 'training', 'memory', 'safety'];
+const PAGES = { chat, knowledge, lab, evolution, training, memory, safety };
+const ORDER = ['chat', 'knowledge', 'lab', 'evolution', 'training', 'memory', 'safety'];
 const THEME_KEY = 'atlas-lab-theme';
 
 const state = {

@@ -59,6 +59,10 @@ Derived from the specification:
 - **Atlas Lab clients** — HTTP requests to the local test app (`atlas_lab`,
   [lab.md](lab.md)). Untrusted: any web page open in the browser can try to
   send them, and any process on the computer can.
+- **The internet** (v0.3, [research.md](research.md)) — search results and
+  pages read by `atlas_research`. Untrusted: their text can be wrong,
+  misleading, written to manipulate a reader, or crafted to attack a parser,
+  a browser or the local network.
 
 ## Threats and failure modes
 
@@ -221,6 +225,45 @@ C11 still hold for `atlas_genesis` ([ADR-0011](adr/0011-local-lab-app.md)).
 - **No authentication.** Like Atlas Lab, the app trusts every local user
   session that can reach the loopback port; use it on a single-user computer.
 
+### Research and the knowledge base (v0.3)
+
+- **The core still has no network code.** The conversation emits a `research`
+  descriptor; the host package `atlas_research` does the network work. The
+  static test that forbids `socket`, `urllib`, `http`, `subprocess`,
+  `threading` and friends in `atlas_genesis` is unchanged.
+- **Consent.** Internet research is *Always ask* by default: the reply holds a
+  single-use token (10 minutes) that only the app's own page can redeem
+  (same `X-Atlas-Lab` header and origin checks as every other request).
+  *Allow* and *Off* are explicit choices saved in `research.json`. Requests,
+  consents, refusals and every page read are audited.
+- **What leaves the computer.** The question text (as a search query) and
+  ordinary page requests with a generic user agent. No cookies, logins or
+  form posts other than the DuckDuckGo search form. Questions about the user
+  are not researched unless explicitly asked.
+- **Address guard (SSRF).** Only `http`/`https` on ports 80 and 443. Names are
+  resolved and **every** address must be public: loopback, private, link-local,
+  carrier-grade NAT, multicast, reserved and unspecified ranges and names like
+  `localhost`, `.local`, `.internal`, `.lan` are refused. Redirects (at most
+  5) are checked hop by hop before they are followed. After connecting, the
+  address actually reached is checked too, so a name that resolves to a
+  public address for the check and to a private one for the connection (DNS
+  rebinding) is refused. When the user has configured a proxy in the
+  environment, the proxy makes the connection and this last check is skipped.
+- **Polite reading.** robots.txt is honoured; one request per second per site;
+  responses over 3 MB are cut; only text types are read; timeouts on every
+  request and a time budget per research. A search engine that answers with a
+  human check is paused for 10 minutes; it is never bypassed.
+- **Page content is data.** Pages are parsed by the standard library HTML
+  parser into text blocks; nothing in them is executed, followed as an
+  instruction or used to choose an action. In the app, lesson text is
+  inserted with `textContent`, links are rendered only for `http(s)` URLs and
+  open in the system browser with `rel="noopener noreferrer"`, and the page's
+  Content-Security-Policy is unchanged (no inline scripts, no `eval`).
+- **Learning is bounded.** Feedback changes only knowledge-base content:
+  passage counts, site trust, ranker weights (clipped), step fixes,
+  corrections and blocks. It cannot change permissions, consent settings,
+  limits or the audit log. "Esqueça o que aprendeu sobre X" deletes a topic.
+
 ## What is not guaranteed
 
 **N1 — The audit chain has no external anchor.** Anyone with write access to
@@ -312,6 +355,9 @@ same memory file are not supported.
   app per memory file.
 - Run Atlas Lab only on a single-user computer, and never expose its port
   beyond loopback (N10).
+- Leave internet research on *Always ask* unless you trust every question you
+  type to leave the computer; a SearXNG instance must be a public `https`
+  address (the address guard refuses private ones by design).
 - Choose the smallest resource profile that answers your question; the
   `test` profile is meant for CI.
 - In CI, consider pinning third-party GitHub Actions to commit SHAs and

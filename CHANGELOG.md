@@ -5,6 +5,79 @@ All notable changes to Atlas Genesis are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project intends to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] — 2026-12-14
+
+Research, a knowledge base with sources, and learning from mistakes.
+
+### Added
+- **Research with consent** (`atlas_research`, a new host package): questions
+  about the world ("pesquise sobre Intune e me ensine como configurar uma
+  política de conformidade", "o que é BitLocker?", "aprenda com https://…")
+  are researched in free public sources — DuckDuckGo, Microsoft Learn,
+  Wikipedia, optionally your own SearXNG — after you allow it (*Always ask* by
+  default; *Allow* and *Off* on the Knowledge page). Up to 4 pages are read
+  (1–8), then the most promising links of those pages, the way a person goes
+  from an overview to the procedure.
+- **Knowledge base** (`atlas_genesis.knowledge`, in the same SQLite memory):
+  pages become typed passages (steps, notes, tables, prose), indexed with
+  BM25 and a pt↔en glossary of about 135 IT terms. The same question later is
+  answered from memory, saying when it was studied.
+- **Lessons with sources**: title, summary, prerequisites, numbered steps,
+  "watch out" notes, numbered sources with date and trust, related pages and
+  "how I learned". Every sentence comes from a source or from you. Confidence
+  is computed from evidence and capped at 90 % until you confirm an answer.
+- **Learning from mistakes**: "ajudou" / "está errado" adjust passage counts,
+  per-site trust (Beta) and an online ranker over eight named features. The
+  reason picks the repair: another subject (asks how you would put it and
+  remembers it), out of date (marks stale, researches again), unreliable
+  source (distrusts the site, researches without it), a wrong step
+  ("passo 2: …", shown corrected in every later lesson), or your own
+  correction ("correção: …", shown first from then on). An error journal,
+  a study queue ("estude as pendências") and "esqueça o que aprendeu sobre X".
+- **Knowledge page** in the app: pages studied, lessons, recent success
+  (your ratings), what was learned from errors, your corrections, internet
+  settings, sources and trust, study queue, recent lessons, studied pages and
+  the ranker's weights.
+- **Conversation**: research progress card (searching → reading → following
+  links), consent card, lesson card with feedback buttons, "how are you"
+  small talk, a "pesquise sobre …" suggestion when a message is not
+  understood, new examples on the start screen and in help.
+- **Self-test** of the installed app: HTTPS root certificates and an offline
+  research of a sample page (consent, three steps, feedback, answer from
+  memory) — 16 checks.
+- Docs: [research.md](docs/research.md), [ADR-0013](docs/adr/0013-research-knowledge-and-learning-from-errors.md),
+  research controls in [security.md](docs/security.md).
+
+### Changed
+- Questions about yourself ("quando é a reunião?") are answered from your
+  facts and are not researched unless you say "pesquise …".
+- Messages it does not understand are never researched implicitly; a
+  suggestion chip offers the research instead.
+- Older conversation history keeps the text of lessons, not their full cards
+  (the last 30 entries keep everything).
+- The MSI includes `atlas_research`; the Python package includes it too.
+
+### Security
+- Network access only in the host package, after consent, to public addresses
+  on ports 80/443, re-checked on every redirect and against the address
+  actually connected (DNS rebinding); robots.txt, one request per second per
+  site, 3 MB per page, text types only, no cookies, generic user agent. Page
+  text is data: rendered with `textContent`, http(s)-only links opened outside
+  the app.
+
+### Verified
+- 161 automated tests (41 new), on Python 3.14 and 3.13; static security test
+  unchanged.
+- A real research run for the Intune question (this server, 2026-12-14): the
+  search engines returned overview pages; following links reached Microsoft's
+  "Criar políticas de conformidade do dispositivo no Microsoft Intune"; six
+  pages read in 9.3 s; lesson with 11 steps and two cited sources. DuckDuckGo
+  answered this data-center address with a human check and was paused, as
+  designed.
+- The same flow in a real browser (consent → progress → lesson → "está
+  errado" → step fix → Knowledge page, light and dark themes): no console
+  errors.
+
 ## [0.2.0] — 2026-12-14
 
 Conversation, a language that grows with its user, and a Windows app.
@@ -235,4 +308,6 @@ effort it spends.
 - Measured results, positive and negative, are in
   [experiments/results/REPORT.md](experiments/results/REPORT.md).
 
+[0.3.0]: https://github.com/sesantanajr/Atlas-Genesis/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.2.0
 [0.1.0]: https://github.com/sesantanajr/Atlas-Genesis

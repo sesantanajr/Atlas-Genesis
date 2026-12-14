@@ -1,30 +1,52 @@
 // Conversation: talk to Atlas Genesis and give it commands. Every answer
 // shows how the message was understood; programs, options, feedback and
-// actions are buttons. Text from the server always goes in as textContent.
+// actions are buttons. Questions become research (with the user's consent)
+// and lessons that cite their sources; "helped" / "wrong" teach it.
+// Text from the server always goes in as textContent; links only if http(s).
 import { get, post, runJob } from '../api.js';
 import { t, lang, num, pct, secs } from '../i18n.js';
-import { h, icon, mount, codeBlock, toast, errorText, spinner, openDialog, confirmDialog } from '../ui.js';
+import { h, icon, badge, mount, codeBlock, toast, errorText, spinner, openDialog, confirmDialog } from '../ui.js';
 
 const VOICE_KEY = 'atlas-chat-voice';
 const DRAFT_KEY = 'atlas-chat-draft';
 const STARTERS = {
   'pt-BR': [
+    'pesquise como criar uma política de conformidade no Intune',
+    'o que é BitLocker?',
+    'como configurar o Windows Hello para Empresas?',
+    'o que você aprendeu com os erros?',
     'transforme [1, 2, 3] em [3, 2, 1] e [4, 5] em [5, 4]',
-    'ordene [5, 3, 9, 1]',
-    'quanto é 15% de 240?',
-    'lembre que a reunião é às 15h',
     'abra a calculadora',
-    'o que você sabe fazer?',
   ],
   en: [
+    'research how to create a compliance policy in Intune',
+    'what is BitLocker?',
+    'how do I configure Windows Hello for Business?',
+    'what did you learn from your mistakes?',
     'turn [1, 2, 3] into [3, 2, 1] and [4, 5] into [5, 4]',
-    'sort [5, 3, 9, 1]',
-    'what is 15% of 240?',
-    'remember that the meeting is at 3 pm',
     'open the calculator',
-    'what can you do?',
   ],
 };
+const SAFE_URL = /^https?:\/\/[^\s]+$/i;
+const STAGE_SHARE = { queued: 0.02, search: 0.05, read: 0.35, follow: 0.8, learn: 0.92, done: 1 };
+
+/** A link to a web page found by research: only http(s), opened outside the app. */
+function extLink(url, text) {
+  const u = String(url || '');
+  if (!SAFE_URL.test(u)) return h('span', { text: text || u });
+  return h('a', { href: u, target: '_blank', rel: 'noopener noreferrer', text: text || u });
+}
+
+function day(iso) {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return iso || '';
+  const [y, m, d] = iso.slice(0, 10).split('-');
+  return lang() === 'pt-BR' ? `${d}/${m}/${y}` : `${y}-${m}-${d}`;
+}
+
+function domainOf(url) {
+  const m = String(url || '').match(/^https?:\/\/([^/?#]+)/i);
+  return m ? m[1].replace(/^www\./, '') : String(url || '');
+}
 
 function voiceOn() {
   try { return localStorage.getItem(VOICE_KEY) === '1'; } catch (_) { return false; }
@@ -105,7 +127,7 @@ export function render(root, ctx, actions) {
 
   function details(m) {
     const d = m.details;
-    if (!d || d.rows || d.stats) return null;
+    if (!d || d.rows || d.stats || m.lesson || (d.strategy === undefined && d.candidates === undefined)) return null;
     const rows = [
       [t('chat.d.strategy'), d.strategy], [t('chat.d.candidates'), num(d.candidates)],
       [t('chat.d.cpu'), secs(d.cpu_s)], [t('chat.d.confidence'), pct(d.confidence)],
@@ -133,17 +155,213 @@ export function render(root, ctx, actions) {
     }));
   }
 
-  function bubble(m) {
+  // ------------------------------------------------------------- lessons
+  function cite(n) { return h('sup', { class: 'cite', title: t('chat.l.sourceN', { n }) }, `[${n}]`); }
+
+  function section(title, iconName, ...children) {
+    return h('section', { class: 'lesson-sec' }, h('h4', null, icon(iconName), h('span', { text: title })), children);
+  }
+
+  function howLearned(m) {
+    const d = m.details || {};
+    const r = d.research;
+    const parts = [];
+    if (d.learned) parts.push(h('p', { text: t('chat.l.learned', d.learned) }));
+    if (r && r.engines && r.engines.length) {
+      parts.push(h('h5', { text: t('chat.l.searched') }), h('ul', null, r.engines.map((e) => h('li', {
+        text: `${e.name}: “${e.query || ''}” → ${e.error ? (e.error === 'paused' ? t('chat.l.paused') : e.error) : t('chat.l.results', { n: e.results || 0 })}`,
+      }))));
+    }
+    if (r && r.pages && r.pages.length) {
+      parts.push(h('h5', { text: t('chat.l.pages') }), h('ul', null, r.pages.filter((p) => p.url).map((p) => h('li', null,
+        p.status === 'ok' ? extLink(p.url, p.title || p.url) : h('span', { text: domainOf(p.url) }),
+        h('span', { class: 'meta', text: ` · ${t(`chat.l.page.${p.status}`)}${p.reason ? ` (${p.reason})` : ''}` })))));
+    }
+    if (r && r.followed && r.followed.length) {
+      parts.push(h('h5', { text: t('chat.l.followed') }), h('ul', null, r.followed.map((u) => h('li', null, extLink(u, u)))));
+    }
+    if (r && typeof r.elapsed === 'number') parts.push(h('p', { class: 'meta', text: `${t('chat.l.elapsed')}: ${secs(r.elapsed)}` }));
+    if (d.choice && d.choice.length) {
+      parts.push(h('h5', { text: t('chat.l.choice') }), h('ul', null, d.choice.map((c) => h('li', {
+        text: `${t(`chat.l.role.${c.role}`)} · ${c.domain}${typeof c.score === 'number' ? ` · ${pct(c.score)}` : ''}`,
+      }))));
+    }
+    if (!parts.length) return null;
+    return h('details', { class: 'chat-details' }, h('summary', { text: t('chat.l.how') }), parts);
+  }
+
+  function lessonFeedback() {
+    const say = (text) => () => {
+      row.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+      send(text);
+    };
+    const pt = lang() === 'pt-BR';
+    const row = h('div', { class: 'row chat-feedback lesson-feedback' },
+      h('button', { class: 'btn small', type: 'button', onclick: say(pt ? 'ajudou' : 'it helped') }, icon('check'), h('span', { text: t('chat.l.helped') })),
+      h('button', { class: 'btn small', type: 'button', onclick: say(pt ? 'está errado' : "that's wrong") }, icon('x'), h('span', { text: t('chat.l.wrong') })),
+      h('button', { class: 'btn small ghost', type: 'button', onclick: () => { input.value = t('chat.l.fixStepDraft'); input.focus(); autosize(); } }, icon('edit'), h('span', { text: t('chat.l.fixStep') })),
+      h('button', { class: 'btn small ghost', type: 'button', onclick: say(pt ? 'pesquise de novo' : 'search again') }, icon('refresh'), h('span', { text: t('chat.l.again') })));
+    return row;
+  }
+
+  function lessonCard(m) {
+    const L = m.lesson;
+    const memory = L.origin === 'memory';
+    const parts = [h('div', { class: 'lesson-head' },
+      h('h3', { class: 'lesson-title', text: L.title }),
+      h('div', { class: 'row lesson-badges' },
+        badge(memory ? 'neutral' : 'info', memory ? t('chat.l.fromMemory', { d: day(L.studied) }) : t('chat.l.fromResearch'), memory ? 'memory' : 'globe'),
+        h('span', { class: ['badge', L.confidence >= 0.75 ? 'good' : L.confidence >= 0.5 ? 'neutral' : 'warning'], title: t('chat.l.confidenceHelp') },
+          icon('target'), h('span', { text: t('chat.l.confidence', { p: pct(L.confidence) }) }))))];
+    if (L.taught && L.taught.length) {
+      parts.push(section(t('chat.l.taught'), 'user', h('ul', null, L.taught.map((x) => h('li', { text: x.text })))));
+    }
+    if (L.summary && L.summary.length) {
+      parts.push(h('p', { class: 'lesson-summary' }, L.summary.map((x) => [x.text, ' ', cite(x.source), ' '])));
+    }
+    if (L.prerequisites && L.prerequisites.length) {
+      parts.push(section(t('chat.l.before'), 'check-circle', h('ul', null, L.prerequisites.map((x) => h('li', { text: x.text })))));
+    }
+    if (L.steps && L.steps.length) {
+      parts.push(section(`${t('chat.l.steps')} · ${t('chat.l.stepsFrom', { n: L.steps[0].source })}`, 'list',
+        h('ol', { class: 'lesson-steps' }, L.steps.map((x) => h('li', { class: x.fixed ? 'fixed' : null },
+          h('span', { text: x.text }), x.fixed ? [' ', badge('good', t('chat.l.fixed'), 'user')] : null)))));
+    }
+    if (L.notes && L.notes.length) {
+      parts.push(section(t('chat.l.watch'), 'alert', L.notes.map((x) => h('div', { class: 'lesson-note' },
+        x.label ? h('strong', { text: `${x.label}: ` }) : null, h('span', { text: x.text }), ' ', cite(x.source)))));
+    }
+    if (L.weak) parts.push(h('p', { class: 'lesson-weak' }, icon('alert'), h('span', { text: t('chat.l.weak') })));
+    if (L.sources && L.sources.length) {
+      parts.push(section(t('chat.l.sources'), 'link', h('ol', { class: 'lesson-sources' }, L.sources.map((x) => h('li', { value: x.n },
+        extLink(x.url, x.title),
+        h('div', { class: 'meta', text: [x.domain, x.date ? t('chat.l.updated', { d: day(x.date) }) : null,
+          typeof x.trust === 'number' ? t('chat.l.trust', { p: pct(x.trust) }) : null].filter(Boolean).join(' · ') }))))));
+    }
+    if (L.related && L.related.length) {
+      parts.push(section(t('chat.l.also'), 'layers', h('ul', { class: 'lesson-related' }, L.related.map((x) => h('li', null,
+        extLink(x.url, x.title), h('span', { class: 'meta', text: ` — ${x.domain}` }))))));
+    }
+    return h('article', { class: 'lesson', 'aria-label': L.title }, parts);
+  }
+
+  // ------------------------------------------------------------ research
+  const following = new Set();
+
+  function stageText(snap) {
+    const st = snap.state === 'queued' ? 'queued' : (snap.stage || snap.state);
+    const generic = !snap.detail && ['search', 'read', 'follow'].includes(st);
+    let text = generic ? t(`chat.r.stage.${st}0`) : t(`chat.r.stage.${st}`, { d: snap.detail || '' });
+    if (snap.total && (st === 'read' || st === 'follow' || st === 'search')) text += ` (${snap.done}/${snap.total})`;
+    return text;
+  }
+
+  function follow(id, query, quiet) {
+    if (following.has(id)) return;
+    following.add(id);
+    const label = h('span', { class: 'meta', text: t('chat.r.stage.queued') });
+    const fill = h('span');
+    const el = h('div', { class: 'msg atlas research-progress', role: 'status' },
+      h('div', { class: 'avatar', 'aria-hidden': 'true' }, icon('globe')),
+      h('div', { class: 'bubble' },
+        h('div', { class: 'row' }, spinner(true), h('strong', { text: t('chat.r.title', { q: query || '' }) })),
+        label, h('div', { class: 'bar' }, fill)));
+    let shown = false;
+    const show = () => { if (!shown && alive) { shown = true; list.append(el); scrollDown(); } };
+    if (!quiet) show();
+    const tick = async () => {
+      if (!alive) return;
+      let snap;
+      try { snap = await get(`/api/research/${id}`); } catch (_) { el.remove(); following.delete(id); return; }
+      if (snap.state === 'done') {
+        el.remove();
+        following.delete(id);
+        if (!quiet && snap.result) { add(snap.result); speak(snap.result.text); }
+        if (quiet && shown && snap.result) add(snap.result);
+        ctx.poll();
+        return;
+      }
+      if (snap.state === 'error') {
+        el.remove();
+        following.delete(id);
+        if (!quiet || shown) add({ role: 'atlas', text: `${t('chat.r.stage.error')}: ${snap.error || ''}`, intent: { name: 'research_failed' } });
+        return;
+      }
+      show();
+      label.textContent = stageText(snap);
+      const base = STAGE_SHARE[snap.stage] ?? 0.05;
+      const next = snap.stage === 'search' ? STAGE_SHARE.read : snap.stage === 'read' ? STAGE_SHARE.follow : base;
+      const frac = snap.total ? Math.min(1, snap.done / snap.total) : 0;
+      fill.style.width = `${Math.round((base + (next - base) * frac) * 100)}%`;
+      setTimeout(tick, 700);
+    };
+    tick();
+  }
+
+  function consentCard(m, acts) {
+    const a = acts[0];
+    const queries = acts.map((x) => (x.urls && x.urls.length ? x.urls.join(', ') : x.query)).filter(Boolean);
+    const row = h('div', { class: 'row' });
+    const card = h('div', { class: 'consent', role: 'group', 'aria-label': t('chat.r.consentTitle') },
+      h('div', { class: 'consent-head' }, icon('globe'), h('strong', { text: t('chat.r.consentTitle') })),
+      h('p', { text: t('chat.r.consentText', { q: queries.join(' · ') }) }), row);
+    const lock = (on) => row.querySelectorAll('button').forEach((b) => { b.disabled = on; });
+    const go = async (always) => {
+      lock(true);
+      try {
+        const r = await post('/api/research/start', { token: a.token, always });
+        card.remove();
+        if (always) toast(t('chat.r.allowed'), 'good', 7000);
+        for (const item of r.research || []) follow(item.id, item.query);
+      } catch (e) {
+        if (e && e.status === 404) { card.remove(); toast(t('chat.r.expired'), 'warning', 7000); return; }
+        lock(false);
+        toast(errorText(e), 'warning');
+      }
+    };
+    const no = async () => {
+      lock(true);
+      try { const r = await runJob('/api/research/decline', { token: a.token, lang: lang() }); card.remove(); add(r); } catch (e) {
+        card.remove();
+        if (!(e && e.status === 404)) toast(errorText(e), 'warning');
+      }
+    };
+    row.append(
+      h('button', { class: 'btn primary small', type: 'button', onclick: () => go(false) }, icon('search'), h('span', { text: t('chat.r.now') })),
+      h('button', { class: 'btn small', type: 'button', onclick: () => go(true) }, icon('check'), h('span', { text: t('chat.r.always') })),
+      h('button', { class: 'btn small ghost', type: 'button', onclick: no }, icon('x'), h('span', { text: t('chat.r.no') })));
+    return card;
+  }
+
+  function researchRow(m, live) {
+    const acts = (m.actions || []).filter((a) => a.kind === 'research');
+    if (!acts.length) return null;
+    const a = acts[0];
+    const fresh = live || (typeof m.time === 'number' && Date.now() / 1000 - m.time < 540);
+    if (a.status === 'consent' && a.token && fresh) return consentCard(m, acts);
+    if (a.status === 'running') {
+      setTimeout(() => acts.forEach((x) => x.research_id && follow(x.research_id, x.query, !live)), 0);
+      return null;
+    }
+    if (a.status === 'denied') return h('p', { class: 'muted', text: t('chat.r.denied') });
+    return null;
+  }
+
+  function bubble(m, live) {
     const mine = m.role === 'user';
     if (mine) {
       return h('div', { class: 'msg user' }, h('div', { class: 'bubble' }, h('p', { text: m.text })));
     }
-    const lines = String(m.text || '').split('\n');
-    const body = h('div', { class: 'bubble' },
+    const lines = m.lesson ? String(m.note || '').split('\n').filter(Boolean) : String(m.text || '').split('\n');
+    const body = h('div', { class: ['bubble', m.lesson && 'has-lesson'] },
       lines.map((line) => h('p', { class: line.startsWith('• ') ? 'li' : null, text: line })),
+      m.lesson ? lessonCard(m) : null,
+      researchRow(m, live),
+      m.lesson ? howLearned(m) : null,
+      m.lesson ? lessonFeedback() : null,
       m.program ? codeBlock(m.program) : null,
       m.explanation ? h('p', { class: 'chat-expl', text: m.explanation }) : null,
-      chips(m.options, 'chat-options', (s) => send(s)),
+      chips(m.options, m.intent && m.intent.name === 'lesson_error' ? 'chat-reasons' : 'chat-options', (s) => send(s)),
       actionRow(m),
       m.feedback ? h('div', { class: 'row chat-feedback' },
         h('button', { class: 'btn small', type: 'button', onclick: () => send(lang() === 'pt-BR' ? 'certo' : 'right') }, icon('check'), t('chat.right')),
@@ -157,7 +375,8 @@ export function render(root, ctx, actions) {
 
   function add(m) {
     if (!alive) return;
-    list.append(bubble(m));
+    if (m.lesson) list.querySelectorAll('.lesson-feedback').forEach((el) => el.remove());
+    list.append(bubble(m, true));
     starters.hidden = true;
     scrollDown();
   }
@@ -304,9 +523,16 @@ export function render(root, ctx, actions) {
       const data = await get('/api/chat/history?limit=120');
       bridge = data.bridge || bridge;
       if (!alive) return;
-      for (const m of data.messages || []) { list.append(bubble(m)); sent.push(m.role === 'user' ? m.text : null); }
+      const msgs = data.messages || [];
+      const lastLesson = msgs.map((m) => !!m.lesson).lastIndexOf(true);
+      msgs.forEach((m, i) => {
+        const el = bubble(m, false);
+        if (i !== lastLesson) el.querySelectorAll('.lesson-feedback').forEach((x) => x.remove());
+        list.append(el);
+        sent.push(m.role === 'user' ? m.text : null);
+      });
       for (let i = sent.length - 1; i >= 0; i -= 1) if (sent[i] === null) sent.splice(i, 1);
-      starters.hidden = (data.messages || []).length > 0;
+      starters.hidden = msgs.length > 0;
       scrollDown();
     } catch (e) {
       toast(errorText(e), 'warning');

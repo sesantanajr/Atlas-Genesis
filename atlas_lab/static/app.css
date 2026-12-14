@@ -515,6 +515,50 @@ table.data td.truncate { max-width: 320px; }
 .composer textarea { flex: 1; border: 0; outline: 0; resize: none; background: transparent; font: inherit;
   color: var(--ink); min-height: 24px; max-height: 200px; padding: 6px 0; box-shadow: none; }
 .chat-foot { margin: 0; font-size: 12px; color: var(--ink-2); text-align: center; }
+/* ------------------------------------------------------- lessons, research */
+.msg .bubble.has-lesson { max-width: 100%; }
+.lesson { display: flex; flex-direction: column; gap: 10px; }
+.lesson-head { display: flex; flex-direction: column; gap: 6px; }
+.lesson-title { margin: 0; font-size: 16px; line-height: 1.35; }
+.lesson-badges { gap: 6px; }
+.lesson-summary { line-height: 1.55; }
+.lesson-sec h4 { display: flex; align-items: center; gap: 6px; margin: 4px 0 6px; font-size: 13.5px; }
+.lesson-sec h4 svg { width: 16px; height: 16px; color: var(--accent); flex: none; }
+.lesson-sec ul, .lesson-sec ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; line-height: 1.5; }
+.lesson-steps li::marker { font-weight: 700; color: var(--accent); }
+.lesson-steps li.fixed > span:first-child { background: var(--accent-soft); border-radius: 4px; padding: 1px 4px; }
+.lesson-note { border-left: 3px solid var(--warning); padding: 4px 10px; background: var(--surface); border-radius: 0 8px 8px 0;
+  line-height: 1.5; margin-bottom: 4px; }
+.lesson-weak { display: flex; gap: 6px; align-items: center; color: var(--ink-2); font-size: 13px; }
+.lesson-weak svg { width: 16px; height: 16px; color: var(--warning); flex: none; }
+.lesson-sources .meta, .lesson-related .meta { color: var(--ink-2); font-size: 12px; }
+.lesson a, .chat-details a, .learned-list a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.cite { color: var(--accent); font-size: 11px; font-weight: 700; }
+.chat-details h5 { margin: 8px 0 2px; font-size: 12.5px; color: var(--ink); }
+.chat-details ul { margin: 0; padding-left: 18px; }
+.chat-details .meta { color: var(--ink-2); }
+.chat-reasons .chip { font-size: 13px; }
+.consent { border: 1px solid var(--accent-line); background: var(--accent-soft); border-radius: 12px; padding: 10px 12px;
+  display: flex; flex-direction: column; gap: 6px; }
+.consent-head { display: flex; align-items: center; gap: 8px; }
+.consent-head svg { color: var(--accent); width: 18px; height: 18px; }
+.research-progress .bubble { min-width: min(420px, 70vw); }
+.research-progress .meta { color: var(--ink-2); font-size: 12.5px; }
+.research-progress .bar { height: 5px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+.research-progress .bar > span { display: block; height: 100%; width: 2%; background: var(--accent); transition: width .5s ease; }
+.choice-seg { display: inline-flex; flex-wrap: wrap; gap: 4px; border: 1px solid var(--line-2); border-radius: 10px; padding: 3px; }
+.choice-seg button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; color: var(--ink-2);
+  font: inherit; font-weight: 600; font-size: 13px; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+.choice-seg button:hover { color: var(--ink); background: var(--surface-3); }
+.choice-seg button[aria-pressed="true"] { background: var(--btn); color: #fff; }
+.choice-seg svg { width: 15px; height: 15px; }
+.learned-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.learned-list li { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
+.learned-list .q { font-weight: 600; }
+.learned-list .badge, .learned-list .row { align-self: flex-start; }
+.learned-list .meta { color: var(--ink-2); font-size: 12px; }
+@media (forced-colors: active) { .research-progress .bar > span { forced-color-adjust: none; } }
+
 .skill-list { list-style: none; padding: 0; margin: 0 0 8px; display: flex; flex-direction: column; gap: 8px; }
 .skill-list li { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
 .skill-list .meta { color: var(--ink-2); font-size: 12px; margin-top: 2px; }

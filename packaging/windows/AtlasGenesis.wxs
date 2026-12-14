@@ -6,7 +6,7 @@
     stage\AtlasGenesis.exe        window launcher (GUI)
     stage\bin\atlas.exe           terminal command (added to PATH)
     stage\runtime\                Python embeddable distribution (no system Python needed)
-    stage\app\                    atlas_genesis, atlas_lab, atlas_desktop (+ compiled .pyc)
+    stage\app\                    atlas_genesis, atlas_lab, atlas_desktop, atlas_research (+ .pyc)
 
   Per-machine install in Program Files. The memory of each user stays in
   %LOCALAPPDATA%\AtlasGenesis and is not removed on uninstall.
