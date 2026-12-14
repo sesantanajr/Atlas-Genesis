@@ -183,6 +183,38 @@ memory with contradictions and an audit trail. Other commands: `learn`, `stats`,
 `abstractions`, `history`, `rollback`, `profiles` — see
 [installation](docs/installation.md).
 
+## Atlas Lab — the local test app
+
+Atlas Lab is the project's own app for teaching and testing Atlas Genesis on
+your computer, and for watching its continual learning as it happens. It
+needs nothing beyond the repository:
+
+```bash
+python -m atlas_lab        # prints http://127.0.0.1:8765/ to open in a browser
+```
+
+- **Lab** — teach a task with examples and see:
+  - the program;
+  - the strategy that found it (recall, reuse or search);
+  - its effort and calibrated confidence.
+
+  Then answer its ambiguity questions, mark the answer correct or incorrect,
+  and run the program on new inputs.
+- **Evolution** — effort per task over time, where solutions come from,
+  calibration and the library timeline. Also consolidation, on request or
+  automatically when the app is idle, always through the evolution gate.
+- **Training** — curriculum training with an automatic teacher. Also a
+  learning test that compares the current memory with an empty one on unseen
+  tasks, with confidence intervals.
+- **Memory** and **Safety** — abstractions, episodes, versions with
+  one-click restore, every gate decision, the audit chain, the policy and the
+  limits.
+
+It listens on the loopback address only, loads nothing from the internet and
+has no dependencies. The interface is in Portuguese and English, with light
+and dark themes. Guide, architecture, API and security model:
+[docs/lab.md](docs/lab.md).
+
 ## Initial goals of the programme
 
 The programme set these as **goals, not results**. Their status in v0.1:
@@ -212,6 +244,7 @@ The programme set these as **goals, not results**. Their status in v0.1:
 | [Manifesto](docs/manifesto.md) | the principles the project holds itself to |
 | [Architecture](docs/architecture.md) · [ACR specification](docs/acr-specification.md) · [Runtime](docs/runtime.md) · [Metacognition](docs/metacognition.md) | how it is built |
 | [Installation](docs/installation.md) · [Development](docs/development.md) · [Experimentation](docs/experimentation.md) | how to use, extend and evaluate it |
+| [Atlas Lab](docs/lab.md) | the local test app: guide, architecture, API and security model |
 | [Benchmarks](docs/benchmarks.md) · [Experiment report](experiments/results/REPORT.md) | what is measured and every number, positive and negative |
 | [Security](docs/security.md) | threat model, controls and explicit non-guarantees |
 | [Literature review](research/literature-review.md) · [Prior-art matrix](research/prior-art-matrix.md) · [Hypotheses](research/hypotheses.md) | scientific foundations |
@@ -234,6 +267,7 @@ atlas_genesis/          the cognitive system (one installable package, stdlib on
   learning/             procedural curriculum
   compute/  sandbox/    resource profiles, meters, sandbox limits
   validation/           CEI and the experiment harness
+atlas_lab/              Atlas Lab, the local test app: server, worker, web app (static/)
 benchmarks/             experiment runners and report generator
 experiments/results/    raw JSON, summary and the generated report
 docs/                   whitepaper, specifications, guides, ADRs, figures
@@ -245,6 +279,8 @@ wiki/                   source of the GitHub wiki
 
 The programme suggested one top-level folder per subsystem; v0.1 uses one
 importable package instead ([ADR-0002](docs/adr/0002-single-package-layout.md)).
+The test app is a second package, so that the core keeps no network or
+threading code ([ADR-0011](docs/adr/0011-local-lab-app.md)).
 
 ## Safety
 
@@ -254,7 +290,9 @@ log and supervision are protected targets that no proposal can change;
 medium- and high-risk changes wait for a human; every change is versioned,
 audited and reversible. The DSL is total (no recursion, no I/O), programs are
 compiled to closures (never `eval`/`exec`), and the package contains no network
-or process-spawning code — enforced by static tests. Read the
+or process-spawning code — enforced by static tests. Atlas Lab is a separate
+package: it binds to loopback only and checks every request's origin. It has
+no authentication, so run it on a single-user computer. Read the
 [security guide](docs/security.md), including what is **not** guaranteed.
 To report a vulnerability, open a private security advisory on this repository.
 

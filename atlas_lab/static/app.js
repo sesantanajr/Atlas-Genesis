@@ -1,0 +1,178 @@
+// Atlas Lab - application shell: navigation, worker status, theme, language.
+import { get } from './api.js';
+import { t, lang, setLang } from './i18n.js';
+import { h, icon, mount, clear, emptyState } from './ui.js';
+import * as lab from './pages/lab.js';
+import * as evolution from './pages/evolution.js';
+import * as training from './pages/training.js';
+import * as memory from './pages/memory.js';
+import * as safety from './pages/safety.js';
+
+const PAGES = { lab, evolution, training, memory, safety };
+const ORDER = ['lab', 'evolution', 'training', 'memory', 'safety'];
+const THEME_KEY = 'atlas-lab-theme';
+
+const state = {
+  status: null, connected: true, failures: 0, listeners: new Set(),
+  page: null, cleanup: null, timer: null,
+};
+
+const ctx = {
+  get status() { return state.status; },
+  onStatus(fn) { state.listeners.add(fn); return () => state.listeners.delete(fn); },
+  go(page) { location.hash = `#/${page}`; },
+  poll: () => poll(),
+};
+
+// ------------------------------------------------------------------ theme
+function storedTheme() {
+  try { return localStorage.getItem(THEME_KEY) || 'auto'; } catch (_) { return 'auto'; }
+}
+function setTheme(mode) {
+  document.documentElement.dataset.theme = mode;
+  try { localStorage.setItem(THEME_KEY, mode); } catch (_) { /* private mode */ }
+}
+
+// ------------------------------------------------------------------ chrome
+function renderNav() {
+  mount(document.getElementById('nav'), ORDER.map((p) => h('a', {
+    href: `#/${p}`, 'aria-current': state.page === p ? 'page' : null,
+  }, icon(p), h('span', { text: t(`${p}.title`) }))));
+}
+
+function renderPrefs() {
+  const theme = document.documentElement.dataset.theme || 'auto';
+  const themes = [['auto', 'auto'], ['light', 'sun'], ['dark', 'moon']];
+  mount(document.getElementById('prefs'),
+    h('div', { class: 'seg', role: 'group', 'aria-label': t('prefs.theme') }, themes.map(([mode, ic]) => h('button', {
+      type: 'button', 'aria-pressed': String(theme === mode), title: t(`prefs.${mode}`), 'aria-label': t(`prefs.${mode}`),
+      onclick: () => { setTheme(mode); renderPrefs(); },
+    }, icon(ic)))),
+    h('div', { class: 'seg', role: 'group', 'aria-label': t('prefs.language') }, [['pt-BR', 'PT'], ['en', 'EN']].map(([code, label]) => h('button', {
+      type: 'button', lang: code, 'aria-pressed': String(lang() === code),
+      onclick: () => { if (lang() !== code) { setLang(code); renderAll(); } },
+    }, label))));
+}
+
+function workerLabel(job) {
+  const base = t(`worker.kind.${job.kind}`);
+  const p = job.progress || {};
+  return p.total ? `${base} · ${p.done}/${p.total}` : base;
+}
+
+function renderWorker() {
+  const el = document.getElementById('worker');
+  const head = (cls, text) => h('div', { class: 'head' }, h('span', { class: ['led', cls] }), h('span', { text }));
+  if (!state.connected) {
+    mount(el, head('off', t('worker.offline')), h('div', { class: 'meta', text: t('worker.offlineMeta') }));
+    return;
+  }
+  const st = state.status;
+  if (!st) { mount(el, head('busy', t('worker.connecting'))); return; }
+  const w = st.worker;
+  if (w.fatal) { mount(el, head('off', t('worker.fatal')), h('div', { class: 'meta', text: w.fatal })); return; }
+  const fg = w.running && !w.running.background ? w.running : null;
+  const job = fg || w.background;
+  let label = t('worker.ready');
+  if (job) label = workerLabel(job);
+  else if (w.queued) label = t('worker.queued', { n: w.queued });
+  const ap = w.autopilot;
+  const meta = `${t('worker.profile', { p: st.profile })} · ${ap.enabled ? (ap.due ? t('worker.autoDue') : t('worker.autoOn')) : t('worker.autoOff')}`;
+  const p = job && job.progress;
+  let bar = null;
+  if (p && p.total) {
+    const fill = h('span');
+    fill.style.width = `${Math.min(1, p.done / p.total) * 100}%`;
+    bar = h('div', { class: 'bar' }, fill);
+  }
+  mount(el, head(job || w.queued ? 'busy' : null, label), h('div', { class: 'meta', text: meta }), bar);
+  document.getElementById('brand-sub').textContent = `Atlas Genesis ${st.version}`;
+}
+
+function renderBanner() {
+  const el = document.getElementById('banner');
+  if (state.connected) { el.hidden = true; clear(el); return; }
+  mount(el, icon('octagon'), h('div', null,
+    h('strong', { text: t('banner.offlineTitle') }), ' ',
+    h('span', { text: t('banner.offlineText') }), ' ', h('code', { text: 'python -m atlas_lab' })));
+  el.hidden = false;
+}
+
+// ------------------------------------------------------------------ router
+function route(focus) {
+  const name = (location.hash.match(/^#\/([a-z]+)/) || [])[1];
+  const page = PAGES[name] ? name : 'lab';
+  if (state.cleanup) {
+    try { state.cleanup(); } catch (e) { console.error(e); }
+  }
+  state.cleanup = null;
+  state.page = page;
+  renderNav();
+  const actions = h('div', { class: 'row' });
+  mount(document.getElementById('page-head'),
+    h('div', null, h('h1', { id: 'page-title', tabindex: '-1', text: t(`${page}.title`) }), h('p', { text: t(`${page}.subtitle`) })),
+    actions);
+  const view = clear(document.getElementById('view'));
+  try {
+    const cleanup = PAGES[page].render(view, ctx, actions);
+    state.cleanup = typeof cleanup === 'function' ? cleanup : null;
+  } catch (e) {
+    console.error(e);
+    mount(view, h('section', { class: 'card' }, emptyState('alert', t('err.renderTitle'), String(e && e.message))));
+  }
+  document.title = `${t(`${page}.title`)} · Atlas Lab`;
+  if (focus) document.getElementById('page-title').focus();
+}
+
+function renderAll() {
+  document.documentElement.lang = lang();
+  document.getElementById('skip').textContent = t('skip');
+  renderPrefs();
+  renderWorker();
+  renderBanner();
+  route(false);
+}
+
+// ----------------------------------------------------------------- polling
+async function poll() {
+  try {
+    const st = await get('/api/status');
+    const prev = state.status;
+    state.status = st;
+    state.failures = 0;
+    if (!state.connected) { state.connected = true; renderBanner(); }
+    renderWorker();
+    for (const fn of [...state.listeners]) {
+      try { fn(st, prev); } catch (e) { console.error(e); }
+    }
+  } catch (_) {
+    state.failures += 1;
+    if (state.failures >= 2 && state.connected) {
+      state.connected = false;
+      renderBanner();
+      renderWorker();
+    }
+  }
+}
+
+function schedule() {
+  clearTimeout(state.timer);
+  const w = state.status && state.status.worker;
+  const active = w && (w.running || w.background || w.queued);
+  const delay = document.hidden ? 15000 : !state.connected ? 3000 : active ? 900 : 2500;
+  state.timer = setTimeout(async () => { await poll(); schedule(); }, delay);
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) poll().then(schedule);
+});
+window.addEventListener('hashchange', () => route(true));
+
+setTheme(storedTheme());
+setLang(lang());
+renderAll();
+poll().then(schedule);
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => { /* optional: install as an app */ });
+}

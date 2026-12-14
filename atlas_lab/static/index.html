@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0a0f1e">
+  <meta name="description" content="Atlas Lab: the local test app of Atlas Genesis">
+  <title>Atlas Lab</title>
+  <link rel="icon" href="/static/icons/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/static/app.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#view" id="skip">Skip to content</a>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#/lab">
+        <img src="/static/icons/icon.svg" alt="" width="38" height="38">
+        <span><strong>Atlas Lab</strong><small id="brand-sub">Atlas Genesis</small></span>
+      </a>
+      <nav class="nav" id="nav" aria-label="Atlas Lab"></nav>
+      <div class="sidebar-foot">
+        <div class="worker" id="worker" role="status" aria-live="polite"></div>
+        <div class="prefs" id="prefs"></div>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="banner" id="banner" role="alert" hidden></div>
+      <header class="page-head" id="page-head"></header>
+      <div id="view" tabindex="-1"></div>
+    </main>
+  </div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <noscript><p class="noscript">Atlas Lab needs JavaScript.</p></noscript>
+</body>
+</html>

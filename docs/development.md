@@ -82,6 +82,7 @@ python -m unittest tests.test_reasoning.EngineTests.test_policy_caps_budget
 | `test_memory.py` | Persistence across restarts, episodes, contradictions, temporal succession, audit tamper evidence |
 | `test_world_language_meta.py` | World model, controlled language, calibrator, CEI |
 | `test_security.py` | Static safety checks on the package source |
+| `test_lab.py` | Atlas Lab: the real server on a free loopback port (learning loop, jobs, training, learning test, rollback, automatic consolidation), its request guards, and static checks of the app and its web pages |
 
 Tests must be fast: use the `test` profile or explicit small budgets, and
 close databases (CI fails on `ResourceWarning`).
@@ -113,6 +114,41 @@ close databases (CI fails on `ResourceWarning`).
   never fill a measurement that could not be taken.
 - **Style.** PEP 8, `from __future__ import annotations`, type hints on public
   functions, docstrings that state scope and limits.
+- **Atlas Lab (`atlas_lab/`)** may use `http.server` and `threading`, which
+  the core may not, but no process creation and no dynamic code
+  (`tests/test_lab.py`). Only the worker thread touches `AtlasGenesis`;
+  request threads read through `Memory(path, readonly=True)`.
+
+## Working on Atlas Lab
+
+Run it on a scratch memory, so experiments do not mix with your own:
+
+```bash
+python -m atlas_lab --db /tmp/lab-dev.db --profile test --idle-seconds 5
+```
+
+Python changes need a restart; changes to `atlas_lab/static/` need only a
+reload of the page (static files are served with `Cache-Control: no-cache`).
+
+The web app has no build step, so these rules are checked by tests instead
+of a compiler:
+
+- **No inline code or style.** The Content-Security-Policy forbids inline
+  scripts, styles and event handlers. Build elements with `h()` and `s()` from
+  `static/ui.js`, which refuse a `style` attribute. Set dynamic geometry
+  through `element.style.<property>`.
+- **Text, never HTML.** Text is set with `textContent` (what `h()` does).
+  `innerHTML`, `insertAdjacentHTML`, `document.write` and `eval` are rejected
+  by `LabFrontendTests`.
+- **Every visible string goes through `t('key')`**, with the key in both
+  dictionaries of `static/i18n.js` (`pt-BR` and `en`). A test fails on a key
+  that is missing from either language.
+- **Charts.** Strategy colours follow one fixed order: recall, reuse, search,
+  then grey for unsolved. Light and dark values are defined in `app.css`.
+  Every chart has a legend, a tooltip and a table view.
+- **Imports.** Every imported name must be exported by its module; a test
+  checks this too. `node --check` on a copy of each file renamed to `.mjs` is
+  a quick optional syntax check.
 
 ## Adding an operator
 
@@ -289,7 +325,9 @@ read-only repository permissions:
   for it;
 - unit and static safety tests:
   `python -W error::ResourceWarning -m unittest discover -s tests -v`;
-- a CLI smoke test on the `test` profile.
+- a CLI smoke test on the `test` profile;
+- an Atlas Lab smoke test (`python -m atlas_lab --version`), and a check
+  that the installed package ships the app's web files.
 
 The experiment suite is **not** run in CI (too long); its results are
 produced deliberately and committed with the report.

@@ -28,6 +28,7 @@
 
 **Using and building**
 - [Getting Started](Getting-Started)
+- [Atlas Lab (local test app)](Atlas-Lab)
 - [Developer Guide](Developer-Guide)
 - [Decision Log](Decision-Log)
 

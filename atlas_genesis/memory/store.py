@@ -31,8 +31,10 @@ STATUS_WEIGHT = {"verified": 1.0, "reported": 0.6, "inferred": 0.5, "hypothesis"
 
 
 class Memory:
-    def __init__(self, path: str = ":memory:"):
-        self.ucs = Substrate(path)
+    def __init__(self, path: str = ":memory:", readonly: bool = False):
+        """``readonly=True`` opens an existing memory file for reading only
+        (see :class:`~atlas_genesis.substrate.graph.Substrate`)."""
+        self.ucs = Substrate(path, readonly=readonly)
 
     def close(self) -> None:
         self.ucs.close()
@@ -86,6 +88,28 @@ class Memory:
         q += " ORDER BY id DESC LIMIT ?"
         args.append(limit)
         return [dict(r) for r in self.ucs.db.execute(q, args).fetchall()]
+
+    def episode(self, episode_id: int) -> Optional[dict]:
+        r = self.ucs.db.execute("SELECT * FROM episodes WHERE id=?", (episode_id,)).fetchone()
+        return dict(r) if r else None
+
+    def timeline(self, limit: int = 5_000) -> List[dict]:
+        """The latest ``limit`` episodes in chronological order, without the
+        bulky columns (examples, features)."""
+        rows = self.ucs.db.execute(
+            """SELECT id, task, domain, solved, program, strategy, candidates, cpu_s,
+                      confidence, correct, library_version, created_at
+               FROM episodes ORDER BY id DESC LIMIT ?""", (limit,)).fetchall()
+        return [dict(r) for r in reversed(rows)]
+
+    def confirmed_tasks(self, limit: int = 12) -> list:
+        """Tasks whose stored solution was confirmed correct by feedback,
+        newest first, one per task signature."""
+        rows = self.ucs.db.execute(
+            """SELECT task, domain, signature, type_sig, examples, MAX(id) AS id
+               FROM episodes WHERE solved=1 AND correct=1
+               GROUP BY signature ORDER BY id DESC LIMIT ?""", (limit,)).fetchall()
+        return [self.task_from_row(dict(r)) for r in rows]
 
     def recall(self, signature: str) -> Optional[tuple]:
         """Exact episodic recall of a solution for an identical task."""
@@ -195,6 +219,29 @@ class Memory:
             "SELECT version, parent, status, change, created_at FROM library_versions "
             "ORDER BY created_at")]
 
+    def library_versions(self) -> List[dict]:
+        """Every library version with its change, gate evidence and size."""
+        out = []
+        for r in self.ucs.db.execute(
+                "SELECT version, parent, records, status, change, evidence, created_at "
+                "FROM library_versions ORDER BY created_at"):
+            abstractions = json.loads(r["records"])   # a library stores only its abstractions
+            out.append({
+                "version": r["version"], "parent": r["parent"], "status": r["status"],
+                "change": json.loads(r["change"] or "{}"),
+                "evidence": json.loads(r["evidence"] or "{}"),
+                "created_at": r["created_at"],
+                "abstractions": len(abstractions),
+                "active_abstractions": sum(1 for x in abstractions
+                                           if not (x.get("meta") or {}).get("archived")),
+            })
+        return out
+
+    def library_at(self, version: str) -> Optional[Library]:
+        r = self.ucs.db.execute("SELECT records FROM library_versions WHERE version=?",
+                                (version,)).fetchone()
+        return Library.from_records(json.loads(r[0])) if r else None
+
     def rollback(self, version: str) -> Library:
         db = self.ucs.db
         r = db.execute("SELECT records FROM library_versions WHERE version=?",
@@ -284,6 +331,29 @@ class Memory:
     def put(self, key: str, value) -> None:
         self.ucs.set_meta(key, value)
         self.ucs.commit()
+
+    # ============================================================ evolution
+    def proposals(self, limit: int = 200) -> List[dict]:
+        """Decisions of the evolution gate, newest first."""
+        out = []
+        for r in self.ucs.db.execute("SELECT * FROM proposals ORDER BY id DESC LIMIT ?",
+                                     (limit,)):
+            d = dict(r)
+            d["payload"] = json.loads(d["payload"] or "{}")
+            d["evidence"] = json.loads(d["evidence"] or "{}")
+            out.append(d)
+        return out
+
+    def audit_log(self, limit: int = 100) -> List[dict]:
+        """The latest entries of the hash-chained audit log, newest first."""
+        out = []
+        for r in self.ucs.db.execute(
+                "SELECT seq, ts, actor, action, detail, hash FROM audit "
+                "ORDER BY seq DESC LIMIT ?", (limit,)):
+            d = dict(r)
+            d["detail"] = json.loads(d["detail"] or "{}")
+            out.append(d)
+        return out
 
     # ================================================================= stats
     def stats(self) -> dict:

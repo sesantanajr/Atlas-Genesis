@@ -1,0 +1,474 @@
+"""Loopback HTTP server of Atlas Lab: static files plus a small JSON API.
+
+Security model (also in ``docs/lab.md`` and ``docs/security.md``):
+
+* The server binds to a loopback address only (127.0.0.1 or ::1); any other
+  address is refused when the server is created. Nothing on the network can
+  reach it.
+* Other web sites open in the same browser must not be able to drive it.
+  Every request must carry a ``Host`` header naming the loopback address and
+  port (defeats DNS rebinding). API requests must also carry the custom header
+  ``X-Atlas-Lab: 1`` - a cross-site page cannot add it without a CORS
+  preflight, and the server answers no preflight - and are refused when the
+  browser marks them as cross-site (``Origin`` / ``Sec-Fetch-Site``). Request
+  bodies must be JSON and small.
+* Static files are served from a fixed table built at start-up; request paths
+  are looked up in it, never joined to a directory, so no path can escape.
+* Responses carry a strict Content-Security-Policy: the page loads only its
+  own scripts and styles and connects only to its own origin.
+* The API exposes no operation on protected targets: the policy, resource
+  limits, permissions, objectives and audit log are read-only here.
+"""
+from __future__ import annotations
+
+import json
+import re
+import socket
+import sys
+import threading
+import traceback
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Callable, Dict, List, Optional, Tuple
+from urllib.parse import parse_qs
+
+from atlas_genesis import __version__
+
+from . import service
+from .views import Views
+from .worker import CognitiveWorker
+
+LOOPBACK = ("127.0.0.1", "::1")
+MAX_BODY = 64 * 1024
+WAIT_SECONDS = 1.5           # how long a request waits for a quick job to finish
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+CONTENT_TYPES = {
+    ".html": "text/html; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".webmanifest": "application/manifest+json",
+    ".json": "application/json; charset=utf-8",
+}
+SECURITY_HEADERS = {
+    "Content-Security-Policy": ("default-src 'self'; script-src 'self'; style-src 'self'; "
+                                "img-src 'self' data:; connect-src 'self'; "
+                                "frame-ancestors 'none'; base-uri 'none'; form-action 'none'; "
+                                "object-src 'none'"),
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Cross-Origin-Resource-Policy": "same-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), usb=(), payment=()",
+}
+DOMAINS = set(service.DOMAINS)
+VERSION_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+
+
+class ApiError(Exception):
+    def __init__(self, status: int, code: str, message: str = ""):
+        super().__init__(message or code)
+        self.status, self.code, self.message = status, code, message or code
+
+
+def static_table() -> Dict[str, Path]:
+    """URL path -> file, for every servable file shipped with the app."""
+    table: Dict[str, Path] = {}
+    if STATIC_DIR.is_dir():
+        for p in sorted(STATIC_DIR.rglob("*")):
+            if p.is_file() and p.suffix in CONTENT_TYPES:
+                table["/static/" + p.relative_to(STATIC_DIR).as_posix()] = p
+    # Browsers ask for /favicon.ico on their own; answer with the SVG icon.
+    for url, name in (("/", "index.html"), ("/index.html", "index.html"),
+                      ("/sw.js", "sw.js"), ("/manifest.webmanifest", "manifest.webmanifest"),
+                      ("/favicon.ico", "icons/icon.svg")):
+        if (STATIC_DIR / name).is_file():
+            table[url] = STATIC_DIR / name
+    return table
+
+
+# ======================================================================= app
+class LabApp:
+    """The worker, the read-only views and the HTTP server, wired together."""
+
+    def __init__(self, db_path: str, profile: str = "medium-8gb", *, autopilot: bool = True,
+                 idle_seconds: float = 20.0, verbose: bool = False):
+        self.db_path = str(db_path)
+        self.profile = profile
+        self.verbose = verbose
+        self.worker = CognitiveWorker(self.db_path, profile, autopilot=autopilot,
+                                      idle_seconds=idle_seconds,
+                                      consolidation_job=service.job_consolidate)
+        self.views = Views(self.db_path, profile, self.worker.config.consolidate_min_new)
+        self.static = static_table()
+        self.httpd: Optional[LabHTTPServer] = None
+        self._serve_thread: Optional[threading.Thread] = None
+        self.routes: List[Tuple[str, re.Pattern, Callable]] = [
+            ("GET", re.compile(r"^/api/status$"), self.h_status),
+            ("GET", re.compile(r"^/api/overview$"), self.h_overview),
+            ("GET", re.compile(r"^/api/timeline$"), self.h_timeline),
+            ("GET", re.compile(r"^/api/episodes$"), self.h_episodes),
+            ("GET", re.compile(r"^/api/episodes/(\d{1,12})$"), self.h_episode),
+            ("GET", re.compile(r"^/api/abstractions$"), self.h_abstractions),
+            ("GET", re.compile(r"^/api/versions$"), self.h_versions),
+            ("GET", re.compile(r"^/api/proposals$"), self.h_proposals),
+            ("GET", re.compile(r"^/api/audit$"), self.h_audit),
+            ("GET", re.compile(r"^/api/safety$"), self.h_safety),
+            ("GET", re.compile(r"^/api/jobs$"), self.h_jobs),
+            ("GET", re.compile(r"^/api/jobs/(j\d{1,12})$"), self.h_job),
+            ("POST", re.compile(r"^/api/solve$"), self.h_solve),
+            ("POST", re.compile(r"^/api/run$"), self.h_run),
+            ("POST", re.compile(r"^/api/feedback$"), self.h_feedback),
+            ("POST", re.compile(r"^/api/consolidate$"), self.h_consolidate),
+            ("POST", re.compile(r"^/api/train$"), self.h_train),
+            ("POST", re.compile(r"^/api/experiment$"), self.h_experiment),
+            ("POST", re.compile(r"^/api/rollback$"), self.h_rollback),
+            ("POST", re.compile(r"^/api/autopilot$"), self.h_autopilot),
+            ("POST", re.compile(r"^/api/jobs/(j\d{1,12})/cancel$"), self.h_cancel),
+        ]
+
+    # ---------------------------------------------------------- lifecycle
+    def start(self, host: str = "127.0.0.1", port: int = 8765,
+              background: bool = False) -> int:
+        """Start the worker, then the server. Returns the bound port."""
+        self.worker.start()
+        try:
+            self.httpd = LabHTTPServer((host, port), self)
+        except Exception:
+            self.worker.stop()
+            raise
+        if background:
+            self._serve_thread = threading.Thread(target=self.httpd.serve_forever,
+                                                  kwargs={"poll_interval": 0.2},
+                                                  name="atlas-lab-http", daemon=True)
+            self._serve_thread.start()
+        return self.httpd.server_address[1]
+
+    def serve_forever(self) -> None:
+        assert self.httpd is not None
+        self.httpd.serve_forever(poll_interval=0.5)
+
+    def stop(self) -> None:
+        if self.httpd is not None:
+            if self._serve_thread is not None:
+                self.httpd.shutdown()
+                self._serve_thread.join(10)
+            self.httpd.server_close()
+            self.httpd = None
+        self.worker.stop()
+
+    @property
+    def url(self) -> str:
+        assert self.httpd is not None
+        host, port = self.httpd.server_address[:2]
+        return f"http://{'[::1]' if host == '::1' else host}:{port}/"
+
+    # ------------------------------------------------------------ helpers
+    def _job_response(self, job, wait: float = WAIT_SECONDS) -> dict:
+        job.wait(wait)
+        return {"job": self.worker.snapshot(job)}
+
+    def _submit(self, kind, fn, *args, background=False, label="", unique=False):
+        try:
+            return self.worker.submit(kind, fn, *args, background=background, label=label,
+                                      unique=unique)
+        except RuntimeError as exc:
+            raise ApiError(503, "unavailable", str(exc)) from None
+
+    # ----------------------------------------------------------- handlers
+    def h_status(self, q, body):
+        return {"version": __version__, "profile": self.profile,
+                "worker": self.worker.status(), "pulse": self.views.pulse()}
+
+    def h_overview(self, q, body):
+        out = self.views.overview()
+        out["worker"] = self.worker.status()
+        out["version"] = __version__
+        out["profile"] = self.profile
+        return out
+
+    def h_timeline(self, q, body):
+        return self.views.timeline(limit=_int(q, "limit", 5_000, 1, 100_000))
+
+    def h_episodes(self, q, body):
+        solved = {"1": True, "0": False}.get(_str(q, "solved", ""), None)
+        domain = _str(q, "domain", "") or None
+        return {"episodes": self.views.episodes(limit=_int(q, "limit", 100, 1, 1000),
+                                                solved=solved, domain=domain,
+                                                query=_str(q, "q", "")[:100])}
+
+    def h_episode(self, q, body, episode_id):
+        e = self.views.episode(int(episode_id))
+        if e is None:
+            raise ApiError(404, "not_found", f"no episode {episode_id}")
+        return {"episode": e}
+
+    def h_abstractions(self, q, body):
+        return {"abstractions": self.views.abstractions()}
+
+    def h_versions(self, q, body):
+        return {"versions": self.views.versions()}
+
+    def h_proposals(self, q, body):
+        return {"proposals": self.views.proposals(_int(q, "limit", 200, 1, 2000))}
+
+    def h_audit(self, q, body):
+        return self.views.audit(_int(q, "limit", 100, 1, 1000))
+
+    def h_safety(self, q, body):
+        out = self.views.safety()
+        out["server"] = {"host": self.httpd.server_address[0] if self.httpd else None,
+                         "loopback_only": True}
+        return out
+
+    def h_jobs(self, q, body):
+        return {"jobs": self.worker.jobs(_int(q, "limit", 30, 1, 200))}
+
+    def h_job(self, q, body, job_id):
+        job = self.worker.job(job_id)
+        if job is None:
+            raise ApiError(404, "not_found", f"no job {job_id}")
+        return {"job": self.worker.snapshot(job, since=_int(q, "since", 0, 0, 10**9))}
+
+    def h_solve(self, q, body):
+        text = _field(body, "examples", str, max_len=10_000)
+        learn = _field(body, "learn", bool, default=True)
+        try:
+            task = service.parse_task(text)
+        except (ValueError, SyntaxError, TypeError, RecursionError) as exc:
+            raise ApiError(400, "bad_examples", str(exc) or type(exc).__name__) from None
+        job = self._submit("solve", service.op_solve, task, learn,
+                           label=f"{len(task.examples)} example(s)")
+        return self._job_response(job)
+
+    def h_run(self, q, body):
+        program = _field(body, "program", str, max_len=2_000)
+        inputs = _field(body, "inputs", str, max_len=5_000)
+        signature = _field(body, "type", str, default=None, max_len=300)
+        job = self._submit("run", service.op_run, program, inputs, signature)
+        return self._job_response(job)
+
+    def h_feedback(self, q, body):
+        eid = _field(body, "episode_id", int)
+        correct = _field(body, "correct", bool)
+        return self._job_response(self._submit("feedback", service.op_feedback, eid, correct))
+
+    def h_consolidate(self, q, body):
+        job = self._submit("consolidate", service.job_consolidate, "user", background=True,
+                           label="consolidation", unique=True)
+        return self._job_response(job, wait=0.2)
+
+    def h_train(self, q, body):
+        rounds = _field(body, "rounds", int, default=3, lo=1, hi=10)
+        per_domain = _field(body, "per_domain", int, default=4, lo=1, hi=20)
+        seed = _field(body, "seed", int, default=1, lo=0, hi=1_000_000)
+        domains = _field(body, "domains", list, default=list(service.DOMAINS))
+        if (not domains or not all(isinstance(d, str) and d in DOMAINS for d in domains)
+                or len(set(domains)) != len(domains)):
+            raise ApiError(400, "bad_domains", f"domains must be a subset of {sorted(DOMAINS)}")
+        job = self._submit("train", service.job_train, rounds, per_domain, seed,
+                           [d for d in service.DOMAINS if d in domains], background=True,
+                           label=f"{rounds} round(s) x {per_domain} task(s) per domain",
+                           unique=True)
+        return self._job_response(job, wait=0.2)
+
+    def h_experiment(self, q, body):
+        per_domain = _field(body, "per_domain", int, default=5, lo=1, hi=25)
+        seed = _field(body, "seed", int, default=1, lo=0, hi=1_000_000)
+        job = self._submit("experiment", service.job_experiment, per_domain, seed,
+                           background=True, label=f"{per_domain * 4} unseen tasks",
+                           unique=True)
+        return self._job_response(job, wait=0.2)
+
+    def h_rollback(self, q, body):
+        version = _field(body, "version", str, max_len=64)
+        if not VERSION_RE.match(version):
+            raise ApiError(400, "bad_version", "not a library version")
+        return self._job_response(self._submit("rollback", service.op_rollback, version))
+
+    def h_autopilot(self, q, body):
+        enabled = _field(body, "enabled", bool)
+        return self._job_response(self._submit("autopilot", service.op_autopilot,
+                                               self.worker, enabled))
+
+    def h_cancel(self, q, body, job_id):
+        job = self.worker.cancel(job_id)
+        if job is None:
+            raise ApiError(404, "not_found", f"no job {job_id}")
+        return {"job": self.worker.snapshot(job)}
+
+
+# ==================================================================== server
+class LabHTTPServer(ThreadingHTTPServer):
+    daemon_threads = True
+    # On Windows SO_REUSEADDR would let another program bind the same port.
+    allow_reuse_address = sys.platform != "win32"
+
+    def __init__(self, address: Tuple[str, int], app: LabApp):
+        host = address[0]
+        if host not in LOOPBACK:
+            raise ValueError(f"Atlas Lab only listens on a loopback address {LOOPBACK}, "
+                             f"not {host!r}")
+        self.address_family = socket.AF_INET6 if ":" in host else socket.AF_INET
+        self.app = app
+        super().__init__(address, LabHandler)
+
+    @property
+    def allowed_hosts(self) -> set:
+        port = self.server_address[1]
+        return {f"127.0.0.1:{port}", f"localhost:{port}", f"[::1]:{port}"}
+
+
+class LabHandler(BaseHTTPRequestHandler):
+    server_version = "AtlasLab"
+    sys_version = ""
+    protocol_version = "HTTP/1.1"
+    server: LabHTTPServer
+
+    # ------------------------------------------------------------ methods
+    def do_GET(self):
+        self._dispatch("GET")
+
+    def do_POST(self):
+        self._dispatch("POST")
+
+    def do_HEAD(self):
+        self.close_connection = True
+        self.send_response(405)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def _refuse(self):
+        self._send_error(405, "method_not_allowed")
+
+    do_PUT = do_DELETE = do_PATCH = do_OPTIONS = _refuse   # no CORS preflight, ever
+
+    def log_message(self, fmt, *args):
+        if self.server.app.verbose:
+            sys.stderr.write("atlas-lab: %s - %s\n" % (self.address_string(), fmt % args))
+
+    # ----------------------------------------------------------- dispatch
+    def _dispatch(self, method: str) -> None:
+        try:
+            path, _, query = self.path.partition("?")
+            if self.headers.get("Host", "") not in self.server.allowed_hosts:
+                raise ApiError(403, "host_not_allowed",
+                               "requests must address the loopback host and port")
+            if path.startswith("/api/"):
+                self._api(method, path, query)
+            elif method == "GET":
+                self._static(path)
+            else:
+                raise ApiError(405, "method_not_allowed")
+        except ApiError as exc:
+            self._send_error(exc.status, exc.code, exc.message)
+        except Exception as exc:  # noqa: BLE001
+            traceback.print_exc()
+            self._send_error(500, "internal_error", f"{type(exc).__name__}: {exc}")
+
+    def _api(self, method: str, path: str, query: str) -> None:
+        if self.headers.get("X-Atlas-Lab") != "1":
+            raise ApiError(403, "missing_client_header", "API requests need X-Atlas-Lab: 1")
+        origin = self.headers.get("Origin")
+        if origin is not None and origin not in {"http://" + h for h in self.server.allowed_hosts}:
+            raise ApiError(403, "cross_origin", "cross-origin requests are refused")
+        if self.headers.get("Sec-Fetch-Site", "same-origin") not in ("same-origin", "none"):
+            raise ApiError(403, "cross_site", "cross-site requests are refused")
+        body: dict = {}
+        if method == "POST":
+            body = self._read_json()
+        q = {k: v[-1] for k, v in parse_qs(query, keep_blank_values=False).items()}
+        path_known = False
+        for m, pattern, handler in self.server.app.routes:
+            match = pattern.match(path)
+            if match is None:
+                continue
+            if m == method:
+                self._send_json(200, handler(q, body, *match.groups()))
+                return
+            path_known = True
+        if path_known:
+            raise ApiError(405, "method_not_allowed")
+        raise ApiError(404, "not_found", f"no endpoint {path}")
+
+    def _read_json(self) -> dict:
+        ctype = self.headers.get("Content-Type", "").split(";")[0].strip().lower()
+        if ctype != "application/json":
+            raise ApiError(415, "unsupported_media_type", "request bodies must be JSON")
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            raise ApiError(400, "bad_length") from None
+        if length < 0 or length > MAX_BODY:
+            raise ApiError(413, "body_too_large", f"at most {MAX_BODY} bytes")
+        raw = self.rfile.read(length) if length else b"{}"
+        try:
+            body = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            raise ApiError(400, "bad_json", "the request body is not valid JSON") from None
+        if not isinstance(body, dict):
+            raise ApiError(400, "bad_json", "the request body must be a JSON object")
+        return body
+
+    def _static(self, path: str) -> None:
+        file = self.server.app.static.get(path)
+        if file is None:
+            raise ApiError(404, "not_found", "no such file")
+        data = file.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", CONTENT_TYPES[file.suffix])
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-cache")
+        for k, v in SECURITY_HEADERS.items():
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(data)
+
+    # ---------------------------------------------------------- responses
+    def _send_json(self, status: int, payload) -> None:
+        data = json.dumps(payload, ensure_ascii=False, separators=(",", ":"),
+                          default=str).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        for k, v in SECURITY_HEADERS.items():
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _send_error(self, status: int, code: str, message: str = "") -> None:
+        self.close_connection = True          # a request body may not have been read
+        self._send_json(status, {"error": {"code": code, "message": message or code}})
+
+
+# ================================================================ validation
+def _field(body: dict, name: str, kind, default=..., lo=None, hi=None, max_len=None):
+    if name not in body or body[name] is None:
+        if default is ...:
+            raise ApiError(400, "missing_field", f"missing field {name!r}")
+        return default
+    value = body[name]
+    if kind is int and (isinstance(value, bool) or not isinstance(value, int)):
+        raise ApiError(400, "bad_field", f"{name!r} must be an integer")
+    if kind is not int and not isinstance(value, kind):
+        raise ApiError(400, "bad_field", f"{name!r} must be of type {kind.__name__}")
+    if lo is not None and value < lo or hi is not None and value > hi:
+        raise ApiError(400, "out_of_range", f"{name!r} must be between {lo} and {hi}")
+    if max_len is not None and len(value) > max_len:
+        raise ApiError(400, "too_long", f"{name!r} is longer than {max_len}")
+    return value
+
+
+def _int(q: dict, name: str, default: int, lo: int, hi: int) -> int:
+    try:
+        v = int(q.get(name, default))
+    except ValueError:
+        raise ApiError(400, "bad_query", f"{name!r} must be an integer") from None
+    return max(lo, min(hi, v))
+
+
+def _str(q: dict, name: str, default: str) -> str:
+    return str(q.get(name, default))

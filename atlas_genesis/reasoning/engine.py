@@ -24,7 +24,7 @@ from __future__ import annotations
 import time
 from dataclasses import asdict, dataclass, field
 from itertools import islice, product
-from typing import List, Optional
+from typing import Any, List, Optional
 
 from ..compute.meter import Meter
 from ..compute.profiles import ResourceProfile, get_profile
@@ -67,6 +67,7 @@ class SolveResult:
     alternatives: int = 0
     behaviours: int = 0
     query: Optional[tuple] = None
+    query_options: List[Any] = field(default_factory=list)
     partial: Optional[dict] = None
     abstractions_used: List[str] = field(default_factory=list)
     library_version: str = "base"
@@ -206,7 +207,7 @@ class ElasticEngine:
                 en.run(extra, stop_at_solution=False)
                 programs = [s for s, _ in en.solutions]
                 res.alternatives = len(programs) - 1
-                res.behaviours, res.query = self._ambiguity(task, programs)
+                res.behaviours, res.query, res.query_options = self._ambiguity(task, programs)
             else:
                 res.behaviours = 1
             res.candidates = base + en.candidates
@@ -236,12 +237,15 @@ class ElasticEngine:
         res.candidates += en.candidates
         others = [s for s, _ in en.solutions if s != prog]
         res.alternatives = len(others)
-        res.behaviours, res.query = self._ambiguity(task, [prog] + others)
+        res.behaviours, res.query, res.query_options = self._ambiguity(task, [prog] + others)
 
-    def _ambiguity(self, task, programs, limit: int = 12):
+    def _ambiguity(self, task, programs, limit: int = 12, max_options: int = 6):
+        """How many distinct behaviours the fitting programs have on probe
+        inputs, the most informative probe to ask about, and the distinct
+        answers the programs give for it (at most ``max_options``)."""
         programs = programs[:limit]
         if len(programs) < 2:
-            return 1, None
+            return 1, None, []
         pools = [probe_values(t) for t in task.input_types]
         probe_inputs = list(islice(product(*pools), 40))
         rows = []
@@ -258,8 +262,12 @@ class ElasticEngine:
                     row.append(ERR)
             rows.append(tuple(row))
         distinct = len(set(rows))
-        query = None
+        query, options = None, []
         if distinct > 1:
             j = max(range(len(probe_inputs)), key=lambda k: len({r[k] for r in rows}))
             query = probe_inputs[j]
-        return distinct, query
+            for r in rows:
+                if r[j] is not ERR and r[j] not in options:
+                    options.append(r[j])
+            options = options[:max_options]
+        return distinct, query, options

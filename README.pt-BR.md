@@ -189,6 +189,39 @@ memória de conhecimento com contradições e trilha de auditoria. Outros comand
 `learn`, `stats`, `abstractions`, `history`, `rollback`, `profiles` — veja o
 [guia de instalação](docs/installation.md).
 
+## Atlas Lab — o app local de testes
+
+O Atlas Lab é o app do próprio projeto para ensinar e testar o Atlas Genesis
+no seu computador e acompanhar o aprendizado contínuo enquanto ele acontece.
+Não precisa de nada além do repositório:
+
+```bash
+python -m atlas_lab        # mostra http://127.0.0.1:8765/ para abrir no navegador
+```
+
+- **Laboratório** — ensine uma tarefa com exemplos e veja:
+  - o programa;
+  - a estratégia que o encontrou (lembrar, reusar ou buscar);
+  - o esforço e a confiança calibrada.
+
+  Depois, responda às perguntas de ambiguidade, marque a resposta como
+  correta ou incorreta e execute o programa em novas entradas.
+- **Evolução** — esforço por tarefa ao longo do tempo, de onde vêm as
+  soluções, calibração e linha do tempo da biblioteca. Também a consolidação,
+  quando você pedir ou sozinha quando o app fica ocioso, sempre pelo portão de
+  evolução.
+- **Treino** — treino por currículo com um professor automático. Também uma
+  prova de aprendizado que compara a memória atual com uma vazia em tarefas
+  inéditas, com intervalos de confiança.
+- **Memória** e **Segurança** — abstrações, episódios, versões com
+  restauração em um clique, cada decisão do portão, a cadeia de auditoria, a
+  política e os limites.
+
+O app escuta apenas no endereço local, não carrega nada da internet e não tem
+dependências. A interface é em português e inglês, com temas claro e escuro.
+Guia, arquitetura, API e modelo de segurança (em inglês):
+[docs/lab.md](docs/lab.md).
+
 ## Metas iniciais do programa
 
 O programa definiu estes itens como **metas, não como resultados**. Situação na
@@ -222,6 +255,7 @@ tem uma página inicial em português.
 | [Manifesto](docs/manifesto.md) | os princípios que o projeto se compromete a seguir |
 | [Arquitetura](docs/architecture.md) · [Especificação da ACR](docs/acr-specification.md) · [Runtime](docs/runtime.md) · [Metacognição](docs/metacognition.md) | como o sistema é construído |
 | [Instalação](docs/installation.md) · [Desenvolvimento](docs/development.md) · [Experimentação](docs/experimentation.md) | como usar, estender e avaliar |
+| [Atlas Lab](docs/lab.md) | o app local de testes: guia, arquitetura, API e modelo de segurança |
 | [Benchmarks](docs/benchmarks.md) · [Relatório de experimentos](experiments/results/REPORT.md) | o que é medido e todos os números, positivos e negativos |
 | [Segurança](docs/security.md) | modelo de ameaças, controles e o que **não** é garantido |
 | [Revisão de literatura](research/literature-review.md) · [Matriz de anterioridade](research/prior-art-matrix.md) · [Hipóteses](research/hypotheses.md) | fundamentos científicos |
@@ -243,6 +277,7 @@ atlas_genesis/          o sistema cognitivo (um único pacote, só biblioteca pa
   learning/             currículo procedural
   compute/  sandbox/    perfis de recursos, medidores, limites da sandbox
   validation/           CEI e o arcabouço de experimentos
+atlas_lab/              Atlas Lab, o app local de testes: servidor, trabalhador, app web (static/)
 benchmarks/             execução dos experimentos e geração do relatório
 experiments/results/    JSON brutos, resumo e o relatório gerado
 docs/                   whitepaper, especificações, guias, ADRs, figuras
@@ -254,6 +289,8 @@ wiki/                   fonte da wiki do GitHub
 
 O programa sugeria uma pasta de primeiro nível por subsistema; a v0.1 usa um
 único pacote importável ([ADR-0002](docs/adr/0002-single-package-layout.md)).
+O app de testes é um segundo pacote, para que o núcleo continue sem código de
+rede ou de threads ([ADR-0011](docs/adr/0011-local-lab-app.md)).
 
 ## Segurança
 
@@ -263,7 +300,10 @@ e a supervisão são alvos protegidos que nenhuma proposta pode alterar; mudanç
 de risco médio ou alto aguardam decisão humana; toda mudança é versionada,
 auditada e reversível. A DSL é total (sem recursão, sem E/S), os programas são
 compilados em *closures* (nunca `eval`/`exec`) e o pacote não contém código de
-rede nem de criação de processos — o que é verificado por testes estáticos. Leia o
+rede nem de criação de processos — o que é verificado por testes estáticos. O
+Atlas Lab é um pacote separado: escuta só no endereço local e verifica a origem
+de cada requisição. Ele não tem autenticação, então use-o num computador de um
+único usuário. Leia o
 [guia de segurança](docs/security.md), inclusive o que **não** é garantido. Para
 relatar uma vulnerabilidade, abra um *security advisory* privado neste repositório.
 

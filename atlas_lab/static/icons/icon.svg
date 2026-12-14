@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Atlas Lab</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a0f1e"/>
+      <stop offset="1" stop-color="#17264a"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="304" r="150" fill="none" stroke="#338ced" stroke-opacity="0.38" stroke-width="10"/>
+  <ellipse cx="256" cy="304" rx="64" ry="150" fill="none" stroke="#338ced" stroke-opacity="0.24" stroke-width="8"/>
+  <path d="M106 304h300" stroke="#338ced" stroke-opacity="0.24" stroke-width="8"/>
+  <rect x="108" y="208" width="154" height="190" rx="30" fill="none" stroke="#e76624" stroke-width="9" stroke-dasharray="22 14"/>
+  <path d="M256 134L184 252M256 134L338 252M184 252L148 354M184 252L222 354" stroke="#cfdaf0" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="256" cy="134" r="34" fill="#338ced"/>
+  <circle cx="184" cy="252" r="27" fill="#e76624"/>
+  <circle cx="338" cy="252" r="27" fill="#00a888"/>
+  <circle cx="148" cy="354" r="22" fill="#e76624"/>
+  <circle cx="222" cy="354" r="22" fill="#e76624"/>
+</svg>

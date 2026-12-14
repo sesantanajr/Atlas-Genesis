@@ -16,6 +16,7 @@ Architectural decisions are recorded as Architecture Decision Records (ADRs) in 
 | [0008](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/adr/0008-no-neural-component-v0-1.md) | No neural component in v0.1 | Attribute any improvement to symbolic library learning and keep effort deterministic; the only learned numeric model is the 8-feature confidence calibrator. | Accepted, 2026-12-14 |
 | [0009](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/adr/0009-language-as-interface.md) | Language as an interface, not as the substrate of thought | A controlled example syntax in, English glosses out; all reasoning happens on ACR; no language model, no tokens. | Accepted, 2026-12-14 |
 | [0010](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/adr/0010-cpu-first-profiles.md) | CPU-first resource profiles | Named, frozen budgets per class of machine (2–16 GB), chosen explicitly, with `reference-12gb` (6 vCPUs, 12 GB) as the default. | Accepted, 2026-12-14 |
+| [0011](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/adr/0011-local-lab-app.md) | Atlas Lab, a local web app in a separate package | The test app lives in its own package (`atlas_lab`): a standard-library HTTP server bound to loopback, one worker thread owning the cognitive system, and a web app with no build step, so the core keeps no network or threading code. | Accepted, 2026-12-14 |
 
 The repository's [ADR index](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/adr/README.md) explains how the decisions fit together.
 

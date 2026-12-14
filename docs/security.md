@@ -56,6 +56,9 @@ Derived from the specification:
   interpreter can do anything the process can.
 - **Contributors** — code reaches the core only through review; static tests
   catch some, not all, unsafe constructs.
+- **Atlas Lab clients** — HTTP requests to the local test app (`atlas_lab`,
+  [lab.md](lab.md)). Untrusted: any web page open in the browser can try to
+  send them, and any process on the computer can.
 
 ## Threats and failure modes
 
@@ -69,6 +72,7 @@ Derived from the specification:
 | T6 | A contributor adds unsafe code (network, subprocess, `eval`, dynamic imports, I/O operators) | Static safety tests in CI (C10), review | Regex-based checks can be evaded (N4). |
 | T7 | Wrong generalisation presented as fact | Verification against examples, honest failure, ambiguity detection with a disambiguating query, calibrated confidence (C12) | Examples can underdetermine a task; confidence is an estimate. |
 | T8 | CI supply chain | No third-party Python dependencies; workflow has `permissions: contents: read` | Actions are referenced by major-version tag, not pinned to a commit SHA (see recommendations). |
+| T9 | Requests to Atlas Lab from other machines, from other web sites open in the browser (cross-site requests, DNS rebinding) or with oversized and malformed bodies | Loopback-only binding and request guards (C13) | Any local process can use the app; no authentication (N10). |
 
 ## Controls as implemented
 
@@ -168,6 +172,33 @@ against the current examples. When the budget runs out the engine reports
 the reason and its closest partial hypothesis, and when several programs fit
 but behave differently it lowers confidence and proposes a query.
 
+**C13 — Atlas Lab request guards** (`atlas_lab/server.py`, tested in
+`tests/test_lab.py`). The local test app lives in its own package, so C10 and
+C11 still hold for `atlas_genesis` ([ADR-0011](adr/0011-local-lab-app.md)).
+
+- **Binding.** The server binds to `127.0.0.1` or `::1` only; any other
+  address is refused at start-up.
+- **Host allowlist.** `Host` must be `127.0.0.1:<port>`, `localhost:<port>` or
+  `[::1]:<port>`, against DNS rebinding.
+- **Cross-site requests.** API requests must carry `X-Atlas-Lab: 1`, which a
+  cross-site page cannot add without a CORS preflight. Preflights, CORS
+  headers and the `PUT`, `DELETE`, `PATCH` and `OPTIONS` methods are refused.
+  A present `Origin` must be the app's own. `Sec-Fetch-Site` must be
+  `same-origin` or `none`.
+- **Request bodies.** JSON only, at most 64 KB, with typed per-field
+  validation. At most 40 examples and 20 test inputs.
+- **Static files.** They come from an exact table built at start-up; no
+  request path is ever resolved against the file system.
+- **Response headers.** A strict Content-Security-Policy (`default-src
+  'self'`, no inline code, `frame-ancestors 'none'`), `nosniff`, no referrer,
+  and same-origin opener and resource policies.
+- **Page code.** The pages set text with `textContent` only. Tests forbid
+  `innerHTML`-style APIs and `eval`.
+- **Process.** The app's code creates no processes and runs no dynamic code
+  (a static test). Request threads read the memory through read-only SQLite
+  connections. One worker thread owns the cognitive system, and every library
+  change still goes through the gate (C6, C7).
+
 ## What is not guaranteed
 
 **N1 — The audit chain has no external anchor.** Anyone with write access to
@@ -234,6 +265,15 @@ be edited; `benchmarks/make_report.py` regenerates every table and figure from
 them, so commit raw results together with the report and record the commit
 that produced them.
 
+**N10 — Atlas Lab trusts the local machine.** The app has no
+authentication. Any process on the computer, under any user account, can
+reach its loopback port and teach, consolidate or roll back. A browser
+extension with access to the page can act in it. Do not run it on a machine
+shared with people you do not trust. Do not expose its port through a proxy,
+tunnel or port forwarding: that defeats C13, and the standard-library HTTP
+server is not hardened for the open network. Two app instances writing the
+same memory file are not supported.
+
 ## Operational recommendations
 
 - Run as an unprivileged user. For untrusted inputs, run inside a container
@@ -246,7 +286,10 @@ that produced them.
 - After consolidation, review `python -m atlas_genesis history`,
   `abstractions` and `stats` (check `audit_chain_valid`), and anchor the audit
   head externally (N1).
-- Use one process per database file.
+- Use one process per database file. That includes Atlas Lab: one running
+  app per memory file.
+- Run Atlas Lab only on a single-user computer, and never expose its port
+  beyond loopback (N10).
 - Choose the smallest resource profile that answers your question; the
   `test` profile is meant for CI.
 - In CI, consider pinning third-party GitHub Actions to commit SHAs and

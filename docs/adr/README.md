@@ -18,6 +18,7 @@ what evidence would justify revisiting it.
 | [0008](0008-no-neural-component-v0-1.md) | No neural component in v0.1 | Accepted | 2026-12-14 |
 | [0009](0009-language-as-interface.md) | Language as an interface, not as the substrate of thought | Accepted | 2026-12-14 |
 | [0010](0010-cpu-first-profiles.md) | CPU-first resource profiles | Accepted | 2026-12-14 |
+| [0011](0011-local-lab-app.md) | Atlas Lab, a local web app in a separate package | Accepted | 2026-12-14 |
 
 ## How the decisions fit together
 
@@ -38,6 +39,9 @@ what evidence would justify revisiting it.
 - **How it is built** — Python standard library only (ADR
   [0001](0001-python-stdlib-prototype.md)), as one installable package (ADR
   [0002](0002-single-package-layout.md)).
+- **How people try it** — Atlas Lab, a loopback-only web app in its own
+  package, so that the core keeps no network or threading code (ADR
+  [0011](0011-local-lab-app.md)).
 
 ## Writing a new ADR
 
