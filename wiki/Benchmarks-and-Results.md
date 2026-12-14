@@ -98,7 +98,7 @@ Run of 2026-12-14 on the v0.1 code. The [generated report](https://github.com/se
 | `atlas_ungated` | 92.5 % | 94.1 % | 34,408 | 0.741 | 91.7 % | 31 / 0 |
 | `atlas_single_task` | 92.5 % | 94.9 % | 41,663 | 0.734 | 100 % | 16 / 15 |
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/sesantanajr/Atlas-Genesis/main/docs/assets/fig-anytime-dark.svg"><img alt="Share of unseen tasks solved correctly within N candidates, by condition" src="https://raw.githubusercontent.com/sesantanajr/Atlas-Genesis/main/docs/assets/fig-anytime-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/sesantanajr/Atlas-Genesis/raw/main/docs/assets/fig-anytime-dark.svg"><img alt="Share of unseen tasks solved correctly within N candidates, by condition" src="https://github.com/sesantanajr/Atlas-Genesis/raw/main/docs/assets/fig-anytime-light.svg"></picture>
 
 **Paired comparisons** (95 % bootstrap intervals):
 

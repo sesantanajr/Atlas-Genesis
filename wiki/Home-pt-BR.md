@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/sesantanajr/Atlas-Genesis/main/docs/assets/cover.svg" alt="Atlas Genesis — Universal Adaptive Intelligence" width="100%">
+  <img src="https://github.com/sesantanajr/Atlas-Genesis/raw/main/docs/assets/cover.svg" alt="Atlas Genesis — Universal Adaptive Intelligence" width="100%">
 </p>
 
 # Atlas Genesis — Universal Adaptive Intelligence

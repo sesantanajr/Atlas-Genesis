@@ -292,6 +292,28 @@ read-only repository permissions:
 The experiment suite is **not** run in CI (too long); its results are
 produced deliberately and committed with the report.
 
+## Publishing the wiki
+
+`wiki/` is the source of the GitHub wiki: one Markdown file per page, plus
+`_Sidebar.md` and `_Footer.md`. GitHub creates the wiki's own repository
+(`Atlas-Genesis.wiki.git`) only after a first page is saved in the web
+interface (the repository's **Wiki** tab → *Create the first page*). Wikis are
+available on public repositories on every GitHub plan, and on private
+repositories only on paid plans. Once the wiki exists, publish the pages from a
+clone of it:
+
+```bash
+git clone https://github.com/sesantanajr/Atlas-Genesis.wiki.git
+cp wiki/*.md Atlas-Genesis.wiki/
+cd Atlas-Genesis.wiki
+git add -A && git commit -m "Update the wiki from wiki/" && git push
+```
+
+Links from wiki pages to repository files are absolute
+(`https://github.com/sesantanajr/Atlas-Genesis/blob/main/…`, images through
+`…/raw/main/…`), because wiki pages cannot use paths relative to the
+repository.
+
 ## Contribution workflow
 
 1. Open an issue describing the problem or the hypothesis you want to test
