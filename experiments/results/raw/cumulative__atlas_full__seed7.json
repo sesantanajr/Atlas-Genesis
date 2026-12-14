@@ -1,0 +1,1443 @@
+{
+ "condition": "atlas_full",
+ "config": {
+  "profile": "reference-12gb",
+  "use_recall": true,
+  "use_reuse": true,
+  "use_compiler": true,
+  "gate_enabled": true,
+  "ambiguity_check": true,
+  "min_tasks": 2,
+  "max_new_abstractions": 4,
+  "mdl_weight": 1.0,
+  "min_gain": 1.0,
+  "min_effort_gain": 0.05,
+  "archive_after_rounds": 2,
+  "retry_after_rounds": 2,
+  "revisit_failures": true,
+  "revisit_limit": 12,
+  "revisit_max_tier": 1,
+  "consolidate_min_new": 8,
+  "learn_calibration": true
+ },
+ "suite": {
+  "seed": 7,
+  "rounds": 3,
+  "train_per_domain": 10,
+  "val_per_domain": 6,
+  "test_per_domain": 10
+ },
+ "train_domains": "all",
+ "test_domains": "all",
+ "rounds": [
+  {
+   "round": 1,
+   "train": {
+    "tasks": 40,
+    "solve_rate": 0.95,
+    "generalization_rate": 0.825,
+    "cpu_seconds_total": 39.687,
+    "candidates_total": 3256993,
+    "candidates_per_correct": 98696.8,
+    "cpu_seconds_per_correct": 1.2026,
+    "median_candidates_correct": 3549,
+    "CEI_cpu": 0.8315,
+    "CEI_search": 10.132,
+    "anytime_auc": 0.6031
+   },
+   "consolidation_cpu_s": 156.938,
+   "consolidation_candidates": 11267507,
+   "gate_candidates": 11205325,
+   "promoted": [
+    {
+     "name": "abs_c1ae81",
+     "body": "(append ?0 (reverse ?0))",
+     "signature": "[a] -> [a]",
+     "mdl_gain": 6.0,
+     "uses": 4
+    },
+    {
+     "name": "abs_b6d885",
+     "body": "(map (mapf (plus_k 2)) ?0)",
+     "signature": "[[int]] -> [[int]]",
+     "mdl_gain": 2.0,
+     "uses": 2
+    }
+   ],
+   "rejected": [
+    {
+     "body": "(take 2 ?0)",
+     "reason": "no measurable benefit (correct 20->20, effort ratio 1.0896)"
+    }
+   ],
+   "archived": [],
+   "revisited": 2,
+   "revisited_solved": 1,
+   "retention": 1.0,
+   "library_version": "0d475e2690ca",
+   "active_abstractions": 2
+  },
+  {
+   "round": 2,
+   "train": {
+    "tasks": 40,
+    "solve_rate": 0.925,
+    "generalization_rate": 0.85,
+    "cpu_seconds_total": 76.594,
+    "candidates_total": 3958580,
+    "candidates_per_correct": 116428.8,
+    "cpu_seconds_per_correct": 2.2528,
+    "median_candidates_correct": 3990.5,
+    "CEI_cpu": 0.4439,
+    "CEI_search": 8.5889,
+    "anytime_auc": 0.611
+   },
+   "consolidation_cpu_s": 141.078,
+   "consolidation_candidates": 9551487,
+   "gate_candidates": 9311437,
+   "promoted": [
+    {
+     "name": "abs_6556f8",
+     "body": "(map (mapf ?0) ?1)",
+     "signature": "int -> int, [[int]] -> [[int]]",
+     "mdl_gain": 2.0,
+     "uses": 4
+    }
+   ],
+   "rejected": [
+    {
+     "body": "(take 2 (reverse (sort ?0)))",
+     "reason": "no measurable benefit (correct 20->20, effort ratio 1.3183)"
+    },
+    {
+     "body": "(map &reverse ?0)",
+     "reason": "no measurable benefit (correct 20->20, effort ratio 1.0379)"
+    },
+    {
+     "body": "(map &upper ?0)",
+     "reason": "no measurable benefit (correct 20->20, effort ratio 1.0115)"
+    }
+   ],
+   "archived": [],
+   "revisited": 4,
+   "revisited_solved": 0,
+   "retention": 1.0,
+   "library_version": "e05d814ca61b",
+   "active_abstractions": 3
+  },
+  {
+   "round": 3,
+   "train": {
+    "tasks": 40,
+    "solve_rate": 0.9,
+    "generalization_rate": 0.75,
+    "cpu_seconds_total": 60.438,
+    "candidates_total": 4293692,
+    "candidates_per_correct": 143123.1,
+    "cpu_seconds_per_correct": 2.0146,
+    "median_candidates_correct": 3184.0,
+    "CEI_cpu": 0.4964,
+    "CEI_search": 6.987,
+    "anytime_auc": 0.5691
+   },
+   "consolidation_cpu_s": 126.641,
+   "consolidation_candidates": 7428767,
+   "gate_candidates": 6948654,
+   "promoted": [
+    {
+     "name": "abs_e29603",
+     "body": "(take 2 ?0)",
+     "signature": "[a] -> [a]",
+     "mdl_gain": 8.0,
+     "uses": 10
+    },
+    {
+     "name": "abs_9886d3",
+     "body": "(abs_c1ae81 (map ?0 ?1))",
+     "signature": "a -> a, [a] -> [a]",
+     "mdl_gain": 2.0,
+     "uses": 4
+    }
+   ],
+   "rejected": [
+    {
+     "body": "(reverse (sort ?0))",
+     "reason": "no measurable benefit (correct 20->20, effort ratio 1.0083)"
+    },
+    {
+     "body": "(reverse (map &reverse ?0))",
+     "reason": "no measurable benefit (correct 20->20, effort ratio 1.0528)"
+    }
+   ],
+   "archived": [],
+   "revisited": 8,
+   "revisited_solved": 0,
+   "retention": 1.0,
+   "library_version": "1cc0c6574e4d",
+   "active_abstractions": 5
+  }
+ ],
+ "test": {
+  "tasks": 40,
+  "solve_rate": 0.95,
+  "generalization_rate": 0.925,
+  "precision": 0.9737,
+  "cpu_seconds_total": 39.5,
+  "candidates_total": 2314125,
+  "cpu_seconds_per_correct": 1.0676,
+  "candidates_per_correct": 62543.9,
+  "median_candidates_correct": 4027,
+  "CEI_cpu": 0.9367,
+  "CEI_search": 15.9888,
+  "brier": 0.0551,
+  "calibration_error": 0.1222,
+  "peak_memory_mb": 286.03,
+  "storage_bytes": 245760,
+  "local_tokens": 0,
+  "external_tokens": 0,
+  "external_cost_usd": 0.0,
+  "anytime": [
+   {
+    "budget": 1000,
+    "correct_rate": 0.125
+   },
+   {
+    "budget": 3000,
+    "correct_rate": 0.375
+   },
+   {
+    "budget": 10000,
+    "correct_rate": 0.75
+   },
+   {
+    "budget": 30000,
+    "correct_rate": 0.85
+   },
+   {
+    "budget": 100000,
+    "correct_rate": 0.875
+   },
+   {
+    "budget": 300000,
+    "correct_rate": 0.875
+   },
+   {
+    "budget": 1000000,
+    "correct_rate": 0.925
+   }
+  ],
+  "anytime_auc": 0.7114,
+  "calibration_prior": {
+   "brier": 0.1,
+   "calibration_error": 0.2
+  },
+  "reliability_learned": [
+   {
+    "bin": "0.6-0.8",
+    "n": 10,
+    "confidence": 0.676,
+    "accuracy": 1.0
+   },
+   {
+    "bin": "0.8-1.0",
+    "n": 28,
+    "confidence": 0.914,
+    "accuracy": 0.964
+   }
+  ],
+  "reliability_prior": [
+   {
+    "bin": "0.4-0.6",
+    "n": 10,
+    "confidence": 0.492,
+    "accuracy": 1.0
+   },
+   {
+    "bin": "0.8-1.0",
+    "n": 28,
+    "confidence": 0.875,
+    "accuracy": 0.964
+   }
+  ]
+ },
+ "test_by_domain": {
+  "grid": {
+   "tasks": 10,
+   "solve_rate": 1.0,
+   "generalization_rate": 1.0,
+   "cpu_seconds_total": 2.25,
+   "candidates_total": 62162,
+   "candidates_per_correct": 6216.2,
+   "cpu_seconds_per_correct": 0.225,
+   "median_candidates_correct": 4107.5,
+   "CEI_cpu": 4.4442,
+   "CEI_search": 160.87,
+   "anytime_auc": 0.8118
+  },
+  "integer": {
+   "tasks": 10,
+   "solve_rate": 1.0,
+   "generalization_rate": 1.0,
+   "cpu_seconds_total": 2.141,
+   "candidates_total": 120514,
+   "candidates_per_correct": 12051.4,
+   "cpu_seconds_per_correct": 0.2141,
+   "median_candidates_correct": 4048.5,
+   "CEI_cpu": 4.6716,
+   "CEI_search": 82.9779,
+   "anytime_auc": 0.7371
+  },
+  "list": {
+   "tasks": 10,
+   "solve_rate": 0.8,
+   "generalization_rate": 0.7,
+   "cpu_seconds_total": 29.734,
+   "candidates_total": 1789671,
+   "candidates_per_correct": 255667.3,
+   "cpu_seconds_per_correct": 4.2478,
+   "median_candidates_correct": 2352,
+   "CEI_cpu": 0.2354,
+   "CEI_search": 3.9113,
+   "anytime_auc": 0.5436
+  },
+  "string": {
+   "tasks": 10,
+   "solve_rate": 1.0,
+   "generalization_rate": 1.0,
+   "cpu_seconds_total": 5.375,
+   "candidates_total": 341778,
+   "candidates_per_correct": 34177.8,
+   "cpu_seconds_per_correct": 0.5375,
+   "median_candidates_correct": 3599.5,
+   "CEI_cpu": 1.8605,
+   "CEI_search": 29.2588,
+   "anytime_auc": 0.7531
+  }
+ },
+ "test_records": [
+  {
+   "task": "test-list-733103-000",
+   "domain": "list",
+   "solved": true,
+   "correct": false,
+   "candidates": 26928,
+   "cpu_s": 0.3906,
+   "confidence": 0.9114,
+   "strategy": "search",
+   "size": 5,
+   "program": "(reverse (unique (abs_9886d3 &dec x0)))",
+   "abstractions": [
+    "abs_9886d3"
+   ],
+   "behaviours": 1,
+   "features": [
+    1.0,
+    0.5,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(map &dec (filter (not_f &is_zero) (reverse (unique x0))))",
+   "hidden_size": 8
+  },
+  {
+   "task": "test-list-733103-001",
+   "domain": "list",
+   "solved": true,
+   "correct": true,
+   "candidates": 2,
+   "cpu_s": 0.0,
+   "confidence": 0.9495,
+   "strategy": "reuse",
+   "size": 3,
+   "program": "(reverse (sort x0))",
+   "abstractions": [],
+   "behaviours": 1,
+   "features": [
+    1.0,
+    0.3,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "hidden_program": "(reverse (sort (sort x0)))",
+   "hidden_size": 4
+  },
+  {
+   "task": "test-list-733103-002",
+   "domain": "list",
+   "solved": true,
+   "correct": true,
+   "candidates": 5317,
+   "cpu_s": 0.1719,
+   "confidence": 0.9013,
+   "strategy": "search",
+   "size": 4,
+   "program": "(reverse (init (sort x0)))",
+   "abstractions": [],
+   "behaviours": 1,
+   "features": [
+    1.0,
+    0.4,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(drop 1 (reverse (sort x0)))",
+   "hidden_size": 5
+  },
+  {
+   "task": "test-list-733103-003",
+   "domain": "list",
+   "solved": false,
+   "correct": false,
+   "candidates": 700015,
+   "cpu_s": 10.0312,
+   "confidence": 0.0,
+   "strategy": "none",
+   "size": 0,
+   "program": null,
+   "abstractions": [],
+   "behaviours": 0,
+   "features": [],
+   "hidden_program": "(map &negate (filter &is_neg (reverse (sort (map (times_k 3) x0)))))",
+   "hidden_size": 10
+  },
+  {
+   "task": "test-list-733103-004",
+   "domain": "list",
+   "solved": true,
+   "correct": true,
+   "candidates": 2352,
+   "cpu_s": 0.0625,
+   "confidence": 0.9094,
+   "strategy": "search",
+   "size": 3,
+   "program": "(double (sum x0))",
+   "abstractions": [],
+   "behaviours": 1,
+   "features": [
+    1.0,
+    0.3,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(sum (map &double (sort (reverse (sort x0)))))",
+   "hidden_size": 7
+  },
+  {
+   "task": "test-list-733103-005",
+   "domain": "list",
+   "solved": true,
+   "correct": true,
+   "candidates": 346448,
+   "cpu_s": 8.5625,
+   "confidence": 0.6416,
+   "strategy": "search",
+   "size": 7,
+   "program": "(abs_e29603 (abs_9886d3 (plus_k 2) (reverse (sort x0))))",
+   "abstractions": [
+    "abs_9886d3",
+    "abs_e29603"
+   ],
+   "behaviours": 2,
+   "features": [
+    1.0,
+    0.7,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(take 2 (reverse (sort (map (plus_k 2) (filter (gt_k 2) x0)))))",
+   "hidden_size": 11
+  },
+  {
+   "task": "test-list-733103-006",
+   "domain": "list",
+   "solved": true,
+   "correct": true,
+   "candidates": 2105,
+   "cpu_s": 0.0469,
+   "confidence": 0.6737,
+   "strategy": "search",
+   "size": 2,
+   "program": "(maximum x0)",
+   "abstractions": [],
+   "behaviours": 3,
+   "features": [
+    1.0,
+    0.2,
+    1.0,
+    1.0,
+    1.584962500721156,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(maximum (unique (sort (reverse (sort x0)))))",
+   "hidden_size": 6
+  },
+  {
+   "task": "test-list-733103-007",
+   "domain": "list",
+   "solved": true,
+   "correct": true,
+   "candidates": 9,
+   "cpu_s": 0.0,
+   "confidence": 0.9495,
+   "strategy": "reuse",
+   "size": 3,
+   "program": "(sort (unique x0))",
+   "abstractions": [],
+   "behaviours": 1,
+   "features": [
+    1.0,
+    0.3,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "hidden_program": "(sort (unique (sort (reverse (sort x0)))))",
+   "hidden_size": 6
+  },
+  {
+   "task": "test-list-733103-008",
+   "domain": "list",
+   "solved": false,
+   "correct": false,
+   "candidates": 700005,
+   "cpu_s": 10.2812,
+   "confidence": 0.0,
+   "strategy": "none",
+   "size": 0,
+   "program": null,
+   "abstractions": [],
+   "behaviours": 0,
+   "features": [],
+   "hidden_program": "(sum (take 3 (reverse (sort (unique (sort (map &square (filter (gt_k 2) x0))))))))",
+   "hidden_size": 13
+  },
+  {
+   "task": "test-list-733103-009",
+   "domain": "list",
+   "solved": true,
+   "correct": true,
+   "candidates": 6490,
+   "cpu_s": 0.1875,
+   "confidence": 0.9013,
+   "strategy": "search",
+   "size": 4,
+   "program": "(count &is_neg (tail x0))",
+   "abstractions": [],
+   "behaviours": 1,
+   "features": [
+    1.0,
+    0.4,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(length (reverse (sort (filter &is_neg (drop 1 x0)))))",
+   "hidden_size": 8
+  },
+  {
+   "task": "test-string-733104-000",
+   "domain": "string",
+   "solved": true,
+   "correct": true,
+   "candidates": 4928,
+   "cpu_s": 0.5938,
+   "confidence": 0.9188,
+   "strategy": "search",
+   "size": 4,
+   "program": "(count &is_upper (abs_e29603 x0))",
+   "abstractions": [
+    "abs_e29603"
+   ],
+   "behaviours": 1,
+   "features": [
+    1.0,
+    0.4,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(count &is_upper (unique (sort (take 2 x0))))",
+   "hidden_size": 7
+  },
+  {
+   "task": "test-string-733104-001",
+   "domain": "string",
+   "solved": true,
+   "correct": true,
+   "candidates": 2592,
+   "cpu_s": 0.0469,
+   "confidence": 0.9094,
+   "strategy": "search",
+   "size": 3,
+   "program": "(filter &is_lower x0)",
+   "abstractions": [],
+   "behaviours": 1,
+   "features": [
+    1.0,
+    0.3,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(map &lower (filter &is_lower (filter &is_lower x0)))",
+   "hidden_size": 7
+  },
+  {
+   "task": "test-string-733104-002",
+   "domain": "string",
+   "solved": true,
+   "correct": true,
+   "candidates": 4156,
+   "cpu_s": 0.125,
+   "confidence": 0.6579,
+   "strategy": "search",
+   "size": 4,
+   "program": "(reverse (filter &is_digit x0))",
+   "abstractions": [],
+   "behaviours": 2,
+   "features": [
+    1.0,
+    0.4,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(map &upper (map &lower (filter &is_digit (reverse x0))))",
+   "hidden_size": 8
+  },
+  {
+   "task": "test-string-733104-003",
+   "domain": "string",
+   "solved": true,
+   "correct": true,
+   "candidates": 3043,
+   "cpu_s": 0.1094,
+   "confidence": 0.9188,
+   "strategy": "search",
+   "size": 4,
+   "program": "(abs_c1ae81 (filter &is_alpha x0))",
+   "abstractions": [
+    "abs_c1ae81"
+   ],
+   "behaviours": 1,
+   "features": [
+    1.0,
+    0.4,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(append (filter &is_alpha x0) (reverse (filter &is_alpha x0)))",
+   "hidden_size": 8
+  },
+  {
+   "task": "test-string-733104-004",
+   "domain": "string",
+   "solved": true,
+   "correct": true,
+   "candidates": 2,
+   "cpu_s": 0.0,
+   "confidence": 0.9539,
+   "strategy": "reuse",
+   "size": 2,
+   "program": "(sort x0)",
+   "abstractions": [],
+   "behaviours": 1,
+   "features": [
+    1.0,
+    0.2,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "hidden_program": "(reverse (reverse (sort x0)))",
+   "hidden_size": 4
+  },
+  {
+   "task": "test-string-733104-005",
+   "domain": "string",
+   "solved": true,
+   "correct": true,
+   "candidates": 306188,
+   "cpu_s": 4.0156,
+   "confidence": 0.8947,
+   "strategy": "search",
+   "size": 7,
+   "program": "(sort (unique (abs_9886d3 &upper (filter &is_lower x0))))",
+   "abstractions": [
+    "abs_9886d3"
+   ],
+   "behaviours": 1,
+   "features": [
+    1.0,
+    0.7,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(map &upper (filter &is_alpha (unique (sort (filter &is_lower x0)))))",
+   "hidden_size": 9
+  },
+  {
+   "task": "test-string-733104-006",
+   "domain": "string",
+   "solved": true,
+   "correct": true,
+   "candidates": 13934,
+   "cpu_s": 0.2812,
+   "confidence": 0.6841,
+   "strategy": "search",
+   "size": 5,
+   "program": "(tail (tail (abs_c1ae81 (sort x0))))",
+   "abstractions": [
+    "abs_c1ae81"
+   ],
+   "behaviours": 2,
+   "features": [
+    1.0,
+    0.5,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(drop 2 (append (sort x0) (reverse (sort x0))))",
+   "hidden_size": 8
+  },
+  {
+   "task": "test-string-733104-007",
+   "domain": "string",
+   "solved": true,
+   "correct": true,
+   "candidates": 2493,
+   "cpu_s": 0.0469,
+   "confidence": 0.9094,
+   "strategy": "search",
+   "size": 3,
+   "program": "(sort (tail x0))",
+   "abstractions": [],
+   "behaviours": 1,
+   "features": [
+    1.0,
+    0.3,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(sort (drop 1 x0))",
+   "hidden_size": 4
+  },
+  {
+   "task": "test-string-733104-008",
+   "domain": "string",
+   "solved": true,
+   "correct": true,
+   "candidates": 4435,
+   "cpu_s": 0.1562,
+   "confidence": 0.7044,
+   "strategy": "search",
+   "size": 4,
+   "program": "(init (abs_e29603 (sort x0)))",
+   "abstractions": [
+    "abs_e29603"
+   ],
+   "behaviours": 2,
+   "features": [
+    1.0,
+    0.4,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(take 1 (unique (sort x0)))",
+   "hidden_size": 5
+  },
+  {
+   "task": "test-string-733104-009",
+   "domain": "string",
+   "solved": true,
+   "correct": true,
+   "candidates": 7,
+   "cpu_s": 0.0,
+   "confidence": 0.9396,
+   "strategy": "reuse",
+   "size": 5,
+   "program": "(take 2 (reverse (sort x0)))",
+   "abstractions": [],
+   "behaviours": 1,
+   "features": [
+    1.0,
+    0.5,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "hidden_program": "(take 2 (reverse (sort (unique (sort x0)))))",
+   "hidden_size": 7
+  },
+  {
+   "task": "test-integer-733105-000",
+   "domain": "integer",
+   "solved": true,
+   "correct": true,
+   "candidates": 21817,
+   "cpu_s": 0.6875,
+   "confidence": 0.8925,
+   "strategy": "search",
+   "size": 5,
+   "program": "(sum (drop 3 (range x0)))",
+   "abstractions": [],
+   "behaviours": 1,
+   "features": [
+    1.0,
+    0.5,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(sum (filter (gt_k 2) (range x0)))",
+   "hidden_size": 6
+  },
+  {
+   "task": "test-integer-733105-001",
+   "domain": "integer",
+   "solved": true,
+   "correct": true,
+   "candidates": 2418,
+   "cpu_s": 0.0469,
+   "confidence": 0.9094,
+   "strategy": "search",
+   "size": 3,
+   "program": "(square (dec x0))",
+   "abstractions": [],
+   "behaviours": 1,
+   "features": [
+    1.0,
+    0.3,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(square (maximum (range x0)))",
+   "hidden_size": 4
+  },
+  {
+   "task": "test-integer-733105-002",
+   "domain": "integer",
+   "solved": true,
+   "correct": true,
+   "candidates": 3242,
+   "cpu_s": 0.0312,
+   "confidence": 0.6579,
+   "strategy": "search",
+   "size": 4,
+   "program": "(sub (square x0) x0)",
+   "abstractions": [],
+   "behaviours": 2,
+   "features": [
+    1.0,
+    0.4,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(sum (map &double (range x0)))",
+   "hidden_size": 5
+  },
+  {
+   "task": "test-integer-733105-003",
+   "domain": "integer",
+   "solved": true,
+   "correct": true,
+   "candidates": 11383,
+   "cpu_s": 0.1406,
+   "confidence": 0.8925,
+   "strategy": "search",
+   "size": 5,
+   "program": "(double (sum (init (range x0))))",
+   "abstractions": [],
+   "behaviours": 1,
+   "features": [
+    1.0,
+    0.5,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(double (sum (map &dec (filter (not_f &is_zero) (range x0)))))",
+   "hidden_size": 9
+  },
+  {
+   "task": "test-integer-733105-004",
+   "domain": "integer",
+   "solved": true,
+   "correct": true,
+   "candidates": 2374,
+   "cpu_s": 0.0625,
+   "confidence": 0.679,
+   "strategy": "search",
+   "size": 3,
+   "program": "(inc (halve x0))",
+   "abstractions": [],
+   "behaviours": 2,
+   "features": [
+    1.0,
+    0.3,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(inc (halve x0))",
+   "hidden_size": 3
+  },
+  {
+   "task": "test-integer-733105-005",
+   "domain": "integer",
+   "solved": true,
+   "correct": true,
+   "candidates": 4070,
+   "cpu_s": 0.0938,
+   "confidence": 0.9013,
+   "strategy": "search",
+   "size": 4,
+   "program": "(halve (inc (halve x0)))",
+   "abstractions": [],
+   "behaviours": 1,
+   "features": [
+    1.0,
+    0.4,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(halve (inc (halve x0)))",
+   "hidden_size": 4
+  },
+  {
+   "task": "test-integer-733105-006",
+   "domain": "integer",
+   "solved": true,
+   "correct": true,
+   "candidates": 62238,
+   "cpu_s": 0.6875,
+   "confidence": 0.883,
+   "strategy": "search",
+   "size": 6,
+   "program": "(dec (mul x0 (add x0 3)))",
+   "abstractions": [],
+   "behaviours": 1,
+   "features": [
+    1.0,
+    0.6,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(dec (mul (add x0 3) x0))",
+   "hidden_size": 6
+  },
+  {
+   "task": "test-integer-733105-007",
+   "domain": "integer",
+   "solved": true,
+   "correct": true,
+   "candidates": 4027,
+   "cpu_s": 0.2031,
+   "confidence": 0.9013,
+   "strategy": "search",
+   "size": 4,
+   "program": "(double (double (negate x0)))",
+   "abstractions": [],
+   "behaviours": 1,
+   "features": [
+    1.0,
+    0.4,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(double (negate (add x0 x0)))",
+   "hidden_size": 5
+  },
+  {
+   "task": "test-integer-733105-008",
+   "domain": "integer",
+   "solved": true,
+   "correct": true,
+   "candidates": 2228,
+   "cpu_s": 0.0625,
+   "confidence": 0.679,
+   "strategy": "search",
+   "size": 3,
+   "program": "(sub 1 x0)",
+   "abstractions": [],
+   "behaviours": 2,
+   "features": [
+    1.0,
+    0.3,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(inc (negate x0))",
+   "hidden_size": 3
+  },
+  {
+   "task": "test-integer-733105-009",
+   "domain": "integer",
+   "solved": true,
+   "correct": true,
+   "candidates": 6717,
+   "cpu_s": 0.125,
+   "confidence": 0.8925,
+   "strategy": "search",
+   "size": 5,
+   "program": "(add x0 (inc (square x0)))",
+   "abstractions": [],
+   "behaviours": 1,
+   "features": [
+    1.0,
+    0.5,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(inc (add (square x0) x0))",
+   "hidden_size": 5
+  },
+  {
+   "task": "test-grid-733106-000",
+   "domain": "grid",
+   "solved": true,
+   "correct": true,
+   "candidates": 2251,
+   "cpu_s": 0.125,
+   "confidence": 0.9256,
+   "strategy": "search",
+   "size": 3,
+   "program": "(abs_9886d3 &sort x0)",
+   "abstractions": [
+    "abs_9886d3"
+   ],
+   "behaviours": 1,
+   "features": [
+    1.0,
+    0.3,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(map &sort (append x0 (reverse x0)))",
+   "hidden_size": 6
+  },
+  {
+   "task": "test-grid-733106-001",
+   "domain": "grid",
+   "solved": true,
+   "correct": true,
+   "candidates": 12,
+   "cpu_s": 0.0,
+   "confidence": 0.9625,
+   "strategy": "reuse",
+   "size": 2,
+   "program": "(abs_c1ae81 x0)",
+   "abstractions": [
+    "abs_c1ae81"
+   ],
+   "behaviours": 1,
+   "features": [
+    1.0,
+    0.2,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    1.0
+   ],
+   "hidden_program": "(reverse (map &reverse (reverse (map &reverse (append x0 (reverse x0))))))",
+   "hidden_size": 10
+  },
+  {
+   "task": "test-grid-733106-002",
+   "domain": "grid",
+   "solved": true,
+   "correct": true,
+   "candidates": 3307,
+   "cpu_s": 0.0938,
+   "confidence": 0.9188,
+   "strategy": "search",
+   "size": 4,
+   "program": "(abs_c1ae81 (abs_6556f8 &square x0))",
+   "abstractions": [
+    "abs_6556f8",
+    "abs_c1ae81"
+   ],
+   "behaviours": 1,
+   "features": [
+    1.0,
+    0.4,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(map (mapf &square) (append x0 (reverse x0)))",
+   "hidden_size": 7
+  },
+  {
+   "task": "test-grid-733106-003",
+   "domain": "grid",
+   "solved": true,
+   "correct": true,
+   "candidates": 5934,
+   "cpu_s": 0.2344,
+   "confidence": 0.9188,
+   "strategy": "search",
+   "size": 4,
+   "program": "(sum (flatten (abs_e29603 x0)))",
+   "abstractions": [
+    "abs_e29603"
+   ],
+   "behaviours": 1,
+   "features": [
+    1.0,
+    0.4,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(sum (flatten (transpose (reverse (map &reverse (take 2 x0))))))",
+   "hidden_size": 9
+  },
+  {
+   "task": "test-grid-733106-004",
+   "domain": "grid",
+   "solved": true,
+   "correct": true,
+   "candidates": 22215,
+   "cpu_s": 0.5938,
+   "confidence": 0.9114,
+   "strategy": "search",
+   "size": 5,
+   "program": "(reverse (transpose (abs_c1ae81 (reverse x0))))",
+   "abstractions": [
+    "abs_c1ae81"
+   ],
+   "behaviours": 1,
+   "features": [
+    1.0,
+    0.5,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(map &reverse (transpose (append (reverse (map &reverse x0)) (reverse (reverse (map &reverse x0))))))",
+   "hidden_size": 13
+  },
+  {
+   "task": "test-grid-733106-005",
+   "domain": "grid",
+   "solved": true,
+   "correct": true,
+   "candidates": 2645,
+   "cpu_s": 0.0469,
+   "confidence": 0.679,
+   "strategy": "search",
+   "size": 3,
+   "program": "(sum (flatten x0))",
+   "abstractions": [],
+   "behaviours": 2,
+   "features": [
+    1.0,
+    0.3,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(sum (flatten (map &reverse (map &reverse (transpose (reverse (map &reverse x0)))))))",
+   "hidden_size": 11
+  },
+  {
+   "task": "test-grid-733106-006",
+   "domain": "grid",
+   "solved": true,
+   "correct": true,
+   "candidates": 9518,
+   "cpu_s": 0.4062,
+   "confidence": 0.9114,
+   "strategy": "search",
+   "size": 5,
+   "program": "(abs_6556f8 &inc (map &sort x0))",
+   "abstractions": [
+    "abs_6556f8"
+   ],
+   "behaviours": 1,
+   "features": [
+    1.0,
+    0.5,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(map &sort (map (mapf &inc) (map &sort x0)))",
+   "hidden_size": 8
+  },
+  {
+   "task": "test-grid-733106-007",
+   "domain": "grid",
+   "solved": true,
+   "correct": true,
+   "candidates": 9245,
+   "cpu_s": 0.4844,
+   "confidence": 0.9114,
+   "strategy": "search",
+   "size": 5,
+   "program": "(abs_b6d885 (reverse (map &reverse x0)))",
+   "abstractions": [
+    "abs_b6d885"
+   ],
+   "behaviours": 1,
+   "features": [
+    1.0,
+    0.5,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(reverse (map &reverse (map (mapf &inc) (map (mapf &inc) x0))))",
+   "hidden_size": 10
+  },
+  {
+   "task": "test-grid-733106-008",
+   "domain": "grid",
+   "solved": true,
+   "correct": true,
+   "candidates": 4908,
+   "cpu_s": 0.1406,
+   "confidence": 0.9013,
+   "strategy": "search",
+   "size": 4,
+   "program": "(reverse (transpose (reverse x0)))",
+   "abstractions": [],
+   "behaviours": 1,
+   "features": [
+    1.0,
+    0.4,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(reverse (map &reverse (transpose x0)))",
+   "hidden_size": 5
+  },
+  {
+   "task": "test-grid-733106-009",
+   "domain": "grid",
+   "solved": true,
+   "correct": true,
+   "candidates": 2127,
+   "cpu_s": 0.125,
+   "confidence": 0.6994,
+   "strategy": "search",
+   "size": 2,
+   "program": "(reverse x0)",
+   "abstractions": [],
+   "behaviours": 2,
+   "features": [
+    1.0,
+    0.2,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "hidden_program": "(reverse (map &reverse (reverse (reverse (map &reverse x0)))))",
+   "hidden_size": 8
+  }
+ ],
+ "abstractions": [
+  {
+   "name": "abs_c1ae81",
+   "body": "(append ?0 (reverse ?0))",
+   "signature": "[a] -> [a]",
+   "uses": 13,
+   "archived": false,
+   "description": "A followed by A reversed"
+  },
+  {
+   "name": "abs_b6d885",
+   "body": "(map (mapf (plus_k 2)) ?0)",
+   "signature": "[[int]] -> [[int]]",
+   "uses": 2,
+   "archived": false,
+   "description": "(add 2 on every element) applied to each element of A"
+  },
+  {
+   "name": "abs_6556f8",
+   "body": "(map (mapf ?0) ?1)",
+   "signature": "int -> int, [[int]] -> [[int]]",
+   "uses": 0,
+   "archived": false,
+   "description": "(A on every element) applied to each element of B"
+  },
+  {
+   "name": "abs_e29603",
+   "body": "(take 2 ?0)",
+   "signature": "[a] -> [a]",
+   "uses": 0,
+   "archived": false,
+   "description": "the first 2 elements of A"
+  },
+  {
+   "name": "abs_9886d3",
+   "body": "(abs_c1ae81 (map ?0 ?1))",
+   "signature": "a -> a, [a] -> [a]",
+   "uses": 0,
+   "archived": false,
+   "description": "abs_c1ae81(A applied to each element of B)"
+  }
+ ],
+ "stats": {
+  "episodes": 121,
+  "solved_episodes": 112,
+  "abstractions": 5,
+  "programs": 99,
+  "facts": 0,
+  "library_versions": 6,
+  "audit_entries": 12,
+  "storage_bytes": 245760,
+  "library_version": "1cc0c6574e4d",
+  "active_abstractions": 5,
+  "base_operators": 61,
+  "profile": "reference-12gb",
+  "policy_fingerprint": "66497cccf33beaa0",
+  "audit_chain_valid": true,
+  "calibrator_updates": 111
+ },
+ "wall_s": 1920.77,
+ "environment": {
+  "python": "3.13.17",
+  "implementation": "CPython",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "machine": "AMD64",
+  "processor": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+  "logical_cpus": 14,
+  "energy_counter": false
+ },
+ "experiment": "cumulative",
+ "seed": 7,
+ "profile": "reference-12gb"
+}

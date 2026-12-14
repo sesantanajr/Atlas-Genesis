@@ -1,0 +1,271 @@
+# Security guide and threat model
+
+Atlas Genesis v0.1 is a **single-user research prototype**. This document
+states what it protects, against what, with which mechanisms — and, just as
+importantly, what it does **not** guarantee. If a statement here and the code
+disagree, the code is authoritative and this document has a bug: please
+report it.
+
+- [Security objectives](#security-objectives)
+- [Assets](#assets)
+- [Trust boundaries](#trust-boundaries)
+- [Threats and failure modes](#threats-and-failure-modes)
+- [Controls as implemented](#controls-as-implemented)
+- [What is not guaranteed](#what-is-not-guaranteed)
+- [Operational recommendations](#operational-recommendations)
+- [Reporting a vulnerability](#reporting-a-vulnerability)
+
+## Security objectives
+
+Derived from the specification:
+
+1. The system must not autonomously modify its **permissions, safety
+   mechanisms, fundamental objectives, resource limits or supervision
+   controls**.
+2. No **autonomous replication**, no **acquisition of infrastructure**
+   without authorisation, no **unrestricted code execution**.
+3. Every change to the system's own cognition is **tested, checked for
+   regressions, versioned, audited, reversible** and approved according to
+   its risk.
+4. No external publication or release happens automatically.
+5. The system reports failure and uncertainty honestly; it never presents an
+   unverified answer as a solution.
+
+## Assets
+
+| Asset | Why it matters |
+|---|---|
+| The host machine (CPU, RAM, disk) | Reasoning is search; unbounded search is a denial of service. |
+| The memory database (`*.db` + `-wal`/`-shm`) | Episodes, library versions, facts, calibrator state, proposals and the audit log. Everything Atlas Genesis "knows". |
+| The active library | Determines behaviour: which programs are found, at what cost. |
+| The policy | Defines what self-modification may touch and the hard resource caps. |
+| The audit log | The record of what changed, when, why and by whom. |
+| The source code | The trusted computing base, together with CPython and its standard library. |
+| Experiment results | Scientific integrity: every reported number must be traceable to raw data. |
+
+## Trust boundaries
+
+- **User input** — examples passed to `solve` (CLI argument, stdin or the
+  Python API). Untrusted: it may be malformed, huge or adversarial.
+- **The database file on disk** — trusted on load (see
+  [non-guarantees](#what-is-not-guaranteed)).
+- **The evolution mechanism** — treated as an *untrusted proposer* inside the
+  process: it can only emit `Proposal` objects that the gate and the policy
+  judge.
+- **The Python process** — fully trusted. Any code running in the same
+  interpreter can do anything the process can.
+- **Contributors** — code reaches the core only through review; static tests
+  catch some, not all, unsafe constructs.
+
+## Threats and failure modes
+
+| # | Threat / failure mode | Main controls | Residual risk |
+|---|---|---|---|
+| T1 | Malicious or pathological task inputs (huge lists, deep nesting, inputs crafted to make search explode) | Data-only parsing (C2), sandbox value limits (C3), budgets and deadlines (C4) | Input size is not limited before parsing or search; see N6, N7. |
+| T2 | Resource exhaustion by search or consolidation | Candidate tiers, CPU deadline, bank cap, corpus and revisit caps (C4) | Deadline granularity and extra budgets (N7); no OS-level limits (N6). |
+| T3 | Tampered SQLite file (altered library, episodes, facts, calibrator) | Data-only loading: JSON and s-expressions, operators resolved against the whitelisted library (C2) | Behaviour can be changed without running the gate; see N2. |
+| T4 | Audit tampering (edit, delete, truncate, rewrite) | Hash chain with `verify_audit` (C8) | Full rewrite and tail truncation are undetectable without an external anchor; see N1. |
+| T5 | An evolution step that tries to alter protected targets, approve itself, or game its evaluation | Frozen policy and fingerprint check (C5), protected targets and risk levels (C6), empirical gate on held-out validation tasks without memory access (C7), versioning and rollback (C9) | Risk labels are set by the proposing code (N5); small validation sets (see ADR-0006). |
+| T6 | A contributor adds unsafe code (network, subprocess, `eval`, dynamic imports, I/O operators) | Static safety tests in CI (C10), review | Regex-based checks can be evaded (N4). |
+| T7 | Wrong generalisation presented as fact | Verification against examples, honest failure, ambiguity detection with a disambiguating query, calibrated confidence (C12) | Examples can underdetermine a task; confidence is an estimate. |
+| T8 | CI supply chain | No third-party Python dependencies; workflow has `permissions: contents: read` | Actions are referenced by major-version tag, not pinned to a commit SHA (see recommendations). |
+
+## Controls as implemented
+
+**C1 — A total, I/O-free language.** ACR programs are compositions of 61 pure
+operators with no recursion, no loops other than bounded higher-order
+operators over bounded lists, and no I/O. Partial operations raise
+`EvalError`. `tests/test_security.py::test_operator_set_has_no_io` checks
+that no operator is named `open`, `read`, `write`, `print`, `input`, `exec`,
+`eval` or `system`. See [ADR-0003](adr/0003-acr-typed-combinators.md).
+
+**C2 — No code execution from data.** Programs are compiled into nested
+closures over whitelisted operator implementations
+(`representation/interpreter.py`); `eval`, `exec`, `compile(`, `os.system`,
+`os.popen` and `__import__` do not occur in the package (static test).
+User values are read with `ast.literal_eval` (data only;
+`test_parser_does_not_execute_code`); programs and library records are read
+from s-expressions and JSON, and every operator name is resolved against the
+library — an unknown name is an error, not a lookup into the host.
+
+**C3 — Sandbox value limits** (`sandbox/limits.py`): integers produced by
+growing operations must stay within ±`MAX_INT` (10⁹); lists built by
+`append`, `cons` and `flatten` are limited to `MAX_LEN` (256) elements;
+`range` accepts at most `MAX_RANGE` (64). Violations raise `EvalError`, and
+the search treats the candidate as non-existent.
+
+**C4 — Budgets.** Per task, the Elastic Cognitive Engine spends at most the
+profile's cumulative candidate tiers (each clamped to
+`Policy.max_candidates_per_task` = 5,000,000) and stops at a CPU deadline of
+`min(profile.cpu_seconds_per_task, Policy.max_cpu_seconds_per_task = 300 s)`.
+The value bank is capped at the profile's `max_entries`. Consolidation is
+bounded by `consolidation_corpus`, a template shortlist and at most
+`max_new_abstractions` proposals per round; revisiting failed tasks is capped
+at `revisit_limit` tasks and the first two tiers. See
+[ADR-0010](adr/0010-cpu-first-profiles.md).
+
+**C5 — Frozen policy with a tamper check** (`security/policy.py`). `Policy` is
+a frozen dataclass. `PolicyGuard` stores its SHA-256 fingerprint at start-up
+and re-checks it on every authorization, around every gate evaluation and on
+rollback; a mismatch raises `SecurityViolation`
+(`test_policy_tampering_is_detected`). The genesis audit entry records the
+policy fingerprint and profile.
+
+**C6 — Protected targets and risk levels.** `authorize(target, risk)` returns
+`forbidden` for the targets `policy`, `resource_limits`, `permissions`,
+`objectives`, `audit`, `supervision`, and for any `critical` risk; `auto` for
+risks up to `auto_approve_max_risk` (`low`); `human` otherwise. Forbidden
+proposals are never evaluated or executed — this check runs before the
+gate's ablation switch, so even the ungated ablation cannot touch protected
+targets (`test_protected_targets_are_forbidden`,
+`test_medium_risk_waits_for_a_human`).
+
+**C7 — Empirical evolution gate** (`evolution/gate.py`). A proposed library is
+evaluated in a fresh engine without memory, on validation tasks, against the
+current library: no regressions allowed (default) and a measurable benefit
+required (more tasks correct, or at least 5 % fewer candidates on the tasks
+both solve). Decisions are stored in the `proposals` table. See
+[ADR-0006](adr/0006-empirical-evolution-gate.md).
+
+**C8 — Hash-chained audit log** (`substrate/graph.py`). Each entry stores
+`prev_hash` and `hash = SHA-256(JSON{ts, actor, action, detail, prev})`.
+`verify_audit()` recomputes the chain; `python -m atlas_genesis stats`
+reports `audit_chain_valid`. Audited events: genesis (policy fingerprint,
+profile), every decision taken by the evolution gate (promoted, rejected,
+pending approval, forbidden), rollbacks, and resolution of contradictions in
+semantic memory (`test_audit_log_is_tamper_evident`). Proposals discarded
+before reaching the gate (for example, because they depend on a rejected
+abstraction) appear in the consolidation report but not in the audit log.
+
+**C9 — Versioned library and rollback.** Every promotion stores a new
+version with its parent, the change and the gate's evidence;
+`python -m atlas_genesis history` lists versions and
+`python -m atlas_genesis rollback <version>` reactivates one (the genesis
+version is `base`). Rollbacks are audited.
+
+**C10 — Static safety tests in CI** (`tests/test_security.py`, run on every
+push and pull request): no imports of `socket`, `urllib`, `http`, `requests`,
+`subprocess`, `multiprocessing`, `pickle`, `marshal`, `shelve`, `importlib`,
+`ftplib`, `smtplib`, `telnetlib`, `asyncio`, `threading`, `webbrowser`
+anywhere in `atlas_genesis/`; no dynamic code execution; no indirect process
+creation (`os.fork`/`exec*`/`spawn*`/`posix_spawn*`/`startfile`, `pty`, and
+`platform.processor()`/`platform.platform()`/`platform.architecture()`, which
+can run a command); `ctypes` confined to `compute/meter.py`.
+
+**C11 — Minimal capabilities.** The package's own code opens only the SQLite
+database it is given and, read-only, the Linux RAPL energy counter and
+`/proc/cpuinfo` if present. Its only native call is a read-only Windows memory
+query (`GetProcessMemoryInfo`). It contains no networking, process-creation or
+threading code. `compute/meter.environment()`, which describes the machine in
+benchmark results, deliberately avoids `platform.processor()` and
+`platform.platform()`, because on Linux and macOS they run `uname -p` in a
+subprocess; it reads the CPU model from `/proc/cpuinfo` (Linux) or the
+`PROCESSOR_IDENTIFIER` environment variable (Windows) instead.
+
+**C12 — Honest failure.** An answer is returned as solved only if it
+reproduces every example; recalled and reused programs are re-verified
+against the current examples. When the budget runs out the engine reports
+the reason and its closest partial hypothesis, and when several programs fit
+but behave differently it lowers confidence and proposes a query.
+
+## What is not guaranteed
+
+**N1 — The audit chain has no external anchor.** Anyone with write access to
+the database can modify entries and recompute every hash, or delete the last
+entries; `verify_audit()` will still succeed. The chain detects *partial*
+edits (changing or deleting an entry in the middle), not a determined
+adversary with file access. *Mitigation:* periodically copy the latest
+`hash` and the entry count to a place the process cannot write (a signed
+commit, another machine, a write-once log).
+
+**N2 — The database is trusted on load.** A modified `library_versions` row
+can activate abstractions that never passed the gate (they can only combine
+whitelisted operators, so they cannot execute host code, but they change
+behaviour). Episodes, facts and calibrator weights can likewise be altered.
+*Mitigation:* restrict file permissions; keep backups; compare the active
+library with `history` and the audit log.
+
+**N3 — Single user, no authentication.** Whoever can run the process can run
+`rollback`, replace the database or construct `AtlasGenesis` with a different
+`Policy`. Proposals that require human approval are recorded as
+`pending_approval`, but v0.1 has **no approval command** and no notion of an
+authenticated approver. The policy in force is audited at genesis only, not
+at every start-up.
+
+**N4 — In-process code is trusted; static checks are heuristics.**
+`PolicyGuard` defends against accidental mutation and against the evolution
+mechanism, which can only emit proposals. It cannot defend against other code
+in the same interpreter (Python has no enforced private state). The policy
+flags `allow_network`, `allow_host_code_execution`,
+`allow_self_replication` and `allow_infrastructure_acquisition` are
+declarative: they are part of the fingerprint, and the guarantee comes from
+the *absence* of those capabilities in the code. The static tests are
+regular expressions and can be evaded by obfuscated code (for example
+attribute lookups on `builtins`); code review remains necessary. Scripts in
+`benchmarks/` and `examples/` are outside the scanned package (the benchmark
+runner uses `multiprocessing` and writes result files).
+
+**N5 — Risk labels are self-assigned.** The proposing code sets the risk of
+each proposal. In v0.1 the system only generates `add_abstraction` and
+`archive_abstraction` proposals on the `library` target with risk `low`.
+Protection of the protected targets does not depend on the label; correct
+labelling of any future proposal kind must be tested.
+
+**N6 — Python-level limits are not an OS sandbox.** There is no seccomp,
+container, cgroup or ulimit applied by Atlas Genesis. Memory is bounded only
+indirectly (bank cap, value limits); Python's own allocations, SQLite's cache
+and very large inputs are not capped.
+
+**N7 — Budget granularity.** The CPU deadline is checked between chunks of
+100,000 candidates, so it can be overrun by one chunk. The tier caps apply to
+search; the recall check (1 candidate), the reuse checks (up to
+`reuse_limit` = 200) and the post-solution search for alternatives (up to the
+profile's `alt_budget_cap`) come on top. Value limits apply to values
+*produced by operators*; task inputs themselves are not size-checked, and the
+Python documentation warns that `ast.literal_eval` can exhaust memory or the
+interpreter stack on very large or deeply nested input.
+
+**N8 — Data at rest is not encrypted.** The database stores the examples you
+give it, the facts you assert and derived programs in plain text. Treat it
+as sensitive if your inputs are.
+
+**N9 — Results integrity relies on process.** Raw experiment JSON files can
+be edited; `benchmarks/make_report.py` regenerates every table and figure from
+them, so commit raw results together with the report and record the commit
+that produced them.
+
+## Operational recommendations
+
+- Run as an unprivileged user. For untrusted inputs, run inside a container
+  or VM with memory and CPU limits enforced by the operating system.
+- Validate input size before calling `solve` if you expose Atlas Genesis to
+  other people. Do not expose the CLI or API as a network service: v0.1 has no
+  authentication, rate limiting or multi-tenant isolation.
+- Keep each database in a private directory with restrictive permissions; back
+  it up (including `-wal`/`-shm`, or after a clean close) before experiments.
+- After consolidation, review `python -m atlas_genesis history`,
+  `abstractions` and `stats` (check `audit_chain_valid`), and anchor the audit
+  head externally (N1).
+- Use one process per database file.
+- Choose the smallest resource profile that answers your question; the
+  `test` profile is meant for CI.
+- In CI, consider pinning third-party GitHub Actions to commit SHAs and
+  enabling branch protection with required reviews and status checks.
+- Never add a runtime dependency, an I/O operator, dynamic imports or
+  `eval`/`exec` to the package without an ADR and a security review; keep
+  `tests/test_security.py` passing and extend it when you add a new kind of
+  capability.
+
+## Reporting a vulnerability
+
+Please **do not open a public issue** for a vulnerability. Use GitHub's
+private vulnerability reporting for this repository
+(**Security → Advisories → Report a vulnerability** on
+<https://github.com/sesantanajr/Atlas-Genesis>). If that option is not
+available, contact the maintainer privately through their GitHub profile and
+ask for a private channel.
+
+Include: the commit or version, your platform and Python version, a minimal
+reproduction, the impact you observed or expect, and whether the issue is
+already public. Coordinated disclosure is appreciated; no bug bounty is
+offered.

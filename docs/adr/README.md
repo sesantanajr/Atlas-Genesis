@@ -1,0 +1,60 @@
+# Architecture Decision Records
+
+An Architecture Decision Record (ADR) captures one significant decision: the
+context that forced it, what was decided, the alternatives that were rejected
+and why, and the consequences we accept. ADRs are written so that a future
+contributor can disagree with a decision *on its own terms* and know exactly
+what evidence would justify revisiting it.
+
+| ADR | Title | Status | Date |
+|---|---|---|---|
+| [0001](0001-python-stdlib-prototype.md) | Python standard-library prototype | Accepted | 2026-12-14 |
+| [0002](0002-single-package-layout.md) | One installable package instead of hyphenated top-level folders | Accepted | 2026-12-14 |
+| [0003](0003-acr-typed-combinators.md) | ACR as typed combinators without lambdas | Accepted | 2026-12-14 |
+| [0004](0004-bottom-up-enumeration-with-oe.md) | Bottom-up enumeration with observational equivalence | Accepted | 2026-12-14 |
+| [0005](0005-mdl-antiunification-library-learning.md) | Library learning by anti-unification and MDL | Accepted | 2026-12-14 |
+| [0006](0006-empirical-evolution-gate.md) | Empirical evolution gate with policy-level protection | Accepted | 2026-12-14 |
+| [0007](0007-sqlite-substrate.md) | SQLite as the Universal Cognitive Substrate store | Accepted | 2026-12-14 |
+| [0008](0008-no-neural-component-v0-1.md) | No neural component in v0.1 | Accepted | 2026-12-14 |
+| [0009](0009-language-as-interface.md) | Language as an interface, not as the substrate of thought | Accepted | 2026-12-14 |
+| [0010](0010-cpu-first-profiles.md) | CPU-first resource profiles | Accepted | 2026-12-14 |
+
+## How the decisions fit together
+
+- **What the system thinks in** — the Atlas Cognitive Representation (ADR
+  [0003](0003-acr-typed-combinators.md)), executed by closure compilation
+  inside value limits.
+- **How it reasons** — typed bottom-up search with observational equivalence
+  (ADR [0004](0004-bottom-up-enumeration-with-oe.md)) under named CPU budgets
+  (ADR [0010](0010-cpu-first-profiles.md)).
+- **How it accumulates competence** — anti-unification + MDL proposals
+  (ADR [0005](0005-mdl-antiunification-library-learning.md)) that only enter
+  the production library through an empirical, regression-tested gate under a
+  frozen policy (ADR [0006](0006-empirical-evolution-gate.md)).
+- **Where it remembers** — one SQLite file (ADR [0007](0007-sqlite-substrate.md)).
+- **What it deliberately does not contain in v0.1** — neural networks (ADR
+  [0008](0008-no-neural-component-v0-1.md)) and natural-language understanding
+  (ADR [0009](0009-language-as-interface.md)).
+- **How it is built** — Python standard library only (ADR
+  [0001](0001-python-stdlib-prototype.md)), as one installable package (ADR
+  [0002](0002-single-package-layout.md)).
+
+## Writing a new ADR
+
+1. Copy the structure of an existing ADR and take the next free number
+   (`00NN-short-slug.md`).
+2. Sections, in order: **Status**, **Context**, **Decision**, **Alternatives
+   considered** (each with the reason it was rejected), **Consequences**
+   (positive / negative / risks), **Revisit when** (concrete, checkable
+   triggers), and **References** when the decision rests on published work.
+3. Cite only work you have read and can identify unambiguously (authors,
+   title, venue, year, DOI or arXiv id). Do not cite numbers you have not
+   verified.
+4. Never rewrite the *Decision* of an accepted ADR. If the decision changes,
+   write a new ADR that supersedes it and set the old one's status to
+   `Superseded by ADR-00NN`.
+5. Add the ADR to the table above and to the
+   [Decision Log](https://github.com/sesantanajr/Atlas-Genesis/wiki/Decision-Log)
+   wiki page.
+
+Status values: `Proposed`, `Accepted`, `Deprecated`, `Superseded by ADR-00NN`.

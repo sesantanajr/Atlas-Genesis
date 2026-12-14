@@ -1,0 +1,291 @@
+<p align="center">
+  <img src="docs/assets/cover.svg" alt="Atlas Genesis — Universal Adaptive Intelligence. Uma inteligência. Evolução contínua. Computação mínima." width="100%">
+</p>
+
+# Atlas Genesis
+
+**Universal Adaptive Intelligence** — *Uma inteligência. Evolução contínua. Computação mínima.*
+
+[![tests](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/tests.yml/badge.svg)](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/tests.yml)
+![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776ab)
+![dependências: nenhuma](https://img.shields.io/badge/depend%C3%AAncias-nenhuma-2ea44f)
+![GPU: não necessária](https://img.shields.io/badge/GPU-n%C3%A3o%20necess%C3%A1ria-555555)
+![status: protótipo de pesquisa](https://img.shields.io/badge/status-prot%C3%B3tipo%20de%20pesquisa-e76624)
+
+🇺🇸 [Read in English](README.md) · 📖 [Wiki](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · 📄 [Whitepaper](docs/whitepaper.md) · 📊 [Resultados](experiments/results/REPORT.md)
+
+O Atlas Genesis é um programa de pesquisa e um protótipo funcional que investiga
+um caminho alternativo para a resolução geral de problemas: **um único sistema
+cognitivo que acumula, comprime e reutiliza o que aprende, de modo que cada
+problema resolvido torne os próximos mais baratos** — em uma CPU comum, sem
+modelo de linguagem, sem GPU e com zero tokens externos.
+
+A versão 0.1 é deliberadamente pequena e integralmente medida. Ela **não** é uma
+AGI e não afirma ser. Existe para testar, com números reproduzíveis, se a
+*compilação cognitiva cumulativa* reduz o esforço necessário para resolver
+problemas que o sistema nunca viu — e quanto esse aprendizado custa.
+
+## Visão geral
+
+- **Uma entidade, não uma equipe de agentes.** Uma memória, uma representação
+  tipada e uma biblioteca de abstrações compartilhadas por todos os domínios
+  (listas de inteiros, textos, inteiros e grades).
+- **Raciocínio como síntese de programas.** Uma tarefa é um conjunto de exemplos
+  de entrada e saída; o sistema procura um programa tipado pequeno que os explique
+  (enumeração *bottom-up* com equivalência observacional), começando pelas
+  estratégias mais baratas: lembrar → reutilizar → busca elástica.
+- **Aprendizado como compilação.** Subprogramas recorrentes são encontrados por
+  antiunificação, ordenados por comprimento mínimo de descrição (MDL),
+  generalizados em operadores polimórficos — e só são promovidos se ajudarem em
+  tarefas de validação que o sistema não usou para aprender.
+- **Evolução controlada.** Toda alteração da biblioteca é avaliada em *sandbox*,
+  versionada, registrada em um log de auditoria encadeado por *hash* e reversível.
+  O sistema não pode alterar as próprias permissões, limites, objetivos ou
+  supervisão.
+- **Honestidade sobre a incerteza.** Confiança calibrada, detecção de exemplos
+  ambíguos com a pergunta que resolveria a ambiguidade e relatórios explícitos de
+  falha.
+- **CPU primeiro.** Perfis de recursos de 2 GB a 16 GB de RAM; apenas a biblioteca
+  padrão do Python; persistência em SQLite; funciona sem internet.
+
+## Resultados (v0.1)
+
+<!-- RESULTS:BEGIN -->
+Todos os números abaixo vêm do [relatório de experimentos](experiments/results/REPORT.md).
+O `benchmarks/make_report.py` gera esse relatório a partir dos registros brutos por
+tarefa em `experiments/results/raw/`.
+
+- **Esforço** é contado em **programas candidatos avaliados**. A medida é
+  determinística e não depende do hardware.
+- **O experimento principal** tem 120 tarefas de teste inéditas (3 sementes × 40).
+- **Correta** significa que o programa também reproduz 5 exemplos ocultos que o
+  sistema nunca viu.
+
+| Condição | Corretas em tarefas inéditas | Candidatos por solução correta | AUC *anytime* | Retenção (mín.) |
+|---|---|---|---|---|
+| Só busca inata (*baseline*) | 87,5 % | 104.109 | 0,619 | 100 % |
+| Só memória: guarda e reutiliza soluções inteiras | 87,5 % | 103.265 | 0,648 | 100 % |
+| **Atlas Genesis (completo)** | **92,5 %** | **41.663** | **0,734** | **100 %** |
+| Ablação: sem portão de evolução | 92,5 % | 34.408 | 0,741 | 91,7 % |
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/fig-anytime-dark.svg"><img alt="Fração das tarefas inéditas resolvidas corretamente com até N candidatos. Com um milhão de candidatos: Atlas Genesis 92,5 %, baseline e só memória 87,5 %." src="docs/assets/fig-anytime-light.svg"></picture>
+
+**O que se confirmou**
+
+- **Mais tarefas inéditas resolvidas.** +5,0 pontos percentuais sobre o *baseline*
+  (IC 95 % pareado de 0,8 a 9,2). Sete tarefas foram resolvidas só pelo Atlas
+  Genesis e uma só pelo *baseline*.
+- **Menos busca.** O Atlas Genesis precisou de 2,5× menos candidatos por solução
+  correta.
+  - Em comparação com *só memória*, que tem o mesmo atalho de reutilização, o
+    esforço por tarefa caiu 1,7× em média geométrica (Δlog₁₀ −0,22, IC −0,31 a
+    −0,13).
+  - Contando só respostas encontradas por busca, o esforço caiu 1,9×.
+- **Sem esquecimento, com autoavaliação melhor.** A retenção foi de 100 % em todas
+  as rodadas de todas as sementes. A calibração aprendida reduziu o erro esperado
+  de calibração de 0,145 para 0,059.
+- **Máquinas pequenas.** Em todos os perfis de recursos, de 2 GB a 16 GB, o Atlas
+  Genesis resolveu de 1 a 4 tarefas a mais que o *baseline*, entre 40 (uma
+  semente). O pico de memória por execução ficou em até 412 MB.
+
+**O que não se confirmou** (detalhado no relatório e no [whitepaper](docs/whitepaper.md#6-results))
+
+- **A tarefa mediana não ficou mais barata.** O fator de esforço na tarefa mediana
+  é 0,99×. A economia se concentra nas tarefas difíceis.
+- **O aprendizado ainda não se pagou.**
+  - O portão de evolução gastou 46,6 milhões de candidatos, 58 % de todo o esforço.
+  - Com o aprendizado incluído, o custo total do Atlas Genesis é de 80,6 milhões de
+    candidatos, contra 50,3 milhões do *baseline*.
+  - O empate só viria após cerca de 700 tarefas adicionais, ou cerca de 6.000
+    contando em segundos de CPU.
+- **O portão não mostrou benefício mensurável.** Com e sem portão, acerto e esforço
+  não se distinguem. O único ponto a seu favor é o único episódio de esquecimento,
+  que ocorreu sem ele.
+- **A regra de suporte de duas tarefas não mudou nada.** Ela produziu bibliotecas
+  idênticas.
+- **Sem transferência entre domínios.** Uma biblioteca aprendida com listas de
+  inteiros deixou textos, grades e inteiros um pouco *mais* caros (Δlog₁₀ +0,04,
+  IC +0,03 a +0,05) e perdeu uma tarefa.
+- **Os ganhos não dependem de estrutura latente.** Numa distribuição de controle,
+  sem motivos plantados, eles foram tão grandes quanto na estruturada.
+- **Nenhum ganho confiável com poucos exemplos.** Com 3 exemplos em vez de 5, o
+  ganho de +5 p.p. não é significativo e a precisão caiu.
+- **Um defeito encontrado na revisão.** A reutilização podia aceitar um programa
+  armazenado que se ajustasse aos exemplos por acaso.
+  - O modelo de mundo agora verifica os programas reutilizados (`verify_reuse`).
+  - A opção vem desligada por padrão, que é a configuração em que todos os números
+    relatados foram medidos.
+
+Hipóteses: 5 confirmadas, 1 confirmada em parte, 3 não confirmadas e 1
+contrariada. Veja [research/hypotheses.md](research/hypotheses.md).
+<!-- RESULTS:END -->
+
+## Como funciona
+
+```mermaid
+flowchart LR
+    T["Tarefa<br/>alguns exemplos entrada → saída"] --> R{"Lembrar<br/>tarefa já vista?"}
+    R -- sim --> V["Verificar nos exemplos"]
+    R -- não --> U{"Reutilizar<br/>programa guardado<br/>do mesmo tipo?"}
+    U -- serve --> V
+    U -- não --> S["Busca elástica<br/>enumeração tipada + EO<br/>5K → 60K → 700K candidatos"]
+    S --> A["Verificação de ambiguidade<br/>alternativas → pergunta"]
+    A --> V
+    V --> M[("Memória<br/>episódios · fatos · biblioteca · auditoria")]
+    M -. consolidação .-> C["Compilação<br/>antiunificação + MDL"]
+    C --> G{"Portão de evolução<br/>validação em sandbox"}
+    G -- promove --> L["Nova versão da biblioteca"]
+    G -- rejeita --> M
+    L -. usada pela .-> S
+```
+
+| Componente | O que a v0.1 implementa | Código |
+|---|---|---|
+| Universal Cognitive Substrate (UCS) | grafo em SQLite com conceitos; fatos com procedência, confiança, status epistêmico e validade temporal; episódios; biblioteca versionada; auditoria encadeada | [`substrate/`](atlas_genesis/substrate), [`memory/`](atlas_genesis/memory) |
+| Atlas Cognitive Representation (ACR) | tipos polimórficos, termos combinatórios tipados, conceitos endereçados por conteúdo, sintaxe de *s-expressions* | [`representation/`](atlas_genesis/representation) |
+| Elastic Cognitive Engine (ECE) | lembrar → reutilizar → busca retomável em camadas, sob limites de CPU e de candidatos | [`reasoning/`](atlas_genesis/reasoning) |
+| Adaptive Cognitive Compilation (ACC) | antiunificação, ranqueamento por MDL, inferência de assinaturas polimórficas | [`compiler/`](atlas_genesis/compiler) |
+| Evolução controlada | portão em *sandbox*, autorização por nível de risco, *rollback*, alvos protegidos | [`evolution/`](atlas_genesis/evolution), [`security/`](atlas_genesis/security) |
+| Metacognição | confiança calibrada *online*, Brier/ECE, estatísticas de estratégia, perguntas de desambiguação | [`metacognition/`](atlas_genesis/metacognition) |
+| Modelo de mundo | ações induzidas como programas; previsão, planejamento e contrafactuais (mundos de brinquedo) | [`world_model/`](atlas_genesis/world_model) |
+| Linguagem | linguagem controlada de exemplos na entrada; descrições em inglês dos programas na saída | [`language/`](atlas_genesis/language) |
+| Cognitive Efficiency Index (CEI) | perfil qualidade × esforço × recursos, com contabilidade do custo total | [`validation/`](atlas_genesis/validation) |
+
+## Início rápido
+
+Requer Python 3.9 ou mais recente. Não há dependências de terceiros.
+
+```bash
+git clone https://github.com/sesantanajr/Atlas-Genesis.git
+cd Atlas-Genesis
+python -m unittest discover -s tests        # a suíte completa de testes
+python -m atlas_genesis --profile small-4gb solve "[3,1,2] -> [3,2,1]; [5,9,0,7] -> [9,7,5,0]"
+```
+
+```text
+program     : (reverse (sort x0))
+meaning     : the input sorted reversed
+confidence  : 0.79
+strategy    : search
+effort      : 2482 candidates, 0.109 CPU-s, profile small-4gb
+```
+
+O episódio fica guardado em `atlas.db` (use `--db` para escolher outro arquivo);
+na próxima vez, o mesmo pedido é respondido por lembrança. Em Python:
+
+```python
+from atlas_genesis import AtlasConfig, AtlasGenesis
+from atlas_genesis.language.controlled import parse_examples
+
+with AtlasGenesis("atlas.db", AtlasConfig(profile="small-4gb")) as atlas:
+    r = atlas.solve(parse_examples('"Hello World" -> "HELLOWORLD"; "a1 b2" -> "AB"'))
+    print(r.program_text)   # (map &upper (filter &is_alpha x0))
+    print(r.confidence)     # probabilidade calibrada de que o programa generalize
+```
+
+Há mais em [`examples/`](examples): início rápido em vários domínios, aprendizado
+cumulativo com currículo, modelo de mundo com planejamento e contrafactuais e
+memória de conhecimento com contradições e trilha de auditoria. Outros comandos:
+`learn`, `stats`, `abstractions`, `history`, `rollback`, `profiles` — veja o
+[guia de instalação](docs/installation.md).
+
+## Metas iniciais do programa
+
+O programa definiu estes itens como **metas, não como resultados**. Situação na
+v0.1:
+
+<!-- GOALS:BEGIN -->
+| # | Meta | Situação na v0.1 | Evidências e condições |
+|---|---|---|---|
+| 1 | Operação do núcleo sem GPU dedicada | **Atingida** | Código Python puro para CPU. Todos os experimentos rodaram no processador de um notebook, sem GPU. |
+| 2 | Execução dentro de 6 vCPUs e 12 GB de RAM | **Atingida, com emulação** | *Jobs* de uma *thread*, seis em paralelo; até 307 MB por *job* no perfil de referência (412 MB no de 16 GB). Os limites foram impostos dentro do processo num notebook Windows de 14 *threads*, não numa máquina Linux de 6 vCPUs e 12 GB. |
+| 3 | Nenhuma dependência obrigatória de APIs externas | **Atingida** | Só a biblioteca padrão. Nenhum código de rede, o que um teste estático garante. 0 tokens externos, US$ 0. |
+| 4 | Aprendizado incremental sem retreinamento completo | **Atingida** | Cada episódio é guardado na hora. A consolidação adiciona ou arquiva entradas da biblioteca. Nada é retreinado. |
+| 5 | Persistência das competências após reinicializações | **Atingida** | Substrato SQLite; `test_competence_survives_restart`. A CLI responde a uma tarefa repetida por recordação. |
+| 6 | Reutilização cognitiva entre tarefas | **Atingida dentro da distribuição de treino; não entre domínios** | 34 % das soluções de teste corretas chamam uma abstração aprendida, e a reutilização respondeu 23 tarefas de teste (22 corretamente). Treinado com listas e testado em outros domínios, nenhuma abstração foi usada e o esforço aumentou (H5). |
+| 7 | Redução ≥ 90 % de tokens externos em tarefas reutilizáveis frente a um *baseline* explícito | **Não avaliável** | O núcleo não usa tokens, mas nenhum *baseline* que consuma tokens foi executado; não há com o que medir a redução. |
+| 8 | Redução progressiva do custo computacional por tarefa resolvida corretamente | **Parcialmente atingida** | O esforço de busca por solução de teste correta é 2,5× menor. O esforço de treino ficou estável em rodadas de dificuldade crescente, enquanto o do *baseline* quase dobrou. Mas a tarefa mediana não mudou. Com o aprendizado contado, o custo total é 1,6× o do *baseline*, com empate após cerca de 700 tarefas. |
+| 9 | Qualidade mantida em tarefas repetidas após a compilação | **Atingida** | Retenção de 100 % em todas as rodadas de todas as sementes, com as tarefas resolvidas de novo por raciocínio, sem recordação. Precisão de 94,9 % contra 95,5 % do *baseline*. |
+| 10 | Competências com poucos exemplos, quando demonstravelmente possível | **Não demonstrada** | Toda tarefa é aprendida com 5 (ou 3) exemplos. Com 3, o ganho de acerto da biblioteca (+5 p.p., IC 0 a 12,5) não é significativo e a precisão caiu. Exploratório, uma semente. |
+| 11 | Evolução comprovada por métricas de generalização | **Atingida dentro da distribuição de treino** | Os ganhos são medidos só em tarefas inéditas com verificação oculta: +5,0 p.p., IC 0,8 a 9,2. Não entre domínios (H5). |
+| 12 | Nenhuma promoção de mudança crítica sem validação e autorização | **Atingida: imposta e testada** | Toda mudança da biblioteca passa pelo portão em *sandbox*, e risco médio e alto aguardam um humano. Alvos protegidos são proibidos. Testes: `test_protected_targets_are_forbidden`, `test_medium_risk_waits_for_a_human`, `test_policy_tampering_is_detected`. |
+<!-- GOALS:END -->
+
+## Documentação
+
+A documentação técnica está em inglês; a [wiki](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR)
+tem uma página inicial em português.
+
+| Leia | Para |
+|---|---|
+| [Whitepaper](docs/whitepaper.md) | a fundamentação científica: modelo formal, método, resultados e limitações |
+| [Manifesto](docs/manifesto.md) | os princípios que o projeto se compromete a seguir |
+| [Arquitetura](docs/architecture.md) · [Especificação da ACR](docs/acr-specification.md) · [Runtime](docs/runtime.md) · [Metacognição](docs/metacognition.md) | como o sistema é construído |
+| [Instalação](docs/installation.md) · [Desenvolvimento](docs/development.md) · [Experimentação](docs/experimentation.md) | como usar, estender e avaliar |
+| [Benchmarks](docs/benchmarks.md) · [Relatório de experimentos](experiments/results/REPORT.md) | o que é medido e todos os números, positivos e negativos |
+| [Segurança](docs/security.md) | modelo de ameaças, controles e o que **não** é garantido |
+| [Revisão de literatura](research/literature-review.md) · [Matriz de anterioridade](research/prior-art-matrix.md) · [Hipóteses](research/hypotheses.md) | fundamentos científicos |
+| [Registros de decisão (ADRs)](docs/adr/README.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) | decisões e planos |
+
+## Estrutura do repositório
+
+```text
+atlas_genesis/          o sistema cognitivo (um único pacote, só biblioteca padrão)
+  core/                 AtlasGenesis: a entidade cognitiva única; tarefas
+  representation/       ACR: tipos, expressões, operadores, interpretador
+  reasoning/            Elastic Cognitive Engine e o enumerador
+  compiler/             Adaptive Cognitive Compilation, biblioteca
+  memory/  substrate/   memória universal sobre o substrato SQLite
+  evolution/ security/  portão de evolução, política, autorização
+  metacognition/        calibração, estatísticas de estratégia
+  world_model/          modelos de ação induzidos, planejamento, contrafactuais
+  language/             linguagem controlada e descrições
+  learning/             currículo procedural
+  compute/  sandbox/    perfis de recursos, medidores, limites da sandbox
+  validation/           CEI e o arcabouço de experimentos
+benchmarks/             execução dos experimentos e geração do relatório
+experiments/results/    JSON brutos, resumo e o relatório gerado
+docs/                   whitepaper, especificações, guias, ADRs, figuras
+research/               revisão de literatura, matriz de anterioridade, hipóteses
+examples/               exemplos executáveis
+tests/                  testes unitários, de integração e de segurança estática
+wiki/                   fonte da wiki do GitHub
+```
+
+O programa sugeria uma pasta de primeiro nível por subsistema; a v0.1 usa um
+único pacote importável ([ADR-0002](docs/adr/0002-single-package-layout.md)).
+
+## Segurança
+
+O autoaperfeiçoamento se limita ao *conteúdo* da biblioteca e sempre passa pelo
+portão de evolução. Limites de recursos, permissões, objetivos, o log de auditoria
+e a supervisão são alvos protegidos que nenhuma proposta pode alterar; mudanças
+de risco médio ou alto aguardam decisão humana; toda mudança é versionada,
+auditada e reversível. A DSL é total (sem recursão, sem E/S), os programas são
+compilados em *closures* (nunca `eval`/`exec`) e o pacote não contém código de
+rede nem de criação de processos — o que é verificado por testes estáticos. Leia o
+[guia de segurança](docs/security.md), inclusive o que **não** é garantido. Para
+relatar uma vulnerabilidade, abra um *security advisory* privado neste repositório.
+
+## Limitações
+
+A v0.1 trabalha com domínios sintéticos pequenos, projetados pela mesma equipe
+que projetou o aprendiz; ainda não foi avaliada no ARC-AGI nem em outro benchmark
+externo, nem comparada com modelos de linguagem, agentes ou sistemas RAG. Os
+programas são pequenos (no máximo cerca de uma dúzia de nós), a implementação é
+Python interpretado e o portão de evolução é caro. O
+[whitepaper](docs/whitepaper.md#8-limitations-and-threats-to-validity) e o
+[relatório](experiments/results/REPORT.md) listam os resultados negativos.
+
+## Como contribuir
+
+*Issues* e *pull requests* são bem-vindos — inclusive reproduções que contradigam
+os resultados relatados. Comece pelo [guia de desenvolvimento](docs/development.md);
+mudanças experimentais seguem as regras do
+[guia de experimentação](docs/experimentation.md).
+
+## Licença
+
+Nenhuma licença foi escolhida ainda. Até que o proprietário do repositório
+adicione uma, valem as regras padrão de direito autoral e nenhum direito de
+reutilização do código é concedido.

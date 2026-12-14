@@ -1,0 +1,226 @@
+{
+ "budget": 300000,
+ "rows": [
+  {
+   "task": "double",
+   "oe": {
+    "solved": true,
+    "candidates": 587,
+    "bank_entries": 197,
+    "cpu_s": 0.031,
+    "program": "(map &double x0)"
+   },
+   "no_oe": {
+    "solved": true,
+    "candidates": 902,
+    "bank_entries": 869,
+    "cpu_s": 0.016,
+    "program": "(map &double x0)"
+   }
+  },
+  {
+   "task": "desc",
+   "oe": {
+    "solved": true,
+    "candidates": 481,
+    "bank_entries": 162,
+    "cpu_s": 0.016,
+    "program": "(reverse (sort x0))"
+   },
+   "no_oe": {
+    "solved": true,
+    "candidates": 764,
+    "bank_entries": 756,
+    "cpu_s": 0.0,
+    "program": "(reverse (sort x0))"
+   }
+  },
+  {
+   "task": "top2",
+   "oe": {
+    "solved": true,
+    "candidates": 16752,
+    "bank_entries": 3573,
+    "cpu_s": 0.234,
+    "program": "(take 2 (reverse (sort x0)))"
+   },
+   "no_oe": {
+    "solved": true,
+    "candidates": 133569,
+    "bank_entries": 129839,
+    "cpu_s": 0.562,
+    "program": "(take 2 (reverse (sort x0)))"
+   }
+  },
+  {
+   "task": "evens-doubled",
+   "oe": {
+    "solved": true,
+    "candidates": 14651,
+    "bank_entries": 3234,
+    "cpu_s": 0.188,
+    "program": "(map &double (filter &is_even x0))"
+   },
+   "no_oe": {
+    "solved": true,
+    "candidates": 146916,
+    "bank_entries": 141535,
+    "cpu_s": 0.812,
+    "program": "(map &double (filter &is_even x0))"
+   }
+  },
+  {
+   "task": "sum-sq-pos",
+   "oe": {
+    "solved": true,
+    "candidates": 120836,
+    "bank_entries": 23196,
+    "cpu_s": 1.188,
+    "program": "(sum (map &square (filter &is_pos x0)))"
+   },
+   "no_oe": {
+    "solved": false,
+    "candidates": 300000,
+    "bank_entries": 293257,
+    "cpu_s": 3.016,
+    "program": null
+   }
+  },
+  {
+   "task": "count-neg",
+   "oe": {
+    "solved": true,
+    "candidates": 567,
+    "bank_entries": 192,
+    "cpu_s": 0.016,
+    "program": "(count &is_odd x0)"
+   },
+   "no_oe": {
+    "solved": true,
+    "candidates": 919,
+    "bank_entries": 883,
+    "cpu_s": 0.016,
+    "program": "(count &is_odd x0)"
+   }
+  },
+  {
+   "task": "rev-str",
+   "oe": {
+    "solved": true,
+    "candidates": 88,
+    "bank_entries": 48,
+    "cpu_s": 0.0,
+    "program": "(reverse x0)"
+   },
+   "no_oe": {
+    "solved": true,
+    "candidates": 88,
+    "bank_entries": 88,
+    "cpu_s": 0.0,
+    "program": "(reverse x0)"
+   }
+  },
+  {
+   "task": "upper-letters",
+   "oe": {
+    "solved": true,
+    "candidates": 8982,
+    "bank_entries": 1885,
+    "cpu_s": 0.234,
+    "program": "(map &upper (filter &is_alpha x0))"
+   },
+   "no_oe": {
+    "solved": true,
+    "candidates": 119663,
+    "bank_entries": 114602,
+    "cpu_s": 0.609,
+    "program": "(map &upper (filter &is_alpha x0))"
+   }
+  },
+  {
+   "task": "palindrome",
+   "oe": {
+    "solved": true,
+    "candidates": 1872,
+    "bank_entries": 452,
+    "cpu_s": 0.016,
+    "program": "(append x0 (reverse x0))"
+   },
+   "no_oe": {
+    "solved": true,
+    "candidates": 8754,
+    "bank_entries": 8526,
+    "cpu_s": 0.094,
+    "program": "(append x0 (reverse x0))"
+   }
+  },
+  {
+   "task": "rot90",
+   "oe": {
+    "solved": true,
+    "candidates": 546,
+    "bank_entries": 173,
+    "cpu_s": 0.031,
+    "program": "(transpose (reverse x0))"
+   },
+   "no_oe": {
+    "solved": true,
+    "candidates": 882,
+    "bank_entries": 864,
+    "cpu_s": 0.016,
+    "program": "(transpose (reverse x0))"
+   }
+  },
+  {
+   "task": "hflip",
+   "oe": {
+    "solved": true,
+    "candidates": 569,
+    "bank_entries": 188,
+    "cpu_s": 0.0,
+    "program": "(map &reverse x0)"
+   },
+   "no_oe": {
+    "solved": true,
+    "candidates": 894,
+    "bank_entries": 866,
+    "cpu_s": 0.016,
+    "program": "(map &reverse x0)"
+   }
+  },
+  {
+   "task": "sq-plus-1",
+   "oe": {
+    "solved": true,
+    "candidates": 337,
+    "bank_entries": 124,
+    "cpu_s": 0.0,
+    "program": "(inc (square x0))"
+   },
+   "no_oe": {
+    "solved": true,
+    "candidates": 350,
+    "bank_entries": 330,
+    "cpu_s": 0.0,
+    "program": "(inc (square x0))"
+   }
+  },
+  {
+   "task": "triangular",
+   "oe": {
+    "solved": true,
+    "candidates": 593,
+    "bank_entries": 171,
+    "cpu_s": 0.0,
+    "program": "(sum (range x0))"
+   },
+   "no_oe": {
+    "solved": true,
+    "candidates": 890,
+    "bank_entries": 876,
+    "cpu_s": 0.0,
+    "program": "(sum (range x0))"
+   }
+  }
+ ]
+}

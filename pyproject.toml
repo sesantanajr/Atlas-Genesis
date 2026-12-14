@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "atlas-genesis"
+version = "0.1.0"
+description = "Atlas Genesis - Universal Adaptive Intelligence: a CPU-first research prototype of cumulative, abstraction-driven, resource-aware intelligence."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []          # deliberately none: standard library only
+keywords = ["artificial intelligence", "program synthesis", "library learning",
+            "continual learning", "neuro-symbolic", "cognitive architecture", "cpu"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.urls]
+Homepage = "https://github.com/sesantanajr/Atlas-Genesis"
+Documentation = "https://github.com/sesantanajr/Atlas-Genesis/wiki"
+
+[project.scripts]
+atlas-genesis = "atlas_genesis.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["atlas_genesis*"]

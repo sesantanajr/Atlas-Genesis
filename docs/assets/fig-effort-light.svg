@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="t2 d2" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
+<title id="t2">Search effort per correct solution</title>
+<desc id="d2">Candidate programs evaluated per correct, generalising test solution, by condition. Lower is better. Pooled over seeds.</desc>
+<rect width="760" height="290" fill="#ffffff"/>
+<text x="20" y="30" font-size="17" font-weight="600" fill="#191919">Search effort per correct solution (lower is better)</text>
+<text x="20" y="52" font-size="13" fill="#666666">Candidate programs evaluated on held-out tasks ÷ tasks solved correctly, pooled over seeds</text>
+<text x="238" y="84.0" font-size="13" text-anchor="end" fill="#191919">Baseline (innate search only)</text>
+<path d="M250,70 h416.0 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-416.0 z" fill="#257de0"><title>Baseline (innate search only): 104,109 candidates per correct solution</title></path>
+<text x="678.0" y="84.0" font-size="12" fill="#191919" style="font-variant-numeric: tabular-nums">104.1K</text>
+<text x="238" y="122.0" font-size="13" text-anchor="end" fill="#191919">Memory only (store &amp; reuse)</text>
+<path d="M250,108 h412.6 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-412.6 z" fill="#257de0"><title>Memory only (store &amp; reuse): 103,265 candidates per correct solution</title></path>
+<text x="674.6" y="122.0" font-size="12" fill="#191919" style="font-variant-numeric: tabular-nums">103.3K</text>
+<text x="238" y="160.0" font-size="13" text-anchor="end" fill="#191919">Atlas Genesis (full)</text>
+<path d="M250,146 h164.1 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-164.1 z" fill="#257de0"><title>Atlas Genesis (full): 41,663 candidates per correct solution</title></path>
+<text x="426.1" y="160.0" font-size="12" fill="#191919" style="font-variant-numeric: tabular-nums">41.7K</text>
+<text x="238" y="198.0" font-size="13" text-anchor="end" fill="#191919">Ablation: no evolution gate</text>
+<path d="M250,184 h134.8 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-134.8 z" fill="#257de0"><title>Ablation: no evolution gate: 34,408 candidates per correct solution</title></path>
+<text x="396.8" y="198.0" font-size="12" fill="#191919" style="font-variant-numeric: tabular-nums">34.4K</text>
+<text x="238" y="236.0" font-size="13" text-anchor="end" fill="#191919">Ablation: single-task abstractions</text>
+<path d="M250,222 h164.1 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-164.1 z" fill="#257de0"><title>Ablation: single-task abstractions: 41,663 candidates per correct solution</title></path>
+<text x="426.1" y="236.0" font-size="12" fill="#191919" style="font-variant-numeric: tabular-nums">41.7K</text>
+<line x1="250" x2="250" y1="64" y2="260" stroke="#c2c2c2" stroke-width="1"/>
+</svg>

@@ -1,0 +1,231 @@
+{
+ "python": "3.13.17",
+ "implementation": "CPython",
+ "machine": "AMD64",
+ "system": "Windows",
+ "domains": [
+  {
+   "domain": "list",
+   "points": [
+    {
+     "candidates": 50000,
+     "entries": 12018,
+     "oe_keys": 12018,
+     "traced_bytes": 17782240,
+     "traced_peak_bytes": 17782392
+    },
+    {
+     "candidates": 100000,
+     "entries": 19872,
+     "oe_keys": 19872,
+     "traced_bytes": 22330420,
+     "traced_peak_bytes": 22694284
+    },
+    {
+     "candidates": 200000,
+     "entries": 49353,
+     "oe_keys": 49353,
+     "traced_bytes": 73568960,
+     "traced_peak_bytes": 73569080
+    },
+    {
+     "candidates": 300000,
+     "entries": 63802,
+     "oe_keys": 63802,
+     "traced_bytes": 78322100,
+     "traced_peak_bytes": 78351340
+    }
+   ],
+   "bytes_per_entry": 1300.6,
+   "bytes_per_candidate": 261.1,
+   "entries_per_candidate": 0.213,
+   "coincidental_solutions": 0,
+   "cpu_seconds_with_tracemalloc": 31.64
+  },
+  {
+   "domain": "string",
+   "points": [
+    {
+     "candidates": 50000,
+     "entries": 9506,
+     "oe_keys": 9506,
+     "traced_bytes": 16889648,
+     "traced_peak_bytes": 16890944
+    },
+    {
+     "candidates": 100000,
+     "entries": 16318,
+     "oe_keys": 16318,
+     "traced_bytes": 32750476,
+     "traced_peak_bytes": 32762124
+    },
+    {
+     "candidates": 200000,
+     "entries": 33607,
+     "oe_keys": 33607,
+     "traced_bytes": 47386508,
+     "traced_peak_bytes": 47387652
+    },
+    {
+     "candidates": 300000,
+     "entries": 57039,
+     "oe_keys": 57039,
+     "traced_bytes": 108821784,
+     "traced_peak_bytes": 108821904
+    }
+   ],
+   "bytes_per_entry": 1854.9,
+   "bytes_per_candidate": 362.7,
+   "entries_per_candidate": 0.19,
+   "coincidental_solutions": 0,
+   "cpu_seconds_with_tracemalloc": 55.77
+  },
+  {
+   "domain": "grid",
+   "points": [
+    {
+     "candidates": 50000,
+     "entries": 10519,
+     "oe_keys": 10519,
+     "traced_bytes": 13368304,
+     "traced_peak_bytes": 13371472
+    },
+    {
+     "candidates": 100000,
+     "entries": 24946,
+     "oe_keys": 24946,
+     "traced_bytes": 42704532,
+     "traced_peak_bytes": 42704860
+    },
+    {
+     "candidates": 200000,
+     "entries": 40370,
+     "oe_keys": 40370,
+     "traced_bytes": 47519528,
+     "traced_peak_bytes": 47519776
+    },
+    {
+     "candidates": 300000,
+     "entries": 53059,
+     "oe_keys": 53059,
+     "traced_bytes": 54238332,
+     "traced_peak_bytes": 54238628
+    }
+   ],
+   "bytes_per_entry": 894.3,
+   "bytes_per_candidate": 180.8,
+   "entries_per_candidate": 0.177,
+   "coincidental_solutions": 0,
+   "cpu_seconds_with_tracemalloc": 31.97
+  },
+  {
+   "domain": "integer",
+   "points": [
+    {
+     "candidates": 50000,
+     "entries": 9238,
+     "oe_keys": 9238,
+     "traced_bytes": 14731884,
+     "traced_peak_bytes": 14732180
+    },
+    {
+     "candidates": 100000,
+     "entries": 18199,
+     "oe_keys": 18199,
+     "traced_bytes": 25521332,
+     "traced_peak_bytes": 25524484
+    },
+    {
+     "candidates": 200000,
+     "entries": 41287,
+     "oe_keys": 41287,
+     "traced_bytes": 63534112,
+     "traced_peak_bytes": 63534760
+    },
+    {
+     "candidates": 300000,
+     "entries": 50001,
+     "oe_keys": 50001,
+     "traced_bytes": 66150876,
+     "traced_peak_bytes": 66151188
+    }
+   ],
+   "bytes_per_entry": 1355.4,
+   "bytes_per_candidate": 220.5,
+   "entries_per_candidate": 0.167,
+   "coincidental_solutions": 0,
+   "cpu_seconds_with_tracemalloc": 28.12
+  }
+ ],
+ "worst_bytes_per_entry": 1854.9,
+ "profiles": [
+  {
+   "profile": "tiny-2gb",
+   "ram_gb": 2,
+   "max_candidates": 150000,
+   "alt_budget_cap": 5000,
+   "max_entries": 300000,
+   "worst_case_bank_mib_per_solve": 274.2,
+   "worst_case_bank_pct_ram": 13.39,
+   "hard_cap_bank_mib": 530.7,
+   "hard_cap_pct_ram": 25.91
+  },
+  {
+   "profile": "small-4gb",
+   "ram_gb": 4,
+   "max_candidates": 300000,
+   "alt_budget_cap": 10000,
+   "max_entries": 700000,
+   "worst_case_bank_mib_per_solve": 548.4,
+   "worst_case_bank_pct_ram": 13.39,
+   "hard_cap_bank_mib": 1238.3,
+   "hard_cap_pct_ram": 30.23
+  },
+  {
+   "profile": "medium-8gb",
+   "ram_gb": 8,
+   "max_candidates": 500000,
+   "alt_budget_cap": 20000,
+   "max_entries": 1500000,
+   "worst_case_bank_mib_per_solve": 919.9,
+   "worst_case_bank_pct_ram": 11.23,
+   "hard_cap_bank_mib": 2653.5,
+   "hard_cap_pct_ram": 32.39
+  },
+  {
+   "profile": "reference-12gb",
+   "ram_gb": 12,
+   "max_candidates": 700000,
+   "alt_budget_cap": 30000,
+   "max_entries": 2500000,
+   "worst_case_bank_mib_per_solve": 1291.3,
+   "worst_case_bank_pct_ram": 10.51,
+   "hard_cap_bank_mib": 4422.4,
+   "hard_cap_pct_ram": 35.99
+  },
+  {
+   "profile": "large-16gb",
+   "ram_gb": 16,
+   "max_candidates": 1000000,
+   "alt_budget_cap": 40000,
+   "max_entries": 3500000,
+   "worst_case_bank_mib_per_solve": 1839.7,
+   "worst_case_bank_pct_ram": 11.23,
+   "hard_cap_bank_mib": 6191.4,
+   "hard_cap_pct_ram": 37.79
+  },
+  {
+   "profile": "test",
+   "ram_gb": 1,
+   "max_candidates": 60000,
+   "alt_budget_cap": 2000,
+   "max_entries": 200000,
+   "worst_case_bank_mib_per_solve": 109.7,
+   "worst_case_bank_pct_ram": 10.71,
+   "hard_cap_bank_mib": 353.8,
+   "hard_cap_pct_ram": 34.55
+  }
+ ],
+ "process_peak_rss_mib": 263.91796875,
+ "note": "traced memory excludes interpreter start-up; tracemalloc itself adds overhead to the process peak RSS"
+}

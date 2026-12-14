@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
+<title id="t">Correct solutions versus search budget</title>
+<desc id="d">Share of held-out test tasks solved correctly within a given number of candidate programs, per condition. Pooled over seeds.</desc>
+<rect width="760" height="430" fill="#191919"/>
+<text x="70" y="30" font-size="17" font-weight="600" fill="#efefef">Correct solutions on unseen tasks vs. search budget</text>
+<text x="70" y="52" font-size="13" fill="#9c9c9c">Share of held-out test tasks solved and generalising, within N candidate programs (pooled over seeds)</text>
+<line x1="70" x2="560" y1="370.0" y2="370.0" stroke="#303030" stroke-width="1"/>
+<text x="60" y="374.0" font-size="12" text-anchor="end" fill="#9c9c9c" style="font-variant-numeric: tabular-nums">0%</text>
+<line x1="70" x2="560" y1="297.0" y2="297.0" stroke="#303030" stroke-width="1"/>
+<text x="60" y="301.0" font-size="12" text-anchor="end" fill="#9c9c9c" style="font-variant-numeric: tabular-nums">25%</text>
+<line x1="70" x2="560" y1="224.0" y2="224.0" stroke="#303030" stroke-width="1"/>
+<text x="60" y="228.0" font-size="12" text-anchor="end" fill="#9c9c9c" style="font-variant-numeric: tabular-nums">50%</text>
+<line x1="70" x2="560" y1="151.0" y2="151.0" stroke="#303030" stroke-width="1"/>
+<text x="60" y="155.0" font-size="12" text-anchor="end" fill="#9c9c9c" style="font-variant-numeric: tabular-nums">75%</text>
+<line x1="70" x2="560" y1="78.0" y2="78.0" stroke="#303030" stroke-width="1"/>
+<text x="60" y="82.0" font-size="12" text-anchor="end" fill="#9c9c9c" style="font-variant-numeric: tabular-nums">100%</text>
+<line x1="70" x2="560" y1="370.0" y2="370.0" stroke="#474747" stroke-width="1"/>
+<text x="70.0" y="390" font-size="12" text-anchor="middle" fill="#9c9c9c" style="font-variant-numeric: tabular-nums">1K</text>
+<text x="147.9" y="390" font-size="12" text-anchor="middle" fill="#9c9c9c" style="font-variant-numeric: tabular-nums">3K</text>
+<text x="233.3" y="390" font-size="12" text-anchor="middle" fill="#9c9c9c" style="font-variant-numeric: tabular-nums">10K</text>
+<text x="311.3" y="390" font-size="12" text-anchor="middle" fill="#9c9c9c" style="font-variant-numeric: tabular-nums">30K</text>
+<text x="396.7" y="390" font-size="12" text-anchor="middle" fill="#9c9c9c" style="font-variant-numeric: tabular-nums">100K</text>
+<text x="474.6" y="390" font-size="12" text-anchor="middle" fill="#9c9c9c" style="font-variant-numeric: tabular-nums">300K</text>
+<text x="560.0" y="390" font-size="12" text-anchor="middle" fill="#9c9c9c" style="font-variant-numeric: tabular-nums">1M</text>
+<text x="315.0" y="416" font-size="12" text-anchor="middle" fill="#9c9c9c">Candidate programs evaluated per task (log scale)</text>
+<polyline points="70.0,370.0 147.9,270.2 233.3,202.1 311.3,163.2 396.7,143.7 474.6,119.4 560.0,114.5" fill="none" stroke="#338ced" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="70.0" cy="370.0" r="4.5" fill="#338ced" stroke="#191919" stroke-width="2"><title>Baseline (innate search only): 0.0% within 1,000 candidates</title></circle>
+<circle cx="147.9" cy="270.2" r="4.5" fill="#338ced" stroke="#191919" stroke-width="2"><title>Baseline (innate search only): 34.2% within 3,000 candidates</title></circle>
+<circle cx="233.3" cy="202.1" r="4.5" fill="#338ced" stroke="#191919" stroke-width="2"><title>Baseline (innate search only): 57.5% within 10,000 candidates</title></circle>
+<circle cx="311.3" cy="163.2" r="4.5" fill="#338ced" stroke="#191919" stroke-width="2"><title>Baseline (innate search only): 70.8% within 30,000 candidates</title></circle>
+<circle cx="396.7" cy="143.7" r="4.5" fill="#338ced" stroke="#191919" stroke-width="2"><title>Baseline (innate search only): 77.5% within 100,000 candidates</title></circle>
+<circle cx="474.6" cy="119.4" r="4.5" fill="#338ced" stroke="#191919" stroke-width="2"><title>Baseline (innate search only): 85.8% within 300,000 candidates</title></circle>
+<circle cx="560.0" cy="114.5" r="4.5" fill="#338ced" stroke="#191919" stroke-width="2"><title>Baseline (innate search only): 87.5% within 1,000,000 candidates</title></circle>
+<polyline points="70.0,316.5 147.9,253.2 233.3,194.8 311.3,163.2 396.7,143.7 474.6,119.4 560.0,114.5" fill="none" stroke="#e76624" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="70.0" cy="316.5" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"><title>Memory only (store &amp; reuse): 18.3% within 1,000 candidates</title></circle>
+<circle cx="147.9" cy="253.2" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"><title>Memory only (store &amp; reuse): 40.0% within 3,000 candidates</title></circle>
+<circle cx="233.3" cy="194.8" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"><title>Memory only (store &amp; reuse): 60.0% within 10,000 candidates</title></circle>
+<circle cx="311.3" cy="163.2" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"><title>Memory only (store &amp; reuse): 70.8% within 30,000 candidates</title></circle>
+<circle cx="396.7" cy="143.7" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"><title>Memory only (store &amp; reuse): 77.5% within 100,000 candidates</title></circle>
+<circle cx="474.6" cy="119.4" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"><title>Memory only (store &amp; reuse): 85.8% within 300,000 candidates</title></circle>
+<circle cx="560.0" cy="114.5" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"><title>Memory only (store &amp; reuse): 87.5% within 1,000,000 candidates</title></circle>
+<polyline points="70.0,316.5 147.9,231.3 233.3,148.6 311.3,126.7 396.7,114.5 474.6,109.6 560.0,99.9" fill="none" stroke="#00a888" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="70.0" cy="316.5" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"><title>Atlas Genesis (full): 18.3% within 1,000 candidates</title></circle>
+<circle cx="147.9" cy="231.3" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"><title>Atlas Genesis (full): 47.5% within 3,000 candidates</title></circle>
+<circle cx="233.3" cy="148.6" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"><title>Atlas Genesis (full): 75.8% within 10,000 candidates</title></circle>
+<circle cx="311.3" cy="126.7" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"><title>Atlas Genesis (full): 83.3% within 30,000 candidates</title></circle>
+<circle cx="396.7" cy="114.5" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"><title>Atlas Genesis (full): 87.5% within 100,000 candidates</title></circle>
+<circle cx="474.6" cy="109.6" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"><title>Atlas Genesis (full): 89.2% within 300,000 candidates</title></circle>
+<circle cx="560.0" cy="99.9" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"><title>Atlas Genesis (full): 92.5% within 1,000,000 candidates</title></circle>
+<line x1="566" x2="576" y1="99.9" y2="99.9" stroke="#474747" stroke-width="1"/>
+<circle cx="582" cy="99.9" r="4" fill="#00a888"/>
+<text x="592" y="97.9" font-size="12" fill="#efefef">Atlas Genesis</text>
+<text x="592" y="112.9" font-size="12" fill="#9c9c9c" style="font-variant-numeric: tabular-nums">92.5%</text>
+<line x1="566" x2="576" y1="114.5" y2="129.9" stroke="#474747" stroke-width="1"/>
+<circle cx="582" cy="129.9" r="4" fill="#338ced"/>
+<text x="592" y="127.9" font-size="12" fill="#efefef">Baseline</text>
+<text x="592" y="142.9" font-size="12" fill="#9c9c9c" style="font-variant-numeric: tabular-nums">87.5%</text>
+<line x1="566" x2="576" y1="114.5" y2="159.9" stroke="#474747" stroke-width="1"/>
+<circle cx="582" cy="159.9" r="4" fill="#e76624"/>
+<text x="592" y="157.9" font-size="12" fill="#efefef">Memory only</text>
+<text x="592" y="172.9" font-size="12" fill="#9c9c9c" style="font-variant-numeric: tabular-nums">87.5%</text>
+<line x1="70" x2="88" y1="66" y2="66" stroke="#338ced" stroke-width="2"/>
+<circle cx="79" cy="66" r="4" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<text x="94" y="70" font-size="12" fill="#9c9c9c">Baseline (innate search only)</text>
+<line x1="286.7" x2="304.7" y1="66" y2="66" stroke="#e76624" stroke-width="2"/>
+<circle cx="295.7" cy="66" r="4" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<text x="310.7" y="70" font-size="12" fill="#9c9c9c">Memory only (store &amp; reuse)</text>
+<line x1="490.79999999999995" x2="508.79999999999995" y1="66" y2="66" stroke="#00a888" stroke-width="2"/>
+<circle cx="499.79999999999995" cy="66" r="4" fill="#00a888" stroke="#191919" stroke-width="2"/>
+<text x="514.8" y="70" font-size="12" fill="#9c9c9c">Atlas Genesis (full)</text>
+</svg>

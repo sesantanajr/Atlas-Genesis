@@ -1,0 +1,161 @@
+# Changelog
+
+All notable changes to Atlas Genesis are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and the project intends to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.0] — Unreleased
+
+> **No release or tag has been published.** `0.1.0` is the version declared in
+> `pyproject.toml` and `atlas_genesis.__version__`. Releases are made
+> deliberately by the maintainers, never automatically.
+
+First research prototype: a CPU-first, standard-library-only implementation
+of one integrated cognitive runtime that solves tasks given as examples,
+remembers, compiles experience into validated abstractions and measures the
+effort it spends.
+
+### Added
+
+- **Atlas Cognitive Representation (ACR)** — typed combinator expressions as
+  immutable tuples; polymorphic first-order type system with unification,
+  type anti-unification and signature generalisation; lossless s-expression
+  syntax; content-addressed concept ids; 61 pure base operators (integer
+  arithmetic, predicates and logic, polymorphic sequence operations,
+  higher-order operators and combinators, character operations); closure
+  compilation without `eval`/`exec`; sandbox value limits
+  (`MAX_INT = 10**9`, `MAX_LEN = 256`, `MAX_RANGE = 64`).
+  ([ADR-0003](docs/adr/0003-acr-typed-combinators.md))
+- **Reasoning** — resumable, typed bottom-up enumerator with observational
+  equivalence and probe-based fingerprints for function values, deterministic
+  candidate counting and a bank-size cap
+  ([ADR-0004](docs/adr/0004-bottom-up-enumeration-with-oe.md)); Elastic
+  Cognitive Engine with recall → reuse → tiered search, CPU deadline and
+  policy caps, alternative-solution search, ambiguity detection with a
+  disambiguating query, and honest failure reports with the closest partial
+  hypothesis. Optional verification of reused procedures against competing
+  hypotheses (`verify_reuse`, off by default; per-solve overrides through
+  `atlas.solve(task, **engine_options)`).
+- **Adaptive Cognitive Compilation** — candidate templates from sub-programs
+  and pairwise anti-unification; MDL scoring with a `min_tasks` reuse
+  requirement; greedy selection; polymorphic signature inference from use
+  sites; compiled, versioned, immutable `Library` with archival of unused
+  abstractions ([ADR-0005](docs/adr/0005-mdl-antiunification-library-learning.md)).
+- **Controlled evolution and security** — `Proposal` → authorization →
+  sandboxed evaluation on validation tasks → promotion, rejection or pending
+  approval; zero-regression and measurable-benefit rule; frozen `Policy` with
+  fingerprint tamper check, protected targets and risk levels
+  (auto / human / forbidden); rejected-template memory; revisiting failed
+  tasks after promotions; rollback to any stored library version
+  ([ADR-0006](docs/adr/0006-empirical-evolution-gate.md),
+  [security guide](docs/security.md)).
+- **Universal Cognitive Substrate and memory** — SQLite store (WAL) with
+  nodes, edges, facts, episodes, library versions, proposals, metadata and a
+  hash-chained audit log ([ADR-0007](docs/adr/0007-sqlite-substrate.md));
+  episodic recall and reuse by type signature; semantic facts with epistemic
+  status, provenance, confidence and validity intervals; contradictions kept
+  and flagged, then resolved by weight of evidence; temporal succession for
+  functional predicates; episode deduplication; persistence across restarts.
+- **Metacognition** — logistic calibrator with a documented prior and online
+  updates from feedback; Brier score, calibration error and reliability
+  tables; per-(domain, tier) strategy monitor that can stop escalation early
+  (disabled by default). No claim of awareness or experience is made.
+- **World model** — action effects induced as ACR programs from
+  interventions, active experiments on ambiguity (reused procedures are
+  verified, so prior experience cannot replace an experiment), prediction, multi-step
+  simulation, breadth-first planning and counterfactual comparison
+  (deterministic, fully observable environments).
+- **Language interface** — controlled example syntax parsed with
+  `ast.literal_eval` (data only) and English rendering of programs from
+  operator glosses ([ADR-0009](docs/adr/0009-language-as-interface.md)).
+- **Curriculum** — procedural task generators for integer lists, strings,
+  integers and grids, with a structured (latent motifs) and a control
+  (primitives only) distribution; disjoint train / validation / test splits by
+  program.
+- **Runtime and measurement** — CPU-first resource profiles `tiny-2gb`,
+  `small-4gb`, `medium-8gb`, `reference-12gb` (default), `large-16gb` and
+  `test` ([ADR-0010](docs/adr/0010-cpu-first-profiles.md)); meters for CPU
+  time, wall time, peak resident memory, traced memory, storage and RAPL
+  energy where readable (unmeasurable quantities reported as `None`).
+- **Validation** — Cognitive Efficiency Index profile (quality, effort,
+  resources, ratios, anytime curve and area under it, paired bootstrap);
+  experiment harness with the conditions `baseline`, `memory_only`,
+  `atlas_full`, `atlas_ungated` and `atlas_single_task`.
+- **Benchmarks** — `benchmarks/run_benchmarks.py` (cumulative, transfer,
+  control, few-shot and resource-profile experiments, with full-cost
+  accounting of consolidation and of the evolution gate), `benchmarks/ablation_oe.py`,
+  `benchmarks/measure_memory.py` and `benchmarks/make_report.py` (report,
+  summary and figures regenerated from raw results).
+- **Results of the v0.1 run** (2026-12-14) — raw per-task records for 29
+  jobs in `experiments/results/raw/`, the generated
+  [report](experiments/results/REPORT.md) and `SUMMARY.json`, and the figures
+  in `docs/assets/`. The hypothesis statuses are in
+  [research/hypotheses.md](research/hypotheses.md).
+- **Interfaces** — command-line interface (`solve`, `learn`, `stats`,
+  `abstractions`, `history`, `rollback`, `profiles`) and the Python API
+  (`AtlasGenesis`, `AtlasConfig`, `Task`, `SolveResult`); runnable examples
+  (`quickstart.py`, `cumulative_learning.py`, `world_model_demo.py`,
+  `knowledge_memory.py`).
+- **Tests and CI** — unit tests for every subsystem and static safety tests
+  (no network, process, threading, serialization or dynamic-import modules in
+  the package; no dynamic code execution; no indirect process creation;
+  `ctypes` confined to the memory meter; no I/O operators); GitHub Actions on
+  Linux (Python 3.9, 3.11, 3.13),
+  Windows and macOS (3.13).
+- **Documentation** — README in English and Brazilian Portuguese, technical
+  documentation and guides in `docs/`, architecture decision records
+  ([docs/adr](docs/adr/README.md)), research notes in `research/`, and the
+  source of the GitHub wiki in `wiki/`.
+
+### Known limitations
+
+- Research prototype for a single user; not a product and not a claim of
+  general intelligence.
+- Evaluated only on procedurally generated toy domains (integer lists,
+  strings, small integers, small grids); not yet on external benchmarks such
+  as ARC-AGI.
+- Search reaches only short programs (at most 12–16 nodes on the named
+  profiles, with an abstraction counting as one node) and runs at CPython
+  speed; longer solutions depend on learned abstractions.
+- No neural components and no learned search guidance
+  ([ADR-0008](docs/adr/0008-no-neural-component-v0-1.md)).
+- ACR has no lambdas and no recursion; observational equivalence on function
+  values is approximate (probe-based) and can merge functions that differ
+  outside the probes.
+- Library learning is greedy and pairwise, with first-order templates of at
+  most 3 holes and hand-set thresholds.
+- The evolution gate decides on small validation sets; human approval is not
+  implemented end to end (`pending_approval` is only recorded).
+- The audit chain is not anchored externally; the database is trusted on
+  load; limits are enforced in Python, not by an OS sandbox; task input sizes
+  are not limited (see [docs/security.md](docs/security.md#what-is-not-guaranteed)).
+- The world model covers deterministic, fully observable environments whose
+  states are ACR values.
+- Reuse accepts a stored procedure that fits the examples without searching
+  for competing hypotheses unless `verify_reuse` is on; the benchmark report
+  measures the precision of such answers.
+- The language interface accepts only the controlled example syntax and
+  renders English only.
+- The calibrator starts from a hand-set prior and learns from limited
+  feedback.
+- Energy is measured only on Linux machines with a readable RAPL counter.
+- Effort figures are comparable only within one code version (operators,
+  constants, probes and operator order all change candidate counts).
+- No database schema versioning or migration.
+- Some targets of the specification cannot be evaluated in v0.1 — for
+  example, reductions in external-token use, since the core uses no tokens at
+  all.
+- Negative results of the v0.1 run:
+  - The effort saving is concentrated in hard tasks, and the median task is no
+    cheaper.
+  - The evolution gate consumed 58 % of all effort in the main experiment, with
+    no measurable benefit over the ungated ablation at this scale.
+  - The `min_tasks` threshold had no effect.
+  - A library learned on lists did not transfer to other domains and made
+    their search slightly more expensive.
+  - Gains on the control distribution were as large as on the structured one.
+- Measured results, positive and negative, are in
+  [experiments/results/REPORT.md](experiments/results/REPORT.md).
+
+[0.1.0]: https://github.com/sesantanajr/Atlas-Genesis

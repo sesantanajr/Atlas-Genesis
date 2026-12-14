@@ -1,0 +1,151 @@
+# Roadmap
+
+This roadmap follows the nine phases of the Atlas Genesis research programme.
+Status refers to the **v0.1 research prototype** in this repository. "Implemented"
+means implemented *in minimal form and tested*, not finished research.
+
+| Status | Meaning |
+|---|---|
+| **Done** | The deliverables of the phase exist and are checked in. |
+| **Implemented (minimal)** | Working, tested code exists for every item, at small scale. |
+| **Partial** | Some items exist; others are missing (listed). |
+| **Not started** | Nothing beyond design notes. |
+
+## Phase 0 — Scientific foundations · **Done (living documents)**
+
+| Deliverable | Where |
+|---|---|
+| Whitepaper | [docs/whitepaper.md](docs/whitepaper.md) |
+| Scientific hypotheses, success and failure criteria | [research/hypotheses.md](research/hypotheses.md) |
+| Literature review | [research/literature-review.md](research/literature-review.md) |
+| Prior-art analysis | [research/prior-art-matrix.md](research/prior-art-matrix.md) |
+| Mathematical architecture | [docs/acr-specification.md](docs/acr-specification.md), [docs/whitepaper.md](docs/whitepaper.md) §3 |
+| Threat model | [docs/security.md](docs/security.md) |
+| Experiment definitions | [docs/experimentation.md](docs/experimentation.md), [docs/benchmarks.md](docs/benchmarks.md) |
+
+## Phase 1 — Cognitive birth · **Implemented (minimal)**
+
+- Concept representation: typed combinator expressions with polymorphic types,
+  content-addressed identities ([ACR](docs/acr-specification.md)).
+- Persistent memory: SQLite substrate with nodes, edges, facts, episodes,
+  versioned library and hash-chained audit.
+- Fundamental operations: 61 total, sandboxed base operators over integers,
+  booleans, characters, lists and grids.
+- Initial reasoning: typed bottom-up enumerative synthesis with observational
+  equivalence.
+- Resource control: resource profiles (2–16 GB), frozen policy, per-task CPU and
+  candidate limits.
+
+## Phase 2 — Cumulative learning · **Implemented (minimal)**
+
+- Incremental learning without retraining: every episode is stored; recall and
+  reuse are tried before search.
+- Consolidation: corpus of verified solutions → abstraction proposals.
+- Reusable abstractions with usage statistics and archival of unused ones.
+- Retention tests after consolidation and after restart.
+
+Missing: forgetting/compression of the episodic store at large scale; spaced
+consolidation schedules.
+
+## Phase 3 — Cognitive compilation · **Implemented (minimal)**
+
+- Skill synthesis (enumerative), abstraction discovery (anti-unification + MDL),
+  composition (abstractions are operators usable by later searches), validation of
+  generalization (held-out examples and validation tasks in the evolution gate).
+
+Missing: higher-order abstractions with bound variables (lambda-abstraction),
+library refactoring (e-graph or Stitch-style compression), compilation of hot
+abstractions to native code.
+
+## Phase 4 — Elastic cognition · **Partial**
+
+- Adaptive processing: cumulative candidate tiers per profile, resumable search,
+  CPU deadline.
+- Strategy selection: a fixed order recall → reuse → search; success statistics
+  per (domain, tier) with Beta(1, 1) posteriors can stop escalation early
+  (`min_escalation_probability`, disabled by default).
+- Progressive refinement: the search resumes where it stopped when escalating.
+
+Missing: *learned* search guidance (a model that predicts which operators a task
+needs), learned escalation policy, parallel search inside one task.
+
+## Phase 5 — Language and world model · **Partial**
+
+- Language: a controlled input language (examples) and English glosses of
+  programs. No open-ended natural-language understanding.
+- World model: deterministic, fully observable toy environments; actions induced
+  as programs from transitions; active experiments to disambiguate; prediction,
+  BFS planning and counterfactual simulation.
+
+Missing: stochastic and partially observable worlds, causal discovery beyond
+single-action effects, a broad language interface.
+
+## Phase 6 — Multidisciplinary generalization · **Partial (early evidence only)**
+
+One shared library serves four procedural domains (lists, strings, grids,
+integers). A transfer experiment trains on lists only and tests on the other
+three domains. Its outcome was **negative**: the list-trained library was never
+used on strings, grids or integers and made their search slightly more expensive
+(Δlog₁₀ +0.04 candidates, one task lost). The learned abstractions kept
+integer-list signatures. See the [experiment report](experiments/results/REPORT.md).
+Transfer across real disciplines (mathematics, programming, science) has not been
+attempted.
+
+## Phase 7 — Supervised cognitive evolution · **Implemented (for library changes)**
+
+- Proposals are evaluated in a sandbox against the current library on validation
+  tasks (no regressions + measurable benefit).
+- Risk-based authorization: low risk may be automatic; medium and high risk wait
+  for human approval; changes to protected targets are forbidden.
+- Versioning, rollback, append-only hash-chained audit.
+
+By design, the system does **not** evolve its own engine code, policy or limits.
+
+## Phase 8 — AGI research · **Not started**
+
+Prerequisites before this phase is meaningful: results on external benchmarks
+(e.g. ARC-AGI), multi-domain transfer at scale, comparisons with language-model
+baselines and independent replication.
+
+## Next steps (ordered by expected information gain)
+
+1. **A cheaper evolution gate.** In v0.1 the gate consumed 58 % of all effort
+   without a measurable benefit at this scale. Candidate designs: evaluate only the
+   validation tasks a proposal can affect, share per-task results across
+   proposals, or use a sequential statistical test.
+2. **Statistical power.** More seeds and larger procedural suites; report
+   confidence intervals for every comparison (already computed for the main one).
+3. **External benchmark.** Evaluate on public ARC-AGI tasks with a grid-DSL
+   extension; report the score whatever it is.
+4. **Learned search guidance.** A small CPU-friendly model that predicts
+   operator probabilities from task features (in the spirit of DreamCoder's
+   recognition model), trained only on the system's own episodes.
+5. **Richer abstractions.** Lambda-abstraction and library refactoring;
+   signatures that can generalise beyond the types seen in training (H5).
+6. **Performance.** Profile, then move the enumerator's hot loop to Rust if the
+   profile justifies it ([ADR-0001](docs/adr/0001-python-stdlib-prototype.md)).
+7. **World models.** Stochastic transitions, partial observability, interventions
+   for causal discovery.
+8. **Baselines required by the programme.** Small and frontier language models
+   (when accessible), RAG, agent frameworks and symbolic systems, under an
+   evaluation harness that counts tokens, cost and energy.
+9. **Energy.** RAPL-based energy measurement on Linux; profile sweeps on real
+   2/4/8/16 GB machines.
+10. **Independent replication** of the main results.
+
+## Technology evaluation
+
+Technologies suggested by the programme and their status in v0.1:
+
+| Technology | Status | Reason |
+|---|---|---|
+| Python | Used | Research speed, zero-dependency prototype ([ADR-0001](docs/adr/0001-python-stdlib-prototype.md)). |
+| Rust | Deferred | Only after profiling shows where it pays off. |
+| SQLite | Used | Local, transactional, single-file persistence ([ADR-0007](docs/adr/0007-sqlite-substrate.md)). |
+| Graph structures, compact indices | Used (minimal) | Node/edge tables; in-memory banks keyed by cost and type. |
+| WebAssembly | Not used | The DSL is total and interpreted by closures; WASM is a candidate if compiled abstractions ever become host code. |
+| Z3 | Not used | Candidate for constraint-based synthesis and verification. |
+| Datalog | Not used | Candidate for rule inference over the fact store. |
+| SymPy | Not used | The arithmetic domain is integer-only in v0.1. |
+| ONNX Runtime, PyTorch | Not used | No neural component in v0.1 ([ADR-0008](docs/adr/0008-no-neural-component-v0-1.md)). |
+| Profiling | Used | `time.process_time`, `tracemalloc`, peak RSS, RAPL where readable. |

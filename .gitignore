@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# local memories and run logs
+*.db
+*.db-wal
+*.db-shm
+*.log
+tune.json
