@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "atlas-genesis"
-version = "0.2.0"
+version = "0.3.0"
 description = "Atlas Genesis - Universal Adaptive Intelligence: a CPU-first research prototype of cumulative, abstraction-driven, resource-aware intelligence."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -29,7 +29,7 @@ atlas = "atlas_desktop.cli:main"
 atlas-desktop = "atlas_desktop.__main__:main"
 
 [tool.setuptools.packages.find]
-include = ["atlas_genesis*", "atlas_lab*", "atlas_desktop*"]
+include = ["atlas_genesis*", "atlas_lab*", "atlas_desktop*", "atlas_research*"]
 
 # The web app of Atlas Lab: plain files, no build step.
 [tool.setuptools.package-data]

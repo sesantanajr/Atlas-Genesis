@@ -137,7 +137,10 @@ class ConversationTests(unittest.TestCase):
         self.assertEqual(len(rows), 2)              # the old fact is kept, closed in time
         self.assertEqual(sum(r["valid_to"] is None for r in rows), 1)
         self.assertIn("Esqueci 1", self.say("esqueça a reunião")["text"])
-        self.assertEqual(self.say("quando é a reunião?")["intent"]["name"], "unknown")
+        r = self.say("quando é a reunião?")      # about the user: answered locally, never researched
+        self.assertEqual(r["intent"]["name"], "recall")
+        self.assertIn("Não sei", r["text"])
+        self.assertEqual(r["actions"], [])
 
     def test_secrets_are_not_stored(self):
         r = self.say("lembre que minha senha é 1234")

@@ -85,6 +85,12 @@ needs), learned escalation policy, parallel search inside one task.
   vocabulary grows by use — named skills, learned phrase patterns and
   shortcuts ([docs/conversation.md](docs/conversation.md)). Still not
   open-ended natural-language understanding.
+- Research and knowledge (v0.3): research of public sources with consent, a
+  cited knowledge base (BM25 + glossary + a feature ranker learned from the
+  user's ratings), extractive lessons and repairs chosen by the reason of each
+  error ([docs/research.md](docs/research.md),
+  [ADR-0013](docs/adr/0013-research-knowledge-and-learning-from-errors.md)).
+  Lesson quality is not measured yet (next steps, item 11).
 
 Missing: stochastic and partially observable worlds, causal discovery beyond
 single-action effects, a broad language interface (a small learned intent
@@ -146,6 +152,10 @@ baselines and independent replication.
 9. **Energy.** RAPL-based energy measurement on Linux; profile sweeps on real
    2/4/8/16 GB machines.
 10. **Independent replication** of the main results.
+11. **Lesson quality.** A fixed set of questions with reference answers written
+    from the official documentation; measure step recall, citation precision
+    and how many ratings it takes to fix a wrong lesson; report the numbers,
+    good or bad, before claiming that research answers are reliable.
 
 ## Technology evaluation
 

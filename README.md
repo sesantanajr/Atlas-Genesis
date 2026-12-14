@@ -13,9 +13,9 @@
 ![status: research prototype](https://img.shields.io/badge/status-research%20prototype-e76624)
 
 <p align="center">
-  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.2.0-x64-en-US.msi"><img src="docs/assets/download-msi-en.svg" alt="Download Atlas Genesis 0.2.0 for Windows (MSI x64, English)" width="340"></a>
+  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/AtlasGenesis-0.3.0-x64-en-US.msi"><img src="docs/assets/download-msi-en.svg" alt="Download Atlas Genesis 0.3.0 for Windows (MSI x64, English)" width="340"></a>
   <br>
-  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.2.0-x64-pt-BR.msi">Portuguese installer</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">All releases</a></sub>
+  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/AtlasGenesis-0.3.0-x64-pt-BR.msi">Portuguese installer</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">All releases</a></sub>
 </p>
 
 🇧🇷 [Leia em português](README.pt-BR.md) · 📖 [Wiki](https://github.com/sesantanajr/Atlas-Genesis/wiki) · 📄 [Whitepaper](docs/whitepaper.md) · 📊 [Results](experiments/results/REPORT.md)
@@ -189,6 +189,47 @@ memory with contradictions and an audit trail. Other commands: `learn`, `stats`,
 `abstractions`, `history`, `rollback`, `profiles` — see
 [installation](docs/installation.md).
 
+## Ask it anything — it researches, learns and learns from its mistakes (v0.3)
+
+When it does not know something, Atlas Genesis **researches** public sources
+(with your permission), **reads** the pages, **keeps** what it read and
+answers with a **lesson that cites its sources**. Tell it what was wrong and
+it **learns from the mistake** — the next answer changes. Still no language
+model and no paid API: every sentence of a lesson comes from a page it read
+or from you.
+
+```text
+you   > research how to create a compliance policy in Intune
+atlas > I'll research: "how to create a compliance policy in Intune".   [Search now · Always allow · No]
+        Searching… reading learn.microsoft.com (3/4)… following promising links…
+atlas > Create device compliance policies in Microsoft Intune      researched now · confidence 90%
+        Before you start · Step by step (11 steps, source [1]) · Watch out · Sources [1] [2]
+        [It helped] [That's wrong] [Fix a step] [Search again]
+you   > step 2: Select Devices > Compliance
+atlas > I learned from the mistake: step 2 corrected. I'll show the corrected version every time.
+you   > how do I create a compliance policy in Intune?
+atlas > I've studied this (read the sources on 2026-12-14) … step 2 marked "corrected by you"
+```
+
+- **Researches like a person.** Search engines (DuckDuckGo, Microsoft Learn,
+  Wikipedia, optionally your own SearXNG), then the pages, then the most
+  promising links inside them — an overview page usually links to the
+  procedure.
+- **Answers with sources.** Steps, prerequisites, warnings and numbered
+  sources with date and trust. Confidence is computed from evidence and
+  capped at 90 % until you confirm an answer.
+- **Learns from mistakes, visibly.** "That's wrong" asks why: another
+  subject, out of date, an unreliable source, a wrong step, or your own
+  correction — each with its own repair. Ratings adjust per-site trust and the
+  weights it uses to choose passages; the **Knowledge** page shows all of it,
+  including the error journal.
+- **Asks before using the internet** (default), never sends personal
+  questions to a search engine on its own, reads only public addresses,
+  honours robots.txt, and treats page text as data.
+
+Guide: [docs/research.md](docs/research.md) ·
+Decision record: [ADR-0013](docs/adr/0013-research-knowledge-and-learning-from-errors.md).
+
 ## Talk to it — and watch its language grow (v0.2)
 
 Atlas Genesis now has a **conversation**: type a message, in Portuguese or
@@ -233,15 +274,16 @@ Decision record: [ADR-0012](docs/adr/0012-conversation-and-windows-app.md).
 ### Windows app (MSI)
 
 <p align="center">
-  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.2.0-x64-en-US.msi"><img src="docs/assets/download-msi-en.svg" alt="Download Atlas Genesis 0.2.0 for Windows (MSI x64, English)" width="340"></a>
+  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/AtlasGenesis-0.3.0-x64-en-US.msi"><img src="docs/assets/download-msi-en.svg" alt="Download Atlas Genesis 0.3.0 for Windows (MSI x64, English)" width="340"></a>
   <br>
-  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.2.0-x64-pt-BR.msi">Portuguese installer</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">All releases</a></sub>
+  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/AtlasGenesis-0.3.0-x64-pt-BR.msi">Portuguese installer</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">All releases</a></sub>
 </p>
 
-Or download `AtlasGenesis-0.2.0-x64-pt-BR.msi` or `…-en-US.msi` from the
+Or download `AtlasGenesis-0.3.0-x64-pt-BR.msi` or `…-en-US.msi` from the
 [releases](https://github.com/sesantanajr/Atlas-Genesis/releases) (or the
 `windows-msi` workflow artifact), check `SHA256SUMS.txt` and install. Python
-is bundled; no GPU and no internet are needed. You get a window of its own, a
+is bundled; no GPU is needed, and the internet only for research, with your
+permission. You get a window of its own, a
 Start menu entry and the `atlas` command for terminals:
 
 ```powershell
@@ -315,6 +357,7 @@ The programme set these as **goals, not results**. Their status in v0.1:
 | [Manifesto](docs/manifesto.md) | the principles the project holds itself to |
 | [Architecture](docs/architecture.md) · [ACR specification](docs/acr-specification.md) · [Runtime](docs/runtime.md) · [Metacognition](docs/metacognition.md) | how it is built |
 | [Installation](docs/installation.md) · [Development](docs/development.md) · [Experimentation](docs/experimentation.md) | how to use, extend and evaluate it |
+| [Research](docs/research.md) | how it researches, reads, cites, and learns from your corrections |
 | [Conversation](docs/conversation.md) · [Windows app](docs/windows-app.md) | talking to Atlas, the language it learns, the MSI and the `atlas` command |
 | [Atlas Lab](docs/lab.md) | the local test app: guide, architecture, API and security model |
 | [Benchmarks](docs/benchmarks.md) · [Experiment report](experiments/results/REPORT.md) | what is measured and every number, positive and negative |
@@ -339,7 +382,9 @@ atlas_genesis/          the cognitive system (one installable package, stdlib on
   learning/             procedural curriculum
   compute/  sandbox/    resource profiles, meters, sandbox limits
   validation/           CEI and the experiment harness
-atlas_genesis/dialogue/ the conversation: intents, skills, learned phrases, facts, commands
+atlas_genesis/dialogue/ the conversation: intents, skills, learned phrases, facts, commands, research dialogue
+atlas_genesis/knowledge/ knowledge base: passages, BM25, source trust, ranker, lessons, errors (no network)
+atlas_research/         internet research (host side): network guard, HTML reader, search engines
 atlas_lab/              Atlas Lab, the local test app: server, worker, web app (static/)
 atlas_desktop/          Windows app: window, allowed actions, `atlas` command, self-test
 packaging/windows/      MSI (WiX), launchers, icon, build script
@@ -367,7 +412,10 @@ audited and reversible. The DSL is total (no recursion, no I/O), programs are
 compiled to closures (never `eval`/`exec`), and the package contains no network
 or process-spawning code — enforced by static tests. Atlas Lab is a separate
 package: it binds to loopback only and checks every request's origin. It has
-no authentication, so run it on a single-user computer. Read the
+no authentication, so run it on a single-user computer. Internet research
+lives in a third package, `atlas_research`: only after your consent, only to
+public addresses (checked again on redirects and after connecting), with
+robots.txt and rate limits. Read the
 [security guide](docs/security.md), including what is **not** guaranteed.
 To report a vulnerability, open a private security advisory on this repository.
 

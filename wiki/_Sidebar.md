@@ -29,6 +29,7 @@
 **Using and building**
 - [Getting Started](Getting-Started)
 - [Conversation](Conversation)
+- [Research and Knowledge](Research-and-Knowledge)
 - [Windows App (MSI)](Windows-App)
 - [Atlas Lab (local test app)](Atlas-Lab)
 - [Developer Guide](Developer-Guide)

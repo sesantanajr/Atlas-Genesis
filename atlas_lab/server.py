@@ -35,6 +35,8 @@ from urllib.parse import parse_qs
 
 from atlas_genesis import __version__
 
+from atlas_research import ResearchHost
+
 from . import bridge, service
 from .views import Views
 from .worker import CognitiveWorker
@@ -95,9 +97,12 @@ class LabApp:
     """The worker, the read-only views and the HTTP server, wired together."""
 
     def __init__(self, db_path: str, profile: str = "medium-8gb", *, autopilot: bool = True,
-                 idle_seconds: float = 20.0, verbose: bool = False, host_actions=None):
+                 idle_seconds: float = 20.0, verbose: bool = False, host_actions=None, researcher=None):
         self.db_path = str(db_path)
-        self.chat_host = service.ChatHost(host_actions)
+        self.research = ResearchHost(None if self.db_path == ":memory:"
+                                     else Path(self.db_path).with_name("research.json"),
+                                     researcher, study=self._study, failed=self._study_failed)
+        self.chat_host = service.ChatHost(host_actions, self.research)
         self.last_request = 0.0          # monotonic time of the last API request (0: none yet)
         self.goodbye = 0.0               # when a page said it was closing (0: none)
         self._bridge_lock = threading.Lock()
@@ -141,6 +146,12 @@ class LabApp:
             ("POST", re.compile(r"^/api/chat/confirm$"), self.h_chat_confirm),
             ("POST", re.compile(r"^/api/chat/clear$"), self.h_chat_clear),
             ("POST", re.compile(r"^/api/chat/bridge$"), self.h_chat_bridge),
+            ("POST", re.compile(r"^/api/research/start$"), self.h_research_start),
+            ("POST", re.compile(r"^/api/research/decline$"), self.h_research_decline),
+            ("GET", re.compile(r"^/api/research/settings$"), self.h_research_settings),
+            ("POST", re.compile(r"^/api/research/settings$"), self.h_research_settings_set),
+            ("GET", re.compile(r"^/api/research/([0-9a-f]{12})$"), self.h_research_get),
+            ("GET", re.compile(r"^/api/knowledge$"), self.h_knowledge),
             ("POST", re.compile(r"^/api/bye$"), self.h_bye),
             ("GET", re.compile(r"^/api/bridge$"), self.h_bridge_get),
             ("POST", re.compile(r"^/api/bridge$"), self.h_bridge_set),
@@ -367,6 +378,80 @@ class LabApp:
                             "confidence": None}}
         job = self._submit("chat", service.op_chat_record, entry, None, label="bridge")
         return self._job_response(job)
+
+    # ---------------------------------------------------------- research
+    def _study(self, docs, request, trace):
+        return self.worker.submit("study", service.op_study, docs, request, trace, label="study")
+
+    def _study_failed(self, request, error):
+        return self.worker.submit("study", service.op_study_failed, request, error, label="study")
+
+    def h_research_start(self, q, body):
+        token = _field(body, "token", str, max_len=64)
+        always = _field(body, "always", bool, default=False)
+        held = self.chat_host.take(token)
+        if held is None or held.get("kind") != "research":
+            raise ApiError(404, "expired", "this research request is no longer valid")
+        if always:
+            self.research.update({"internet": "allow"})
+        requests = held["requests"]
+        ids = self.research.start_many(requests)
+        self._submit("chat", service.op_research_consent, [str(r.get("query")) for r in requests], always, True,
+                     label="consent")
+        return {"research": [{"id": rid, "query": r.get("query")} for rid, r in zip(ids, requests)],
+                "settings": self.research.settings()}
+
+    def h_research_decline(self, q, body):
+        token = _field(body, "token", str, max_len=64)
+        lang = _field(body, "lang", str, default="pt-BR", max_len=8)
+        held = self.chat_host.take(token)
+        if held is None or held.get("kind") != "research":
+            raise ApiError(404, "expired", "this research request is no longer valid")
+        pt = lang != "en"
+        entry = {"role": "atlas", "lang": "pt-BR" if pt else "en",
+                 "text": ("Tudo bem, não pesquisei. Se mudar de ideia, diga \u201cpesquise de novo\u201d."
+                          if pt else "OK, I didn't research it. If you change your mind, say \u201csearch again\u201d."),
+                 "intent": {"name": "research", "rule": "pesquisa recusada" if pt else "research declined",
+                            "confidence": 1.0}}
+        audit = {"kind": "research", "target": str(held.get("target"))[:200], "status": "declined"}
+        return self._job_response(self._submit("chat", service.op_chat_record, entry, audit, label="decline"))
+
+    def h_research_get(self, q, body, rid):
+        snap = self.research.snapshot(rid)
+        if snap is None:
+            raise ApiError(404, "not_found", "no such research")
+        return snap
+
+    def h_research_settings(self, q, body):
+        return self.research.settings()
+
+    def h_research_settings_set(self, q, body):
+        changes = {}
+        if "internet" in body:
+            changes["internet"] = _field(body, "internet", str, max_len=8)
+        if "max_pages" in body:
+            changes["max_pages"] = _field(body, "max_pages", int)
+        if "follow_links" in body:
+            changes["follow_links"] = _field(body, "follow_links", int)
+        if "searxng_url" in body:
+            changes["searxng_url"] = _field(body, "searxng_url", str, max_len=300)
+        if "engines" in body:
+            engines = body["engines"]
+            if not isinstance(engines, dict):
+                raise ApiError(400, "bad_field", "engines must be an object")
+            changes["engines"] = {str(k)[:20]: bool(v) for k, v in list(engines.items())[:10]}
+        try:
+            out = self.research.update(changes)
+        except (ValueError, TypeError) as exc:
+            raise ApiError(400, "bad_settings", str(exc)) from None
+        self._submit("chat", service.op_research_consent, [], out["internet"] == "allow",
+                     out["internet"] != "deny", label="settings")
+        return out
+
+    def h_knowledge(self, q, body):
+        out = self.views.knowledge()
+        out["settings"] = self.research.settings()
+        return out
 
     def h_bye(self, q, body):
         """A page is closing (or reloading). A host may stop if no page returns."""

@@ -59,14 +59,14 @@ Set-Content -Path $Pth.FullName -Encoding ascii -Value @($ZipName, '.', '..\app'
 # ------------------------------------------------------------------- app
 $App = Join-Path $Stage 'app'
 New-Item -ItemType Directory -Force -Path $App | Out-Null
-foreach ($pkg in 'atlas_genesis', 'atlas_lab', 'atlas_desktop') {
+foreach ($pkg in 'atlas_genesis', 'atlas_lab', 'atlas_desktop', 'atlas_research') {
     Copy-Item -Recurse (Join-Path $Repo $pkg) (Join-Path $App $pkg)
 }
 Get-ChildItem $App -Recurse -Directory -Filter '__pycache__' | Remove-Item -Recurse -Force
 $Py = Join-Path $Runtime 'python.exe'
 & $Py -I -m compileall -q -j 0 $App
 if ($LASTEXITCODE -ne 0) { throw 'compileall failed' }
-& $Py -I -c "import sys; sys.path.insert(0, r'$App'); import atlas_desktop.__main__, atlas_desktop.cli, atlas_lab.server; print('imports ok')"
+& $Py -I -c "import sys; sys.path.insert(0, r'$App'); import atlas_desktop.__main__, atlas_desktop.cli, atlas_lab.server, atlas_research.research, ssl; print('imports ok')"
 if ($LASTEXITCODE -ne 0) { throw 'the staged application does not import' }
 Copy-Item (Join-Path $Repo 'README.md'), (Join-Path $Repo 'README.pt-BR.md') $Stage
 Copy-Item (Join-Path $Runtime 'LICENSE.txt') (Join-Path $Stage 'PYTHON-LICENSE.txt')

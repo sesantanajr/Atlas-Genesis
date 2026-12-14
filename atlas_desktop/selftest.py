@@ -20,6 +20,26 @@ from atlas_genesis import __version__
 
 from .actions import HostActions
 
+# A page the self-test "reads" instead of going to the internet: it proves the
+# reader, the knowledge base and the lessons work in the installed app, offline.
+SAMPLE_PAGE = ("<html lang='pt-br'><head><title>Criar uma regra de teste</title></head><body><main>"
+               "<h1>Criar uma regra de teste</h1><p>Uma regra de teste mostra que o Atlas Genesis lê páginas, "
+               "aprende e cita as fontes, mesmo sem internet.</p><h2>Criar a regra</h2><ol>"
+               "<li>Abra o painel de teste.</li><li>Escolha Criar regra.</li><li>Salve a regra.</li></ol>"
+               "</main></body></html>")
+SAMPLE_URL = "https://selftest.invalid/regra-de-teste"
+
+
+class _OfflineResearcher:
+    """Stands in for the internet: returns the sample page for any question."""
+    max_pages, follow_links, searxng_url = 4, 2, ""
+
+    def run(self, request, progress=None, engines=None):
+        from atlas_research.extract import extract_html
+        if progress is not None:
+            progress("read", "selftest.invalid", 1, 1)
+        return [extract_html(SAMPLE_PAGE, SAMPLE_URL)], {"queries": [], "engines": [], "pages": []}
+
 
 def _call(base: str, path: str, body=None, timeout: float = 60.0) -> dict:
     data = None if body is None else json.dumps(body).encode("utf-8")
@@ -64,7 +84,7 @@ def run_selftest() -> int:
 
     with tempfile.TemporaryDirectory(prefix="atlas-selftest-") as tmp:
         app = LabApp(str(Path(tmp) / "selftest.db"), "test", autopilot=False,
-                     host_actions=HostActions(opener=opened.append))
+                     host_actions=HostActions(opener=opened.append), researcher=_OfflineResearcher())
         app.start("127.0.0.1", 0, background=True)
         base = app.url
         try:
@@ -92,6 +112,28 @@ def run_selftest() -> int:
             hist = _call(base, "api/chat/history")
             check("history is kept", len(hist.get("messages", [])) == 18,
                   f"{len(hist.get('messages', []))} messages")
+            import ssl
+            stats = ssl.create_default_context().cert_store_stats()
+            check("secure connections (https)", platform.system() != "Windows" or stats.get("x509_ca", 0) > 0,
+                  f"OpenSSL {ssl.OPENSSL_VERSION.split()[1]}, {stats.get('x509_ca', 0)} root certificates loaded")
+            r = _chat(base, "pesquise como criar uma regra de teste")
+            action = (r.get("actions") or [{}])[0]
+            check("research asks before using the internet", action.get("status") == "consent", r["text"])
+            rid = _call(base, "api/research/start", {"token": action.get("token", "")})["research"][0]["id"]
+            deadline = time.monotonic() + 60
+            snap = _call(base, f"api/research/{rid}")
+            while snap["state"] not in ("done", "error") and time.monotonic() < deadline:
+                time.sleep(0.2)
+                snap = _call(base, f"api/research/{rid}")
+            lesson = ((snap.get("result") or {}).get("lesson") or {})
+            check("reading and learning a page", len(lesson.get("steps") or []) == 3
+                  and (lesson.get("sources") or [{}])[0].get("url") == SAMPLE_URL,
+                  f"{snap['state']}, {len(lesson.get('steps') or [])} steps")
+            r = _chat(base, "ajudou")
+            check("learning from feedback", r["intent"]["name"] == "lesson_feedback", r["text"].split("\n")[0])
+            r = _chat(base, "como criar uma regra de teste?")
+            check("answering from what it learned", r["intent"]["name"] == "lesson"
+                  and (r.get("lesson") or {}).get("origin") == "memory", r["text"].split("\n")[0])
         except Exception as exc:  # noqa: BLE001 - reported as a failed check
             check("unexpected error", False, f"{type(exc).__name__}: {exc}")
         finally:

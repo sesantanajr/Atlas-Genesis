@@ -9,9 +9,9 @@
 *Em português: [Página inicial em português](Home-pt-BR)*
 
 <p align="center">
-  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.2.0-x64-en-US.msi"><img src="https://raw.githubusercontent.com/sesantanajr/Atlas-Genesis/main/docs/assets/download-msi-en.svg" alt="Download Atlas Genesis 0.2.0 for Windows (MSI x64, English)" width="340"></a>
+  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/AtlasGenesis-0.3.0-x64-en-US.msi"><img src="https://raw.githubusercontent.com/sesantanajr/Atlas-Genesis/main/docs/assets/download-msi-en.svg" alt="Download Atlas Genesis 0.3.0 for Windows (MSI x64, English)" width="340"></a>
   <br>
-  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.2.0-x64-pt-BR.msi">Portuguese installer</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">All releases</a></sub>
+  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/AtlasGenesis-0.3.0-x64-pt-BR.msi">Portuguese installer</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">All releases</a></sub>
 </p>
 
 Atlas Genesis is a long-term research and engineering program built around one testable question: **can a single, integrated, CPU-only cognitive runtime become measurably more competent — and cheaper per correct answer — as it accumulates experience, without a language model, without a GPU and without retraining?**
@@ -72,6 +72,7 @@ Every number, positive and negative, is on [Benchmarks and Results](Benchmarks-a
 
 - **New here?** Read the [Vision and Manifesto](Vision-and-Manifesto), then the [Architecture Overview](Architecture-Overview).
 - **Want to run it?** [Getting Started](Getting-Started) — Python ≥ 3.9, nothing else to install.
+- **Want to ask it things?** It [researches, cites its sources and learns from its mistakes](Research-and-Knowledge): ask "research how to create a compliance policy in Intune", then tell it what was wrong.
 - **Want to talk to it?** The [Conversation](Conversation) learns from your examples and grows its own language with you; on Windows, install the [MSI](Windows-App).
 - **Want to watch it learn?** [Atlas Lab](Atlas-Lab) is the local test app: teach tasks, give feedback, train it and run a controlled learning test (`python -m atlas_lab`).
 - **Want the evidence?** [Benchmarks and Results](Benchmarks-and-Results), [Scientific Hypotheses](Scientific-Hypotheses) and the generated [results report](https://github.com/sesantanajr/Atlas-Genesis/blob/main/experiments/results/REPORT.md).

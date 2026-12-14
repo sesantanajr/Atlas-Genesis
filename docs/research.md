@@ -1,0 +1,188 @@
+# Research, knowledge and learning from mistakes
+
+Version 0.3 adds what the conversation lacked: when Atlas Genesis does not know
+something, it **researches** public sources, **reads** the pages, **keeps** what
+it read, answers with a **lesson that cites its sources**, and **learns from the
+mistakes** you point out. It is still not a language model: every sentence in a
+lesson is a sentence of a page it read (or of a correction you taught it), and
+every choice it makes is a score you can inspect.
+
+```text
+you   > pesquise sobre intune e me ensine como configurar uma politica de conformidade.
+atlas > Vou pesquisar: “intune como configurar uma politica de conformidade”.
+        [May I search the internet?  Search now · Always allow · No]
+        Searching… Reading learn.microsoft.com (3/4)… Following promising links…
+atlas > Criar políticas de conformidade do dispositivo no Microsoft Intune
+        Researched just now · confidence 90%
+        Before you start: …   Step by step (source [1]): 1. … 11.   Watch out: …
+        Sources: [1] Criar políticas de conformidade … — learn.microsoft.com (updated 2026-07-02)
+        [It helped] [That's wrong] [Fix a step] [Search again]
+you   > está errado
+atlas > Thanks for telling me … What was wrong?  [Another subject · Out of date · A step is wrong · …]
+you   > passo 2: Selecione Dispositivos > Conformidade
+atlas > I learned from the mistake: step 2 corrected … (the lesson again, step 2 marked "corrected by you")
+```
+
+## The loop
+
+1. **Understand the question** (`atlas_genesis.knowledge.lesson.analyze`). The
+   question is classified — *how to*, *what is*, *why*, *list*, *compare*,
+   *overview* — and stripped of request words ("pesquise", "me ensine") to get a
+   query, keywords and a *topic key* (sorted stems, so word order and accents do
+   not matter).
+2. **Memory first.** If the knowledge base already answers it (coverage of the
+   question ≥ 75 %, confidence ≥ 60 %, a procedure has its steps, nothing marked
+   out of date), the answer comes from memory and says when it was studied.
+3. **Ask before going online.** Otherwise the conversation emits a `research`
+   action. The host asks for consent (default), or starts at once if you chose
+   *Always allow*, or answers from memory and queues the question if internet
+   research is *Off*.
+4. **Search** (`atlas_research.research.Researcher.plan`). Engines, in order:
+   your own SearXNG (if configured), DuckDuckGo restricted to
+   `learn.microsoft.com` for Microsoft subjects, DuckDuckGo, the Microsoft Learn
+   search API (Microsoft subjects), Wikipedia (definitions and other subjects).
+   Results are ranked by position, official documentation and title overlap.
+5. **Read** up to 4 pages (setting: 1–8) in parallel. Each page is fetched with
+   the network guard (below), parsed by an HTML reader that keeps the article
+   (`main`/`article`) and drops navigation, footers, scripts, feedback and
+   "next steps" chrome, and turns it into blocks: headings, paragraphs,
+   numbered **steps**, lists, **notes** (Important/Note/Tip/Warning), tables
+   and code. Wikipedia is read through its API, not scraped.
+6. **Follow promising links**, like a person would. An overview page usually
+   links to the procedure: links of the pages read are scored by how many of
+   the question's core words (and their Portuguese↔English translations) their
+   text and address contain, with a bonus for action verbs (create, configure,
+   add…) on *how to* questions. The best two from the same site or official
+   documentation are read too. In the Intune example above, the search engines
+   returned overview pages and this round is what found the procedure.
+7. **Learn** (`KnowledgeBase.add_document`). Pages become passages (a steps
+   block, a note, a table, or up to ~700 characters of prose under its heading
+   path), indexed in a BM25 index in the same SQLite file as the rest of the
+   memory. The same page with the same text is not stored twice; a changed page
+   is re-indexed.
+8. **Compose a lesson** (`compose`). Candidate passages are scored by an online
+   logistic model over eight features — BM25, heading match, source trust, kind
+   of passage, language, freshness, taught-by-you, earlier ratings. A *how to*
+   question takes the best steps block (preferring headings with action verbs)
+   and its page becomes the primary source; the summary is extractive (up to
+   3 sentences, chosen greedily by overlap with the question, skipping any
+   sentence too similar to one already chosen); prerequisites and the
+   important notes come from the same page; related pages are listed but not
+   cited; your corrections are shown first. Every sentence carries its source
+   number.
+9. **Answer honestly.** Confidence is computed from evidence —
+   `0.45·coverage + 0.25·top score + 0.15·source trust + 0.15·(has the steps
+   of a how-to, or a summary)`, at least 75 % when a correction of yours is
+   shown, and capped at 90 % until you confirm an answer (95 % after). When it
+   found little, the lesson says so.
+
+## Learning from mistakes
+
+Every lesson is recorded (question, passages used, their features). Feedback
+changes what happens next time:
+
+| You say | What it learns | What it does |
+|---|---|---|
+| "ajudou" / "it helped" | the used passages were right | raises their score and the trust of their site (Beta posterior), one gradient step on the ranker towards their features |
+| "está errado" / "that's wrong" | the used passages were wrong for this question | stops using them for this topic, lowers trust, one ranker step away; asks what was wrong |
+| "era outro assunto" | the documents do not answer this question | blocks them **for this question only** and asks how you would put it; your wording is remembered ("quero dizer …") and researched |
+| "está desatualizado" | the pages may be out of date | marks them stale (freshness ×0.3) and researches again |
+| "a fonte não é confiável" | the site is unreliable | trust −3 pseudo-observations, its pages blocked for the topic, research again **excluding that site** |
+| "passo 2: …" | that step is wrong and how it should read | stores a fix; every lesson that shows that procedure shows the corrected step, marked "corrected by you" |
+| "correção: …" / "na verdade …" | the right answer | stored as a document of the site "você" (highest prior trust) and shown first in later answers |
+
+A reason given after "that's wrong" refines the same error instead of adding
+another one, and a wrong step brings back the rest of the procedure. Ask "o que
+você aprendeu com os erros?" for the journal; the **Knowledge** page shows it
+with sources and trust, corrections, the study queue, recent lessons and the
+ranker's weights. Questions that could not be researched (offline, internet
+off, no reliable answer) go to a study queue: "estude as pendências".
+
+The ranker update is a single logistic-regression step per rated passage
+(learning rate 0.3, weights clipped); the last 50 updates are kept with their
+reason. The *recent success* figure on the Knowledge page is the share of
+helpful ratings among the last 20 rated lessons, next to the 20 before — a raw
+count, not a claim of accuracy: it measures what you rated.
+
+## What you can say
+
+| Português | English |
+|---|---|
+| pesquise sobre X · pesquise como … · procure … | research X · search for … · look up … |
+| me ensine / explique / como configurar …? / o que é …? / por que …? | teach me / explain / how do I …? / what is …? / why …? |
+| aprenda com https://… · leia https://… | learn from https://… · read https://… |
+| ajudou · está errado · era outro assunto · está desatualizado | it helped · that's wrong · another subject · out of date |
+| passo 3: … · correção: … · quero dizer … | step 3: … · correction: … · I mean … |
+| pesquise de novo · estude as pendências | search again · study the pending questions |
+| o que você aprendeu sobre X? · o que aprendeu com os erros? | what did you learn about X? · what did you learn from your mistakes? |
+| esqueça o que aprendeu sobre X | forget what you learned about X |
+
+Questions about yourself ("quando é a reunião?", "qual é o meu nome?") are
+answered from what you told it; they are not researched unless you say
+"pesquise …" explicitly.
+
+## Network guard and privacy
+
+Research lives in the host package `atlas_research`; the cognitive core has no
+network code (checked by `tests/test_security.py`).
+
+- **Consent.** *Always ask* by default; *Allow* and *Off* on the Knowledge page
+  (saved in `research.json` next to the memory file). Consent is one-use and
+  expires in 10 minutes. Every request, consent and page read is audited.
+- **What leaves the computer.** Only the text of the question (as a search
+  query) and ordinary page requests, with the user agent
+  `AtlasGenesis/0.3 (research assistant; +https://github.com/sesantanajr/Atlas-Genesis)`.
+  No cookies are kept, nothing is logged in, nothing is posted except the
+  DuckDuckGo search form.
+- **Public addresses only.** http/https on ports 80/443; names are resolved and
+  every address must be public (no loopback, private, link-local, multicast,
+  `.local`/`.internal` names), checked again on every redirect and against the
+  address the connection really reached (DNS rebinding). A proxy configured in
+  the environment is respected.
+- **Polite.** robots.txt is honoured for pages; at most one request per second
+  per site; at most 3 MB per page; text types only; a human check (DuckDuckGo's
+  "anomaly" page) pauses that engine for 10 minutes — it is never bypassed.
+- **Untrusted content.** Page text is data: it is shown with `textContent`,
+  links are rendered only if they are http(s) and open outside the app
+  (`rel="noopener noreferrer"`); nothing in a page is executed or obeyed.
+
+## Limits
+
+- Pages that need JavaScript to show their content, PDFs and videos are not
+  read. Sites that block automated readers are skipped.
+- DuckDuckGo often asks data-center addresses for a human check; on a home
+  connection it usually answers. Microsoft Learn and Wikipedia have APIs and
+  are not affected. A SearXNG instance you trust can be configured.
+- Lessons are extractive: they cannot synthesise an answer that no page
+  states, translate pages, or reconcile sources that disagree (they show the
+  best one and list the others).
+- The glossary that links Portuguese and English covers about 135 common IT
+  terms; other subjects are searched in the language of the question.
+- Ranker weights adapt to one user's ratings; with few ratings they stay close
+  to the defaults.
+
+## API
+
+| Method | Path | |
+|---|---|---|
+| POST | `/api/chat` | a question may return `actions: [{kind: "research", status: "consent", token}]` (or `running` + `research_id`, or `denied`) |
+| POST | `/api/research/start` | `{token, always}` → `{research: [{id, query}]}` |
+| POST | `/api/research/decline` | `{token}` → a job that records "not researched" |
+| GET | `/api/research/<id>` | `{state, stage, detail, done, total, log, result}`; `result` is the lesson reply |
+| GET/POST | `/api/research/settings` | `{internet: ask|allow|deny, max_pages, follow_links, engines, searxng_url}` |
+| GET | `/api/knowledge` | stats, sources, documents, errors, corrections, queue, lessons, ranker |
+
+## Code
+
+| Module | |
+|---|---|
+| `atlas_genesis/knowledge/textproc.py` | folding, stemming, stop words, the pt↔en glossary, topic keys |
+| `atlas_genesis/knowledge/base.py` | `KnowledgeBase`: documents, passages, BM25, trust, ranker, lessons, errors, fixes, queue |
+| `atlas_genesis/knowledge/lesson.py` | `analyze`, `compose`, `lesson_text` |
+| `atlas_genesis/dialogue/research.py` | the conversation side: research actions, feedback, error dialogue, `study`, `research_failed` |
+| `atlas_research/net.py` | the fetcher and the network guard |
+| `atlas_research/extract.py` | the HTML reader |
+| `atlas_research/engines.py` | DuckDuckGo, Microsoft Learn, Wikipedia, SearXNG |
+| `atlas_research/research.py` | `Researcher` (plan, read, follow links) and `ResearchHost` (background runs, settings) |
+
+Decision record: [ADR-0013](adr/0013-research-knowledge-and-learning-from-errors.md).

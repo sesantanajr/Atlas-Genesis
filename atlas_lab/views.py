@@ -12,6 +12,7 @@ from contextlib import contextmanager
 from typing import Iterator, List, Optional
 
 from atlas_genesis.compute.profiles import get_profile
+from atlas_genesis.knowledge import KnowledgeBase
 from atlas_genesis.language.controlled import describe
 from atlas_genesis.memory.store import Memory
 from atlas_genesis.metacognition.calibration import (brier, calibration_error,
@@ -49,6 +50,34 @@ class Views:
             aliases = m.get("dialogue.aliases") or {}
         return {"skills": sorted(skills.values(), key=lambda s: s.get("name", "")),
                 "aliases": sorted(aliases.values(), key=lambda a: a.get("phrase", ""))}
+
+    # ------------------------------------------------------------ knowledge
+    def knowledge(self) -> dict:
+        """What research taught: documents, sources and their trust, the
+        errors the user pointed out and what was learned, corrections, the
+        study queue and how the way of choosing changed."""
+        with self.memory() as m:
+            db = m.ucs.db
+            if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='kb_docs'").fetchone() is None:
+                return {"stats": None, "sources": [], "documents": [], "errors": [], "fixes": [], "notes": [],
+                        "queue": [], "ranker": None, "lessons": []}
+            kb = KnowledgeBase(m)
+            fixes = [dict(r) for r in db.execute(
+                "SELECT f.id, f.time, f.item, f.text, f.question, p.heading, d.title, d.url FROM kb_fixes f"
+                " JOIN kb_passages p ON p.id = f.passage_id JOIN kb_docs d ON d.id = p.doc_id"
+                " WHERE f.active=1 ORDER BY f.id DESC LIMIT 30")]
+            notes = [dict(r) for r in db.execute(
+                "SELECT d.id, d.title, d.fetched, (SELECT p.text FROM kb_passages p WHERE p.doc_id = d.id"
+                " ORDER BY p.id LIMIT 1) AS text FROM kb_docs d WHERE d.engine='user' AND d.status<>'removed'"
+                " ORDER BY d.id DESC LIMIT 30")]
+            lessons = [dict(r) for r in db.execute(
+                "SELECT id, time, question, origin, confidence, verdict FROM kb_lessons ORDER BY id DESC LIMIT 20")]
+            ranker = kb.ranker()
+            return {"stats": kb.stats(), "sources": kb.sources(40), "documents": kb.topics(40),
+                    "errors": kb.errors(30), "fixes": fixes, "notes": notes, "queue": kb.queue(limit=30),
+                    "lessons": lessons,
+                    "ranker": {"weights": ranker["weights"], "bias": ranker["bias"], "updates": ranker["updates"],
+                               "history": ranker.get("history", [])[-10:]}}
 
     # ---------------------------------------------------------------- pulse
     def pulse(self) -> dict:
