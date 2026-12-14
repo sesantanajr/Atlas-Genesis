@@ -55,6 +55,12 @@ For free-form small talk, messages Atlas does not understand can go to a model
 **you run on the same computer** with Ollama — off by default, loopback only,
 labelled, and unable to execute anything.
 
+<p align="center">
+  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.2.0-x64-en-US.msi"><img src="https://raw.githubusercontent.com/sesantanajr/Atlas-Genesis/main/docs/assets/download-msi-en.svg" alt="Download Atlas Genesis 0.2.0 for Windows (MSI x64, English)" width="340"></a>
+  <br>
+  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.2.0-x64-pt-BR.msi">Portuguese installer</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">All releases</a></sub>
+</p>
+
 Full guide: [docs/conversation.md](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/conversation.md) ·
 Decision: [ADR-0012](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/adr/0012-conversation-and-windows-app.md) ·
 Install on Windows: [Windows App](Windows-App)

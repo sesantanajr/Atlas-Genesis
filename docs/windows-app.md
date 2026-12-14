@@ -6,6 +6,12 @@ GPU and no internet connection are needed on the computer.
 
 ## Install
 
+<p align="center">
+  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.2.0-x64-en-US.msi"><img src="assets/download-msi-en.svg" alt="Download Atlas Genesis 0.2.0 for Windows (MSI x64, English)" width="340"></a>
+  <br>
+  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.2.0-x64-pt-BR.msi">Portuguese installer</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">All releases</a></sub>
+</p>
+
 1. Download `AtlasGenesis-<version>-x64-pt-BR.msi` (Portuguese) or
    `…-en-US.msi` (English) from the
    [releases](https://github.com/sesantanajr/Atlas-Genesis/releases) or from

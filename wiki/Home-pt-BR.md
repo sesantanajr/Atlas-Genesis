@@ -9,6 +9,12 @@
 
 *English: [Home](Home)* · *Resumo completo em português: [README.pt-BR.md](https://github.com/sesantanajr/Atlas-Genesis/blob/main/README.pt-BR.md)*
 
+<p align="center">
+  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.2.0-x64-pt-BR.msi"><img src="https://raw.githubusercontent.com/sesantanajr/Atlas-Genesis/main/docs/assets/download-msi-pt-BR.svg" alt="Baixar o Atlas Genesis 0.2.0 para Windows (MSI x64, português)" width="340"></a>
+  <br>
+  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.2.0-x64-en-US.msi">Instalador em inglês</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">Todas as versões</a></sub>
+</p>
+
 O Atlas Genesis é um programa de pesquisa e engenharia de longo prazo organizado em torno de uma pergunta verificável: **um único runtime cognitivo integrado, executado apenas em CPU, pode se tornar mensuravelmente mais competente — e mais barato por resposta correta — à medida que acumula experiência, sem modelo de linguagem, sem GPU e sem retreinamento?**
 
 A versão **0.1.0** é um protótipo de pesquisa que testa essa pergunta em um mundo pequeno e totalmente controlado: problemas gerados proceduralmente sobre listas de inteiros, textos, inteiros e pequenas grades, além de ambientes de brinquedo determinísticos para modelagem de mundo. AGI e ASI são tratadas como questões de pesquisa de longo prazo — nunca como resultados, nem como desfechos garantidos.
