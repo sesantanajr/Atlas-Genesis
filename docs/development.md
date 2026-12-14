@@ -284,7 +284,9 @@ Notes:
 read-only repository permissions:
 
 - matrix: Ubuntu with Python 3.9, 3.11 and 3.13; Windows and macOS with
-  Python 3.13;
+  Python 3.13. Python 3.9 runs on Ubuntu 24.04, because it has been
+  end-of-life since October 2025 and the newest Ubuntu image has no builds
+  for it;
 - unit and static safety tests:
   `python -W error::ResourceWarning -m unittest discover -s tests -v`;
 - a CLI smoke test on the `test` profile.
