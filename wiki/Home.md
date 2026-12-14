@@ -8,6 +8,12 @@
 
 *Em português: [Página inicial em português](Home-pt-BR)*
 
+<p align="center">
+  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.2.0-x64-en-US.msi"><img src="https://raw.githubusercontent.com/sesantanajr/Atlas-Genesis/main/docs/assets/download-msi-en.svg" alt="Download Atlas Genesis 0.2.0 for Windows (MSI x64, English)" width="340"></a>
+  <br>
+  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.2.0-x64-pt-BR.msi">Portuguese installer</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">All releases</a></sub>
+</p>
+
 Atlas Genesis is a long-term research and engineering program built around one testable question: **can a single, integrated, CPU-only cognitive runtime become measurably more competent — and cheaper per correct answer — as it accumulates experience, without a language model, without a GPU and without retraining?**
 
 Version **0.1.0** is a research prototype that tests this question in a deliberately small, fully controlled world: procedurally generated problems over integer lists, strings, integers and small grids, plus deterministic toy environments for world modelling. Artificial General Intelligence (AGI) and superintelligence (ASI) are treated as long-term research questions — never as results, and never as guaranteed outcomes.

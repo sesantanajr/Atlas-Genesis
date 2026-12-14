@@ -12,6 +12,12 @@
 ![GPU: não necessária](https://img.shields.io/badge/GPU-n%C3%A3o%20necess%C3%A1ria-555555)
 ![status: protótipo de pesquisa](https://img.shields.io/badge/status-prot%C3%B3tipo%20de%20pesquisa-e76624)
 
+<p align="center">
+  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.2.0-x64-pt-BR.msi"><img src="docs/assets/download-msi-pt-BR.svg" alt="Baixar o Atlas Genesis 0.2.0 para Windows (MSI x64, português)" width="340"></a>
+  <br>
+  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.2.0-x64-en-US.msi">Instalador em inglês</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">Todas as versões</a></sub>
+</p>
+
 🇺🇸 [Read in English](README.md) · 📖 [Wiki](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · 📄 [Whitepaper](docs/whitepaper.md) · 📊 [Resultados](experiments/results/REPORT.md)
 
 O Atlas Genesis é um programa de pesquisa e um protótipo funcional que investiga
@@ -232,7 +238,13 @@ Registro de decisão: [ADR-0012](docs/adr/0012-conversation-and-windows-app.md).
 
 ### App para Windows (MSI)
 
-Baixe `AtlasGenesis-0.2.0-x64-pt-BR.msi` ou `…-en-US.msi` nas
+<p align="center">
+  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.2.0-x64-pt-BR.msi"><img src="docs/assets/download-msi-pt-BR.svg" alt="Baixar o Atlas Genesis 0.2.0 para Windows (MSI x64, português)" width="340"></a>
+  <br>
+  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.2.0-x64-en-US.msi">Instalador em inglês</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">Todas as versões</a></sub>
+</p>
+
+Ou baixe `AtlasGenesis-0.2.0-x64-pt-BR.msi` ou `…-en-US.msi` nas
 [releases](https://github.com/sesantanajr/Atlas-Genesis/releases) (ou no
 artefato do workflow `windows-msi`), confira o `SHA256SUMS.txt` e instale. O
 Python vai junto; não precisa de GPU nem de internet. Você ganha uma janela

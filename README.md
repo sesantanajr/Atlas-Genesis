@@ -12,6 +12,12 @@
 ![GPU: not required](https://img.shields.io/badge/GPU-not%20required-555555)
 ![status: research prototype](https://img.shields.io/badge/status-research%20prototype-e76624)
 
+<p align="center">
+  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.2.0-x64-en-US.msi"><img src="docs/assets/download-msi-en.svg" alt="Download Atlas Genesis 0.2.0 for Windows (MSI x64, English)" width="340"></a>
+  <br>
+  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.2.0-x64-pt-BR.msi">Portuguese installer</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">All releases</a></sub>
+</p>
+
 🇧🇷 [Leia em português](README.pt-BR.md) · 📖 [Wiki](https://github.com/sesantanajr/Atlas-Genesis/wiki) · 📄 [Whitepaper](docs/whitepaper.md) · 📊 [Results](experiments/results/REPORT.md)
 
 Atlas Genesis is a research programme and a working prototype that explores an
@@ -226,7 +232,13 @@ Decision record: [ADR-0012](docs/adr/0012-conversation-and-windows-app.md).
 
 ### Windows app (MSI)
 
-Download `AtlasGenesis-0.2.0-x64-pt-BR.msi` or `…-en-US.msi` from the
+<p align="center">
+  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.2.0-x64-en-US.msi"><img src="docs/assets/download-msi-en.svg" alt="Download Atlas Genesis 0.2.0 for Windows (MSI x64, English)" width="340"></a>
+  <br>
+  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/AtlasGenesis-0.2.0-x64-pt-BR.msi">Portuguese installer</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.2.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">All releases</a></sub>
+</p>
+
+Or download `AtlasGenesis-0.2.0-x64-pt-BR.msi` or `…-en-US.msi` from the
 [releases](https://github.com/sesantanajr/Atlas-Genesis/releases) (or the
 `windows-msi` workflow artifact), check `SHA256SUMS.txt` and install. Python
 is bundled; no GPU and no internet are needed. You get a window of its own, a
