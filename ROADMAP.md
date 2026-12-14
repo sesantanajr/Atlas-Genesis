@@ -44,6 +44,10 @@ means implemented *in minimal form and tested*, not finished research.
 - Reusable abstractions with usage statistics and archival of unused ones.
 - Retention tests after consolidation and after restart.
 
+- Atlas Lab, a local app to teach, test and observe continual learning. It
+  consolidates when idle and runs a controlled learning test against an
+  empty memory ([docs/lab.md](docs/lab.md)).
+
 Missing: forgetting/compression of the episodic store at large scale; spaced
 consolidation schedules.
 
@@ -98,8 +102,12 @@ attempted.
 - Risk-based authorization: low risk may be automatic; medium and high risk wait
   for human approval; changes to protected targets are forbidden.
 - Versioning, rollback, append-only hash-chained audit.
+- In Atlas Lab, every gate decision with its evidence, and one-click restore
+  of any library version.
 
 By design, the system does **not** evolve its own engine code, policy or limits.
+Missing: an approval command for `pending_approval` proposals; Atlas Lab
+shows them but cannot approve them.
 
 ## Phase 8 — AGI research · **Not started**
 

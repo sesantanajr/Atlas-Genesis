@@ -82,6 +82,29 @@ python -m unittest discover -s tests
 
 Detalhes em [Getting Started](Getting-Started); para contribuir, [Developer Guide](Developer-Guide).
 
+### Atlas Lab: o app local de testes
+
+Para ensinar tarefas, dar feedback, treinar e ver o aprendizado contínuo
+acontecer, use o app do próprio projeto:
+
+```bash
+python -m atlas_lab        # depois abra http://127.0.0.1:8765/
+```
+
+O app tem estas telas:
+
+- **Laboratório:** ensinar por exemplos, ver o programa, a estratégia, o
+  esforço e a confiança, e testar o programa;
+- **Evolução:** consolidação, que também roda sozinha quando o app fica
+  ocioso, calibração e gráficos de esforço;
+- **Treino:** currículo com professor automático e uma prova de aprendizado
+  contra uma memória vazia, com intervalos de confiança;
+- **Memória** e **Segurança.**
+
+A interface é em português e inglês. O app escuta só no endereço local,
+nesta máquina, e não tem autenticação: use-o num computador de um único
+usuário. Guia completo (em inglês): [Atlas Lab](Atlas-Lab).
+
 ## Mapa da wiki
 
 | Página | Conteúdo |
@@ -104,6 +127,7 @@ Detalhes em [Getting Started](Getting-Started); para contribuir, [Developer Guid
 | [Research Foundations](Research-Foundations) | anterioridade científica e resultados contrários |
 | [Roadmap](Roadmap) | fases 0–8 e próximos passos |
 | [Decision Log](Decision-Log) | registros de decisões arquiteturais (ADRs) |
+| [Atlas Lab](Atlas-Lab) | o app local de testes: ensinar, testar, treinar e observar o aprendizado |
 | [FAQ](FAQ) · [Glossary](Glossary) | perguntas frequentes e glossário |
 
 ## Regras do projeto

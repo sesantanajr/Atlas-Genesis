@@ -1,0 +1,13 @@
+{
+  "name": "Atlas Lab",
+  "short_name": "Atlas Lab",
+  "description": "Local test app of Atlas Genesis: teach by example, test programs, watch continual learning.",
+  "start_url": "/#/lab",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a0f1e",
+  "theme_color": "#0a0f1e",
+  "icons": [
+    { "src": "/static/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

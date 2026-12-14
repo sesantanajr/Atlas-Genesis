@@ -66,6 +66,7 @@ Every number, positive and negative, is on [Benchmarks and Results](Benchmarks-a
 
 - **New here?** Read the [Vision and Manifesto](Vision-and-Manifesto), then the [Architecture Overview](Architecture-Overview).
 - **Want to run it?** [Getting Started](Getting-Started) — Python ≥ 3.9, nothing else to install.
+- **Want to watch it learn?** [Atlas Lab](Atlas-Lab) is the local test app: teach tasks, give feedback, train it and run a controlled learning test (`python -m atlas_lab`).
 - **Want the evidence?** [Benchmarks and Results](Benchmarks-and-Results), [Scientific Hypotheses](Scientific-Hypotheses) and the generated [results report](https://github.com/sesantanajr/Atlas-Genesis/blob/main/experiments/results/REPORT.md).
 - **Want to contribute?** [Developer Guide](Developer-Guide) and [Decision Log](Decision-Log).
 - **Where does it come from?** [Research Foundations](Research-Foundations) and the [Roadmap](Roadmap).

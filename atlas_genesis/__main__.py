@@ -32,6 +32,8 @@ def cmd_solve(args) -> int:
                 shown = ", ".join(format_value(v) for v in r.query)
                 print(f"ambiguity   : {r.behaviours} different behaviours fit the examples."
                       f" What is the output for {shown}?")
+                if r.query_options:
+                    print("candidates  : " + " | ".join(format_value(v) for v in r.query_options))
         else:
             print("not solved  : " + (r.limitation or ""))
             if r.partial:

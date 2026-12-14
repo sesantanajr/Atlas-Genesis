@@ -107,11 +107,46 @@ effort it spends.
   documentation and guides in `docs/`, architecture decision records
   ([docs/adr](docs/adr/README.md)), research notes in `research/`, and the
   source of the GitHub wiki in `wiki/`.
+- **Atlas Lab** — the project's local test app (`python -m atlas_lab`, or
+  `atlas-lab` once installed). See the [guide](docs/lab.md) and
+  [ADR-0011](docs/adr/0011-local-lab-app.md).
+  - What you can do: teach tasks by example; read the program, strategy,
+    effort and calibrated confidence; answer ambiguity questions; give
+    feedback; run programs on new inputs.
+  - Consolidation, on request or automatically when the app is idle, always
+    through the evolution gate.
+  - Curriculum training with an automatic teacher, and a controlled learning
+    test of the current memory against an empty one on unseen tasks, with
+    bootstrap confidence intervals.
+  - Views of effort over time, strategy share, calibration, the library
+    timeline, abstractions, episodes, versions with restore, gate decisions,
+    the audit chain, the policy and the limits.
+  - How it is built: a separate package, so the core keeps no network or
+    threading code. Standard-library HTTP server bound to loopback only;
+    request guards against cross-site requests and DNS rebinding; a strict
+    Content-Security-Policy; one worker thread owning the cognitive system;
+    read-only views.
+  - The web app: no build step, Portuguese and English, light and dark
+    themes, installable as a progressive web app.
+  - Tested end to end in `tests/test_lab.py`. CI also checks that the
+    installed package ships the web app.
+- **Core additions for hosts such as Atlas Lab:**
+  - read-only memory: `Memory(path, readonly=True)` and
+    `Substrate(path, readonly=True)`, through SQLite `mode=ro`;
+  - queries: `Memory.episode`, `timeline`, `confirmed_tasks`,
+    `library_versions`, `library_at`, `proposals` and `audit_log`;
+  - `AtlasGenesis.feedback_episode` and `record_operator_action`;
+  - `SolveResult.query_options`, the candidate answers to an ambiguity
+    query, which the CLI now prints;
+  - `parse_inputs` in the controlled language.
 
 ### Known limitations
 
 - Research prototype for a single user; not a product and not a claim of
   general intelligence.
+- Atlas Lab has no authentication: any process on the computer can use it
+  while it runs. It is meant for a single-user machine, and its port must not
+  be exposed beyond loopback ([security N10](docs/security.md#what-is-not-guaranteed)).
 - Evaluated only on procedurally generated toy domains (integer lists,
   strings, small integers, small grids); not yet on external benchmarks such
   as ARC-AGI.

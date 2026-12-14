@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import pathlib
 import sqlite3
 import time
 from typing import Iterable, List, Optional
@@ -94,8 +95,24 @@ CREATE TABLE IF NOT EXISTS audit (
 class Substrate:
     """Thin, explicit data-access layer over SQLite."""
 
-    def __init__(self, path: str = ":memory:"):
+    def __init__(self, path: str = ":memory:", readonly: bool = False):
+        """Open (and if needed create) the substrate.
+
+        ``readonly=True`` opens an existing database file through SQLite's
+        read-only mode: every write fails inside SQLite itself, whatever the
+        caller tries. Readers in other threads (for example a user interface)
+        use this while one writer owns the read-write connection; WAL mode
+        lets them read the last committed state without blocking it.
+        """
         self.path = path
+        self.readonly = readonly
+        if readonly:
+            if path == ":memory:":
+                raise ValueError("read-only access needs a database file")
+            uri = pathlib.Path(path).resolve().as_uri() + "?mode=ro"
+            self.db = sqlite3.connect(uri, uri=True)
+            self.db.row_factory = sqlite3.Row
+            return
         self.db = sqlite3.connect(path)
         self.db.row_factory = sqlite3.Row
         if path != ":memory:":
@@ -105,11 +122,13 @@ class Substrate:
         self.db.commit()
 
     def close(self) -> None:
-        self.db.commit()
+        if not self.readonly:
+            self.db.commit()
         self.db.close()
 
     def commit(self) -> None:
-        self.db.commit()
+        if not self.readonly:
+            self.db.commit()
 
     # ------------------------------------------------------------------ nodes
     def upsert_node(self, node_id: str, kind: str, label: str = "", acr: str = "",

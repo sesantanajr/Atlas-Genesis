@@ -21,6 +21,7 @@ import ast
 from typing import List, Optional, Tuple
 
 from ..core.task import Task, normalize_column, normalize_value
+from ..representation import types as T
 
 
 def _split_top(s: str, sep: str) -> List[str]:
@@ -85,6 +86,44 @@ def parse_examples(text: str, name: str = "request", domain: str = "general") ->
     examples: List[Tuple[tuple, object]] = [
         (tuple(col[j] for col in cols), outs[j]) for j in range(len(raw))]
     return Task(name, examples, domain=domain)
+
+
+def parse_inputs(text: str, input_types: Optional[Tuple] = None) -> List[tuple]:
+    """Parse input tuples, one per line (or separated by ';'), written like the
+    left-hand side of an example: ``[3, 1, 2]`` or ``3, [1, 2]``.
+
+    With ``input_types`` (for example a solved task's), values are converted
+    to those types, so ``"a"`` is read as a one-letter string where a string
+    is expected. Values are read with :func:`ast.literal_eval` (data only).
+    """
+    rows: List[list] = []
+    for raw in text.replace(";", "\n").splitlines():
+        raw = raw.strip()
+        if raw and not raw.startswith("#"):
+            rows.append([ast.literal_eval(p.strip()) for p in _split_top(raw, ",")])
+    if not rows:
+        raise ValueError("no inputs given")
+    n_in = len(rows[0])
+    if any(len(r) != n_in for r in rows):
+        raise ValueError("all inputs must have the same number of values")
+    if input_types is not None and len(input_types) != n_in:
+        raise ValueError(f"expected {len(input_types)} input value(s) per line, got {n_in}")
+    cols = [normalize_column([r[i] for r in rows]) for i in range(n_in)]
+    if input_types is not None:
+        cols = [[_coerce(v, t) for v in col] for col, t in zip(cols, input_types)]
+    return [tuple(col[j] for col in cols) for j in range(len(rows))]
+
+
+def _coerce(v, t):
+    """Read a normalised value as type ``t`` where the syntax is ambiguous."""
+    if T.is_list(t):
+        if isinstance(v, str):
+            v = (v,)
+        if isinstance(v, tuple):
+            return tuple(_coerce(e, t[1]) for e in v)
+    elif t == T.CHAR and isinstance(v, tuple) and len(v) == 1:
+        return v[0]
+    return v
 
 
 def format_value(v) -> str:

@@ -34,8 +34,8 @@ scripts in `examples/` and `benchmarks/`, and the tests.
 
 ## Optional: virtual environment and editable install
 
-Installing is optional. It adds the `atlas-genesis` console command and makes
-`import atlas_genesis` work from any directory.
+Installing is optional. It adds the `atlas-genesis` and `atlas-lab` console
+commands and makes `import atlas_genesis` work from any directory.
 
 Linux / macOS:
 
@@ -55,7 +55,8 @@ pip install -e .
 
 `pip install -e .` uses `setuptools` (≥ 61) as the build backend; pip may
 download it into an isolated build environment. After installation,
-`atlas-genesis` and `python -m atlas_genesis` are equivalent.
+`atlas-genesis` and `python -m atlas_genesis` are equivalent, and so are
+`atlas-lab` and `python -m atlas_lab`.
 
 ## Run the tests
 
@@ -191,6 +192,20 @@ python -m atlas_genesis --db my.db abstractions
 python -m atlas_genesis --db my.db history
 python -m atlas_genesis --db my.db stats
 ```
+
+## Atlas Lab (local test app)
+
+The same system, in a local web app: teach tasks, test the programs, give
+feedback, consolidate, train on a curriculum and run a controlled learning
+test.
+
+```bash
+python -m atlas_lab                              # memory in the user data folder
+python -m atlas_lab --db my-lab.db --port 8766   # another memory file and port
+```
+
+Open the address it prints (`http://127.0.0.1:8765/` by default). The app
+listens on this computer only. The full guide is [lab.md](lab.md).
 
 ## Choosing a resource profile
 

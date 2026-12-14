@@ -11,6 +11,7 @@ the same machinery; there are no domain-specific agents.
 """
 from __future__ import annotations
 
+import json
 from dataclasses import asdict, dataclass
 from typing import List, Optional, Sequence
 
@@ -99,9 +100,29 @@ class AtlasGenesis:
         eid = getattr(result, "episode_id", None)
         if eid is not None:
             self.memory.set_feedback(eid, correct)
-        if self.config.learn_calibration and result.solved and result.features:
-            self.calibrator.update(result.features, correct)
+        self._calibrate(result.solved, result.features, correct)
+
+    def feedback_episode(self, episode_id: int, correct: bool) -> None:
+        """Feedback on a stored episode, for example from a user interface.
+
+        A solution marked wrong is no longer recalled, reused or compiled into
+        abstractions; one marked right can serve as a validation task.
+        """
+        row = self.memory.episode(episode_id)
+        if row is None:
+            raise KeyError(f"unknown episode {episode_id}")
+        self.memory.set_feedback(episode_id, correct)
+        self._calibrate(bool(row["solved"]), json.loads(row["features"] or "[]"), correct)
+
+    def _calibrate(self, solved: bool, features: Sequence[float], correct: bool) -> None:
+        if self.config.learn_calibration and solved and features:
+            self.calibrator.update(features, correct)
             self.memory.put("calibrator", self.calibrator.to_dict())
+
+    def record_operator_action(self, action: str, detail: dict) -> None:
+        """Append an action taken by a human operator to the audit log."""
+        self.memory.ucs.audit("operator", action, detail)
+        self.memory.commit()
 
     def explain(self, result_or_program) -> str:
         prog = getattr(result_or_program, "program", result_or_program)
@@ -211,7 +232,6 @@ class AtlasGenesis:
         return archived
 
     def _log_proposal(self, proposal: Proposal, rep) -> None:
-        import json
         import time
         self.memory.ucs.db.execute(
             """INSERT INTO proposals(kind, target, risk, payload, status, evidence,

@@ -414,8 +414,10 @@ relevant, an ADR.
   Datalog-style inference and symbolic algebra.** Spec §22 suggests these as
   options. v0.1 does not adopt them, and none is needed by the current task
   domains.
-- **Background or idle consolidation.** Consolidation runs only when called.
-  `should_consolidate()` tells the host when enough new experience exists.
+- **Background or idle consolidation inside the core.** The core
+  consolidates only when called, and `should_consolidate()` tells the host
+  when enough new experience exists. Atlas Lab is such a host: it
+  consolidates when the app is idle (§11).
 - **A human-approval workflow.** The gate can return `pending_approval`, but
   v0.1 has no command to approve such a proposal. All proposals v0.1
   generates are low-risk library changes, so this path is exercised only by
@@ -424,3 +426,31 @@ relevant, an ADR.
   no threading or multiprocessing module (checked by the static safety test).
   Parallelism exists only in the benchmark runner, which runs one process per
   experiment job.
+
+---
+
+## 11. The local test app (`atlas_lab`)
+
+Atlas Lab is a separate package around the core
+([ADR-0011](adr/0011-local-lab-app.md)). The core never imports it, so the
+rules above, and the static tests that enforce them, still hold for
+`atlas_genesis/`.
+
+```text
+browser ──HTTP, loopback only──► atlas_lab.server (stdlib ThreadingHTTPServer)
+                                   ├─ request guards, static files, JSON API
+                                   ├─ views: read-only Memory (SQLite mode=ro)
+                                   └─ CognitiveWorker: one thread owns AtlasGenesis
+                                        interactive jobs → solve, run, feedback, rollback
+                                        background jobs  → consolidate, train, learning test
+                                        idle + should_consolidate() → automatic consolidation
+```
+
+The worker calls the same public API as the CLI:
+
+- `solve`, `record` and `feedback`;
+- `consolidate` (through the evolution gate);
+- `rollback`.
+
+The pages read the memory through `Memory(path, readonly=True)`. The guide,
+the API and the security model are in [lab.md](lab.md).

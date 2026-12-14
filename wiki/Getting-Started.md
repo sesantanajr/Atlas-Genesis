@@ -116,6 +116,15 @@ with AtlasGenesis("atlas.db", AtlasConfig(profile="small-4gb")) as atlas:
 python examples/quickstart.py
 ```
 
+## Atlas Lab: the same system in a local app
+
+```bash
+python -m atlas_lab        # then open http://127.0.0.1:8765/
+```
+
+Teach tasks, give feedback, train on a curriculum, consolidate and run a
+controlled learning test, with charts of what changed. See [Atlas Lab](Atlas-Lab).
+
 ## Run the tests
 
 ```bash
