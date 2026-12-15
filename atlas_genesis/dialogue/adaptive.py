@@ -26,7 +26,7 @@ def style(brain, intent=""):
 def express(reply, brain):
     """Run once, after reasoning. Never paraphrase evidence or modify an action."""
     kind = reply["intent"]["name"]
-    if kind not in ("lesson", "seed", "logic", "math", "relation", "teach", "recall", "greet"):
+    if kind not in ("library", "notebook", "lesson", "seed", "logic", "math", "relation", "teach", "recall", "greet"):
         return
     pt = reply["lang"] == "pt-BR"
     lesson = reply.get("lesson") or {}

@@ -141,6 +141,13 @@ def run_selftest() -> int:
                              "srv-db1 exige backup diário?"):
                 r = _chat(base, "lógica: " + sentence)
             check("local inference", r["text"].startswith("Sim."), r["text"])
+            _chat(base, "aprenda: cor de teste = jade")
+            r = _chat(base, "cor de teste?")
+            check("personal notebook", "jade" in r["text"], r["text"][:90])
+            if _call(base, "api/library")["edition"]["entries"]:
+                r = _chat(base, "offline: fotossíntese")
+                check("Portuguese offline index", bool(r.get("references")) and not r["actions"]
+                      and "fotossíntese" in r["text"].lower(), r["text"][:75])
         except Exception as exc:  # noqa: BLE001 - reported as a failed check
             check("unexpected error", False, f"{type(exc).__name__}: {exc}")
         finally:

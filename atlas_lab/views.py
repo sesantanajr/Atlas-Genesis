@@ -49,6 +49,22 @@ class Views:
             return [dict(r) for r in m.ucs.db.execute(
                 "SELECT * FROM atlas_dialogues WHERE title<>'' OR id='main' ORDER BY updated DESC")]
 
+    def library(self, policy, query=""):
+        import time
+        from atlas_genesis.knowledge.library import describe, search
+        from atlas_genesis.knowledge.notebook import listing, weights
+        now = time.time()
+        with self.memory() as m:
+            db = m.ucs.db
+            notes = listing(db, now, query)
+            counts = dict(db.execute("SELECT CASE WHEN alternative IS NOT NULL THEN 'review' ELSE state END k, "
+                                     "count(*) FROM atlas_notes WHERE valid_until IS NULL OR valid_until>? "
+                                     "GROUP BY k", (now,)))
+            votes = db.execute("SELECT count(*) FROM atlas_picks").fetchone()[0]
+            scores = weights(db, query, now, policy) if query else {}
+        return {"edition": describe(), "notes": notes, "counts": counts, "votes": votes,
+                "results": search(query, weights=scores, limit=8) if query else []}
+
     def brain(self, policy):
         from atlas_genesis.knowledge.adaptive import Adaptive
         with self.memory() as m:

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "atlas-genesis"
-version = "0.4.0"
+version = "0.5.0"
 description = "Atlas Genesis - Universal Adaptive Intelligence: a CPU-first research prototype of cumulative, abstraction-driven, resource-aware intelligence."
 readme = "README.md"
 requires-python = ">=3.9"

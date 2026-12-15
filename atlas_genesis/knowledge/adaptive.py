@@ -7,6 +7,7 @@ import re
 import time
 
 from .base import domain_of, is_official
+from .notebook import Notebook, NOTEBOOK_SCHEMA
 from .textproc import fold, topic_key
 
 DAY = 86400
@@ -69,6 +70,11 @@ class Policy:
         return 0. if similarity < .45 else 2.5 * min(1., similarity) * w / (1. + abs(w))
 
     @staticmethod
+    def retention(reports, spaced, affinity):
+        return (.28 + .09 * min(max(0, reports - 1), 2) + .34 * min(spaced, 1)
+                + .19 * min(1., max(0., affinity)))
+
+    @staticmethod
     def interval(uses, weight, failures):
         if failures:
             return min(30, 2 ** min(5, failures))
@@ -92,7 +98,7 @@ class Adaptive:
         self.policy = policy or Policy()
         self.clock = clock
         if not memory.ucs.readonly and not getattr(memory, "_adaptive_ready", False):
-            self.db.executescript(SCHEMA)
+            self.db.executescript(SCHEMA + NOTEBOOK_SCHEMA)
             self.db.executemany("INSERT OR REPLACE INTO atlas_seed VALUES(?,?,?)", SEED)
             if not self.db.execute("SELECT 1 FROM atlas_dialogues WHERE id='main'").fetchone():
                 history = self.memory.get("dialogue.history") or []
@@ -167,6 +173,7 @@ class Adaptive:
             self.memory.ucs.set_meta("atlas.style_stats", stats)
 
     def collect(self):
+        Notebook(self).collect()
         now = self.clock()
         self.db.execute("DELETE FROM atlas_signals WHERE seen<?", (now - 90 * DAY,))
         self.db.execute("DELETE FROM atlas_routes WHERE learned<?", (now - 180 * DAY,))

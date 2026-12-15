@@ -3,6 +3,7 @@ import { get, runJob } from './api.js';
 import { t, lang, setLang } from './i18n.js';
 import { h, icon, mount, clear, emptyState, toast, errorText } from './ui.js';
 import * as chat from './pages/chat.js';
+import * as library from './pages/library.js';
 import * as knowledge from './pages/knowledge.js';
 import * as lab from './pages/lab.js';
 import * as evolution from './pages/evolution.js';
@@ -10,7 +11,7 @@ import * as training from './pages/training.js';
 import * as memory from './pages/memory.js';
 import * as safety from './pages/safety.js';
 
-const PAGES = { chat, knowledge, lab, evolution, training, memory, safety };
+const PAGES = { chat, library, knowledge, lab, evolution, training, memory, safety };
 const THEME_KEY = 'atlas-lab-theme';
 
 const state = {
@@ -93,7 +94,7 @@ function renderNav() {
   const link = p => h('a', {
     href: '#/' + p, 'aria-current': state.page === p ? 'page' : null,
   }, icon(p), h('span', { text: t(p + '.title') }));
-  mount(document.getElementById('nav'), link('knowledge'), link('memory'),
+  mount(document.getElementById('nav'), link('library'), link('knowledge'), link('memory'),
     h('details', { open: ['lab','evolution','training','safety'].includes(state.page) },
       h('summary', null, icon('layers'), pt() ? 'Laboratório' : 'Lab', h('span', { text: '⌄' })),
       ['lab','evolution','training','safety'].map(link)));

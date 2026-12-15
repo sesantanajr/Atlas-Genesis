@@ -22,7 +22,7 @@
     <SummaryInformation Description="Atlas Genesis - Universal Adaptive Intelligence" />
 
     <MajorUpgrade DowngradeErrorMessage="$(var.DowngradeText)" Schedule="afterInstallInitialize" />
-    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="mszip" />
 
     <Icon Id="AtlasIcon" SourceFile="$(var.IconFile)" />
     <Property Id="ARPPRODUCTICON" Value="AtlasIcon" />

@@ -104,7 +104,8 @@ const ICONS = {
   link: [['path', { d: 'M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4l-1.1 1.1' }], ['path', { d: 'M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.1-1.1' }]],
   edit: [['path', { d: 'M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z' }], ['path', { d: 'M13.5 6.5l4 4' }]],
 };
-ICONS.knowledge = ICONS.book;
+ICONS.library = ICONS.book;
+ICONS.knowledge = ICONS.globe;
 
 export function icon(name, cls) {
   const spec = ICONS[name] || ICONS.info;

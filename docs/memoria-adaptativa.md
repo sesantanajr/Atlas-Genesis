@@ -1,8 +1,43 @@
-# Atlas Genesis 0.4 · Guia prático
+# Atlas Genesis 0.5 · Guia prático
 
-[Baixar para Windows x64 em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.4.0/AtlasGenesis-0.4.0-x64-pt-BR.msi) · [Versão em inglês](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.4.0/AtlasGenesis-0.4.0-x64-en-US.msi) · [Conferir SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.4.0/SHA256SUMS.txt)
+[Baixar para Windows x64 em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.5.0/AtlasGenesis-0.5.0-x64-pt-BR.msi) · [Versão em inglês](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.5.0/AtlasGenesis-0.5.0-x64-en-US.msi) · [Conferir SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.5.0/SHA256SUMS.txt)
 
 O Atlas aprende com exemplos, fatos, regras e avaliações. Trabalha em CPU, sem serviço generativo, chaves de API ou modelo de linguagem. Ele reconhece formas de pergunta delimitadas. Se não entender, reformule ou ensine um exemplo.
+
+## A biblioteca da edição 0.5
+
+O MSI inclui **1.111.309 introduções** em português, extraídas da [coleção de novembro de 2023 publicada pela Wikimedia](https://huggingface.co/datasets/wikimedia/wikipedia/tree/b04c8d1ceb2f5cd4588862100d08de323dccfbaa/20231101.pt). As informações podem ter mudado. Cada verbete indica a data e tem link para a página, cujo histórico identifica os autores. [Créditos e licenças](../packaging/offline/CREDITOS.txt).
+
+![Consulta da biblioteca](assets/biblioteca.png)
+
+A edição é somente leitura. O banco ocupa cerca de 923 MB e fica na pasta do programa. O índice FTS5 busca nos títulos e nos primeiros 350 caracteres. O leitor descompacta as introduções selecionadas, de até 1.800 caracteres cada. O texto apresentado no chat é uma seleção mais curta. Você pode ler o trecho mais longo na Biblioteca. A consulta não exige conexão. Abrir um link externo exige internet.
+
+Para usar somente recursos locais, escolha **Conhecimento → Internet → Desligada**. O prefixo `offline:` e a aba **Biblioteca** restringem a consulta aos dados locais em qualquer modo. Uma pergunta de definição cotidiana também procura um título direto. Se quiser material atual, peça uma pesquisa online explicitamente.
+
+| Mensagem no chat | Efeito |
+| --- | --- |
+| `offline: fotossíntese` | Busca mesmo sem acentos e cita a fonte |
+| `compare energia solar e energia eólica` | Coloca dois trechos lado a lado na resposta e destaca vocabulário compartilhado, quando houver |
+| `aprenda: banco do projeto = SQLite` | Fixa a informação sem vencimento |
+| `banco do projeto?` | Consulta sua memória pessoal |
+| `observação: local da reunião = sala 3` | Abre uma lembrança provisória |
+| `minhas notas: reunião` | Pesquisa as lembranças pelo título e pelo conteúdo |
+| `aprenda: Atlas depende de API` e `aprenda: API depende de banco` | Registra dois vínculos que você declarou |
+| `dependências: Atlas` | Percorre a cadeia de pré-requisitos e indica ciclos ou elos incertos |
+| `esqueça a nota: banco do projeto` | Remove essa nota do banco de lembranças |
+
+## O que guardar e por quanto tempo
+
+![Painel para revisar lembranças](assets/lembrancas.png)
+
+- **Provisória**. Uma observação expira em 7 dias, ou 14 se o assunto combinar suficientemente com seus interesses. Algumas frases pessoais explícitas, como `Meu projeto Íris usa SQLite.`, também entram nessa fila. Ela comporta até 512 observações sem conflito.
+- **Consolidada**. Confirme o mesmo título e conteúdo depois de pelo menos 24 horas, antes de vencer, para consolidar por 120 dias. Ler várias vezes a resposta não aumenta o número de confirmações. Repetições na mesma hora não bastam. O critério mede utilidade presumida, sem atestar a verdade da informação.
+- **Fixada**. Use `aprenda:` ou o botão **Fixar**. Vale até ser excluída ou revisada.
+- **Em revisão**. Se você ensinar dois valores diferentes para o mesmo título, a resposta é suspensa. Decida entre o primeiro e o novo na Biblioteca. O Atlas não usa um terceiro relato para resolver essa divergência.
+- **Avaliações**. As ações de priorizar e rejeitar alteram a ordenação da busca correspondente. Fica um voto por hash de consulta e identificador de verbete. O peso diminui com o tempo. O Atlas conserva até 4.096 associações por até 180 dias. Você pode zerar as avaliações.
+- **Importação**. Use **Biblioteca → Carregar texto** para copiar um TXT ou MD de até 3.600 caracteres. Revise antes de salvar. O arquivo original continua no local onde você o escolheu. O programa não monitora sua pasta.
+
+A cadeia de dependências percorre até 12 vínculos confirmados, com um único pré-requisito por chave. As lembranças são compartilhadas entre conversas. Excluir ou deixar vencer uma nota não apaga o histórico de mensagens. Limpar a conversa também não apaga uma nota fixada. O filtro de dados sensíveis é heurístico. Não salve segredos. A atualização da coleção ocorre com a troca da edição do software. O ciclo de revisão online das rotas é independente dela.
 
 ## Comece sem internet
 
@@ -66,6 +101,19 @@ O Atlas compara o SHA-256 do início da página. Se mudar, neutraliza o peso da 
 Na raiz do repositório, com Python 3.9 ou posterior, execute `python3 -m atlas_lab --profile medium-8gb`. O servidor escuta apenas em `127.0.0.1:8765`. Para compilar a política Rust antes de iniciar, use `rustc --edition 2021 -O --crate-type cdylib native/policy.rs -o atlas_research/libatlas_policy.so`. Sem a biblioteca, a aplicação usa as mesmas fórmulas em Python. Confira o motor em **Conhecimento**.
 
 Em uma VPS, mantenha a porta local e conecte pelo túnel `ssh -N -L 8765:127.0.0.1:8765 usuario@servidor`. Abra `http://127.0.0.1:8765/` no seu computador. O serviço não tem login e deve ser usado por uma única pessoa. Há um [exemplo de serviço de usuário](../packaging/linux/atlas-genesis.service) para systemd. Ajuste o caminho e a cota se necessário. O arquivo supõe um clone em `~/Atlas-Genesis`. O limite de memória é de todo o processo. A capacidade de 6 vCPUs e 12 GB é um cenário de uso, sem medição em uma VPS real nesta versão.
+
+### Recriar o acervo ao usar o código-fonte
+
+No Linux o programa funciona sem o acervo externo. Para gerar a mesma coleção em uma máquina de preparação, use Python 3.12 com SQLite FTS5, curl e uma instalação isolada do DuckDB. O construtor confere o SHA-256 dos seis arquivos antes de ler os dados. Requer rede para a primeira obtenção e vários GB livres. No computador de destino basta instalar o banco pronto junto aos módulos.
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install duckdb==1.4.4
+.venv/bin/python packaging/offline/build.py --output atlas_genesis/knowledge/ptwiki.sqlite3
+python3 -m atlas_lab
+```
+
+Para copiar a coleção para uma segunda instalação, feche o programa antes e mantenha os [créditos](../packaging/offline/CREDITOS.txt) junto ao banco. Nenhum banco pessoal é necessário para essa cópia.
 
 ## Código e verificação
 

@@ -43,6 +43,8 @@ from ..representation.interpreter import run
 from . import arith, commands
 from ..knowledge.adaptive import Adaptive
 from .adaptive import express, local
+from . import offline
+from ..knowledge.notebook import private
 from .research import LESSON_INTENTS, ResearchMixin
 from .text import PLACEHOLDER, Literal, between, fold, scan_literals, skeleton, strip_quotes, tokens
 from .verbs import TABLE as VERBS
@@ -390,7 +392,7 @@ class Conversation(ResearchMixin):
         if lang not in ("pt-BR", "en"):
             lang = detect_lang(message) or self.state.get("lang") or "pt-BR"
         self.state["lang"] = lang
-        if SENSITIVE.search(fold(message)) and not message.strip().endswith("?"):
+        if (SENSITIVE.search(fold(message)) and not message.strip().endswith("?")) or private(message):
             return dict(self._reply("sensitive", "privacidade", 1.,
                         "Não guardo senhas nem dados sensíveis." if lang == "pt-BR" else
                         "I do not store passwords or other secrets."), lang=lang, role="atlas")
@@ -431,14 +433,18 @@ class Conversation(ResearchMixin):
 
     # ----------------------------------------------------------- routing
     def _dispatch(self, text: str, lang: str) -> dict:
+        folded = fold(text)
+        local_answer = offline.commands(self, text, folded, lang)
+        if local_answer:
+            self.state["pending"] = None
+            return local_answer
         lits = scan_literals(text)
         sk = skeleton(text, lits)
-        folded = fold(text)
         handlers = (self._pending_answer, self._lesson_feedback, self._i_mean, self._define_alias, self._teach,
                     self._name_skill, self._forget, self._remember_fact, self._list_facts, self._list_skills,
                     self._adaptive, self._knowledge_cmds, self._invoke_skill, self._invoke_verb, self._apply_last, self._math,
                     self._feedback, self._explain, self._consolidate, self._command,
-                    self._clock, self._status, self._help, self._small_talk, self._recall, self._research)
+                    self._clock, self._status, self._help, self._small_talk, self._personal, self._recall, self._library, self._research)
         for handler in handlers:
             reply = handler(text, lits, sk, folded, lang)
             if reply is not None:
@@ -447,6 +453,12 @@ class Conversation(ResearchMixin):
                 # A question is answered by the very next message, or dropped.
                 self.state["pending"] = None
         return self._unknown(text, lang)
+
+    def _personal(self, text, lits, sk, folded, lang):
+        return offline.recall(self, folded, lang)
+
+    def _library(self, text, lits, sk, folded, lang):
+        return offline.reference(self, text, folded, lang)
 
     def _adaptive(self, text, lits, sk, folded, lang):
         return local(self, text, lits, sk, folded, lang)

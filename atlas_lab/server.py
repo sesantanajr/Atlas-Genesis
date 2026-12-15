@@ -146,6 +146,9 @@ class LabApp:
             ("GET", re.compile(r"^/api/chats$"), self.h_chats),
             ("POST", re.compile(r"^/api/chats$"), self.h_chat_new),
             ("GET", re.compile(r"^/api/brain$"), self.h_brain),
+            ("GET", re.compile(r"^/api/library$"), self.h_library),
+            ("POST", re.compile(r"^/api/library/search$"), self.h_library_search),
+            ("POST", re.compile(r"^/api/library$"), self.h_library_write),
             ("POST", re.compile(r"^/api/profile$"), self.h_profile),
             ("POST", re.compile(r"^/api/research/start$"), self.h_research_start),
             ("POST", re.compile(r"^/api/research/decline$"), self.h_research_decline),
@@ -345,6 +348,29 @@ class LabApp:
     def h_chat_new(self, q, body):
         return self._job_response(self._submit("chat", service.op_new_chat, label="new"))
 
+    def h_library(self, q, body):
+        return self.views.library(self.worker.atlas.route_policy)
+
+    def h_library_search(self, q, body):
+        query = _field(body, "query", str, max_len=180).strip()
+        return self.views.library(self.worker.atlas.route_policy, query)
+
+    def h_library_write(self, q, body):
+        action = _field(body, "action", str, max_len=12)
+        if action in ("keep", "replace", "delete"):
+            args = (_field(body, "id", int, lo=1, hi=2**63-1),
+                    _field(body, "revision", int, lo=1, hi=2**31-1))
+        elif action in ("pin", "observe"):
+            args = (_field(body, "title", str, max_len=160), _field(body, "value", str, max_len=3600))
+        elif action == "vote":
+            args = (_field(body, "query", str, max_len=180).strip(),
+                    _field(body, "id", int, lo=1, hi=2**31-1), _field(body, "helpful", bool))
+        elif action == "clear_votes":
+            args = ()
+        else:
+            raise ApiError(400, "bad_request")
+        return self._job_response(self._submit("chat", service.op_notebook, action, args, label="notebook"))
+
     def h_brain(self, q, body):
         return {**self.views.brain(self.worker.atlas.route_policy), "recycler": self.recycler.status}
 
@@ -537,6 +563,16 @@ class LabHandler(BaseHTTPRequestHandler):
             else:
                 raise ApiError(405, "method_not_allowed")
         except ApiError as exc:
+            # Windows can reset a socket with an unread POST before the client sees the refusal.
+            if method == "POST" and exc.code in ("host_not_allowed", "missing_client_header",
+                                                 "cross_origin", "cross_site", "unsupported_media_type"):
+                try:
+                    count = int(self.headers.get("Content-Length", "0"))
+                    if 0 < count <= MAX_BODY:
+                        self.connection.settimeout(.25)
+                        self.rfile.read(count)
+                except (ValueError, OSError):
+                    pass
             self._send_error(exc.status, exc.code, exc.message)
         except Exception as exc:  # noqa: BLE001
             traceback.print_exc()

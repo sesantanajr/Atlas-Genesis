@@ -5,6 +5,20 @@ All notable changes to Atlas Genesis are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project intends to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] — 2026-12-15
+
+### Atlas Genesis · Edição offline
+
+- Biblioteca de 1.111.309 introduções da Wikipédia em português, edição de novembro de 2023. Os dois instaladores incluem a mesma coleção em português.
+- Índice local SQLite FTS5, busca sem acentos, comparação de trechos e avaliações por consulta.
+- Memória pessoal com observações temporárias, confirmação espaçada, fixação e revisão de valores conflitantes.
+- Ensino por arquivos TXT e MD curtos e consulta de cadeias de dependências.
+- Execução em CPU, sem modelo generativo. A base de referência ocupa cerca de 923 MB instalada. Mantenha espaço para o instalador e os temporários do Windows.
+
+Feche o Atlas antes de atualizar. Para backup, copie a pasta `%LOCALAPPDATA%\AtlasGenesis`. Os instaladores não são assinados. Confira o SHA-256 no arquivo da publicação.
+
+[Guia prático](https://github.com/sesantanajr/Atlas-Genesis/blob/v0.5.0/docs/memoria-adaptativa.md) · [Créditos da coleção](https://github.com/sesantanajr/Atlas-Genesis/blob/v0.5.0/packaging/offline/CREDITOS.txt) · [English](https://github.com/sesantanajr/Atlas-Genesis/blob/v0.5.0/README.md)
+
 ## [0.4.0] — 2026-12-15
 
 ### Atlas Genesis · Memória adaptativa

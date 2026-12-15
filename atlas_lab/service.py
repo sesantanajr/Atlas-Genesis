@@ -279,6 +279,36 @@ def op_new_chat(atlas, job):
     return {"thread": thread}
 
 
+def op_notebook(atlas, job, action, args):
+    from atlas_genesis.knowledge.adaptive import Adaptive
+    from atlas_genesis.knowledge.notebook import Notebook, private
+    from atlas_genesis.knowledge.library import open_index
+    from contextlib import closing
+    import sqlite3
+    book = Notebook(Adaptive(atlas.memory, atlas.route_policy))
+    if action in ("pin", "observe"):
+        result = book.report(*args, pin=action == "pin", origin="library")
+    elif action == "vote":
+        query, rid, helpful = args
+        if not query or private(query):
+            return {"status": "invalid"}
+        try:
+            with closing(open_index()) as db:
+                if not db.execute("SELECT 1 FROM articles WHERE id=?", (rid,)).fetchone():
+                    return {"status": "invalid"}
+        except sqlite3.Error:
+            return {"status": "invalid"}
+        book.vote(query, rid, helpful)
+        result = {"status": "voted"}
+    elif action == "clear_votes":
+        book.db.execute("DELETE FROM atlas_picks")
+        result = {"status": "cleared"}
+    else:
+        result = book.decide(*args, action)
+    atlas.memory.commit()
+    return result
+
+
 def op_chat_clear(atlas: AtlasGenesis, job, thread="main") -> dict:
     Conversation(atlas, thread=thread).clear_history()
     return {"cleared": True}

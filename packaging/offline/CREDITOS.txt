@@ -1,0 +1,29 @@
+Atlas Genesis 0.5 · Biblioteca de referência em português
+
+Textos de colaboradores da Wikipédia em português. Cada resultado identifica
+a página de origem e fornece o link da página. A aba “Ver histórico” dessa
+página lista os autores e as revisões. A edição usada é de 1º de novembro de
+2023 e pode conter erros, afirmações desatualizadas e pontos de vista parciais.
+
+Origem da extração publicada pela Wikimedia
+https://huggingface.co/datasets/wikimedia/wikipedia/tree/b04c8d1ceb2f5cd4588862100d08de323dccfbaa/20231101.pt
+O conjunto original identifica a licença CC BY-SA 3.0.
+https://creativecommons.org/licenses/by-sa/3.0/
+https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use/pt-br
+
+Alterações feitas pelo projeto Atlas Genesis
+Seleção de introduções em texto simples, normalização de espaços, redução de
+trechos, compactação por verbete e indexação de títulos e início do texto.
+O banco adaptado ptwiki.sqlite3 e seus trechos são distribuídos sob a licença
+Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional.
+https://creativecommons.org/licenses/by-sa/4.0/
+A licença desta coleção aplica-se aos textos e à sua adaptação, separadamente
+do código do Atlas e dos dados pessoais gravados pelo usuário. Para redistribuir
+o conteúdo, mantenha os créditos, o link do verbete, a indicação das mudanças
+e a licença. Não há endosso da Wikimedia ao Atlas Genesis.
+
+Source texts by Portuguese Wikipedia contributors, snapshot 2023-11-01.
+See each result's article link and revision history for contributor details.
+Adapted excerpts and the offline reference collection are shared under
+CC BY-SA 4.0. Changes include selection, whitespace normalization, truncation,
+compression and indexing. Original dataset and license links are listed above.

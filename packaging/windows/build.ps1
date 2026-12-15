@@ -21,7 +21,8 @@ param(
     [string]$PythonSha256  = '52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964',
     [string[]]$Cultures    = @('pt-BR', 'en-US'),
     [string]$OutDir        = '',
-    [string]$PythonArchive = ''
+    [string]$PythonArchive = '',
+    [string]$Library = ''
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -83,6 +84,16 @@ Copy-Item $Native (Join-Path $App 'atlas_research')
 $Py = Join-Path $Runtime 'python.exe'
 & $Py -I -c "from atlas_research.policy import load_policy; assert load_policy().engine == 'Rust'"
 if ($LASTEXITCODE -ne 0) { throw 'native policy did not load' }
+if (-not $Library) {
+    & $Py -I (Join-Path $Repo 'packaging\offline\build.py')
+    if ($LASTEXITCODE -ne 0) { throw 'Offline library build failed' }
+    $Library = Join-Path $Repo 'build\cache\ptwiki.sqlite3'
+}
+$Reference = Join-Path $App 'atlas_genesis\knowledge\ptwiki.sqlite3'
+Copy-Item -LiteralPath $Library -Destination $Reference -Force
+Copy-Item -LiteralPath (Join-Path $Repo 'packaging\offline\CREDITOS.txt') -Destination $Stage
+& $Py -I -c "from atlas_genesis.knowledge.library import describe,search; d=describe(); print(d); assert d['entries']>1000000 and search('fotossintese',direct=True)[0]['exact']"
+if ($LASTEXITCODE -ne 0) { throw 'Reference index is missing or incomplete' }
 & $Py -I -m compileall -q -j 2 $App
 if ($LASTEXITCODE -ne 0) { throw 'compileall failed' }
 & $Py -I -c "import sys; sys.path.insert(0, r'$App'); import atlas_desktop.__main__, atlas_desktop.cli, atlas_lab.server, atlas_research.research, ssl; print('imports ok')"
@@ -127,6 +138,7 @@ foreach ($culture in $Cultures) {
         -d "LaunchText=$($t.Launch)" -d "DowngradeText=$($t.Downgrade)" -d "Comments=$($t.Comments)" `
         -pdbtype none -o $Msi
     if ($LASTEXITCODE -ne 0) { throw "wix build failed for $culture" }
+    if ((Get-Item $Msi).Length -lt 300MB) { throw 'Offline resources missing in MSI' }
     $hash = (Get-FileHash -Algorithm SHA256 $Msi).Hash.ToLowerInvariant()
     $Sums += "$hash  $(Split-Path -Leaf $Msi)"
     Write-Host "built $Msi"

@@ -4,12 +4,16 @@ The Windows installer gives Atlas Genesis a window of its own, a Start menu
 entry and the `atlas` command, with **every dependency inside**: no Python, no
 GPU and no internet connection are needed on the computer.
 
+Both installers include a read-only SQLite edition of Portuguese Wikipedia introductions.
+Budget about 1 GB for installed files plus free space for the MSI, Windows Installer cache,
+personal data and temporary files. [Credits](../packaging/offline/CREDITOS.txt).
+
 ## Install
 
 <p align="center">
-  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.4.0/AtlasGenesis-0.4.0-x64-en-US.msi"><img src="assets/download-msi-en.svg" alt="Download Atlas Genesis 0.4.0 for Windows (MSI x64, English)" width="340"></a>
+  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.5.0/AtlasGenesis-0.5.0-x64-en-US.msi"><img src="assets/download-msi-en.svg" alt="Download Atlas Genesis 0.5.0 for Windows (MSI x64, English)" width="340"></a>
   <br>
-  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.4.0/AtlasGenesis-0.4.0-x64-pt-BR.msi">Portuguese installer</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.4.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">All releases</a></sub>
+  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.5.0/AtlasGenesis-0.5.0-x64-pt-BR.msi">Portuguese installer</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.5.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">All releases</a></sub>
 </p>
 
 1. Download `AtlasGenesis-<version>-x64-pt-BR.msi` (Portuguese) or
@@ -17,7 +21,7 @@ GPU and no internet connection are needed on the computer.
    [releases](https://github.com/sesantanajr/Atlas-Genesis/releases) or from
    the artifact of the `windows-msi` workflow.
 2. Check its SHA-256 against `SHA256SUMS.txt`:
-   `Get-FileHash .\AtlasGenesis-0.4.0-x64-pt-BR.msi`.
+   `Get-FileHash .\AtlasGenesis-0.5.0-x64-pt-BR.msi`.
 3. Run it. Windows asks for administrator rights (the app goes to Program
    Files). The installer is not code-signed yet, so SmartScreen may warn:
    *More info → Run anyway*.
@@ -25,9 +29,9 @@ GPU and no internet connection are needed on the computer.
 Silent install (for example with Intune or another deployment tool):
 
 ```powershell
-msiexec /i AtlasGenesis-0.4.0-x64-pt-BR.msi /qn /norestart
-msiexec /i AtlasGenesis-0.4.0-x64-pt-BR.msi /qn INSTALLDESKTOPSHORTCUT=0   # no desktop icon
-msiexec /x AtlasGenesis-0.4.0-x64-pt-BR.msi /qn                             # uninstall
+msiexec /i AtlasGenesis-0.5.0-x64-pt-BR.msi /qn /norestart
+msiexec /i AtlasGenesis-0.5.0-x64-pt-BR.msi /qn INSTALLDESKTOPSHORTCUT=0   # no desktop icon
+msiexec /x AtlasGenesis-0.5.0-x64-pt-BR.msi /qn                             # uninstall
 ```
 
 Requirements: Windows 10 or 11, 64-bit (x64), a 12 MB download and about 30 MB of disk. Microsoft
@@ -98,7 +102,11 @@ no passages remain, then tests local deduction.
 
 ## Build the installer
 
-On Windows, use the .NET SDK, PowerShell 7 and stable Rust for x64 with its linker.
+On Windows, use the .NET SDK, PowerShell 7, curl and stable Rust for x64 with its linker.
+The full build also verifies and reads six Parquet files (about 1.58 GB total) from a pinned
+Wikimedia snapshot. DuckDB 1.4.4 is used only at build time. Allow several GB for temporary
+files, the extracted edition and the two installers. To reuse a verified copy of the edition
+pass `-Library <path-to-ptwiki.sqlite3>` to the build script.
 
 ```powershell
 dotnet tool install --global wix --version 5.0.2

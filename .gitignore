@@ -12,5 +12,8 @@ venv/
 *.db
 *.db-wal
 *.db-shm
+*.sqlite3
+*.building
+*.parquet
 *.log
 tune.json

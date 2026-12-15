@@ -14,18 +14,22 @@
 ![status: protótipo de pesquisa](https://img.shields.io/badge/status-prot%C3%B3tipo%20de%20pesquisa-e76624)
 
 <p align="center">
-  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.4.0/AtlasGenesis-0.4.0-x64-pt-BR.msi"><img src="docs/assets/download-msi-pt-BR.svg" alt="Baixar o Atlas Genesis 0.4.0 para Windows (MSI x64, português)" width="340"></a>
+  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.5.0/AtlasGenesis-0.5.0-x64-pt-BR.msi"><img src="docs/assets/download-msi-pt-BR.svg" alt="Baixar o Atlas Genesis 0.5.0 para Windows (MSI x64, português)" width="340"></a>
   <br>
-  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.4.0/AtlasGenesis-0.4.0-x64-en-US.msi">Instalador em inglês</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.4.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">Todas as versões</a></sub>
+  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.5.0/AtlasGenesis-0.5.0-x64-en-US.msi">Instalador em inglês</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.5.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">Todas as versões</a></sub>
 </p>
 
 🇺🇸 [Read in English](README.md) · 📖 [Wiki](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · 📄 [Whitepaper](docs/whitepaper.md) · 📊 [Resultados](experiments/results/REPORT.md) · 🧪 [Fase 0 da v5.0](research/v5-phase0/README.md)
 
 ## Uma inteligência simbólica pessoal
 
-O **Atlas Genesis 0.4** aprende com seus exemplos e correções, deduz consequências de regras e pesquisa com autorização. As páginas são lidas na RAM. As rotas úteis, as relações selecionadas e o histórico ficam no SQLite. Tudo roda em CPU, sem IA generativa.
+O **Atlas Genesis 0.5** inclui uma biblioteca offline de **1.111.309 introduções de verbetes em português** nos dois instaladores Windows. Funciona em CPU, sem modelo generativo, chaves de API ou cobrança por tokens. O acervo é uma edição de novembro de 2023 da [Wikipédia em português](https://huggingface.co/datasets/wikimedia/wikipedia/tree/b04c8d1ceb2f5cd4588862100d08de323dccfbaa/20231101.pt). [Créditos e licenças](packaging/offline/CREDITOS.txt).
 
-[Guia prático da versão 0.4](docs/memoria-adaptativa.md) · [Instalação no Windows](docs/windows-app.md) · [Resultados da Fase 0](experiments/phase0-v5/REPORT.md)
+Experimente `offline: fotossíntese`, `aprenda: banco do projeto = SQLite` e depois `banco do projeto?`. A tela **Biblioteca** também permite carregar um TXT ou MD curto, fixar respostas e resolver conflitos. A memória pessoal fica em um banco SQLite separado. A pesquisa online exige autorização.
+
+![Biblioteca offline e lembranças pessoais](docs/assets/biblioteca.png)
+
+[Guia prático da versão 0.5](docs/memoria-adaptativa.md) · [Instalação no Windows](docs/windows-app.md) · [Resultados da Fase 0](experiments/phase0-v5/REPORT.md)
 
 ![Nova interface de conversa do Atlas Genesis](docs/assets/conversa.png)
 
@@ -48,7 +52,7 @@ cognitivo que acumula, comprime e reutiliza o que aprende, de modo que cada
 problema resolvido torne os próximos mais baratos** — em uma CPU comum, sem
 modelo de linguagem, sem GPU e com zero tokens externos.
 
-A versão atual é a **0.4.0**. O núcleo, da versão 0.1, é deliberadamente pequeno
+A versão atual é a **0.5.0**. O núcleo, da versão 0.1, é deliberadamente pequeno
 e integralmente medido; a 0.2 trouxe a conversa e o app para Windows, e a 0.3
 trouxe a pesquisa com consentimento. O Atlas Genesis **não** é uma AGI e não
 afirma ser. Existe para testar, com números reproduzíveis, se a *compilação
@@ -300,12 +304,12 @@ Registro de decisão: [ADR-0012](docs/adr/0012-conversation-and-windows-app.md).
 ### App para Windows (MSI)
 
 <p align="center">
-  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.4.0/AtlasGenesis-0.4.0-x64-pt-BR.msi"><img src="docs/assets/download-msi-pt-BR.svg" alt="Baixar o Atlas Genesis 0.4.0 para Windows (MSI x64, português)" width="340"></a>
+  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.5.0/AtlasGenesis-0.5.0-x64-pt-BR.msi"><img src="docs/assets/download-msi-pt-BR.svg" alt="Baixar o Atlas Genesis 0.5.0 para Windows (MSI x64, português)" width="340"></a>
   <br>
-  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.4.0/AtlasGenesis-0.4.0-x64-en-US.msi">Instalador em inglês</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.4.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">Todas as versões</a></sub>
+  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.5.0/AtlasGenesis-0.5.0-x64-en-US.msi">Instalador em inglês</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.5.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">Todas as versões</a></sub>
 </p>
 
-Ou baixe `AtlasGenesis-0.4.0-x64-pt-BR.msi` ou `…-en-US.msi` nas
+Ou baixe `AtlasGenesis-0.5.0-x64-pt-BR.msi` ou `…-en-US.msi` nas
 [releases](https://github.com/sesantanajr/Atlas-Genesis/releases) (ou no
 artefato do workflow `windows-msi`), confira o `SHA256SUMS.txt` e instale. O
 Python vai junto; não precisa de GPU, e a internet só é usada para pesquisar,

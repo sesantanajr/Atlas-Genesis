@@ -343,6 +343,19 @@ export function render(root, ctx, actions) {
     return null;
   }
 
+  function offlineVote(m) {
+    const host = h('div', { class: 'row offline-feedback' });
+    const button = (label, helpful) => h('button', { type: 'button', class: 'btn small', onclick: async () => {
+      try {
+        const r = await runJob('/api/library', { action: 'vote', id: m.references[0].id, query: m.vote_query, helpful });
+        if (r.status !== 'voted') throw Error('Referência indisponível');
+        mount(host, h('small', { text: helpful ? (pt ? 'Referência priorizada.' : 'Reference preferred.')
+          : (pt ? 'Referência despriorizada para esta consulta.' : 'Lower priority for this query.') }));
+      } catch (e) { toast(errorText(e), 'warning'); }
+    } }, label);
+    return mount(host, button(pt ? 'Ajudou' : 'Helpful', true), button(pt ? 'Não era isso' : 'Wrong result', false));
+  }
+
   function bubble(m, live) {
     const mine = m.role === 'user';
     if (mine) {
@@ -352,6 +365,13 @@ export function render(root, ctx, actions) {
     const body = h('div', { class: ['bubble', m.lesson && 'has-lesson'] },
       lines.map((line) => h('p', { class: line.startsWith('• ') ? 'li' : null, text: line })),
       m.lesson ? lessonCard(m) : null,
+      m.references ? h('div', { class: 'offline-cites' }, m.references.map(r =>
+        h('a', { href: 'https://pt.wikipedia.org/?curid=' + Number(r.id), target: '_blank',
+          rel: 'noopener noreferrer' }, icon('book'), r.title + ' ↗')),
+        h('a', { href: 'https://creativecommons.org/licenses/by-sa/4.0/', target: '_blank',
+          rel: 'noopener noreferrer', text: 'CC BY-SA 4.0 ↗' })) : null,
+      m.review ? h('a', { class: 'btn small', href: '#/library', text: pt ? 'Resolver na Biblioteca' : 'Review in Library' }) : null,
+      m.vote_query && m.references?.length ? offlineVote(m) : null,
       researchRow(m, live),
       m.lesson ? howLearned(m) : null,
       m.lesson ? lessonFeedback() : null,
@@ -509,12 +529,12 @@ export function render(root, ctx, actions) {
   mount(actions, action('layers', t('chat.skillsButton'), showSkills),
     action('archive', t('chat.clear'), clearChat), action('user', t('chat.settings'), showSettings, true));
   const picks = pt ? [
-    ['globe','Pesquisar', 'Como criar uma política de acesso no Intune?', 'Pesquise como criar uma política de acesso no Intune'],
+    ['book','Consultar offline', 'Como funciona a fotossíntese?', 'offline: fotossíntese'],
     ['layers','Aprender uma regra','Descobrir um padrão com duas listas', 'transforme [1, 2, 3] em [3, 2, 1] e [4, 5] em [5, 4]'],
     ['cpu','Deduzir', 'Testar uma regra sobre servidores', 'lógica: srv-db1 é um servidor de produção.'],
     ['clock','Lembrar', 'Guardar o horário de uma reunião', 'lembre que a reunião é às 15h']
   ] : [
-    ['globe','Research','How do I create an access policy in Intune?', 'research how to create an access policy in Intune'],
+    ['book','Look up offline','Portuguese reference library', 'offline: fotossíntese'],
     ['layers','Learn a rule','Find a pattern from two lists', 'turn [1, 2, 3] into [3, 2, 1] and [4, 5] into [5, 4]'],
     ['cpu','Deduce','Test a rule about servers', 'logic: srv-db1 is a production server.'],
     ['clock','Remember','Save a meeting time','remember that the meeting is at 3 pm']
@@ -531,8 +551,8 @@ export function render(root, ctx, actions) {
       h('button', { type: 'button', class: 'pick', onclick: () => insert(example) },
         h('span', { class: 'pick-icon' }, icon(i)), h('span', null, h('strong', { text: title }), h('small', { text: desc }))))));
   const mode = (i, label, prefix) => h('button', { class: 'mode', type: 'button', onclick: () =>
-    insert(prefix + input.value.replace(/^(?:pesquise |research |lógica: |logic: )/i, '')) }, icon(i), label);
-  mount(inputModes, mode('globe', pt ? 'Pesquisar' : 'Research', pt ? 'Pesquise ' : 'Research '),
+    insert(prefix + input.value.replace(/^(?:offline: |pesquise |research |lógica: |logic: )/i, '')) }, icon(i), label);
+  mount(inputModes, mode('book', 'Offline', 'offline: '), mode('globe', pt ? 'Pesquisar' : 'Research', pt ? 'Pesquise ' : 'Research '),
     mode('cpu', pt ? 'Lógica' : 'Logic', pt ? 'lógica: ' : 'logic: '));
   root.classList.add('is-empty');
   mount(root, h('section', { class: 'card chat' }, list, starters,

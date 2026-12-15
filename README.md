@@ -14,16 +14,20 @@
 ![status: research prototype](https://img.shields.io/badge/status-research%20prototype-e76624)
 
 <p align="center">
-  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.4.0/AtlasGenesis-0.4.0-x64-en-US.msi"><img src="docs/assets/download-msi-en.svg" alt="Download Atlas Genesis 0.4.0 for Windows (MSI x64, English)" width="340"></a>
+  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.5.0/AtlasGenesis-0.5.0-x64-en-US.msi"><img src="docs/assets/download-msi-en.svg" alt="Download Atlas Genesis 0.5.0 for Windows (MSI x64, English)" width="340"></a>
   <br>
-  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.4.0/AtlasGenesis-0.4.0-x64-pt-BR.msi">Portuguese installer</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.4.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">All releases</a></sub>
+  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.5.0/AtlasGenesis-0.5.0-x64-pt-BR.msi">Portuguese installer</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.5.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">All releases</a></sub>
 </p>
 
 🇧🇷 [Leia em português](README.pt-BR.md) · 📖 [Wiki](https://github.com/sesantanajr/Atlas-Genesis/wiki) · 📄 [Whitepaper](docs/whitepaper.md) · 📊 [Results](experiments/results/REPORT.md) · 🧪 [v5.0 Phase 0](research/v5-phase0/README.md)
 
 ## A personal symbolic assistant
 
-**Atlas Genesis 0.4** runs on your CPU. Teach it small programs, state facts and rules, or ask it to research a subject with permission. It stores useful routes and corrections in SQLite. Web documents are indexed in memory and discarded. There is no generative model or inference service.
+**Atlas Genesis 0.5** ships with **1,111,309 Portuguese article introductions** in both Windows installers. The read-only reference library uses a [November 2023 Wikipedia snapshot](https://huggingface.co/datasets/wikimedia/wikipedia/tree/b04c8d1ceb2f5cd4588862100d08de323dccfbaa/20231101.pt). [Attribution and licensing](packaging/offline/CREDITOS.txt).
+
+Try `offline: fotossíntese`, `teach: project database = SQLite` and `project database?`. Under **Library** you can teach short TXT or Markdown notes, check retention decisions and resolve conflicts. The notebook lives in a separate SQLite database. Atlas uses CPU, explicit rules and local indexes. It requires no generative model, GPU or API subscription. Web research requires permission.
+
+![Offline library](docs/assets/biblioteca.png)
 
 [Portuguese walkthrough](docs/memoria-adaptativa.md) · [Windows setup](docs/windows-app.md) · [Research design](docs/research.md) · [Phase 0 measurements](experiments/phase0-v5/REPORT.md)
 
@@ -48,7 +52,7 @@ accumulates, compresses and reuses what it learns, so that every solved problem
 makes later problems cheaper** — on an ordinary CPU, with no language model, no
 GPU and zero external tokens.
 
-The current release is **0.4.0**. Its core, from version 0.1, is deliberately
+The current release is **0.5.0**. Its core, from version 0.1, is deliberately
 small and fully measured; 0.2 added conversation and the Windows app, and 0.3
 added research with consent. Atlas Genesis is **not** AGI and does not claim to
 be. It exists to test, with reproducible numbers, whether *cumulative cognitive
@@ -295,12 +299,12 @@ Decision record: [ADR-0012](docs/adr/0012-conversation-and-windows-app.md).
 ### Windows app (MSI)
 
 <p align="center">
-  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.4.0/AtlasGenesis-0.4.0-x64-en-US.msi"><img src="docs/assets/download-msi-en.svg" alt="Download Atlas Genesis 0.4.0 for Windows (MSI x64, English)" width="340"></a>
+  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.5.0/AtlasGenesis-0.5.0-x64-en-US.msi"><img src="docs/assets/download-msi-en.svg" alt="Download Atlas Genesis 0.5.0 for Windows (MSI x64, English)" width="340"></a>
   <br>
-  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.4.0/AtlasGenesis-0.4.0-x64-pt-BR.msi">Portuguese installer</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.4.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">All releases</a></sub>
+  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.5.0/AtlasGenesis-0.5.0-x64-pt-BR.msi">Portuguese installer</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.5.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">All releases</a></sub>
 </p>
 
-Or download `AtlasGenesis-0.4.0-x64-pt-BR.msi` or `…-en-US.msi` from the
+Or download `AtlasGenesis-0.5.0-x64-pt-BR.msi` or `…-en-US.msi` from the
 [releases](https://github.com/sesantanajr/Atlas-Genesis/releases) (or the
 `windows-msi` workflow artifact), check `SHA256SUMS.txt` and install. Python
 is bundled; no GPU is needed, and the internet only for research, with your

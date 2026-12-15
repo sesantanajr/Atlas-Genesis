@@ -31,9 +31,23 @@ pub extern "C" fn atlas_interval(uses: u32, weight: f64, failures: u32) -> f64 {
     (28.0 / (uses.max(1) as f64).sqrt()).clamp(3.0, 21.0)
 }
 
+/// Repetition separated by time counts more than several copies in one session.
+/// Reading our own answer never increments either input.
+#[no_mangle]
+pub extern "C" fn atlas_retention(reports: u32, spaced: u32, affinity: f64) -> f64 {
+    0.28 + 0.09 * reports.saturating_sub(1).min(2) as f64
+         + 0.34 * spaced.min(1) as f64 + 0.19 * affinity.clamp(0., 1.)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn retention_needs_independent_evidence() {
+        assert!(atlas_retention(1000, 0, 1.) < 0.7);
+        assert!(atlas_retention(2, 1, 0.) >= 0.7);
+        assert!(atlas_retention(100, 20, 10.) <= 1.);
+    }
     #[test]
     fn decay_is_symmetric() {
         for sign in [-1.0, 1.0] {

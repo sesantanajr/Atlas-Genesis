@@ -481,6 +481,10 @@ class ResearchMixin:
         from ..knowledge.textproc import topic_key
         from ..knowledge.adaptive import fingerprint
         n = self.kb.forget_topic(m.group(1))
+        from ..knowledge.notebook import digest
+        from ..knowledge.library import normalize
+        n += self.brain.db.execute("DELETE FROM atlas_picks WHERE topic=?", (digest(m.group(1)),)).rowcount
+        n += self.brain.db.execute("DELETE FROM atlas_notes WHERE key=?", (normalize(m.group(1)),)).rowcount
         terms = set(topic_key(m.group(1)).split())
         for table in ("atlas_routes", "atlas_edges"):
             topics = {r[0] for r in self.brain.db.execute(f"SELECT DISTINCT topic FROM {table}")}

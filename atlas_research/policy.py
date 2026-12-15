@@ -18,7 +18,7 @@ def load_policy():
     policy.engine = "Rust"
     u, d = c_uint32, c_double
     for method, signature in (("affinity", [u, u, u]), ("decay", [d, d]),
-                              ("rank", [d, d, d]), ("interval", [u, d, u])):
+                              ("rank", [d, d, d]), ("retention", [u, u, d]), ("interval", [u, d, u])):
         fn = getattr(lib, "atlas_" + method)
         fn.argtypes = signature
         fn.restype = d
