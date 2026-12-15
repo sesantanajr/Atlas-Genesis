@@ -22,11 +22,75 @@ param(
     [string[]]$Cultures    = @('pt-BR', 'en-US'),
     [string]$OutDir        = '',
     [string]$PythonArchive = '',
-    [string]$Library = ''
+    [string]$Library = '',
+    [string]$SigningThumbprint = '',
+    [string]$SignToolPath = '',
+    [ValidateSet('CurrentUser', 'LocalMachine')]
+    [string]$SigningStore = 'CurrentUser',
+    [string]$SigningTimestampUrl = 'https://timestamp.digicert.com',
+    [switch]$RequireSigning
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
+
+# ------------------------------------------------------ release signing
+# The signing key stays in the Windows certificate store / provider (token or HSM).
+# Never import a private key or store a certificate password in the repository.
+$SigningThumbprint = ($SigningThumbprint -replace '\s','').ToUpperInvariant()
+if ($RequireSigning -and -not $SigningThumbprint) {
+    throw 'Release signing required: configure a trusted code-signing certificate thumbprint.'
+}
+if ($SigningThumbprint) {
+    if ($SigningThumbprint -notmatch '^[0-9A-F]{40}$') { throw 'Invalid certificate thumbprint.' }
+    $Timestamp = [Uri]$SigningTimestampUrl
+    if (-not $Timestamp.IsAbsoluteUri -or $Timestamp.Scheme -ne 'https' -or $Timestamp.UserInfo) {
+        throw 'Use a trusted HTTPS RFC 3161 timestamp service.'
+    }
+    $Certificate = Get-Item -LiteralPath "Cert:\$SigningStore\My\$SigningThumbprint" -ErrorAction Stop
+    if (-not $Certificate.HasPrivateKey -or $Certificate.NotAfter -le (Get-Date) -or $Certificate.NotBefore -gt (Get-Date)) {
+        throw 'Signing certificate is unavailable, expired, not yet valid or has no private key.'
+    }
+    if (-not $SignToolPath) {
+        $tool = Get-Command signtool.exe -ErrorAction SilentlyContinue
+        if ($tool) { $SignToolPath = $tool.Source }
+        else {
+            $sdk = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
+            if (Test-Path -LiteralPath $sdk) {
+                $candidate = Get-ChildItem -LiteralPath $sdk -Directory |
+                    Where-Object { $_.Name -match '^\d+\.\d+\.\d+\.\d+$' } |
+                    Sort-Object { [Version]$_.Name } -Descending |
+                    ForEach-Object { Join-Path $_.FullName 'x64\signtool.exe' } |
+                    Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } |
+                    Select-Object -First 1
+                if ($candidate) { $SignToolPath = $candidate }
+            }
+        }
+    }
+    if (-not $SignToolPath -or -not (Test-Path -LiteralPath $SignToolPath -PathType Leaf)) {
+        throw 'SignTool not found. Install the Windows SDK or set -SignToolPath.'
+    }
+    $SignToolPath = (Resolve-Path -LiteralPath $SignToolPath).Path
+} else {
+    Write-Warning 'Development build is UNSIGNED. SmartScreen may warn; do not describe it as verified or signed.'
+}
+function Invoke-AtlasSigning([string]$Path) {
+    if (-not $SigningThumbprint) { return }
+    $arguments = @('sign','/s','My','/sha1', $SigningThumbprint, '/fd','SHA256',
+                   '/tr', $SigningTimestampUrl, '/td','SHA256')
+    if ($SigningStore -eq 'LocalMachine') { $arguments += '/sm' }
+    & $SignToolPath @arguments $Path
+    if ($LASTEXITCODE -ne 0) { throw "SignTool signing failed: $Path" }
+    & $SignToolPath verify /pa /v $Path
+    if ($LASTEXITCODE -ne 0) { throw "SignTool verification failed: $Path" }
+    $signature = Get-AuthenticodeSignature -LiteralPath $Path
+    if ($signature.Status -ne 'Valid' -or
+        $signature.SignerCertificate.Thumbprint -ne $SigningThumbprint -or
+        -not $signature.TimeStamperCertificate) {
+        throw "Signature, publisher or RFC 3161 timestamp not verified: $Path"
+    }
+    Write-Host "Verified Authenticode: $Path"
+}
 
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Repo = (Resolve-Path (Join-Path $Here '..\..')).Path
@@ -117,6 +181,11 @@ if ($LASTEXITCODE -ne 0) { throw 'compiling AtlasGenesis.exe failed' }
        "/out:$(Join-Path $Stage 'bin\atlas.exe')" $Source
 if ($LASTEXITCODE -ne 0) { throw 'compiling atlas.exe failed' }
 
+# Sign project-owned PE files before WiX embeds them. Do not modify signed upstream Python.
+Invoke-AtlasSigning (Join-Path $Stage 'AtlasGenesis.exe')
+Invoke-AtlasSigning (Join-Path $Stage 'bin\atlas.exe')
+Invoke-AtlasSigning (Join-Path $App 'atlas_research\atlas_policy.dll')
+
 # ------------------------------------------------------------ smoke test
 & (Join-Path $Stage 'bin\atlas.exe') --version
 if ($LASTEXITCODE -ne 0) { throw 'atlas.exe --version failed' }
@@ -143,6 +212,7 @@ foreach ($culture in $Cultures) {
         -pdbtype none -o $Msi
     if ($LASTEXITCODE -ne 0) { throw "wix build failed for $culture" }
     if ((Get-Item $Msi).Length -lt 300MB) { throw 'Offline resources missing in MSI' }
+    Invoke-AtlasSigning $Msi
     $hash = (Get-FileHash -Algorithm SHA256 $Msi).Hash.ToLowerInvariant()
     $Sums += "$hash  $(Split-Path -Leaf $Msi)"
     Write-Host "built $Msi"

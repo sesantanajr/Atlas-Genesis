@@ -1,8 +1,8 @@
 ![Atlas Genesis](docs/assets/atlas-genesis.png)
 
-# Atlas Genesis 0.6.0
+# Atlas Genesis 0.7.0
 
-**[English](README.md) · [Wiki em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · [Guia prático](docs/memoria-adaptativa.md) · [Novidades da versão](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.6.0)**
+**[English](README.md) · [Wiki em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · [Guia prático](docs/memoria-adaptativa.md) · [Novidades da versão](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.7.0)**
 
 O Atlas Genesis é um assistente simbólico pessoal. Você pode consultar assuntos sem internet, ensinar uma operação por exemplos e pedir que ele explique uma dedução. Ele usa a CPU e mantém a memória pessoal no SQLite. Funciona sem modelo generativo, GPU, chave de API ou cobrança por tokens.
 
@@ -10,15 +10,19 @@ O Atlas Genesis é um assistente simbólico pessoal. Você pode consultar assunt
 
 ## Baixe a edição offline
 
-[![Baixar Atlas Genesis 0.6.0 para Windows x64 em português](docs/assets/download-msi-pt-BR.svg)](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.6.0/AtlasGenesis-0.6.0-x64-pt-BR.msi)
+[![Baixar Atlas Genesis 0.7.0 para Windows x64 em português](docs/assets/download-msi-pt-BR.svg)](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.0/AtlasGenesis-0.7.0-x64-pt-BR.msi)
 
-[Instalador em inglês](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.6.0/AtlasGenesis-0.6.0-x64-en-US.msi) · [Verificar SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.6.0/SHA256SUMS.txt) · [Página da versão](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.6.0) · [Instalação no Windows](docs/windows-app.md)
+[Instalador em inglês](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.0/AtlasGenesis-0.7.0-x64-en-US.msi) · [Verificar SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.0/SHA256SUMS.txt) · [Página da versão](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.7.0) · [Instalação no Windows](docs/windows-app.md)
 
 Os dois instaladores para Windows 10 e 11 x64 têm cerca de **732 MB**. Ambos incluem a interface bilíngue e o mesmo acervo em **português**. A instalação ocupa aproximadamente **950 MB**. Reserve espaço extra para o download, arquivos temporários e dados pessoais. O MSI requer permissão de administrador e ainda não tem assinatura digital. Antes de atualizar, feche o Atlas e faça uma cópia de `%LOCALAPPDATA%\AtlasGenesis`.
 
 ![Conversa no Atlas Genesis](docs/assets/conversa.png)
 
-## Novidades da 0.6.0
+## Novidades da 0.7.0
+
+Primeira etapa incremental da série 0.7.x: assinatura Authenticode opcional e verificação no build Windows. Os instaladores gerados sem identidade de assinatura confiável continuam não assinados. Memória temática persistente, atualização pelo próprio aplicativo e nova identidade visual serão entregues em versões 0.7.x posteriores. Consulte o [guia de assinatura](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/windows-signing.md) e o [roadmap](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/roadmap-0.7.0.md).
+
+### Recursos preservados da 0.6.0
 
 Envie **“Crie um script de manutenção do Windows 11. Esse script deve ser de remediação do Intune.”** O Atlas prepara dois arquivos PowerShell para revisar, copiar ou baixar. O exemplo verifica a integridade do repositório de componentes do Windows. Com sua autorização, o Atlas consulta a documentação da Microsoft e mostra quais termos encontrou. Ele não executa o código.
 
@@ -73,7 +77,7 @@ Para testar, execute `python -m unittest discover -s tests` e `python -m atlas_d
 
 ## Pesquisa e histórico
 
-**0.6.0** é a versão do aplicativo. **v5.0 Fase 0** identifica um programa experimental de pesquisa. Os estudos históricos medem tarefas e configurações específicas. Não medem a capacidade geral de conversar.
+**0.7.0** é a versão do aplicativo. **v5.0 Fase 0** identifica um programa experimental de pesquisa. Os estudos históricos medem tarefas e configurações específicas. Não medem a capacidade geral de conversar.
 
 [Histórico de versões](CHANGELOG.md) · [Plano de pesquisa](ROADMAP.md) · [Resultados do núcleo e metas originais](docs/resultados-do-nucleo.md) · [Relatório da Fase 0](experiments/phase0-v5/REPORT.md) · [Artigo técnico](docs/whitepaper.md) · [Decisões de arquitetura](docs/adr/)
 

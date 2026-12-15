@@ -1,6 +1,6 @@
-# Atlas Genesis 0.6.0 · Guia prático
+# Atlas Genesis 0.7.0 · Guia prático
 
-[Baixar para Windows x64 em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.6.0/AtlasGenesis-0.6.0-x64-pt-BR.msi) · [Versão em inglês](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.6.0/AtlasGenesis-0.6.0-x64-en-US.msi) · [Conferir SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.6.0/SHA256SUMS.txt)
+[Baixar para Windows x64 em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.0/AtlasGenesis-0.7.0-x64-pt-BR.msi) · [Versão em inglês](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.0/AtlasGenesis-0.7.0-x64-en-US.msi) · [Conferir SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.0/SHA256SUMS.txt)
 
 [Wiki em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · [Instalação no Windows](windows-app.md) · [Guia da biblioteca em inglês](offline-library.md)
 

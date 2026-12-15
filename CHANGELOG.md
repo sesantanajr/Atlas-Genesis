@@ -7,6 +7,15 @@ and the project intends to follow [Semantic Versioning](https://semver.org/spec/
 
 ## [Unreleased]
 
+## [0.7.0] — 2026-12-15
+
+### Windows packaging
+- Added optional Authenticode signing of the project launchers, native policy DLL and both Windows MSIs; verifies the signature and timestamp before checksum generation.
+- Added a fail-closed required-signing build option and signing documentation.
+- No signing certificate or trusted provider is provisioned yet; GitHub builds remain unsigned. SmartScreen reputation is not guaranteed.
+- First milestone of the 0.7.x development series; adaptive evidence memory integration, in-app updates, the new visual identity and documentation screenshots remain planned.
+- Preserves the 0.6.0 personal data, symbolic core and offline collection.
+
 ## [0.6.0] — 2026-12-15
 
 ### Arquivos no chat e pesquisa com fontes
