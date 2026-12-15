@@ -127,11 +127,15 @@ Get-ChildItem $App -Recurse -Directory -Filter '__pycache__' | Out-Null   # kept
 # -------------------------------------------------------------------- msi
 # Texts with accents live in a UTF-8 JSON file (Windows PowerShell reads .ps1 files as ANSI).
 $Texts = Get-Content -Raw -Encoding UTF8 (Join-Path $Here 'texts.json') | ConvertFrom-Json
+# Both UI languages use an identical set of staged files, including the reference edition.
+# Isolate the cabinet cache by build so an earlier checkout cannot contribute stale data.
+$CabCache = Join-Path $Work 'cabinet-cache'
+New-Item -ItemType Directory -Force -Path $CabCache | Out-Null
 $Sums = @()
 foreach ($culture in $Cultures) {
     $t = $Texts.$culture
     $Msi = Join-Path $OutDir "AtlasGenesis-$Version-x64-$culture.msi"
-    & wix build (Join-Path $Here 'AtlasGenesis.wxs') -arch x64 -culture $culture `
+    & wix build (Join-Path $Here 'AtlasGenesis.wxs') -arch x64 -culture $culture -cc $CabCache `
         -ext WixToolset.UI.wixext -ext WixToolset.Util.wixext `
         -bindpath "stage=$Stage\" `
         -d "Version=$Version" -d "IconFile=$Icon" -d "NoticeFile=$(Join-Path $Here 'notice.rtf')" `
