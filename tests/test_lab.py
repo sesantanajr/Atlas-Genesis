@@ -13,6 +13,7 @@ import re
 import tempfile
 import time
 import unittest
+from unittest.mock import Mock
 
 from atlas_genesis.memory.store import Memory
 from atlas_lab.server import LabApp, LabHTTPServer
@@ -206,6 +207,29 @@ class LabServerTests(unittest.TestCase):
                                                 "Access-Control-Request-Method": "POST"})
         self.assertEqual(status, 405)
         self.assertIsNone(resp.getheader("Access-Control-Allow-Origin"))
+
+    def test_update_requests_do_not_interrupt_native_confirmation(self):
+        updater = Mock()
+        updater.check.return_value = {"state": "checking"}
+        previous = self.app.updater
+        self.app.updater = updater
+        try:
+            self.app._install_lock.acquire()
+            try:
+                for action in ("check", "download", "install"):
+                    status, _, _ = self.request("POST", "/api/update/" + action,
+                                                {"lang": "pt-BR", "confirmed": True})
+                    self.assertEqual(status, 409, action)
+                updater.check.assert_not_called()
+                updater.download.assert_not_called()
+                updater.installer.assert_not_called()
+            finally:
+                self.app._install_lock.release()
+            self.assertEqual(self.api("POST", "/api/update/check", {"lang": "pt-BR"}),
+                             {"state": "checking"})
+            updater.check.assert_called_once_with("pt-BR")
+        finally:
+            self.app.updater = previous
 
     def test_static_files_and_headers(self):
         status, body, resp = self.request("GET", "/")

@@ -182,10 +182,12 @@ class UpdateManager:
         with self.lock:
             self.state.update(changes)
 
-    def _start(self, target, state):
+    def _start(self, target, state, *, required=None):
         with self.lock:
             if self.state["state"] in ("checking", "downloading"):
                 raise UpdateError("Update already running")
+            if required is not None and self.state["state"] != required:
+                raise UpdateError("Check for an available update first")
             self.state = {"state": state, "installed": self.installed}
         def run():
             try:
@@ -197,6 +199,9 @@ class UpdateManager:
 
     def check(self, language):
         def work():
+            # Remove only the installer staged by this manager, never unrelated files.
+            if self.staged:
+                self.staged[0].unlink(missing_ok=True)
             self.offer = None
             self.staged = None
             data = json.loads(read_small(LATEST, self.opener))
@@ -208,20 +213,24 @@ class UpdateManager:
         return self._start(work, "checking")
 
     def download(self):
-        if not self.offer or self.snapshot()["state"] != "available":
-            raise UpdateError("Check for an available update first")
-        offer = dict(self.offer)
         def work():
+            # _start reserves the available state before this thread runs.
+            offer = dict(self.offer)
             self._set(version=offer["version"], size=offer["size"], downloaded=0)
             self.staged = download_verified(offer, self.folder, self.opener,
                                             lambda n: self._set(downloaded=n))
             self._set(state="ready", version=offer["version"], verified=True)
-        return self._start(work, "downloading")
+        return self._start(work, "downloading", required="available")
 
     def installer(self):
-        if self.snapshot()["state"] != "ready" or not self.staged:
-            raise UpdateError("No verified update ready")
-        path, expected = self.staged
-        if file_digest(path) != expected:
-            raise UpdateError("Installer changed since verification")
-        return path
+        with self.lock:
+            if self.state["state"] != "ready" or not self.staged:
+                raise UpdateError("No verified update ready")
+            path, expected = self.staged
+            try:
+                actual = file_digest(path)
+            except OSError as exc:
+                raise UpdateError("Verified installer is no longer accessible") from exc
+            if actual != expected:
+                raise UpdateError("Installer changed since verification")
+            return path

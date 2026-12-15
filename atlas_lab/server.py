@@ -227,13 +227,19 @@ class LabApp:
         return self.updater.snapshot() if self.updater else {"state": "unavailable"}
 
     def _update_action(self, action):
-        if not self.updater or self.pending_installer:
-            raise ApiError(403, "unavailable", "Windows desktop updater unavailable")
-        from atlas_desktop.updater import UpdateError
+        # Serialize check/download/install requests with native confirmation.
+        if not self._install_lock.acquire(blocking=False):
+            raise ApiError(409, "busy", "Another update request is pending")
         try:
-            return action()
-        except UpdateError as exc:
-            raise ApiError(409, "update_error", str(exc)) from None
+            if not self.updater or self.pending_installer:
+                raise ApiError(403, "unavailable", "Windows desktop updater unavailable")
+            from atlas_desktop.updater import UpdateError
+            try:
+                return action()
+            except UpdateError as exc:
+                raise ApiError(409, "update_error", str(exc)) from None
+        finally:
+            self._install_lock.release()
 
     def h_update_check(self, q, body):
         lang = _field(body, "lang", str, default="pt-BR", max_len=10)
@@ -250,17 +256,10 @@ class LabApp:
             if status.get("running") or status.get("queued"):
                 raise ApiError(409, "busy", "Wait for the current Atlas tasks to finish")
             from atlas_desktop.window import confirm_update
-            if not self._install_lock.acquire(blocking=False):
-                raise ApiError(409, "busy", "Installation confirmation already pending")
-            try:
-                if self.pending_installer:
-                    raise ApiError(409, "busy", "Installation already pending")
-                if not confirm_update():
-                    return self.updater.snapshot()
-                self.pending_installer = self.updater.installer()
-                return {"state": "closing"}
-            finally:
-                self._install_lock.release()
+            if not confirm_update():
+                return self.updater.snapshot()
+            self.pending_installer = self.updater.installer()
+            return {"state": "closing"}
         return self._update_action(prepare)
 
     def h_overview(self, q, body):
