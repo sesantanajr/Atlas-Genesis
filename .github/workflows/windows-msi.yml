@@ -104,7 +104,7 @@ jobs:
           test -n "$version"
           if [[ "$GITHUB_REF" == refs/heads/main ]]; then
             # Approved incremental milestones from main; other releases require tags.
-            [[ "$version" == "0.7.0" || "$version" == "0.7.1" || "$version" == "0.7.2" ]] || exit 0
+            [[ "$version" == "0.7.0" || "$version" == "0.7.1" || "$version" == "0.7.2" || "$version" == "0.7.3" ]] || exit 0
             tag="v$version"
           else
             tag="${GITHUB_REF_NAME}"

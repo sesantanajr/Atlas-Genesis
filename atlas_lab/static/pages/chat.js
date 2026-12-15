@@ -598,9 +598,10 @@ export function render(root, ctx, actions) {
     input.dispatchEvent(new Event('input'));
     input.focus();
   };
-  mount(starters, mark(78),
+  mount(starters, h('div', { class: 'welcome-hero' },
+    mark(60),
     h('h2', { text: pt ? 'O que vamos explorar?' : 'What shall we explore?' }),
-    h('p', { text: pt ? 'Peça um arquivo, estude com fontes ou ensine por exemplos.' : 'Ask for a file, study with sources or teach by example.' }),
+    h('p', { text: pt ? 'Peça um arquivo, estude com fontes ou ensine por exemplos.' : 'Ask for a file, study with sources or teach by example.' })),
     h('div', { class: 'picks' }, picks.map(([i,title,desc,example]) =>
       h('button', { type: 'button', class: 'pick', onclick: () => insert(example) },
         h('span', { class: 'pick-icon' }, icon(i)), h('span', null, h('strong', { text: title }), h('small', { text: desc }))))));

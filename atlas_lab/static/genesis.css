@@ -215,3 +215,70 @@
   .file-actions .btn { padding:6px 9px; font-size:12px }
   .file-name { font-size:12px }
 }
+
+/* Atlas Genesis 0.7.3 — celestial bronze. Semantic chart/status colors stay distinct. */
+:root {
+  --page:#f5f3ef; --surface:#fffefa; --surface-2:#f6f3ed; --surface-3:#eeeae2;
+  --ink:#24272c; --ink-2:#605e59; --line:#e0dbce; --line-2:#d3c9b7;
+  --accent:#79521c; --accent-soft:#f4ead7; --accent-line:#d6b77f;
+  --btn:#78531c; --btn-hover:#604114; --radius:14px;
+}
+:root[data-theme="dark"] {
+  --page:#10151c; --surface:#171c23; --surface-2:#20262e; --surface-3:#292f36;
+  --ink:#eeeae2; --ink-2:#bcb8af; --line:#343941; --line-2:#454a50;
+  --accent:#e0b874; --accent-soft:#322b20; --accent-line:#75603d;
+  --btn:#805924; --btn-hover:#91662e;
+}
+@media(prefers-color-scheme:dark) {
+  :root:not([data-theme="light"]) {
+    --page:#10151c; --surface:#171c23; --surface-2:#20262e; --surface-3:#292f36;
+    --ink:#eeeae2; --ink-2:#bcb8af; --line:#343941; --line-2:#454a50;
+    --accent:#e0b874; --accent-soft:#322b20; --accent-line:#75603d;
+    --btn:#805924; --btn-hover:#91662e;
+  }
+}
+.sidebar {background:linear-gradient(155deg,#111925 0%,#1b2029 57%,#242325 100%);color:#e6e0d5}
+.brand {padding:6px 7px 12px;border-bottom:1px solid #3d3b35}
+.brand img {border-radius:10px}
+.brand strong {letter-spacing:.1px;color:#f4e1b5}
+.brand small,.side-label,.worker .meta,.thread-links small {color:#b1b5b9}
+.create-chat {color:#fff8e8;background:#805924;border-color:#a47a3c;border-radius:9px}
+.create-chat:hover {background:#95682d}
+.nav a,.nav summary {color:#dde0e1}
+.nav a[aria-current="page"] {background:#403627;box-shadow:inset 3px 0 #d1a65d;color:#f9e7bc}
+.nav summary:hover,.thread-links a:hover,.thread-links a[aria-current] {background:#33343a}
+#recent {border-color:#3c4147}
+.find-chat {background:#252b33;color:#b6b8b9}
+.find-chat input::placeholder {color:#afb2b5}
+.find-chat:focus-within {outline-color:#d1a65d}
+.thread-links a {color:#dedcd5}
+.worker .bar>span {background:#d1a65d}
+.led.busy {background:#d1a65d}
+#updater .worker {border-top:1px solid #3d3b35;padding-top:10px}
+#updater .btn {width:100%;justify-content:center;color:#f3ddaf;border-color:#806538;background:#2e2b28}
+#updater .btn:hover {background:#423724}
+.welcome {width:min(820px,100% - 46px);padding-top:clamp(12px,3vh,38px)}
+.welcome-hero {text-align:left;border-radius:18px;min-height:184px;padding:24px 28px;
+  background:linear-gradient(90deg,rgba(11,17,25,.98) 0%,rgba(11,17,25,.88) 45%,rgba(11,17,25,.18) 100%),url('/static/icons/atlas-hero.jpg') right center/cover no-repeat;
+  color:#f8ecd2;border:1px solid #645037;box-shadow:0 12px 30px rgba(10,15,23,.12)}
+.welcome-hero img {margin:0 0 12px;width:48px;height:48px}
+.welcome-hero h2 {max-width:75%;font-size:clamp(23px,3vw,36px);letter-spacing:-.7px}
+.welcome-hero p {max-width:58%;color:#e5dbca;font-size:14px}
+.picks {max-width:none;margin:14px auto 10px;gap:10px}
+.pick {border-radius:12px;min-height:72px;padding:12px}
+.pick:nth-child(n) .pick-icon {color:var(--accent);background:var(--accent-soft)}
+.composer {border-radius:18px;box-shadow:0 7px 24px rgba(27,23,15,.09)}
+.composer:focus-within {box-shadow:0 4px 24px rgba(164,124,58,.13)}
+.is-empty .composer-area {width:min(820px,100% - 46px);padding-bottom:clamp(14px,4vh,50px)}
+.lib-hero {background:radial-gradient(ellipse at top right,#55422b,transparent 64%),#171e28;border:1px solid #5d4c35;color:#f5e8cd}
+@media(max-width:590px) {
+  .welcome,.is-empty .composer-area {width:calc(100% - 24px)}
+  .welcome-hero {min-height:140px;padding:16px;background-position:60% center}
+  .welcome-hero img {width:38px;height:38px;margin-bottom:6px}
+  .welcome-hero h2 {max-width:85%;font-size:24px}
+  .welcome-hero p {max-width:80%;font-size:13px}
+  .picks {margin:9px 0}
+  .pick {min-height:64px;padding:9px;gap:6px}
+}
+@media(max-height:660px) { .welcome-hero {min-height:132px;padding:14px 20px} .welcome-hero img {width:34px;height:34px;margin-bottom:5px} }
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after {scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important} }

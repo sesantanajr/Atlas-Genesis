@@ -1,11 +1,11 @@
 // Atlas Lab service worker: lets supporting browsers install the app as a
 // window. Network first for the app's own files, so an update is picked up on
 // the next load; the cache is only a fallback. The API is never cached.
-const CACHE = 'atlas-genesis-v7.2';
+const CACHE = 'atlas-genesis-v7.3';
 const SHELL = [
   '/', '/static/app.css', '/static/app.js', '/static/api.js', '/static/i18n.js', '/static/ui.js',
   '/static/charts.js', '/static/pages/chat.js', '/static/pages/library.js', '/static/pages/knowledge.js', '/static/pages/lab.js', '/static/pages/evolution.js', '/static/pages/training.js',
-  '/static/pages/memory.js', '/static/pages/safety.js', '/static/icons/atlas.png', '/static/genesis.css', '/manifest.webmanifest',
+  '/static/pages/memory.js', '/static/pages/safety.js', '/static/icons/atlas.png', '/static/icons/atlas-hero.jpg', '/static/genesis.css', '/manifest.webmanifest',
 ];
 
 self.addEventListener('install', (event) => {

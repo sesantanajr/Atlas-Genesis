@@ -7,6 +7,14 @@ and the project intends to follow [Semantic Versioning](https://semver.org/spec/
 
 ## [Unreleased]
 
+## [0.7.3] — 2026-12-15
+
+### Identity and desktop experience
+- Original Atlas-inspired celestial bronze illustration, matching vector symbol, generated multi-resolution Windows icon and app PNG.
+- Refined light/dark palette, navigation, welcome panel and responsive chat composer, with contrast-conscious controls and reduced-motion support.
+- Updated bilingual documentation; a reproducible UI screenshot workflow captures the running local application. The welcome artwork is bundled for offline use.
+- Existing memory, research, offline library and updater remain unchanged. No GPU or external image requests at runtime.
+
 ## [0.7.2] — 2026-12-15
 
 ### Windows updater
