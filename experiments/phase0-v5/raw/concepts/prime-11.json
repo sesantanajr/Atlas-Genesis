@@ -1,0 +1,65 @@
+{
+ "concept": "prime",
+ "domain": "int",
+ "seed": 11,
+ "reference": null,
+ "expressible": false,
+ "reason": "no reference ACR program is known",
+ "n_test": 200,
+ "pool_positives": 150,
+ "learner": {
+  "budget": 60000,
+  "alt_budget": 4000,
+  "committee": 24
+ },
+ "h11": [
+  {
+   "k": 2,
+   "definition": "(is_odd x0)",
+   "status": "contradicted",
+   "acc": 0.755,
+   "coverage": 1.0,
+   "acc_covered": 0.755,
+   "hdc": 0.48,
+   "nn": 0.56,
+   "cpu_s": 0.0781,
+   "candidates": 4070,
+   "committee": 23,
+   "limitation": null,
+   "wall_s": 0.1078
+  },
+  {
+   "k": 4,
+   "definition": "(is_odd x0)",
+   "status": "contradicted",
+   "acc": 0.755,
+   "coverage": 1.0,
+   "acc_covered": 0.755,
+   "hdc": 0.48,
+   "nn": 0.585,
+   "cpu_s": 0.1094,
+   "candidates": 4070,
+   "committee": 22,
+   "limitation": null,
+   "wall_s": 0.1181
+  },
+  {
+   "k": 8,
+   "definition": "(is_odd x0)",
+   "status": "contradicted",
+   "acc": 0.755,
+   "coverage": 1.0,
+   "acc_covered": 0.755,
+   "hdc": 0.515,
+   "nn": 0.63,
+   "cpu_s": 0.1562,
+   "candidates": 4070,
+   "committee": 22,
+   "limitation": null,
+   "wall_s": 0.2039
+  }
+ ],
+ "h12": [],
+ "job_wall_s": 0.6,
+ "peak_rss_mb": 41.97265625
+}

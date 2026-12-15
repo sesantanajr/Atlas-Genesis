@@ -1,0 +1,114 @@
+{
+ "concept": "has_zero",
+ "domain": "list",
+ "seed": 23,
+ "reference": "(is_pos (count &is_zero x0))",
+ "expressible": true,
+ "reason": "the reference agrees on 216 values",
+ "n_test": 200,
+ "pool_positives": 150,
+ "learner": {
+  "budget": 60000,
+  "alt_budget": 4000,
+  "committee": 24
+ },
+ "h11": [
+  {
+   "k": 2,
+   "definition": "(is_even (length x0))",
+   "status": "contradicted",
+   "acc": 0.485,
+   "coverage": 1.0,
+   "acc_covered": 0.485,
+   "hdc": 0.605,
+   "nn": 0.61,
+   "cpu_s": 0.125,
+   "candidates": 4367,
+   "committee": 24,
+   "limitation": null,
+   "wall_s": 0.1356
+  },
+  {
+   "k": 4,
+   "definition": "(is_zero (minimum x0))",
+   "status": "validated",
+   "acc": 1.0,
+   "coverage": 1.0,
+   "acc_covered": 1.0,
+   "hdc": 0.575,
+   "nn": 0.595,
+   "cpu_s": 0.0938,
+   "candidates": 4420,
+   "committee": 15,
+   "limitation": null,
+   "wall_s": 0.1354
+  },
+  {
+   "k": 8,
+   "definition": "(is_zero (minimum x0))",
+   "status": "validated",
+   "acc": 1.0,
+   "coverage": 1.0,
+   "acc_covered": 1.0,
+   "hdc": 0.65,
+   "nn": 0.7,
+   "cpu_s": 0.25,
+   "candidates": 4420,
+   "committee": 12,
+   "limitation": null,
+   "wall_s": 0.3873
+  }
+ ],
+ "h12": [
+  {
+   "strategy": "qbc",
+   "q": 2,
+   "definition": "(is_zero (minimum x0))",
+   "acc": 1.0,
+   "coverage": 1.0,
+   "acc_covered": 1.0,
+   "labels_used": 2,
+   "cpu_s": 0.2812,
+   "candidates": 13159,
+   "wall_s": 0.5416
+  },
+  {
+   "strategy": "qbc",
+   "q": 4,
+   "definition": "(is_zero (minimum x0))",
+   "acc": 1.0,
+   "coverage": 1.0,
+   "acc_covered": 1.0,
+   "labels_used": 4,
+   "cpu_s": 0.4688,
+   "candidates": 21999,
+   "wall_s": 0.8329
+  },
+  {
+   "strategy": "random",
+   "q": 2,
+   "definition": "(is_zero (minimum x0))",
+   "acc": 1.0,
+   "coverage": 1.0,
+   "acc_covered": 1.0,
+   "labels_used": 2,
+   "cpu_s": 0.25,
+   "candidates": 13157,
+   "wall_s": 0.3473
+  },
+  {
+   "strategy": "random",
+   "q": 4,
+   "definition": "(is_zero (minimum x0))",
+   "acc": 1.0,
+   "coverage": 1.0,
+   "acc_covered": 1.0,
+   "labels_used": 4,
+   "cpu_s": 0.5156,
+   "candidates": 21997,
+   "wall_s": 0.7168
+  }
+ ],
+ "job_wall_s": 3.46,
+ "peak_rss_mb": 51.34765625
+}

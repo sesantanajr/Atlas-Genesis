@@ -1,0 +1,266 @@
+{
+ "concept": "palindrome",
+ "seed": 23,
+ "steps": [
+  {
+   "definition": "(eq x0 (reverse x0))",
+   "accuracy": 1.0,
+   "status": "validated"
+  }
+ ],
+ "refinements": 0,
+ "check": {
+  "n": 200,
+  "accuracy": 1.0,
+  "status": "validated"
+ },
+ "gate": {
+  "decision": "promoted",
+  "accepted": true
+ },
+ "after": [
+  {
+   "task": "concept-use:palindrome:filter:0",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2581,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:count:1",
+   "solved": true,
+   "correct": true,
+   "program": "(count &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2582,
+   "cpu_s": 0.0781,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:filter:2",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2581,
+   "cpu_s": 0.0469,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:count:3",
+   "solved": true,
+   "correct": true,
+   "program": "(count &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2582,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:filter:4",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2591,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:count:5",
+   "solved": true,
+   "correct": true,
+   "program": "(count &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2582,
+   "cpu_s": 0.0781,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:filter:6",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2581,
+   "cpu_s": 0.0312,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:count:7",
+   "solved": true,
+   "correct": true,
+   "program": "(count &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2582,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:filter:8",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2581,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:count:9",
+   "solved": true,
+   "correct": true,
+   "program": "(count &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2592,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:filter:10",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2581,
+   "cpu_s": 0.2344,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:count:11",
+   "solved": true,
+   "correct": true,
+   "program": "(count &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2582,
+   "cpu_s": 0.0312,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:filter:12",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2581,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:count:13",
+   "solved": true,
+   "correct": true,
+   "program": "(count &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2582,
+   "cpu_s": 0.0469,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:filter:14",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2591,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:count:15",
+   "solved": true,
+   "correct": false,
+   "program": "(halve (length x0))",
+   "strategy": "search",
+   "candidates": 2339,
+   "cpu_s": 0.0312,
+   "abstractions": []
+  },
+  {
+   "task": "concept-use:palindrome:filter:16",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2581,
+   "cpu_s": 0.0312,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:count:17",
+   "solved": true,
+   "correct": true,
+   "program": "(count &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2592,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:filter:18",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2591,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:count:19",
+   "solved": true,
+   "correct": true,
+   "program": "(count &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2582,
+   "cpu_s": 0.0469,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  }
+ ],
+ "added_after_first_run": true,
+ "code_sha256": "b9d0d72f03a44fb7",
+ "time": "2026-12-15 10:31:24",
+ "job_wall_s": 16.34,
+ "peak_rss_mb": 124.6953125
+}

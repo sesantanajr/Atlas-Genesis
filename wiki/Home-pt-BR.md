@@ -50,6 +50,23 @@ Os resultados negativos pesam o mesmo:
 
 Todos os números, positivos e negativos, estão em [Benchmarks and Results](Benchmarks-and-Results).
 
+## Fase 0 da v5.0 (experimental)
+
+A proposta v5.0 foi conferida com o código. A Fase 0 dela construiu três protótipos pequenos, sem modelo de linguagem, sem GPU e sem API externa:
+
+- dedução em quatro valores sobre as afirmações do usuário;
+- um compilador de português e inglês que se abstém em vez de chutar;
+- conceitos aprendidos com poucos exemplos, que viram habilidades.
+
+Os três foram medidos contra hipóteses pré-registradas:
+
+- conceitos aprendidos com 4 + 4 exemplos chegaram a 0,921 de acurácia;
+- o compilador não leu errado nenhuma de 87 frases, mas leu só 3 de 19 paráfrases;
+- a dedução sobre 10.000 fatos levou 0,48 CPU-s;
+- o núcleo ocupa 25 MB em repouso.
+
+Duas hipóteses não se confirmaram. Uma delas é a premissa da v4.0 de que um erro de digitação mantém mais de 82 % de similaridade entre hipervetores. Veja [Scientific Hypotheses](Scientific-Hypotheses) e [`research/v5-phase0/`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/research/v5-phase0/README.md) (em inglês).
+
 ## O que não é
 
 - Não é um LLM, chatbot, sistema RAG, framework de agentes, orquestrador de ferramentas nem interface para modelos de terceiros.

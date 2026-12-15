@@ -1,0 +1,54 @@
+{
+ "idle": [
+  {
+   "rss_mb": 25.27734375,
+   "peak_mb": 26.47265625,
+   "interpreter_rss_mb": 22.078125,
+   "startup_s": 0.27
+  },
+  {
+   "rss_mb": 25.3984375,
+   "peak_mb": 26.53515625,
+   "interpreter_rss_mb": 22.23046875,
+   "startup_s": 0.274
+  },
+  {
+   "rss_mb": 25.5546875,
+   "peak_mb": 27.23046875,
+   "interpreter_rss_mb": 22.27734375,
+   "startup_s": 0.275
+  }
+ ],
+ "idle_rss_median_mb": 25.3984375,
+ "slice": {
+  "rss_start_mb": 31.921875,
+  "slice": {
+   "kb_facts": 1000,
+   "definition": "(eq x0 (reverse x0))",
+   "gate": "promoted",
+   "after_correct": 20,
+   "tasks": 20
+  },
+  "rss_after_slice_mb": 105.36328125,
+  "peak_mb": 132.0546875,
+  "dispatch": {
+   "first_strategy": "search",
+   "strategies": {
+    "recall": 200
+   },
+   "learn_true": {
+    "n": 200,
+    "p50_ms": 0.5428,
+    "p95_ms": 0.6766,
+    "max_ms": 0.9071
+   },
+   "learn_false": {
+    "n": 200,
+    "p50_ms": 0.2262,
+    "p95_ms": 0.2839,
+    "max_ms": 3.1757
+   }
+  },
+  "peak_end_mb": 132.0546875
+ }
+}

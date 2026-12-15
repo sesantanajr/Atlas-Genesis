@@ -44,6 +44,23 @@ The negative results carry equal weight:
 
 Every number, positive and negative, is on [Benchmarks and Results](Benchmarks-and-Results).
 
+## v5.0 Phase 0 (experimental)
+
+The v5.0 proposal was checked against the code. Its Phase 0 built three small prototypes, with no language model, no GPU and no external API:
+
+- four-valued deduction over the user's statements;
+- a pt-BR/English compiler that abstains instead of guessing;
+- concepts learned from a few examples that become skills.
+
+All three were measured against pre-registered hypotheses:
+
+- concepts from 4 + 4 examples reached 0.921 accuracy;
+- the compiler misread none of 87 sentences but read only 3 of 19 paraphrases;
+- deduction over 10,000 facts took 0.48 CPU-s;
+- the core needs 25 MB idle.
+
+Two hypotheses were not supported, including the v4.0 premise that a typo keeps more than 82 % hypervector similarity. See [Scientific Hypotheses](Scientific-Hypotheses) and [`research/v5-phase0/`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/research/v5-phase0/README.md).
+
 ## What it is not
 
 - Not a large language model, chatbot, RAG system, agent framework, tool orchestrator or wrapper around third-party models.

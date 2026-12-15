@@ -1,0 +1,277 @@
+{
+ "concept": "sorted_chars",
+ "seed": 7,
+ "steps": [
+  {
+   "definition": "(is_alpha (last x0))",
+   "accuracy": 0.59,
+   "status": "contradicted"
+  },
+  {
+   "counterexample": [
+    "11",
+    true
+   ],
+   "definition": "(eq x0 (sort x0))",
+   "accuracy": 1.0,
+   "status": "validated"
+  }
+ ],
+ "refinements": 1,
+ "check": {
+  "n": 200,
+  "accuracy": 1.0,
+  "status": "validated"
+ },
+ "gate": {
+  "decision": "promoted",
+  "accepted": true
+ },
+ "after": [
+  {
+   "task": "concept-use:sorted_chars:filter:0",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_sorted_chars x0)",
+   "strategy": "search",
+   "candidates": 2581,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_sorted_chars"
+   ]
+  },
+  {
+   "task": "concept-use:sorted_chars:count:1",
+   "solved": true,
+   "correct": true,
+   "program": "(count &abs_sorted_chars x0)",
+   "strategy": "search",
+   "candidates": 2582,
+   "cpu_s": 0.0469,
+   "abstractions": [
+    "abs_sorted_chars"
+   ]
+  },
+  {
+   "task": "concept-use:sorted_chars:filter:2",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_sorted_chars x0)",
+   "strategy": "search",
+   "candidates": 2591,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_sorted_chars"
+   ]
+  },
+  {
+   "task": "concept-use:sorted_chars:count:3",
+   "solved": true,
+   "correct": true,
+   "program": "(count &abs_sorted_chars x0)",
+   "strategy": "search",
+   "candidates": 2582,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_sorted_chars"
+   ]
+  },
+  {
+   "task": "concept-use:sorted_chars:filter:4",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_sorted_chars x0)",
+   "strategy": "search",
+   "candidates": 2581,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_sorted_chars"
+   ]
+  },
+  {
+   "task": "concept-use:sorted_chars:count:5",
+   "solved": true,
+   "correct": true,
+   "program": "(count &abs_sorted_chars x0)",
+   "strategy": "search",
+   "candidates": 2582,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_sorted_chars"
+   ]
+  },
+  {
+   "task": "concept-use:sorted_chars:filter:6",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_sorted_chars x0)",
+   "strategy": "search",
+   "candidates": 2581,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_sorted_chars"
+   ]
+  },
+  {
+   "task": "concept-use:sorted_chars:count:7",
+   "solved": true,
+   "correct": true,
+   "program": "(count &abs_sorted_chars x0)",
+   "strategy": "search",
+   "candidates": 2582,
+   "cpu_s": 0.0469,
+   "abstractions": [
+    "abs_sorted_chars"
+   ]
+  },
+  {
+   "task": "concept-use:sorted_chars:filter:8",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_sorted_chars x0)",
+   "strategy": "search",
+   "candidates": 2581,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_sorted_chars"
+   ]
+  },
+  {
+   "task": "concept-use:sorted_chars:count:9",
+   "solved": true,
+   "correct": true,
+   "program": "(count &abs_sorted_chars x0)",
+   "strategy": "search",
+   "candidates": 2592,
+   "cpu_s": 0.0469,
+   "abstractions": [
+    "abs_sorted_chars"
+   ]
+  },
+  {
+   "task": "concept-use:sorted_chars:filter:10",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_sorted_chars x0)",
+   "strategy": "search",
+   "candidates": 2581,
+   "cpu_s": 0.0469,
+   "abstractions": [
+    "abs_sorted_chars"
+   ]
+  },
+  {
+   "task": "concept-use:sorted_chars:count:11",
+   "solved": true,
+   "correct": true,
+   "program": "(count &abs_sorted_chars x0)",
+   "strategy": "search",
+   "candidates": 2592,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_sorted_chars"
+   ]
+  },
+  {
+   "task": "concept-use:sorted_chars:filter:12",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_sorted_chars x0)",
+   "strategy": "search",
+   "candidates": 2591,
+   "cpu_s": 0.0469,
+   "abstractions": [
+    "abs_sorted_chars"
+   ]
+  },
+  {
+   "task": "concept-use:sorted_chars:count:13",
+   "solved": true,
+   "correct": true,
+   "program": "(count &abs_sorted_chars x0)",
+   "strategy": "search",
+   "candidates": 2592,
+   "cpu_s": 0.1094,
+   "abstractions": [
+    "abs_sorted_chars"
+   ]
+  },
+  {
+   "task": "concept-use:sorted_chars:filter:14",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_sorted_chars x0)",
+   "strategy": "search",
+   "candidates": 2581,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_sorted_chars"
+   ]
+  },
+  {
+   "task": "concept-use:sorted_chars:count:15",
+   "solved": true,
+   "correct": true,
+   "program": "(count &abs_sorted_chars x0)",
+   "strategy": "search",
+   "candidates": 2582,
+   "cpu_s": 0.0781,
+   "abstractions": [
+    "abs_sorted_chars"
+   ]
+  },
+  {
+   "task": "concept-use:sorted_chars:filter:16",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_sorted_chars x0)",
+   "strategy": "search",
+   "candidates": 2581,
+   "cpu_s": 0.0469,
+   "abstractions": [
+    "abs_sorted_chars"
+   ]
+  },
+  {
+   "task": "concept-use:sorted_chars:count:17",
+   "solved": true,
+   "correct": true,
+   "program": "(count &abs_sorted_chars x0)",
+   "strategy": "search",
+   "candidates": 2592,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_sorted_chars"
+   ]
+  },
+  {
+   "task": "concept-use:sorted_chars:filter:18",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_sorted_chars x0)",
+   "strategy": "search",
+   "candidates": 2581,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_sorted_chars"
+   ]
+  },
+  {
+   "task": "concept-use:sorted_chars:count:19",
+   "solved": true,
+   "correct": true,
+   "program": "(count &abs_sorted_chars x0)",
+   "strategy": "search",
+   "candidates": 2582,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_sorted_chars"
+   ]
+  }
+ ],
+ "added_after_first_run": true,
+ "code_sha256": "b9d0d72f03a44fb7",
+ "time": "2026-12-15 10:31:20",
+ "job_wall_s": 12.76,
+ "peak_rss_mb": 123.26953125
+}

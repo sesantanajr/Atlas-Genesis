@@ -21,6 +21,9 @@ what evidence would justify revisiting it.
 | [0011](0011-local-lab-app.md) | Atlas Lab, a local web app in a separate package | Accepted | 2026-12-14 |
 | [0012](0012-conversation-and-windows-app.md) | A symbolic conversation that grows its language, and a Windows app | Accepted | 2026-12-14 |
 | [0013](0013-research-knowledge-and-learning-from-errors.md) | Research with consent, a cited knowledge base, and learning from errors | Accepted | 2026-12-14 |
+| [0014](0014-v5-programme-amendment.md) | Take v5.0 as a research programme: hypotheses first, Python kept, one package | Proposed | 2026-12-15 |
+| [0015](0015-cir-and-deduction.md) | A cognitive intermediate representation with four-valued deduction, read by a controlled compiler that abstains | Proposed | 2026-12-15 |
+| [0016](0016-concepts-as-synthesized-predicates.md) | Concepts as synthesised predicates promoted through the gate; hypervectors as an auxiliary representation | Proposed | 2026-12-15 |
 
 ## How the decisions fit together
 
@@ -48,6 +51,14 @@ what evidence would justify revisiting it.
 - **How it learns about the world** — research of public sources with the
   user's consent, in a host package, into a cited knowledge base that learns
   from the user's corrections (ADR [0013](0013-research-knowledge-and-learning-from-errors.md)).
+- **Proposed for v5.0 (Phase 0)** — take the v5.0 proposal as a research
+  programme whose subsystems enter only with measured hypotheses, keeping
+  Python and one package (ADR [0014](0014-v5-programme-amendment.md)); reason
+  over the user's statements with four-valued deduction and a compiler that
+  abstains (ADR [0015](0015-cir-and-deduction.md)); and form concepts as
+  synthesised predicates that become skills through the gate, with
+  hypervectors only as an auxiliary representation (ADR
+  [0016](0016-concepts-as-synthesized-predicates.md)).
 
 ## Writing a new ADR
 

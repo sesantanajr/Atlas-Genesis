@@ -63,6 +63,11 @@ Derived from the specification:
   pages read by `atlas_research`. Untrusted: their text can be wrong,
   misleading, written to manipulate a reader, or crafted to attack a parser,
   a browser or the local network.
+- **Statements and examples** (v5.0 Phase 0, experimental) — sentences
+  given to the CIR session (`atlas_genesis.cir`) and labelled examples given
+  to the concept learner (`atlas_genesis.concepts`). Untrusted as *claims*:
+  they are believed as the user's statements, never as verified facts, and
+  every answer derived from them says so.
 
 ## Threats and failure modes
 
@@ -77,6 +82,9 @@ Derived from the specification:
 | T7 | Wrong generalisation presented as fact | Verification against examples, honest failure, ambiguity detection with a disambiguating query, calibrated confidence (C12) | Examples can underdetermine a task; confidence is an estimate. |
 | T8 | CI supply chain | No third-party Python dependencies; workflow has `permissions: contents: read` | Actions are referenced by major-version tag, not pinned to a commit SHA (see recommendations). |
 | T9 | Requests to Atlas Lab from other machines, from other web sites open in the browser (cross-site requests, DNS rebinding) or with oversized and malformed bodies | Loopback-only binding and request guards (C13) | Any local process can use the app; no authentication (N10). |
+| T10 | Poisoned statements and rules (v5.0 Phase 0): a false fact or an over-general rule ("every server is safe") changes later answers | The compiler reads only what its grammar covers and abstains otherwise. Every fact and rule keeps its source, sentence and record time, and every answer can be explained down to them. Retraction is possible. Contradictions are reported, not resolved silently. Nothing compiles page text or language-bridge output into statements (C14). | A well-formed false statement is believed until it is retracted. There is no record of *who* said it beyond the session. The statement store has no audit log yet (N11). |
+| T11 | Resource exhaustion by rules (v5.0 Phase 0), such as a transitive relation over a long chain | Derivation budgets: at most 200,000 derived facts and 1,000 rounds per closure. A cut closure answers "unknown (incomplete)", never "false" (C14). | The budget counts facts, not CPU time: the Phase 0 chain test hit it after 5.9 CPU-s. Input size is not limited. Memory per fact has not been measured. |
+| T12 | Concept poisoning (v5.0 Phase 0): mislabelled examples produce a wrong concept, and a promoted wrong concept changes every later search that uses it | A concept is promoted only if it is validated on at least 10 held-out labelled values with no error. It then goes through the evolution gate (C7), with versioning and rollback (C9). Answers computed by a concept are labelled with its revision and status. | The validation labels come from the same person as the training labels. Promotion is classified as low risk, so it is automatic (N5). |
 
 ## Controls as implemented
 
@@ -264,6 +272,39 @@ C11 still hold for `atlas_genesis` ([ADR-0011](adr/0011-local-lab-app.md)).
   corrections and blocks. It cannot change permissions, consent settings,
   limits or the audit log. "Esqueça o que aprendeu sobre X" deletes a topic.
 
+### Statements, rules and learned concepts (v5.0 Phase 0, experimental)
+
+**C14 — Statements are claims with provenance** (`atlas_genesis/cir/`,
+tested in `tests/test_cir.py`).
+
+- **The compiler abstains.** A sentence outside the controlled grammar is
+  not stored, and the reply says why. In the Phase 0 measurement, all 20
+  out-of-scope sentences were abstained and none of 87 was misread. That
+  measurement is not blind ([hypotheses](../research/v5-phase0/hypotheses.md), H15).
+- **Provenance and time.** Every fact and rule keeps its source, its sentence
+  and its record time. Facts can have a valid time. Retraction closes the
+  record interval without deleting it, so earlier states can still be asked
+  about.
+- **Contradictions stay visible and local.** Answers take four values (true,
+  false, both, unknown). A contradiction is reported with both sides. It does
+  not make unrelated answers change: 0 changed in the Phase 0 measurement at
+  up to 20,000 facts (H16 c).
+- **Budgets.** Closures stop at 200,000 derived facts or 1,000 rounds and
+  report the answer as incomplete. They never report a missing derivation as
+  false.
+- **Learned concepts are labelled.** A concept attached to the knowledge base
+  answers as "computed by learned concept *name* (revision, status)". It never
+  answers as a stated fact. A statement that contradicts it is reported as a
+  contradiction.
+- **No path from untrusted text to rules.** The CIR session is not connected
+  to research (v0.3) or to the language bridge (v0.2). Phase 0 has no code
+  path that compiles page text or a model's text into statements. When the
+  session is integrated, any such text must be shown to the user and
+  confirmed before it is compiled.
+- **Same core rules.** The new modules are part of `atlas_genesis`, so the
+  static tests (C10) apply to them: no network, process, threading or
+  dynamic-code imports.
+
 ## What is not guaranteed
 
 **N1 — The audit chain has no external anchor.** Anyone with write access to
@@ -338,6 +379,13 @@ shared with people you do not trust. Do not expose its port through a proxy,
 tunnel or port forwarding: that defeats C13, and the standard-library HTTP
 server is not hardened for the open network. Two app instances writing the
 same memory file are not supported.
+
+**N11 — The statement store is volatile and unaudited (v5.0 Phase 0).** The
+CIR knowledge base lives in memory. Its facts and rules are not written to the
+hash-chained audit log, and they are lost when the process ends. Only
+promoted concepts persist, through the library, whose changes are audited.
+Persistence with an audit trail is planned for the next phase
+([roadmap](../research/v5-phase0/roadmap.md), Phase 1).
 
 ## Operational recommendations
 

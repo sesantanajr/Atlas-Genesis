@@ -21,13 +21,37 @@ def peak_rss_mb() -> Optional[float]:
     try:
         import resource  # POSIX only
     except ImportError:
-        return _windows_peak_mb() if sys.platform == "win32" else None
+        if sys.platform != "win32":
+            return None
+        info = _windows_memory_mb()
+        return None if info is None else info[0]
     peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     # Linux reports KiB, macOS reports bytes.
     return peak / 1024.0 if sys.platform != "darwin" else peak / (1024.0 * 1024.0)
 
 
-def _windows_peak_mb() -> Optional[float]:
+def current_rss_mb() -> Optional[float]:
+    """Resident memory of this process *now*, in MiB, or None if unavailable.
+
+    Linux: ``/proc/self/status`` (VmRSS). Windows: ``GetProcessMemoryInfo``
+    (working set). Other systems (macOS): None - the standard library has no
+    portable reader and this module does not guess.
+    """
+    if sys.platform == "win32":
+        info = _windows_memory_mb()
+        return None if info is None else info[1]
+    try:
+        with open("/proc/self/status", encoding="ascii", errors="replace") as fh:
+            for line in fh:
+                if line.startswith("VmRSS:"):
+                    return int(line.split()[1]) / 1024.0
+    except (OSError, ValueError, IndexError):
+        return None
+    return None
+
+
+def _windows_memory_mb():
+    """(peak working set, working set) in MiB, or None."""
     try:
         import ctypes
         from ctypes import wintypes
@@ -52,7 +76,8 @@ def _windows_peak_mb() -> Optional[float]:
         pmc = _PMC()
         pmc.cb = ctypes.sizeof(_PMC)
         if psapi.GetProcessMemoryInfo(k32.GetCurrentProcess(), ctypes.byref(pmc), pmc.cb):
-            return pmc.PeakWorkingSetSize / (1024.0 * 1024.0)
+            mib = 1024.0 * 1024.0
+            return pmc.PeakWorkingSetSize / mib, pmc.WorkingSetSize / mib
     except (OSError, AttributeError, ValueError):
         return None
     return None

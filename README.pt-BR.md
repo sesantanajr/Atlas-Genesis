@@ -335,6 +335,37 @@ dependências. A interface é em português e inglês, com temas claro e escuro.
 Guia, arquitetura, API e modelo de segurança (em inglês):
 [docs/lab.md](docs/lab.md).
 
+## Fase 0 da v5.0 — validação científica (experimental)
+
+A proposta v5.0 pede uma Fase 0 antes de construir qualquer coisa. A proposta
+foi conferida com este código ([reconciliação](research/v5-phase0/reconciliation.md), em inglês).
+Foram pré-registradas oito hipóteses novas e construídos três protótipos
+pequenos, sem modelo de linguagem, sem GPU e sem API externa:
+
+- uma **representação cognitiva intermediária** com dedução em quatro valores:
+  as respostas são explicáveis, as contradições ficam locais e os fatos são
+  bitemporais;
+- um **compilador controlado** de português e inglês que se abstém em vez de
+  chutar;
+- **formação de conceitos**: predicados sintetizados a partir de poucos
+  exemplos, que viram habilidades pelo portão de evolução.
+
+Os protótipos ainda não estão ligados ao app. Primeiros resultados
+([relatório](experiments/phase0-v5/REPORT.md), em inglês):
+
+| Medido | Resultado |
+|---|---|
+| Conceitos a partir de 4 + 4 exemplos (17 conceitos × 3 sementes) | acurácia 0,921, contra 0,553 de um protótipo de hipervetores e 0,592 do vizinho mais próximo |
+| Compilador controlado, 87 frases | 0 leituras erradas; 20 de 20 frases fora do escopo recusadas; só 3 de 19 paráfrases lidas |
+| Dedução sobre 10.000 fatos | fechamento em 0,48 CPU-s; consulta p95 0,004 ms; contradições mudaram 0 respostas sem relação |
+| Recursos | 25 MB em repouso, pico de 132 MB, despacho de habilidade p95 0,68 ms |
+| Premissa da v4.0 "um erro de digitação mantém > 82 % de similaridade" | **não confirmada**: 0,67–0,78 |
+| Um conceito validado vira habilidade (≥ 80 % das tarefas novas) | **não confirmada**: 98 %, 65 % e 98 % |
+
+Índice das dez entregas, decisões e roadmap:
+[research/v5-phase0/README.md](research/v5-phase0/README.md). As decisões estão
+*propostas*: ADRs [0014](docs/adr/0014-v5-programme-amendment.md)–[0016](docs/adr/0016-concepts-as-synthesized-predicates.md).
+
 ## Metas iniciais do programa
 
 O programa definiu estes itens como **metas, não como resultados**. Situação na
@@ -374,6 +405,7 @@ tem uma página inicial em português.
 | [Benchmarks](docs/benchmarks.md) · [Relatório de experimentos](experiments/results/REPORT.md) | o que é medido e todos os números, positivos e negativos |
 | [Segurança](docs/security.md) | modelo de ameaças, controles e o que **não** é garantido |
 | [Revisão de literatura](research/literature-review.md) · [Matriz de anterioridade](research/prior-art-matrix.md) · [Hipóteses](research/hypotheses.md) | fundamentos científicos |
+| [Fase 0 da v5.0](research/v5-phase0/README.md) · [Relatório da Fase 0](experiments/phase0-v5/REPORT.md) | a proposta v5.0 conferida com o código: hipóteses, protótipos, medições, decisões |
 | [Registros de decisão (ADRs)](docs/adr/README.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) | decisões e planos |
 
 ## Estrutura do repositório
@@ -394,14 +426,17 @@ atlas_genesis/          o sistema cognitivo (um único pacote, só biblioteca pa
   validation/           CEI e o arcabouço de experimentos
 atlas_genesis/dialogue/ a conversa: intenções, comandos ensinados, expressões aprendidas, fatos, comandos ao PC, pesquisa
 atlas_genesis/knowledge/ base de conhecimento: trechos, BM25, confiança nas fontes, critério, lições, erros (sem rede)
+atlas_genesis/cir/       Fase 0 da v5.0: afirmações e regras, dedução em quatro valores, compilador controlado (experimental)
+atlas_genesis/concepts/  Fase 0 da v5.0: conceitos sintetizados de exemplos, promovidos pelo portão (experimental)
 atlas_research/         pesquisa na internet (lado do app): guarda de rede, leitor de HTML, buscadores
 atlas_lab/              Atlas Lab, o app local de testes: servidor, trabalhador, app web (static/)
 atlas_desktop/          app para Windows: janela, ações permitidas, comando `atlas`, autoteste
 packaging/windows/      MSI (WiX), lançadores, ícone, script de build
 benchmarks/             execução dos experimentos e geração do relatório
 experiments/results/    JSON brutos, resumo e o relatório gerado
+experiments/phase0-v5/  Fase 0 da v5.0: JSON brutos e o relatório gerado
 docs/                   whitepaper, especificações, guias, ADRs, figuras
-research/               revisão de literatura, matriz de anterioridade, hipóteses
+research/               revisão de literatura, matriz de anterioridade, hipóteses; v5-phase0/
 examples/               exemplos executáveis
 tests/                  testes unitários, de integração e de segurança estática
 wiki/                   fonte da wiki do GitHub

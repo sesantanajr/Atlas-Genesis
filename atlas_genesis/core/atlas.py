@@ -244,6 +244,23 @@ class AtlasGenesis:
                                "reason": rep.reason})
         self.memory.commit()
 
+    def adopt(self, proposal: Proposal, candidate, validation_tasks: Sequence):
+        """Submit one library change proposed outside consolidation (for example
+        a validated concept) to the evolution gate, and promote it if accepted.
+
+        Same path as consolidation: gate evaluation in a sandbox, proposal log,
+        audit entry, a new library version only on acceptance.
+        """
+        rep = self.gate.evaluate(proposal, self.library, candidate, validation_tasks)
+        self._log_proposal(proposal, rep)
+        if rep.accepted:
+            parent = self.library.version
+            self.library = candidate
+            self.memory.save_library(candidate, parent, {"kind": proposal.kind, **proposal.payload},
+                                     rep.to_dict(), "active")
+            self.memory.commit()
+        return rep
+
     def rollback(self, version: str) -> None:
         self.guard.check()
         self.library = self.memory.rollback(version)

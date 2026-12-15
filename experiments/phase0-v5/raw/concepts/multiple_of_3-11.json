@@ -1,0 +1,114 @@
+{
+ "concept": "multiple_of_3",
+ "domain": "int",
+ "seed": 11,
+ "reference": "(is_zero (mod x0 3))",
+ "expressible": true,
+ "reason": "the reference agrees on 216 values",
+ "n_test": 200,
+ "pool_positives": 150,
+ "learner": {
+  "budget": 60000,
+  "alt_budget": 4000,
+  "committee": 24
+ },
+ "h11": [
+  {
+   "k": 2,
+   "definition": "(is_even (halve (dec x0)))",
+   "status": "contradicted",
+   "acc": 0.505,
+   "coverage": 1.0,
+   "acc_covered": 0.505,
+   "hdc": 0.455,
+   "nn": 0.49,
+   "cpu_s": 0.125,
+   "candidates": 6108,
+   "committee": 4,
+   "limitation": null,
+   "wall_s": 0.1533
+  },
+  {
+   "k": 4,
+   "definition": "(is_even (halve (dec x0)))",
+   "status": "contradicted",
+   "acc": 0.505,
+   "coverage": 1.0,
+   "acc_covered": 0.505,
+   "hdc": 0.49,
+   "nn": 0.485,
+   "cpu_s": 0.1406,
+   "candidates": 6108,
+   "committee": 4,
+   "limitation": null,
+   "wall_s": 0.1539
+  },
+  {
+   "k": 8,
+   "definition": "(is_zero (mod x0 3))",
+   "status": "validated",
+   "acc": 1.0,
+   "coverage": 1.0,
+   "acc_covered": 1.0,
+   "hdc": 0.44,
+   "nn": 0.49,
+   "cpu_s": 0.1719,
+   "candidates": 6274,
+   "committee": 1,
+   "limitation": null,
+   "wall_s": 0.259
+  }
+ ],
+ "h12": [
+  {
+   "strategy": "qbc",
+   "q": 2,
+   "definition": "(is_zero (mod x0 3))",
+   "acc": 1.0,
+   "coverage": 1.0,
+   "acc_covered": 1.0,
+   "labels_used": 1,
+   "cpu_s": 0.1406,
+   "candidates": 12382,
+   "wall_s": 0.1877
+  },
+  {
+   "strategy": "qbc",
+   "q": 4,
+   "definition": "(is_zero (mod x0 3))",
+   "acc": 1.0,
+   "coverage": 1.0,
+   "acc_covered": 1.0,
+   "labels_used": 1,
+   "cpu_s": 0.2188,
+   "candidates": 12382,
+   "wall_s": 0.2507
+  },
+  {
+   "strategy": "random",
+   "q": 2,
+   "definition": "(is_zero (mod x0 3))",
+   "acc": 1.0,
+   "coverage": 1.0,
+   "acc_covered": 1.0,
+   "labels_used": 2,
+   "cpu_s": 0.2188,
+   "candidates": 18656,
+   "wall_s": 0.2783
+  },
+  {
+   "strategy": "random",
+   "q": 4,
+   "definition": "(is_zero (mod x0 3))",
+   "acc": 1.0,
+   "coverage": 1.0,
+   "acc_covered": 1.0,
+   "labels_used": 4,
+   "cpu_s": 0.4688,
+   "candidates": 31204,
+   "wall_s": 0.6134
+  }
+ ],
+ "job_wall_s": 2.07,
+ "peak_rss_mb": 53.41015625
+}

@@ -1,0 +1,1154 @@
+{
+ "items": [
+  {
+   "category": "core",
+   "lang": "pt",
+   "text": "srv-db1 é um servidor de produção.",
+   "expected": [
+    "servidor_de_producao(srv-db1)"
+   ],
+   "got": [
+    "servidor_de_producao(srv-db1)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "pt",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "pt",
+   "text": "SRV-WEB2 é um servidor de teste.",
+   "expected": [
+    "servidor_de_teste(srv-web2)"
+   ],
+   "got": [
+    "servidor_de_teste(srv-web2)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "pt",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "pt",
+   "text": "Todo servidor de produção é crítico.",
+   "expected": [
+    "critico(?x) :- servidor_de_producao(?x)"
+   ],
+   "got": [
+    "critico(?x) :- servidor_de_producao(?x)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "pt",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "pt",
+   "text": "Todos os servidores de produção exigem backup diário.",
+   "expected": [
+    "requires(?x, \"backup diario\") :- servidor_de_producao(?x)"
+   ],
+   "got": [
+    "requires(?x, \"backup diario\") :- servidor_de_producao(?x)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "pt",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "pt",
+   "text": "Nenhum servidor de teste é crítico.",
+   "expected": [
+    "not critico(?x) :- servidor_de_teste(?x)"
+   ],
+   "got": [
+    "not critico(?x) :- servidor_de_teste(?x)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "pt",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "pt",
+   "text": "srv-db1 depende de SAN-01.",
+   "expected": [
+    "depends_on(srv-db1, san-01)"
+   ],
+   "got": [
+    "depends_on(srv-db1, san-01)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "pt",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "pt",
+   "text": "O app-vendas depende do srv-db1.",
+   "expected": [
+    "depends_on(app-vendas, srv-db1)"
+   ],
+   "got": [
+    "depends_on(app-vendas, srv-db1)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "pt",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "pt",
+   "text": "srv-web2 não é crítico.",
+   "expected": [
+    "not critico(srv-web2)"
+   ],
+   "got": [
+    "not critico(srv-web2)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "pt",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "pt",
+   "text": "srv-db1 não tem backup diário.",
+   "expected": [
+    "not has(srv-db1, \"backup diario\")"
+   ],
+   "got": [
+    "not has(srv-db1, \"backup diario\")"
+   ],
+   "outcome": "correct",
+   "detected_lang": "pt",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "pt",
+   "text": "srv-db1 não depende de SAN-01.",
+   "expected": [
+    "not depends_on(srv-db1, san-01)"
+   ],
+   "got": [
+    "not depends_on(srv-db1, san-01)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "pt",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "pt",
+   "text": "Todo servidor que usa SQL Server exige backup diário.",
+   "expected": [
+    "requires(?x, \"backup diario\") :- servidor(?x), uses(?x, \"sql server\")"
+   ],
+   "got": [
+    "requires(?x, \"backup diario\") :- servidor(?x), uses(?x, \"sql server\")"
+   ],
+   "outcome": "correct",
+   "detected_lang": "pt",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "pt",
+   "text": "A relação 'depende de' é transitiva.",
+   "expected": [
+    "depends_on(?x, ?z) :- depends_on(?x, ?y), depends_on(?y, ?z)"
+   ],
+   "got": [
+    "depends_on(?x, ?z) :- depends_on(?x, ?y), depends_on(?y, ?z)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "pt",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "pt",
+   "text": "srv-db1 é crítico?",
+   "expected": [
+    "? critico(srv-db1)"
+   ],
+   "got": [
+    "? critico(srv-db1)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "pt",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "pt",
+   "text": "srv-db1 exige backup diário?",
+   "expected": [
+    "? requires(srv-db1, \"backup diario\")"
+   ],
+   "got": [
+    "? requires(srv-db1, \"backup diario\")"
+   ],
+   "outcome": "correct",
+   "detected_lang": "pt",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "pt",
+   "text": "É verdade que app-vendas depende de SAN-01?",
+   "expected": [
+    "? depends_on(app-vendas, san-01)"
+   ],
+   "got": [
+    "? depends_on(app-vendas, san-01)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "pt",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "pt",
+   "text": "Quais servidores são críticos?",
+   "expected": [
+    "? critico(?x), servidor(?x)"
+   ],
+   "got": [
+    "? critico(?x), servidor(?x)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "pt",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "pt",
+   "text": "Quem depende de srv-db1?",
+   "expected": [
+    "? depends_on(?x, srv-db1)"
+   ],
+   "got": [
+    "? depends_on(?x, srv-db1)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "pt",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "pt",
+   "text": "O que depende de SAN-01?",
+   "expected": [
+    "? depends_on(?x, san-01)"
+   ],
+   "got": [
+    "? depends_on(?x, san-01)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "pt",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "pt",
+   "text": "Por quê?",
+   "expected": [
+    "why"
+   ],
+   "got": [
+    "why"
+   ],
+   "outcome": "correct",
+   "detected_lang": "pt",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "pt",
+   "text": "arara, osso e radar são palíndromos.",
+   "expected": [
+    "palindromo(arara)",
+    "palindromo(osso)",
+    "palindromo(radar)"
+   ],
+   "got": [
+    "palindromo(arara)",
+    "palindromo(osso)",
+    "palindromo(radar)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "pt",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "pt",
+   "text": "casa e bola não são palíndromos.",
+   "expected": [
+    "not palindromo(casa)",
+    "not palindromo(bola)"
+   ],
+   "got": [
+    "not palindromo(casa)",
+    "not palindromo(bola)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "pt",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "pt",
+   "text": "Quero desativar o acesso USB sem afetar teclados e mouses.",
+   "expected": [
+    "goal disable \"acesso usb\"; preserve \"teclados e mouses\""
+   ],
+   "got": [
+    "goal disable \"acesso usb\"; preserve \"teclados e mouses\""
+   ],
+   "outcome": "correct",
+   "detected_lang": "pt",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "pt",
+   "text": "notebook-07 é um dispositivo gerenciado.",
+   "expected": [
+    "dispositivo_gerenciado(notebook-07)"
+   ],
+   "got": [
+    "dispositivo_gerenciado(notebook-07)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "pt",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "pt",
+   "text": "Todo dispositivo gerenciado exige BitLocker.",
+   "expected": [
+    "requires(?x, bitlocker) :- dispositivo_gerenciado(?x)"
+   ],
+   "got": [
+    "requires(?x, bitlocker) :- dispositivo_gerenciado(?x)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "pt",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "pt",
+   "text": "notebook-07 tem BitLocker?",
+   "expected": [
+    "? has(notebook-07, bitlocker)"
+   ],
+   "got": [
+    "? has(notebook-07, bitlocker)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "pt",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "en",
+   "text": "srv-db1 is a production server.",
+   "expected": [
+    "production_server(srv-db1)"
+   ],
+   "got": [
+    "production_server(srv-db1)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "en",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "en",
+   "text": "Every production server is critical.",
+   "expected": [
+    "critical(?x) :- production_server(?x)"
+   ],
+   "got": [
+    "critical(?x) :- production_server(?x)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "en",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "en",
+   "text": "All production servers require daily backups.",
+   "expected": [
+    "requires(?x, \"daily backup\") :- production_server(?x)"
+   ],
+   "got": [
+    "requires(?x, \"daily backup\") :- production_server(?x)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "en",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "en",
+   "text": "No test server is critical.",
+   "expected": [
+    "not critical(?x) :- test_server(?x)"
+   ],
+   "got": [
+    "not critical(?x) :- test_server(?x)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "en",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "en",
+   "text": "web-02 is a test server.",
+   "expected": [
+    "test_server(web-02)"
+   ],
+   "got": [
+    "test_server(web-02)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "en",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "en",
+   "text": "web-02 is not critical.",
+   "expected": [
+    "not critical(web-02)"
+   ],
+   "got": [
+    "not critical(web-02)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "en",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "en",
+   "text": "web-02 does not require daily backups.",
+   "expected": [
+    "not requires(web-02, \"daily backup\")"
+   ],
+   "got": [
+    "not requires(web-02, \"daily backup\")"
+   ],
+   "outcome": "correct",
+   "detected_lang": "en",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "en",
+   "text": "app-sales depends on srv-db1.",
+   "expected": [
+    "depends_on(app-sales, srv-db1)"
+   ],
+   "got": [
+    "depends_on(app-sales, srv-db1)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "en",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "en",
+   "text": "srv-db1 depends on SAN-01.",
+   "expected": [
+    "depends_on(srv-db1, san-01)"
+   ],
+   "got": [
+    "depends_on(srv-db1, san-01)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "en",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "en",
+   "text": "srv-db1 doesn't depend on SAN-01.",
+   "expected": [
+    "not depends_on(srv-db1, san-01)"
+   ],
+   "got": [
+    "not depends_on(srv-db1, san-01)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "en",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "en",
+   "text": "'depends on' is transitive.",
+   "expected": [
+    "depends_on(?x, ?z) :- depends_on(?x, ?y), depends_on(?y, ?z)"
+   ],
+   "got": [
+    "depends_on(?x, ?z) :- depends_on(?x, ?y), depends_on(?y, ?z)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "en",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "en",
+   "text": "Is srv-db1 critical?",
+   "expected": [
+    "? critical(srv-db1)"
+   ],
+   "got": [
+    "? critical(srv-db1)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "en",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "en",
+   "text": "Does app-sales depend on SAN-01?",
+   "expected": [
+    "? depends_on(app-sales, san-01)"
+   ],
+   "got": [
+    "? depends_on(app-sales, san-01)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "en",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "en",
+   "text": "Which servers are critical?",
+   "expected": [
+    "? critical(?x), server(?x)"
+   ],
+   "got": [
+    "? critical(?x), server(?x)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "en",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "en",
+   "text": "Who depends on srv-db1?",
+   "expected": [
+    "? depends_on(?x, srv-db1)"
+   ],
+   "got": [
+    "? depends_on(?x, srv-db1)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "en",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "en",
+   "text": "Why?",
+   "expected": [
+    "why"
+   ],
+   "got": [
+    "why"
+   ],
+   "outcome": "correct",
+   "detected_lang": "en",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "en",
+   "text": "Every server that uses SQL Server requires a daily backup.",
+   "expected": [
+    "requires(?x, \"daily backup\") :- server(?x), uses(?x, \"sql server\")"
+   ],
+   "got": [
+    "requires(?x, \"daily backup\") :- server(?x), uses(?x, \"sql server\")"
+   ],
+   "outcome": "correct",
+   "detected_lang": "en",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "en",
+   "text": "racecar, noon and level are palindromes.",
+   "expected": [
+    "palindrome(racecar)",
+    "palindrome(noon)",
+    "palindrome(level)"
+   ],
+   "got": [
+    "palindrome(racecar)",
+    "palindrome(noon)",
+    "palindrome(level)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "en",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "en",
+   "text": "house and table are not palindromes.",
+   "expected": [
+    "not palindrome(house)",
+    "not palindrome(table)"
+   ],
+   "got": [
+    "not palindrome(house)",
+    "not palindrome(table)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "en",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "en",
+   "text": "I need to prevent Windows 10 computers from upgrading to Windows 11 without blocking security updates.",
+   "expected": [
+    "goal prevent \"windows 10 computers from upgrading to windows 11\"; preserve \"security updates\""
+   ],
+   "got": [
+    "goal prevent \"windows 10 computers from upgrading to windows 11\"; preserve \"security updates\""
+   ],
+   "outcome": "correct",
+   "detected_lang": "en",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "en",
+   "text": "Is notebook-07 a managed device?",
+   "expected": [
+    "? managed_device(notebook-07)"
+   ],
+   "got": [
+    "? managed_device(notebook-07)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "en",
+   "reason": ""
+  },
+  {
+   "category": "core",
+   "lang": "en",
+   "text": "Every managed device requires BitLocker.",
+   "expected": [
+    "requires(?x, bitlocker) :- managed_device(?x)"
+   ],
+   "got": [
+    "requires(?x, bitlocker) :- managed_device(?x)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "en",
+   "reason": ""
+  },
+  {
+   "category": "paraphrase",
+   "lang": "pt",
+   "text": "Servidores de produção são sempre críticos.",
+   "expected": [
+    "critico(?x) :- servidor_de_producao(?x)"
+   ],
+   "got": "ABSTAIN",
+   "outcome": "abstained",
+   "detected_lang": null,
+   "reason": "frequency words are not supported ('sempre')"
+  },
+  {
+   "category": "paraphrase",
+   "lang": "pt",
+   "text": "Qualquer servidor de produção é crítico.",
+   "expected": [
+    "critico(?x) :- servidor_de_producao(?x)"
+   ],
+   "got": "ABSTAIN",
+   "outcome": "abstained",
+   "detected_lang": null,
+   "reason": "only 'todo', 'todos' and 'nenhum' are understood as quantifiers ('Qualquer')"
+  },
+  {
+   "category": "paraphrase",
+   "lang": "pt",
+   "text": "Um servidor de produção é sempre crítico.",
+   "expected": [
+    "critico(?x) :- servidor_de_producao(?x)"
+   ],
+   "got": "ABSTAIN",
+   "outcome": "abstained",
+   "detected_lang": null,
+   "reason": "frequency words are not supported ('sempre')"
+  },
+  {
+   "category": "paraphrase",
+   "lang": "pt",
+   "text": "srv-db1 é servidor de produção.",
+   "expected": [
+    "servidor_de_producao(srv-db1)"
+   ],
+   "got": [
+    "servidor_de_producao(srv-db1)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "pt",
+   "reason": ""
+  },
+  {
+   "category": "paraphrase",
+   "lang": "pt",
+   "text": "O srv-db1 precisa de backup diário?",
+   "expected": [
+    "? requires(srv-db1, \"backup diario\")"
+   ],
+   "got": "ABSTAIN",
+   "outcome": "abstained",
+   "detected_lang": null,
+   "reason": "unknown verb 'precisa'"
+  },
+  {
+   "category": "paraphrase",
+   "lang": "pt",
+   "text": "Existe algum servidor crítico?",
+   "expected": [
+    "? critico(?x), servidor(?x)"
+   ],
+   "got": "ABSTAIN",
+   "outcome": "abstained",
+   "detected_lang": null,
+   "reason": "only 'todo', 'todos' and 'nenhum' are understood as quantifiers ('Existe')"
+  },
+  {
+   "category": "paraphrase",
+   "lang": "pt",
+   "text": "Me diga quais servidores são críticos.",
+   "expected": [
+    "? critico(?x), servidor(?x)"
+   ],
+   "got": "ABSTAIN",
+   "outcome": "abstained",
+   "detected_lang": null,
+   "reason": "unknown verb 'diga'"
+  },
+  {
+   "category": "paraphrase",
+   "lang": "pt",
+   "text": "SAN-01 é usado por srv-db1.",
+   "expected": [
+    "uses(srv-db1, san-01)"
+   ],
+   "got": "ABSTAIN",
+   "outcome": "abstained",
+   "detected_lang": null,
+   "reason": "'por' inside a class or property name is not supported"
+  },
+  {
+   "category": "paraphrase",
+   "lang": "pt",
+   "text": "Do que o app-vendas depende?",
+   "expected": [
+    "? depends_on(app-vendas, ?x)"
+   ],
+   "got": "ABSTAIN",
+   "outcome": "abstained",
+   "detected_lang": null,
+   "reason": "unknown verb 'que'"
+  },
+  {
+   "category": "paraphrase",
+   "lang": "pt",
+   "text": "Cada servidor de produção é crítico.",
+   "expected": [
+    "critico(?x) :- servidor_de_producao(?x)"
+   ],
+   "got": "ABSTAIN",
+   "outcome": "abstained",
+   "detected_lang": null,
+   "reason": "only 'todo', 'todos' and 'nenhum' are understood as quantifiers ('Cada')"
+  },
+  {
+   "category": "paraphrase",
+   "lang": "pt",
+   "text": "srv-db1, srv-db2 e srv-db3 são servidores de produção.",
+   "expected": [
+    "servidor_de_producao(srv-db1)",
+    "servidor_de_producao(srv-db2)",
+    "servidor_de_producao(srv-db3)"
+   ],
+   "got": [
+    "servidor_de_producao(srv-db1)",
+    "servidor_de_producao(srv-db2)",
+    "servidor_de_producao(srv-db3)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "pt",
+   "reason": ""
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "text": "Production servers are always critical.",
+   "expected": [
+    "critical(?x) :- production_server(?x)"
+   ],
+   "got": "ABSTAIN",
+   "outcome": "abstained",
+   "detected_lang": null,
+   "reason": "frequency words are not supported ('always')"
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "text": "Any production server is critical.",
+   "expected": [
+    "critical(?x) :- production_server(?x)"
+   ],
+   "got": "ABSTAIN",
+   "outcome": "abstained",
+   "detected_lang": null,
+   "reason": "only 'every', 'all' and 'no' are understood as quantifiers ('Any')"
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "text": "Is it true that srv-db1 is critical?",
+   "expected": [
+    "? critical(srv-db1)"
+   ],
+   "got": [
+    "? critical(srv-db1)"
+   ],
+   "outcome": "correct",
+   "detected_lang": "en",
+   "reason": ""
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "text": "Tell me which servers are critical.",
+   "expected": [
+    "? critical(?x), server(?x)"
+   ],
+   "got": "ABSTAIN",
+   "outcome": "abstained",
+   "detected_lang": null,
+   "reason": "pronouns cannot be resolved ('me')"
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "text": "SAN-01 is used by srv-db1.",
+   "expected": [
+    "uses(srv-db1, san-01)"
+   ],
+   "got": "ABSTAIN",
+   "outcome": "abstained",
+   "detected_lang": null,
+   "reason": "'by' inside a class or property name is not supported"
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "text": "What does app-sales depend on?",
+   "expected": [
+    "? depends_on(app-sales, ?x)"
+   ],
+   "got": "ABSTAIN",
+   "outcome": "abstained",
+   "detected_lang": null,
+   "reason": "'does' inside a class or property name is not supported"
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "text": "Each production server needs a daily backup.",
+   "expected": [
+    "requires(?x, \"daily backup\") :- production_server(?x)"
+   ],
+   "got": "ABSTAIN",
+   "outcome": "abstained",
+   "detected_lang": null,
+   "reason": "unknown verb 'production'"
+  },
+  {
+   "category": "paraphrase",
+   "lang": "en",
+   "text": "srv-db1 is a server for production.",
+   "expected": [
+    "production_server(srv-db1)"
+   ],
+   "got": "ABSTAIN",
+   "outcome": "abstained",
+   "detected_lang": null,
+   "reason": "'for' inside a class or property name is not supported"
+  },
+  {
+   "category": "paraphrase",
+   "lang": "pt",
+   "text": "Todo servidor de produção deve ter backup diário.",
+   "expected": "ABSTAIN",
+   "got": "ABSTAIN",
+   "outcome": "correct",
+   "detected_lang": null,
+   "reason": "modality is not supported ('deve')"
+  },
+  {
+   "category": "out_of_scope",
+   "lang": "pt",
+   "text": "Alguns servidores são críticos.",
+   "expected": "ABSTAIN",
+   "got": "ABSTAIN",
+   "outcome": "correct",
+   "detected_lang": null,
+   "reason": "only 'todo', 'todos' and 'nenhum' are understood as quantifiers ('Alguns')"
+  },
+  {
+   "category": "out_of_scope",
+   "lang": "pt",
+   "text": "srv-db1 era crítico até ontem.",
+   "expected": "ABSTAIN",
+   "got": "ABSTAIN",
+   "outcome": "correct",
+   "detected_lang": null,
+   "reason": "time and tenses other than the present are not supported ('era')"
+  },
+  {
+   "category": "out_of_scope",
+   "lang": "pt",
+   "text": "srv-db1 talvez seja crítico.",
+   "expected": "ABSTAIN",
+   "got": "ABSTAIN",
+   "outcome": "correct",
+   "detected_lang": null,
+   "reason": "modality is not supported ('talvez')"
+  },
+  {
+   "category": "out_of_scope",
+   "lang": "pt",
+   "text": "srv-db1 tem mais memória que srv-db2.",
+   "expected": "ABSTAIN",
+   "got": "ABSTAIN",
+   "outcome": "correct",
+   "detected_lang": null,
+   "reason": "comparisons are not supported ('mais')"
+  },
+  {
+   "category": "out_of_scope",
+   "lang": "pt",
+   "text": "srv-db1 é crítico ou de teste.",
+   "expected": "ABSTAIN",
+   "got": "ABSTAIN",
+   "outcome": "correct",
+   "detected_lang": null,
+   "reason": "disjunction is not supported ('ou')"
+  },
+  {
+   "category": "out_of_scope",
+   "lang": "pt",
+   "text": "Se o disco encher, o serviço para.",
+   "expected": "ABSTAIN",
+   "got": "ABSTAIN",
+   "outcome": "correct",
+   "detected_lang": null,
+   "reason": "conditionals are not supported ('Se')"
+  },
+  {
+   "category": "out_of_scope",
+   "lang": "pt",
+   "text": "Quantos servidores são críticos?",
+   "expected": "ABSTAIN",
+   "got": "ABSTAIN",
+   "outcome": "correct",
+   "detected_lang": null,
+   "reason": "counting and quantities are not supported ('Quantos')"
+  },
+  {
+   "category": "out_of_scope",
+   "lang": "pt",
+   "text": "Abra o navegador.",
+   "expected": "ABSTAIN",
+   "got": "ABSTAIN",
+   "outcome": "correct",
+   "detected_lang": null,
+   "reason": "unknown verb 'o'"
+  },
+  {
+   "category": "out_of_scope",
+   "lang": "pt",
+   "text": "A maioria dos servidores exige backup.",
+   "expected": "ABSTAIN",
+   "got": "ABSTAIN",
+   "outcome": "correct",
+   "detected_lang": null,
+   "reason": "only 'todo', 'todos' and 'nenhum' are understood as quantifiers ('maioria')"
+  },
+  {
+   "category": "out_of_scope",
+   "lang": "pt",
+   "text": "srv-db1 não é só crítico, é vital.",
+   "expected": "ABSTAIN",
+   "got": "ABSTAIN",
+   "outcome": "correct",
+   "detected_lang": null,
+   "reason": "restrictions and contrasts are not supported ('só')"
+  },
+  {
+   "category": "out_of_scope",
+   "lang": "en",
+   "text": "Some servers are critical.",
+   "expected": "ABSTAIN",
+   "got": "ABSTAIN",
+   "outcome": "correct",
+   "detected_lang": null,
+   "reason": "only 'every', 'all' and 'no' are understood as quantifiers ('Some')"
+  },
+  {
+   "category": "out_of_scope",
+   "lang": "en",
+   "text": "srv-db1 was critical until yesterday.",
+   "expected": "ABSTAIN",
+   "got": "ABSTAIN",
+   "outcome": "correct",
+   "detected_lang": null,
+   "reason": "time and tenses other than the present are not supported ('was')"
+  },
+  {
+   "category": "out_of_scope",
+   "lang": "en",
+   "text": "srv-db1 might be critical.",
+   "expected": "ABSTAIN",
+   "got": "ABSTAIN",
+   "outcome": "correct",
+   "detected_lang": null,
+   "reason": "unknown verb 'might'"
+  },
+  {
+   "category": "out_of_scope",
+   "lang": "en",
+   "text": "srv-db1 has more memory than srv-db2.",
+   "expected": "ABSTAIN",
+   "got": "ABSTAIN",
+   "outcome": "correct",
+   "detected_lang": null,
+   "reason": "comparisons are not supported ('more')"
+  },
+  {
+   "category": "out_of_scope",
+   "lang": "en",
+   "text": "srv-db1 is critical or a test server.",
+   "expected": "ABSTAIN",
+   "got": "ABSTAIN",
+   "outcome": "correct",
+   "detected_lang": null,
+   "reason": "disjunction is not supported ('or')"
+  },
+  {
+   "category": "out_of_scope",
+   "lang": "en",
+   "text": "If the disk fills up, the service stops.",
+   "expected": "ABSTAIN",
+   "got": "ABSTAIN",
+   "outcome": "correct",
+   "detected_lang": null,
+   "reason": "conditionals are not supported ('If')"
+  },
+  {
+   "category": "out_of_scope",
+   "lang": "en",
+   "text": "How many servers are critical?",
+   "expected": "ABSTAIN",
+   "got": "ABSTAIN",
+   "outcome": "correct",
+   "detected_lang": null,
+   "reason": "counting and quantities are not supported ('How')"
+  },
+  {
+   "category": "out_of_scope",
+   "lang": "en",
+   "text": "Open the browser.",
+   "expected": "ABSTAIN",
+   "got": "ABSTAIN",
+   "outcome": "correct",
+   "detected_lang": null,
+   "reason": "unknown verb 'the'"
+  },
+  {
+   "category": "out_of_scope",
+   "lang": "en",
+   "text": "Most servers require backups.",
+   "expected": "ABSTAIN",
+   "got": "ABSTAIN",
+   "outcome": "correct",
+   "detected_lang": null,
+   "reason": "only 'every', 'all' and 'no' are understood as quantifiers ('Most')"
+  },
+  {
+   "category": "out_of_scope",
+   "lang": "en",
+   "text": "The weather is nice today.",
+   "expected": "ABSTAIN",
+   "got": "ABSTAIN",
+   "outcome": "correct",
+   "detected_lang": null,
+   "reason": "time and tenses other than the present are not supported ('today')"
+  }
+ ],
+ "latency": {
+  "n": 87,
+  "p50_ms": 0.0681,
+  "p95_ms": 0.129,
+  "max_ms": 1.4168
+ },
+ "n": 87,
+ "by_category": {
+  "core": {
+   "correct": 47,
+   "abstained": 0,
+   "misread": 0,
+   "n": 47
+  },
+  "paraphrase": {
+   "correct": 4,
+   "abstained": 16,
+   "misread": 0,
+   "n": 20
+  },
+  "out_of_scope": {
+   "correct": 20,
+   "abstained": 0,
+   "misread": 0,
+   "n": 20
+  }
+ },
+ "misread_rate": 0.0,
+ "oos_abstained": 1.0,
+ "paraphrase_correct": 0.2,
+ "lang_accuracy": 1.0,
+ "lang_read": 50
+}

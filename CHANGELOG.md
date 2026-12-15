@@ -5,6 +5,67 @@ All notable changes to Atlas Genesis are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project intends to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+v5.0 Phase 0: the v5.0 proposal checked against the code, with pre-registered
+hypotheses, small prototypes and real measurements. Everything below is
+**experimental**. None of it is wired into the conversation, Atlas Lab or the
+Windows app yet. Index: [research/v5-phase0/README.md](research/v5-phase0/README.md).
+
+### Added
+- **CIR v0.1** (`atlas_genesis.cir`), a cognitive intermediate representation.
+  - Facts with strong negation, Horn rules, queries and goals, each kept with
+    its sentence, language and source.
+  - A deductive reasoner over them: semi-naive forward chaining, open world,
+    four answer values (true, false, both, unknown).
+  - Contradictions are reported and stay local. Budgets answer "unknown
+    (incomplete)".
+  - Every answer has an explanation down to the user's sentences. Facts are
+    bitemporal.
+- **A controlled semantic compiler** for pt-BR and English
+  (`atlas_genesis.cir.semantic`). It reads only what its grammar covers and
+  abstains otherwise, with the reason. A session (`atlas_genesis.cir.session`)
+  answers in the user's language.
+- **Concept formation** (`atlas_genesis.concepts`).
+  - Concepts are typed ACR predicates synthesised from positive and negative
+    examples.
+  - Questions are chosen by a committee of hypotheses. Refinement uses
+    counterexamples.
+  - A concept is validated on held-out values. A validated concept can be
+    promoted through the evolution gate, so it becomes a skill new tasks can
+    use.
+- **Binary hyperdimensional computing** (`atlas_genesis.representation.hdc`),
+  used as a baseline and to test the v4.0 premises about hypervectors. Nothing
+  in the solve path uses it.
+- `AtlasGenesis.adopt()` sends one externally proposed library change through
+  the evolution gate. `compute.meter.current_rss_mb()` reads the current
+  resident memory.
+- **Phase 0 runner** `benchmarks/phase0_v5.py`, its sentence set and the
+  generated [report](experiments/phase0-v5/REPORT.md).
+  - Supported: H11, H12, H13 (b), H14 (a), H15 (a, b, d), H16 (a–c), H18.
+  - Not supported: H13 (a), the v4.0 premise that a typo keeps ≥ 0.82
+    similarity, and H17, where one of three concepts stayed at 65 %.
+- Docs:
+  - review, hypotheses, reconciliation, feasibility, contracts, benchmark
+    protocol and roadmap in [research/v5-phase0/](research/v5-phase0/);
+  - ADRs [0014](docs/adr/0014-v5-programme-amendment.md),
+    [0015](docs/adr/0015-cir-and-deduction.md) and
+    [0016](docs/adr/0016-concepts-as-synthesized-predicates.md), all
+    *Proposed*;
+  - a threat-model delta in [docs/security.md](docs/security.md): T10–T12,
+    C14 and N11.
+- Tests: `test_cir.py`, `test_concepts.py`, `test_hdc.py`.
+
+### Found, not yet fixed
+These are listed for the next phase in the
+[reconciliation](research/v5-phase0/reconciliation.md) §7.
+- Deduplicating episodes during consolidation can delete the row that holds a
+  refutation. Recall then returns the refuted program again (reproduced).
+- Search results are stored as `verified` before any feedback.
+- Every proposal is created with risk `low`, so the human-approval path is
+  never taken in practice.
+- `test_protected_targets_are_forbidden` does not check `supervision`.
+
 ## [0.3.0] — 2026-12-14
 
 Research, a knowledge base with sources, and learning from mistakes.

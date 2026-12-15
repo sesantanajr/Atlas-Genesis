@@ -1,0 +1,114 @@
+{
+ "concept": "all_even",
+ "domain": "list",
+ "seed": 7,
+ "reference": "(eq (count &is_even x0) (length x0))",
+ "expressible": true,
+ "reason": "the reference agrees on 216 values",
+ "n_test": 200,
+ "pool_positives": 150,
+ "learner": {
+  "budget": 60000,
+  "alt_budget": 4000,
+  "committee": 24
+ },
+ "h11": [
+  {
+   "k": 2,
+   "definition": "(is_even (last x0))",
+   "status": "contradicted",
+   "acc": 0.81,
+   "coverage": 1.0,
+   "acc_covered": 0.81,
+   "hdc": 0.47,
+   "nn": 0.54,
+   "cpu_s": 0.0938,
+   "candidates": 4362,
+   "committee": 9,
+   "limitation": null,
+   "wall_s": 0.1356
+  },
+  {
+   "k": 4,
+   "definition": "(is_zero (count &is_odd x0))",
+   "status": "validated",
+   "acc": 1.0,
+   "coverage": 1.0,
+   "acc_covered": 1.0,
+   "hdc": 0.475,
+   "nn": 0.56,
+   "cpu_s": 0.1719,
+   "candidates": 6364,
+   "committee": 1,
+   "limitation": null,
+   "wall_s": 0.1887
+  },
+  {
+   "k": 8,
+   "definition": "(is_zero (count &is_odd x0))",
+   "status": "validated",
+   "acc": 1.0,
+   "coverage": 1.0,
+   "acc_covered": 1.0,
+   "hdc": 0.635,
+   "nn": 0.69,
+   "cpu_s": 0.2969,
+   "candidates": 6376,
+   "committee": 1,
+   "limitation": null,
+   "wall_s": 0.3927
+  }
+ ],
+ "h12": [
+  {
+   "strategy": "qbc",
+   "q": 2,
+   "definition": "(is_zero (count &is_odd x0))",
+   "acc": 1.0,
+   "coverage": 1.0,
+   "acc_covered": 1.0,
+   "labels_used": 2,
+   "cpu_s": 0.25,
+   "candidates": 16900,
+   "wall_s": 0.3523
+  },
+  {
+   "strategy": "qbc",
+   "q": 4,
+   "definition": "(is_zero (count &is_odd x0))",
+   "acc": 1.0,
+   "coverage": 1.0,
+   "acc_covered": 1.0,
+   "labels_used": 2,
+   "cpu_s": 0.2969,
+   "candidates": 16900,
+   "wall_s": 0.4362
+  },
+  {
+   "strategy": "random",
+   "q": 2,
+   "definition": "(is_even (last (unique x0)))",
+   "acc": 0.81,
+   "coverage": 1.0,
+   "acc_covered": 0.81,
+   "labels_used": 2,
+   "cpu_s": 0.4688,
+   "candidates": 16648,
+   "wall_s": 0.5913
+  },
+  {
+   "strategy": "random",
+   "q": 4,
+   "definition": "(is_even (last (unique x0)))",
+   "acc": 0.81,
+   "coverage": 1.0,
+   "acc_covered": 0.81,
+   "labels_used": 4,
+   "cpu_s": 0.6094,
+   "candidates": 28934,
+   "wall_s": 1.0857
+  }
+ ],
+ "job_wall_s": 3.5,
+ "peak_rss_mb": 59.5859375
+}

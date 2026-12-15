@@ -1,0 +1,60 @@
+{
+ "sizes": {
+  "1000": {
+   "facts": 1000,
+   "literals": 2143,
+   "derived": 1143,
+   "rounds": 3,
+   "complete": true,
+   "closure_cpu_s": [
+    0.0469,
+    0.0312,
+    0.0469
+   ],
+   "closure_wall_s": [
+    0.0415,
+    0.0393,
+    0.0453
+   ],
+   "closure_cpu_median_s": 0.0469,
+   "ask": {
+    "n": 90,
+    "p50_ms": 0.0041,
+    "p95_ms": 0.0125,
+    "max_ms": 0.0869
+   },
+   "explain": {
+    "n": 90,
+    "p50_ms": 0.0363,
+    "p95_ms": 0.0686,
+    "max_ms": 0.1909
+   },
+   "conflict": {
+    "conflicted_servers": 2,
+    "atoms_compared": 2235,
+    "changed_mentioning_conflicted": 2,
+    "changed_dependent": 0,
+    "changed_unrelated": 0,
+    "unrelated_examples": [],
+    "contradictions_reported": 2
+   },
+   "first_answer_after_tell": {
+    "n": 3,
+    "p50_ms": 40.2907,
+    "p95_ms": 54.5112,
+    "max_ms": 56.0912
+   }
+  }
+ },
+ "chain": {
+  "links": 399,
+  "full_closure_size": 79800,
+  "max_derived": 200000,
+  "derived": 79800,
+  "rounds": 400,
+  "complete": true,
+  "cpu_s": 2.172,
+  "near": "true",
+  "far": "true"
+ }
+}
