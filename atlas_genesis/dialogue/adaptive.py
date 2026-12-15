@@ -127,7 +127,11 @@ def local(conv, text, lits, sk, folded, lang):
     pt = lang == "pt-BR"
     clean = folded.strip(" .!?")
     if clean.startswith(("logica:", "logic:")):
-        return logic(conv, text.split(":", 1)[1].strip()[:350], lang)
+        statement = text.split(":", 1)[1].strip()
+        if len(statement) > 350:
+            return conv._reply("logic", "limite", 0., "Use até 350 caracteres por enunciado." if pt
+                               else "Use at most 350 characters per statement.")
+        return logic(conv, statement, lang)
     if clean in ("por que", "why") and conv.state.get("logic_question"):
         return logic(conv, "Por quê?" if pt else "Why?", lang)
     pref = preferences(conv, folded, lang)

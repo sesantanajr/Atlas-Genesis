@@ -1,11 +1,11 @@
 # Research, knowledge and learning from mistakes
 
-Version 0.3 adds what the conversation lacked: when Atlas Genesis does not know
-something, it **researches** public sources, **reads** the pages, **keeps** what
-it read, answers with a **lesson that cites its sources**, and **learns from the
-mistakes** you point out. It is still not a language model: every sentence in a
-lesson is a sentence of a page it read (or of a correction you taught it), and
-every choice it makes is a score you can inspect.
+Version 0.4 reads public sources with permission. It extracts a lesson with
+citations and adapts its route choices from feedback. The document index for
+new web research lives in RAM. The permanent SQLite database stores evaluation
+metadata, user corrections, selected relations and search strategies.
+Older 0.3 documents remain available after an upgrade. See the
+[Portuguese guide](memoria-adaptativa.md) for retention limits and examples.
 
 ```text
 you   > pesquise sobre intune e me ensine como configurar uma politica de conformidade.
@@ -55,11 +55,11 @@ atlas > I learned from the mistake: step 2 corrected … (the lesson again, step
    add…) on *how to* questions. The best two from the same site or official
    documentation are read too. In the Intune example above, the search engines
    returned overview pages and this round is what found the procedure.
-7. **Learn** (`KnowledgeBase.add_document`). Pages become passages (a steps
-   block, a note, a table, or up to ~700 characters of prose under its heading
-   path), indexed in a BM25 index in the same SQLite file as the rest of the
-   memory. The same page with the same text is not stored twice; a changed page
-   is re-indexed.
+7. **Build a working index** (`knowledge.working.evaluate`). A separate
+   in-memory SQLite database holds the page blocks, prose passages and BM25
+   index. It uses the personal ranker and source trust scores. The database
+   closes even if composition fails. An active answer can remain visible in
+   the app. Reopening the chat shows the sources and a way to ask again.
 8. **Compose a lesson** (`compose`). Candidate passages are scored by an online
    logistic model over eight features — BM25, heading match, source trust, kind
    of passage, language, freshness, taught-by-you, earlier ratings. A *how to*
@@ -74,12 +74,22 @@ atlas > I learned from the mistake: step 2 corrected … (the lesson again, step
    `0.45·coverage + 0.25·top score + 0.15·source trust + 0.15·(has the steps
    of a how-to, or a summary)`, at least 75 % when a correction of yours is
    shown, and capped at 90 % until you confirm an answer (95 % after). When it
-   found little, the lesson says so.
+   found little, the lesson says so. If the relation extractor detects
+   conflicting statements across pages, the app withholds the summary and
+   steps, lists the conflicting sources and caps confidence at 35%.
+10. **Consolidate selectively.** The engine looks for short claims about
+    requirements, support and renaming. A matching interest or repeated topic
+    makes a claim eligible. It also needs a recognized reference or independent
+    domains. Personal ratings promote or penalize routes. The route score
+    decays by half every 30 days. An optional idle task checks one eligible
+    source at most every 15 minutes and invalidates its relations when the
+    hash of its first 64 KiB changes. Both online access and idle review must
+    be enabled.
 
 ## Learning from mistakes
 
-Every lesson is recorded (question, passages used, their features). Feedback
-changes what happens next time:
+The local record includes the question, passage fingerprints, features and
+references. Ratings refine the choices made during later requests.
 
 | You say | What it learns | What it does |
 |---|---|---|
@@ -88,7 +98,7 @@ changes what happens next time:
 | "era outro assunto" | the documents do not answer this question | blocks them **for this question only** and asks how you would put it; your wording is remembered ("quero dizer …") and researched |
 | "está desatualizado" | the pages may be out of date | marks them stale (freshness ×0.3) and researches again |
 | "a fonte não é confiável" | the site is unreliable | trust −3 pseudo-observations, its pages blocked for the topic, research again **excluding that site** |
-| "passo 2: …" | that step is wrong and how it should read | stores a fix; every lesson that shows that procedure shows the corrected step, marked "corrected by you" |
+| "passo 2: …" | that step is wrong and how it should read | stores a fix tied to the URL and the fingerprint of the step list. Re-reading that list can restore the fix |
 | "correção: …" / "na verdade …" | the right answer | stored as a document of the site "você" (highest prior trust) and shown first in later answers |
 
 A reason given after "that's wrong" refines the same error instead of adding
@@ -131,7 +141,7 @@ network code (checked by `tests/test_security.py`).
   expires in 10 minutes. Every request, consent and page read is audited.
 - **What leaves the computer.** Only the text of the question (as a search
   query) and ordinary page requests, with the user agent
-  `AtlasGenesis/0.3 (research assistant; +https://github.com/sesantanajr/Atlas-Genesis)`.
+  `AtlasGenesis/0.4 (research assistant; +https://github.com/sesantanajr/Atlas-Genesis)`.
   No cookies are kept, nothing is logged in, nothing is posted except the
   DuckDuckGo search form.
 - **Public addresses only.** http/https on ports 80/443; names are resolved and
@@ -153,9 +163,9 @@ network code (checked by `tests/test_security.py`).
 - DuckDuckGo often asks data-center addresses for a human check; on a home
   connection it usually answers. Microsoft Learn and Wikipedia have APIs and
   are not affected. A SearXNG instance you trust can be configured.
-- Lessons are extractive: they cannot synthesise an answer that no page
-  states, translate pages, or reconcile sources that disagree (they show the
-  best one and list the others).
+- Lessons are extractive. They need an answer in the page text and do not
+  translate articles. The conflict filter covers a limited grammar. Two sites
+  may share the same source and even an official page can be wrong.
 - The glossary that links Portuguese and English covers about 135 common IT
   terms; other subjects are searched in the language of the question.
 - Ranker weights adapt to one user's ratings; with few ratings they stay close
@@ -169,13 +179,17 @@ network code (checked by `tests/test_security.py`).
 | POST | `/api/research/start` | `{token, always}` → `{research: [{id, query}]}` |
 | POST | `/api/research/decline` | `{token}` → a job that records "not researched" |
 | GET | `/api/research/<id>` | `{state, stage, detail, done, total, log, result}`; `result` is the lesson reply |
-| GET/POST | `/api/research/settings` | `{internet: ask|allow|deny, max_pages, follow_links, engines, searxng_url}` |
+| GET/POST | `/api/research/settings` | `{internet: ask|allow|deny, recycle, max_pages, follow_links, engines, searxng_url}` |
 | GET | `/api/knowledge` | stats, sources, documents, errors, corrections, queue, lessons, ranker |
 
 ## Code
 
 | Module | |
 |---|---|
+| `atlas_genesis/knowledge/adaptive.py` | seed, routes, interests and decay |
+| `atlas_genesis/knowledge/working.py` | transient index, fingerprints, conflict checks and consolidation |
+| `native/policy.rs` | numerical policy for scoring, affinity and decay |
+| `atlas_lab/recycle.py` | optional idle checks and local collection |
 | `atlas_genesis/knowledge/textproc.py` | folding, stemming, stop words, the pt↔en glossary, topic keys |
 | `atlas_genesis/knowledge/base.py` | `KnowledgeBase`: documents, passages, BM25, trust, ranker, lessons, errors, fixes, queue |
 | `atlas_genesis/knowledge/lesson.py` | `analyze`, `compose`, `lesson_text` |

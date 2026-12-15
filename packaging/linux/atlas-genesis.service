@@ -1,0 +1,18 @@
+[Unit]
+Description=Atlas Genesis personal workspace
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Atlas-Genesis
+ExecStart=/usr/bin/python3 -m atlas_lab --profile medium-8gb --port 8765
+Restart=on-failure
+RestartSec=15
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0077
+MemoryMax=8G
+CPUQuota=200%
+
+[Install]
+WantedBy=default.target

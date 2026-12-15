@@ -1,0 +1,76 @@
+# Atlas Genesis 0.4 · Guia prático
+
+[Baixar para Windows x64 em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.4.0/AtlasGenesis-0.4.0-x64-pt-BR.msi) · [Versão em inglês](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.4.0/AtlasGenesis-0.4.0-x64-en-US.msi) · [Conferir SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.4.0/SHA256SUMS.txt)
+
+O Atlas aprende com exemplos, fatos, regras e avaliações. Trabalha em CPU, sem serviço generativo, chaves de API ou modelo de linguagem. Ele reconhece formas de pergunta delimitadas. Se não entender, reformule ou ensine um exemplo.
+
+## Comece sem internet
+
+Abra **Atlas Genesis** pelo menu Iniciar. Na primeira tela, os cartões preenchem o campo de texto para você conferir e editar. Pressione Enter para enviar. Shift + Enter abre outra linha.
+
+![Conversa no aplicativo para Windows](assets/conversa.png)
+
+Experimente cada mensagem separadamente, na mesma conversa.
+
+| Mensagem | O que observar |
+| --- | --- |
+| `O que é causa?` | Uma definição da semente local |
+| `Quanto é 15% de 240?` | O cálculo produz 36 |
+| `lógica: srv-db1 é um servidor de produção.` | O Atlas registra o fato |
+| `lógica: Todos os servidores de produção exigem backup diário.` | O Atlas registra a regra |
+| `lógica: srv-db1 exige backup diário?` | A conclusão é “Sim.” |
+| `Por quê?` | A prova aponta a regra e o fato |
+| `lógica: srv-db1 não exige backup diário.` | O Atlas avisa que há conflito |
+| `lógica: srv-db1 exige backup diário?` | Há suporte para as duas respostas |
+
+A dedução trabalha com quatro resultados possíveis. Uma conclusão pode ter suporte, ter oposição, ter ambos ou ficar em aberto. A voz do assistente não altera esse cálculo. O caderno de lógica aceita até 80 enunciados de até 350 caracteres por conversa. Os comandos de lógica precisam do prefixo `lógica:` ou `logic:`. Uma página da web não pode criar uma regra nesse caderno.
+
+Para ensinar uma operação, envie `transforme [1, 2, 3] em [3, 2, 1] e [4, 5] em [5, 4]`. Depois diga `chame isso de espelhar` e teste `espelhar [7, 8, 9]`. Veja o programa, a estratégia e os exemplos no Laboratório.
+
+## Pesquisa e correção
+
+1. Em **Personalizar**, escolha o tom e cadastre alguns interesses separados por vírgula. Deixe nível e formato em automático para usar preferências aprendidas. As frases `sou iniciante`, `sou especialista`, `prefiro passo a passo` e `prefiro respostas curtas` alteram o perfil. As avaliações também registram acertos por formato.
+2. Pergunte `pesquise o que é SQLite`. Confira a consulta antes de autorizar. Use apenas assuntos que possam ser enviados a buscadores públicos.
+3. Leia as fontes e clique em **Ajudou** ou **Está errado**. Se a lição tiver passos, você pode corrigir um deles. A correção é ligada à impressão digital da sequência. Se a fonte mudar os passos, o Atlas evita aplicar uma correção antiga à posição errada.
+4. Abra **Conhecimento**. Ali ficam a origem das rotas, o peso atualizado, os erros e o prazo de revisão. Use `o que você sabe sobre SQLite?` para consultar as relações que houver. Muitas páginas não contêm uma relação do tipo reconhecido.
+
+O modo **Perguntar sempre** é o padrão. **Desligada** impede pesquisas novas. A busca pública pode falhar por indisponibilidade, exigência de confirmação humana ou falta de trechos adequados. O Atlas mostra a limitação e mantém uma fila de estudo. A confiança exibida é uma estimativa baseada em cobertura e fontes, sem garantia de veracidade.
+
+## O que permanece no dispositivo
+
+| Camada | Conteúdo e duração |
+| --- | --- |
+| Semente | Dez conceitos bilíngues, além dos operadores, do calendário e das gramáticas em código |
+| Trabalho | Documentos, blocos e índice de busca em um SQLite `:memory:` separado. O índice fecha ao fim da tarefa. A interface exibe a resposta e o servidor mantém resultados recentes em RAM |
+| Episódios | Histórico de até 300 mensagens por conversa. Ao reabrir, a lição web vira referência às fontes com opção de consultar de novo. Ficam perguntas, metadados de avaliação, provas locais, comandos, erros, correções e auditoria |
+| Rotas | Até 512 associações entre assunto e URL, com mecanismo de busca, peso, uso e impressão digital. Reforço e penalidade perdem metade do peso em 30 dias |
+| Relações | Até 1.024 relações com origem e validade de 30 dias. O extrator reconhece frases curtas de suporte, requisito e mudança de nome, inclusive certas negações em português e inglês |
+| Afinidade | Até 512 sinais de frequência por hash do tema. Uma segunda consulta em 90 dias, um interesse correspondente ou uma avaliação tornam o caminho relevante |
+
+Na primeira consulta isolada o Atlas pode guardar o episódio com os metadados necessários para aceitar feedback. O tema não ocupa o grafo por padrão. Uma relação precisa de afinidade, relevância e uma referência reconhecida ou dois domínios independentes. As regras de extração são conservadoras e limitadas. Uma divergência reconhecida reduz a confiança e suspende a conclusão. A página original continua sendo a autoridade para consulta.
+
+Os limites das tabelas adaptativas não limitam o tamanho total do SQLite. Conversas diferentes, operações ensinadas, auditoria, correções e dados de versões anteriores também ocupam espaço. O aplicativo não remove artigos já guardados pela versão 0.3. Limpar uma conversa apaga seu histórico e seu caderno de lógica. Fatos gerais, habilidades, perfil e auditoria continuam compartilhados. Use `esqueça tudo sobre SQLite` para retirar as rotas e relações desse assunto. O armazenamento local não é criptografado pelo Atlas.
+
+No Windows, os dados ficam em `%LOCALAPPDATA%\AtlasGenesis`. Feche o aplicativo antes de copiar a pasta para backup. O instalador não apaga a memória do usuário. O MSI não tem assinatura digital. Compare o SHA-256 do download com o arquivo da mesma publicação.
+
+## Ciclo de revisão
+
+A coleta local não depende da internet. Para permitir revisões online, vá a **Conhecimento → Internet → Permitir** e habilite **Revisar fontes durante a ociosidade**. Mudar para outro modo de internet desliga essa opção. O processo precisa estar aberto.
+
+O ciclo verifica a fila a cada 90 segundos. Aguarda pelo menos um minuto sem tarefas interativas e não inicia uma revisão junto com treinamento ou pesquisa. Reserva, no máximo, uma rota a cada 15 minutos. Prioriza afinidade, idade e uso. Só considera rotas HTTPS recorrentes de domínios de referência, sem parâmetros de consulta ou credenciais. A leitura usa o filtro de rede do Atlas e limita o corpo a 64 KiB. A verificação de robots.txt e redirecionamentos podem exigir requisições adicionais.
+
+O Atlas compara o SHA-256 do início da página. Se mudar, neutraliza o peso da rota e invalida as relações dessa origem. A próxima pesquisa volta a avaliar o conteúdo. Uma falha temporária aumenta o intervalo de nova tentativa. Uma alteração visual pode causar revalidação desnecessária e mudanças após os 64 KiB podem passar despercebidas. A revisão não instala software e não altera o código nem as permissões.
+
+## Linux e VPS de uso individual
+
+Na raiz do repositório, com Python 3.9 ou posterior, execute `python3 -m atlas_lab --profile medium-8gb`. O servidor escuta apenas em `127.0.0.1:8765`. Para compilar a política Rust antes de iniciar, use `rustc --edition 2021 -O --crate-type cdylib native/policy.rs -o atlas_research/libatlas_policy.so`. Sem a biblioteca, a aplicação usa as mesmas fórmulas em Python. Confira o motor em **Conhecimento**.
+
+Em uma VPS, mantenha a porta local e conecte pelo túnel `ssh -N -L 8765:127.0.0.1:8765 usuario@servidor`. Abra `http://127.0.0.1:8765/` no seu computador. O serviço não tem login e deve ser usado por uma única pessoa. Há um [exemplo de serviço de usuário](../packaging/linux/atlas-genesis.service) para systemd. Ajuste o caminho e a cota se necessário. O arquivo supõe um clone em `~/Atlas-Genesis`. O limite de memória é de todo o processo. A capacidade de 6 vCPUs e 12 GB é um cenário de uso, sem medição em uma VPS real nesta versão.
+
+## Código e verificação
+
+- [Pontuação em Rust](../native/policy.rs) e [referência em Python](../atlas_genesis/knowledge/adaptive.py)
+- [Leitura em RAM](../atlas_genesis/knowledge/working.py), [expressão e lógica](../atlas_genesis/dialogue/adaptive.py), [revisão](../atlas_lab/recycle.py)
+- [Testes da memória](../tests/test_adaptive.py), [pesquisa](../tests/test_research.py) e [aplicativo](../tests/test_desktop.py)
+
+Para reproduzir as verificações, execute `python -m unittest discover -s tests` e `python -m atlas_desktop --selftest`. Os testes usam fontes simuladas e bancos temporários. O custo por pergunta depende das fontes, do computador e das regras que você ensinou. Um caminho reaproveitado pode evitar uma consulta ao buscador, mas ainda depende de reler a fonte.

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/cover.svg" alt="Atlas Genesis — Universal Adaptive Intelligence. Uma inteligência. Evolução contínua. Computação mínima." width="100%">
+  <img src="docs/assets/atlas-genesis.png" alt="Atlas Genesis — Universal Adaptive Intelligence. Uma inteligência. Evolução contínua. Computação mínima." width="100%">
 </p>
 
 # Atlas Genesis
@@ -8,31 +8,39 @@
 
 [![tests](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/tests.yml/badge.svg)](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/tests.yml)
 ![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776ab)
-![dependências: nenhuma](https://img.shields.io/badge/depend%C3%AAncias-nenhuma-2ea44f)
+![Rust](https://img.shields.io/badge/rotas-Rust-b45309)
+![SQLite](https://img.shields.io/badge/mem%C3%B3ria-SQLite-1760d8)
 ![GPU: não necessária](https://img.shields.io/badge/GPU-n%C3%A3o%20necess%C3%A1ria-555555)
 ![status: protótipo de pesquisa](https://img.shields.io/badge/status-prot%C3%B3tipo%20de%20pesquisa-e76624)
 
 <p align="center">
-  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/AtlasGenesis-0.3.0-x64-pt-BR.msi"><img src="docs/assets/download-msi-pt-BR.svg" alt="Baixar o Atlas Genesis 0.3.0 para Windows (MSI x64, português)" width="340"></a>
+  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.4.0/AtlasGenesis-0.4.0-x64-pt-BR.msi"><img src="docs/assets/download-msi-pt-BR.svg" alt="Baixar o Atlas Genesis 0.4.0 para Windows (MSI x64, português)" width="340"></a>
   <br>
-  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/AtlasGenesis-0.3.0-x64-en-US.msi">Instalador em inglês</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">Todas as versões</a></sub>
+  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.4.0/AtlasGenesis-0.4.0-x64-en-US.msi">Instalador em inglês</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.4.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">Todas as versões</a></sub>
 </p>
 
 🇺🇸 [Read in English](README.md) · 📖 [Wiki](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · 📄 [Whitepaper](docs/whitepaper.md) · 📊 [Resultados](experiments/results/REPORT.md) · 🧪 [Fase 0 da v5.0](research/v5-phase0/README.md)
 
-> [!NOTE]
-> **Novo: Fase 0 da v5.0 (experimental).** A proposta v5.0 foi conferida com
-> este código antes de qualquer outra construção da v5.0: oito hipóteses
-> pré-registradas, três protótipos pequenos e medições reais. Os protótipos são
-> a dedução em quatro valores sobre as afirmações e regras do usuário, um
-> compilador de português e inglês que se abstém em vez de chutar, e conceitos
-> aprendidos com poucos exemplos. Duas hipóteses não se confirmaram, entre elas
-> a premissa da v4.0 de que um erro de digitação mantém pelo menos 0,82 de
-> similaridade entre hipervetores. Nada disso está ligado ao app ainda.
->
-> [Resumo](#fase-0-da-v50--validação-científica-experimental) ·
-> [Relatório](experiments/phase0-v5/REPORT.md) (em inglês) ·
-> [As dez entregas](research/v5-phase0/README.md) (em inglês)
+## Uma inteligência simbólica pessoal
+
+O **Atlas Genesis 0.4** aprende com seus exemplos e correções, deduz consequências de regras e pesquisa com autorização. As páginas são lidas na RAM. As rotas úteis, as relações selecionadas e o histórico ficam no SQLite. Tudo roda em CPU, sem IA generativa.
+
+[Guia prático da versão 0.4](docs/memoria-adaptativa.md) · [Instalação no Windows](docs/windows-app.md) · [Resultados da Fase 0](experiments/phase0-v5/REPORT.md)
+
+![Nova interface de conversa do Atlas Genesis](docs/assets/conversa.png)
+
+Envie uma frase de cada vez na mesma conversa.
+
+```text
+lógica: srv-db1 é um servidor de produção.
+lógica: Todos os servidores de produção exigem backup diário.
+lógica: srv-db1 exige backup diário?
+Por quê?
+```
+
+Em **Personalizar**, ajuste personalidade, nível técnico, formato e interesses. Em **Conhecimento**, veja os pesos das rotas e as relações aprendidas. Revisões online durante a ociosidade vêm desligadas e exigem consentimento separado. O MSI inclui a biblioteca Rust. Ao executar pelo código-fonte, há também uma implementação de referência em Python.
+
+## Programa de pesquisa
 
 O Atlas Genesis é um programa de pesquisa e um protótipo funcional que investiga
 um caminho alternativo para a resolução geral de problemas: **um único sistema
@@ -40,7 +48,7 @@ cognitivo que acumula, comprime e reutiliza o que aprende, de modo que cada
 problema resolvido torne os próximos mais baratos** — em uma CPU comum, sem
 modelo de linguagem, sem GPU e com zero tokens externos.
 
-A versão atual é a **0.3.0**. O núcleo, da versão 0.1, é deliberadamente pequeno
+A versão atual é a **0.4.0**. O núcleo, da versão 0.1, é deliberadamente pequeno
 e integralmente medido; a 0.2 trouxe a conversa e o app para Windows, e a 0.3
 trouxe a pesquisa com consentimento. O Atlas Genesis **não** é uma AGI e não
 afirma ser. Existe para testar, com números reproduzíveis, se a *compilação
@@ -211,10 +219,10 @@ memória de conhecimento com contradições e trilha de auditoria. Outros comand
 `learn`, `stats`, `abstractions`, `history`, `rollback`, `profiles` — veja o
 [guia de instalação](docs/installation.md).
 
-## Pergunte — ele pesquisa, aprende e aprende com os erros (v0.3)
+## Pesquisa com permissão
 
 Quando não sabe algo, o Atlas Genesis **pesquisa** em fontes públicas (com a
-sua permissão), **lê** as páginas, **guarda** o que leu e responde com uma
+sua permissão), **lê** as páginas na RAM, **aprende** rotas úteis e responde com uma
 **lição que cita as fontes**. Diga o que estava errado e ele **aprende com o
 erro** — a próxima resposta muda. Continua sem modelo de linguagem e sem API
 paga: cada frase de uma lição vem de uma página que ele leu ou de você.
@@ -229,7 +237,7 @@ atlas > Criar políticas de conformidade do dispositivo no Microsoft Intune   pe
 você  > passo 2: Selecione Dispositivos > Conformidade
 atlas > Aprendi com o erro: passo 2 corrigido. Vou mostrar a versão corrigida sempre.
 você  > como configurar uma política de conformidade no intune?
-atlas > Já estudei isso (li as fontes em 14/12/2026) … passo 2 marcado “corrigido por você”
+atlas > Vou consultar as fontes. Se o procedimento for o mesmo, aplico sua correção ao passo 2.
 ```
 
 - **Pesquisa como uma pessoa.** Buscadores (DuckDuckGo, Microsoft Learn,
@@ -285,9 +293,6 @@ O que o torna diferente:
 - **Ele age no computador, dentro de uma cerca.** Apps e pastas conhecidos
   abrem na hora; sites só depois da sua confirmação; desligar, apagar,
   instalar ou abrir terminal são recusados e auditados.
-- **Ponte de linguagem opcional, local e consultiva.** Para conversa livre,
-  ele pode consultar um modelo que você mesmo roda com o Ollama — desligada
-  por padrão, só no próprio computador, sem poder executar nada.
 
 Guia (em inglês): [docs/conversation.md](docs/conversation.md) ·
 Registro de decisão: [ADR-0012](docs/adr/0012-conversation-and-windows-app.md).
@@ -295,12 +300,12 @@ Registro de decisão: [ADR-0012](docs/adr/0012-conversation-and-windows-app.md).
 ### App para Windows (MSI)
 
 <p align="center">
-  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/AtlasGenesis-0.3.0-x64-pt-BR.msi"><img src="docs/assets/download-msi-pt-BR.svg" alt="Baixar o Atlas Genesis 0.3.0 para Windows (MSI x64, português)" width="340"></a>
+  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.4.0/AtlasGenesis-0.4.0-x64-pt-BR.msi"><img src="docs/assets/download-msi-pt-BR.svg" alt="Baixar o Atlas Genesis 0.4.0 para Windows (MSI x64, português)" width="340"></a>
   <br>
-  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/AtlasGenesis-0.3.0-x64-en-US.msi">Instalador em inglês</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">Todas as versões</a></sub>
+  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.4.0/AtlasGenesis-0.4.0-x64-en-US.msi">Instalador em inglês</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.4.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">Todas as versões</a></sub>
 </p>
 
-Ou baixe `AtlasGenesis-0.3.0-x64-pt-BR.msi` ou `…-en-US.msi` nas
+Ou baixe `AtlasGenesis-0.4.0-x64-pt-BR.msi` ou `…-en-US.msi` nas
 [releases](https://github.com/sesantanajr/Atlas-Genesis/releases) (ou no
 artefato do workflow `windows-msi`), confira o `SHA256SUMS.txt` e instale. O
 Python vai junto; não precisa de GPU, e a internet só é usada para pesquisar,
@@ -366,7 +371,7 @@ pequenos, sem modelo de linguagem, sem GPU e sem API externa:
 - **formação de conceitos**: predicados sintetizados a partir de poucos
   exemplos, que viram habilidades pelo portão de evolução.
 
-Os protótipos ainda não estão ligados ao app. Primeiros resultados
+A conversa da versão 0.4 inclui dedução controlada pelo prefixo `lógica:`. A formação de conceitos segue experimental. Primeiros resultados
 ([relatório](experiments/phase0-v5/REPORT.md), em inglês):
 
 | Medido | Resultado |

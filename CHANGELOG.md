@@ -5,12 +5,26 @@ All notable changes to Atlas Genesis are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project intends to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] — 2026-12-15
+
+### Atlas Genesis · Memória adaptativa
+
+- Conversas pesquisáveis, nova identidade visual e preferências em português e inglês.
+- Dedução com regras explícitas, justificativas e detecção de contradições.
+- Leitura em RAM, rotas com decaimento, afinidade por assunto e relações compactas no SQLite.
+- Política de rotas em Rust no Windows e referência em Python para outras plataformas.
+- Revisão opcional de fontes recorrentes durante a ociosidade, desativada por padrão.
+- Remoção da ponte generativa. A atualização preserva os bancos de versões anteriores.
+
+Baixe o MSI x64 no idioma desejado e compare seu hash com SHA256SUMS.txt. O MSI não é assinado digitalmente.
+
+[Guia em português](https://github.com/sesantanajr/Atlas-Genesis/blob/v0.4.0/docs/memoria-adaptativa.md) · [English](https://github.com/sesantanajr/Atlas-Genesis/blob/v0.4.0/README.md)
+
 ## [Unreleased]
 
 v5.0 Phase 0: the v5.0 proposal checked against the code, with pre-registered
 hypotheses, small prototypes and real measurements. Everything below is
-**experimental**. None of it is wired into the conversation, Atlas Lab or the
-Windows app yet. Index: [research/v5-phase0/README.md](research/v5-phase0/README.md).
+**experimental**. The controlled reasoning subset is available in chat as of 0.4.0. Index: [research/v5-phase0/README.md](research/v5-phase0/README.md).
 
 ### Added
 - **CIR v0.1** (`atlas_genesis.cir`), a cognitive intermediate representation.

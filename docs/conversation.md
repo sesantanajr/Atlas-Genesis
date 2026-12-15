@@ -99,19 +99,13 @@ Shutting down, restarting, deleting, installing, formatting, registry edits
 and opening a terminal or PowerShell are **refused** by the core, and the
 refusal is written to the audit log. Every executed action is audited too.
 
-## Optional language bridge
+## Controlled deduction and personal memory
 
-For free-form small talk, messages Atlas does not understand can be handed to
-a model the user already runs **on the same computer** with
-[Ollama](https://ollama.com). The bridge ([atlas_lab/bridge.py](../atlas_lab/bridge.py)):
-
-- is **off by default** (*Voice and bridge* → *Language bridge*);
-- accepts loopback addresses only (`127.0.0.1`, `::1`, `localhost`) and
-  bypasses proxies;
-- is **advisory**: its answers are labelled with the model's name and it
-  cannot execute anything. Learning, memory and actions stay with the core.
-
-The core package still contains no network code; the bridge belongs to the app.
+Send `logic: Every production server is critical.`, then `logic: web-02 is a production server.`,
+then `logic: Is web-02 critical?` and `Why?`. The equivalent Portuguese prefix is
+`lógica:`. Each chat owns its proof context. Explicit skills and general facts
+are shared. A new chat does not erase the shared memory.
+[Version 0.4 walkthrough](memoria-adaptativa.md).
 
 ## Voice
 
@@ -131,8 +125,9 @@ request guards as the rest of [Atlas Lab](lab.md)):
 | GET | `/api/chat/history` | last messages (kept in memory, at most 300) |
 | GET | `/api/chat/skills` | skills, shortcuts and learned phrases |
 | POST | `/api/chat/clear` | clears the history (not what was learned) |
-| GET/POST | `/api/bridge` | bridge settings (`?probe=1` lists local models) |
-| POST | `/api/chat/bridge` | asks the bridge, when enabled |
+| GET/POST | `/api/chats` | list chats or create one, pass its `thread` to chat and history |
+| GET | `/api/brain` | profile, routes, relations and recheck state |
+| POST | `/api/profile` | set voice, level, format and interests |
 | POST | `/api/bye` | a window is closing (the desktop app stops when none is left) |
 
 ## Python

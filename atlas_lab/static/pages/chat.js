@@ -495,6 +495,7 @@ export function render(root, ctx, actions) {
       await runJob('/api/chat/clear', { thread });
       sent.length = 0;
       input.value = '';
+      try { sessionStorage.removeItem(DRAFT_KEY); } catch (_) { /* storage off */ }
       root.classList.add('is-empty');
       ctx.refreshChats();
       mount(list);

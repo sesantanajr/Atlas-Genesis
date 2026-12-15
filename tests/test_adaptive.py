@@ -52,6 +52,20 @@ class AdaptiveTests(unittest.TestCase):
     def study(self, docs=None):
         return self.conv.study([page()] if docs is None else docs, self.request, {})
 
+    def test_oversize_facts_do_not_teach_a_partial_statement(self):
+        msg = "lógica: Marte é um planeta." + " a" * 180
+        reply = self.conv.handle(msg, "pt-BR")
+        self.assertIn("350", reply["text"])
+        self.assertFalse(self.conv.state.get("logic"))
+
+    def test_upgrade_preserves_original_chat_title(self):
+        self.db.execute("DELETE FROM atlas_dialogues")
+        self.brain.memory.put("dialogue.history", [{"role": "user", "text": "Meu projeto", "time": 10}])
+        self.brain.memory.commit()
+        self.reopen()
+        row = self.db.execute("SELECT * FROM atlas_dialogues WHERE id='main'").fetchone()
+        self.assertEqual((row["title"], row["updated"]), ("Meu projeto", 10))
+
     def test_raw_page_and_lesson_never_reach_disk(self):
         out = self.study()
         self.assertIn("plataforma de teste", out["text"])

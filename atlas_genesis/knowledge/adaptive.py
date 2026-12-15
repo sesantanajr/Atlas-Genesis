@@ -94,7 +94,11 @@ class Adaptive:
         if not memory.ucs.readonly and not getattr(memory, "_adaptive_ready", False):
             self.db.executescript(SCHEMA)
             self.db.executemany("INSERT OR REPLACE INTO atlas_seed VALUES(?,?,?)", SEED)
-            self.db.execute("INSERT OR IGNORE INTO atlas_dialogues VALUES('main','',0)")
+            if not self.db.execute("SELECT 1 FROM atlas_dialogues WHERE id='main'").fetchone():
+                history = self.memory.get("dialogue.history") or []
+                first = next((m for m in history if m.get("role") == "user"), {})
+                self.db.execute("INSERT OR IGNORE INTO atlas_dialogues VALUES('main',?,?)",
+                                (first.get("text", "")[:60], history[-1].get("time", 0) if history else 0))
             self.memory.commit()
             memory._adaptive_ready = True
 

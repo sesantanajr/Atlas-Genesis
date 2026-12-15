@@ -224,8 +224,10 @@ C11 still hold for `atlas_genesis` ([ADR-0011](adr/0011-local-lab-app.md)).
   arithmetic is evaluated by walking a restricted AST (bounded exponents).
 - **Secrets.** Requests to remember passwords, tokens, cards or personal
   documents are refused.
-- **Language bridge.** Off by default; loopback addresses only, proxies
-  bypassed; the model's text is shown labelled and cannot trigger actions.
+- **Local reasoning.** The 0.4 application has no language-model bridge.
+  It loads a numeric policy library built from the Rust source in this repository.
+  The library only receives numeric inputs. The independent Python implementation
+  supports source installs without the library.
 - **Installer.** The Python runtime is the official embeddable package,
   checked against a pinned SHA-256 at build time; the `._pth` file limits
   imports to the runtime and the app folder. The program folder is in Program
@@ -233,7 +235,15 @@ C11 still hold for `atlas_genesis` ([ADR-0011](adr/0011-local-lab-app.md)).
 - **No authentication.** Like Atlas Lab, the app trusts every local user
   session that can reach the loopback port; use it on a single-user computer.
 
-### Research and the knowledge base (v0.3)
+### Research and the knowledge base
+
+In 0.4, page bodies and the search index live in an in-memory database.
+Conversation metadata, questions, feedback, routes, short relations and audit
+records are persistent. Existing 0.3 data are preserved. Idle checks are off
+by default and require both Allow and a separate explicit switch. A check reads
+up to 64 KiB from a recurring public reference route, at most one route per
+15 minutes. These requests disclose the page being checked to its host.
+See [the retention guide](memoria-adaptativa.md).
 
 - **The core still has no network code.** The conversation emits a `research`
   descriptor; the host package `atlas_research` does the network work. The
@@ -296,11 +306,8 @@ tested in `tests/test_cir.py`).
   answers as "computed by learned concept *name* (revision, status)". It never
   answers as a stated fact. A statement that contradicts it is reported as a
   contradiction.
-- **No path from untrusted text to rules.** The CIR session is not connected
-  to research (v0.3) or to the language bridge (v0.2). Phase 0 has no code
-  path that compiles page text or a model's text into statements. When the
-  session is integrated, any such text must be shown to the user and
-  confirmed before it is compiled.
+- **Rule input.** Only explicit user statements enter the chat's CIR notebook.
+  The research process does not populate the proof system.
 - **Same core rules.** The new modules are part of `atlas_genesis`, so the
   static tests (C10) apply to them: no network, process, threading or
   dynamic-code imports.
