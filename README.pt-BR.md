@@ -18,7 +18,21 @@
   <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/AtlasGenesis-0.3.0-x64-en-US.msi">Instalador em inglês</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">Todas as versões</a></sub>
 </p>
 
-🇺🇸 [Read in English](README.md) · 📖 [Wiki](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · 📄 [Whitepaper](docs/whitepaper.md) · 📊 [Resultados](experiments/results/REPORT.md)
+🇺🇸 [Read in English](README.md) · 📖 [Wiki](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · 📄 [Whitepaper](docs/whitepaper.md) · 📊 [Resultados](experiments/results/REPORT.md) · 🧪 [Fase 0 da v5.0](research/v5-phase0/README.md)
+
+> [!NOTE]
+> **Novo: Fase 0 da v5.0 (experimental).** A proposta v5.0 foi conferida com
+> este código antes de qualquer outra construção da v5.0: oito hipóteses
+> pré-registradas, três protótipos pequenos e medições reais. Os protótipos são
+> a dedução em quatro valores sobre as afirmações e regras do usuário, um
+> compilador de português e inglês que se abstém em vez de chutar, e conceitos
+> aprendidos com poucos exemplos. Duas hipóteses não se confirmaram, entre elas
+> a premissa da v4.0 de que um erro de digitação mantém pelo menos 0,82 de
+> similaridade entre hipervetores. Nada disso está ligado ao app ainda.
+>
+> [Resumo](#fase-0-da-v50--validação-científica-experimental) ·
+> [Relatório](experiments/phase0-v5/REPORT.md) (em inglês) ·
+> [As dez entregas](research/v5-phase0/README.md) (em inglês)
 
 O Atlas Genesis é um programa de pesquisa e um protótipo funcional que investiga
 um caminho alternativo para a resolução geral de problemas: **um único sistema
@@ -26,10 +40,12 @@ cognitivo que acumula, comprime e reutiliza o que aprende, de modo que cada
 problema resolvido torne os próximos mais baratos** — em uma CPU comum, sem
 modelo de linguagem, sem GPU e com zero tokens externos.
 
-A versão 0.1 é deliberadamente pequena e integralmente medida. Ela **não** é uma
-AGI e não afirma ser. Existe para testar, com números reproduzíveis, se a
-*compilação cognitiva cumulativa* reduz o esforço necessário para resolver
-problemas que o sistema nunca viu — e quanto esse aprendizado custa.
+A versão atual é a **0.3.0**. O núcleo, da versão 0.1, é deliberadamente pequeno
+e integralmente medido; a 0.2 trouxe a conversa e o app para Windows, e a 0.3
+trouxe a pesquisa com consentimento. O Atlas Genesis **não** é uma AGI e não
+afirma ser. Existe para testar, com números reproduzíveis, se a *compilação
+cognitiva cumulativa* reduz o esforço necessário para resolver problemas que o
+sistema nunca viu — e quanto esse aprendizado custa.
 
 ## Visão geral
 

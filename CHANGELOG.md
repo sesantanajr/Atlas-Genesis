@@ -56,6 +56,16 @@ Windows app yet. Index: [research/v5-phase0/README.md](research/v5-phase0/README
     C14 and N11.
 - Tests: `test_cir.py`, `test_concepts.py`, `test_hdc.py`.
 
+### Changed
+- The README, in both languages, and the wiki now open with a short v5.0
+  Phase 0 note. The wiki has a new page, *v5 Phase 0*, linked from its sidebar.
+
+### Fixed
+- The download buttons in the README and the wiki read "MSI 0.2.0" while they
+  linked to the 0.3.0 installers. They now read "MSI 0.3.0".
+- The README intro, the wiki's home pages and the wiki footer still presented
+  0.1.0 as the current version.
+
 ### Found, not yet fixed
 These are listed for the next phase in the
 [reconciliation](research/v5-phase0/reconciliation.md) §7.

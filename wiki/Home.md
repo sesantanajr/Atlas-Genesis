@@ -14,9 +14,11 @@
   <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/AtlasGenesis-0.3.0-x64-pt-BR.msi">Portuguese installer</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">All releases</a></sub>
 </p>
 
+> **New: v5.0 Phase 0 (experimental).** The v5.0 proposal was checked against the code before anything else of v5.0 is built: eight pre-registered hypotheses, three small prototypes and real measurements. Two hypotheses were not supported. Read [v5 Phase 0](v5-Phase-0).
+
 Atlas Genesis is a long-term research and engineering program built around one testable question: **can a single, integrated, CPU-only cognitive runtime become measurably more competent — and cheaper per correct answer — as it accumulates experience, without a language model, without a GPU and without retraining?**
 
-Version **0.1.0** is a research prototype that tests this question in a deliberately small, fully controlled world: procedurally generated problems over integer lists, strings, integers and small grids, plus deterministic toy environments for world modelling. Artificial General Intelligence (AGI) and superintelligence (ASI) are treated as long-term research questions — never as results, and never as guaranteed outcomes.
+The current release is **0.3.0**, a research prototype. Its core, from version 0.1.0, tests this question in a deliberately small, fully controlled world: procedurally generated problems over integer lists, strings, integers and small grids, plus deterministic toy environments for world modelling. Version 0.2 added [conversation](Conversation) and the [Windows app](Windows-App); 0.3 added [research with consent](Research-and-Knowledge). Artificial General Intelligence (AGI) and superintelligence (ASI) are treated as long-term research questions — never as results, and never as guaranteed outcomes.
 
 ## What v0.1 is
 
@@ -59,7 +61,7 @@ All three were measured against pre-registered hypotheses:
 - deduction over 10,000 facts took 0.48 CPU-s;
 - the core needs 25 MB idle.
 
-Two hypotheses were not supported, including the v4.0 premise that a typo keeps more than 82 % hypervector similarity. See [Scientific Hypotheses](Scientific-Hypotheses) and [`research/v5-phase0/`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/research/v5-phase0/README.md).
+Two hypotheses were not supported, including the v4.0 premise that a typo keeps at least 0.82 hypervector similarity. The full summary is on [v5 Phase 0](v5-Phase-0); see also [Scientific Hypotheses](Scientific-Hypotheses) and [`research/v5-phase0/`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/research/v5-phase0/README.md).
 
 ## What it is not
 
@@ -92,7 +94,7 @@ Two hypotheses were not supported, including the v4.0 premise that a typo keeps 
 - **Want to ask it things?** It [researches, cites its sources and learns from its mistakes](Research-and-Knowledge): ask "research how to create a compliance policy in Intune", then tell it what was wrong.
 - **Want to talk to it?** The [Conversation](Conversation) learns from your examples and grows its own language with you; on Windows, install the [MSI](Windows-App).
 - **Want to watch it learn?** [Atlas Lab](Atlas-Lab) is the local test app: teach tasks, give feedback, train it and run a controlled learning test (`python -m atlas_lab`).
-- **Want the evidence?** [Benchmarks and Results](Benchmarks-and-Results), [Scientific Hypotheses](Scientific-Hypotheses) and the generated [results report](https://github.com/sesantanajr/Atlas-Genesis/blob/main/experiments/results/REPORT.md).
+- **Want the evidence?** [Benchmarks and Results](Benchmarks-and-Results), [Scientific Hypotheses](Scientific-Hypotheses) and the generated [results report](https://github.com/sesantanajr/Atlas-Genesis/blob/main/experiments/results/REPORT.md). For v5.0, see [v5 Phase 0](v5-Phase-0).
 - **Want to contribute?** [Developer Guide](Developer-Guide) and [Decision Log](Decision-Log).
 - **Where does it come from?** [Research Foundations](Research-Foundations) and the [Roadmap](Roadmap).
 - **Unsure about a term?** [Glossary](Glossary) and [FAQ](FAQ).
