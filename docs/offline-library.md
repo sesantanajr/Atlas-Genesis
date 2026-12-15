@@ -2,7 +2,7 @@
 
 [Português](memoria-adaptativa.md) · [Windows installation](windows-app.md) · [Conversation](conversation.md) · [Web research](research.md)
 
-Atlas Genesis 0.7.2 has three separate places to look for information. The Library searches an installed reference edition. The personal notebook stores what you teach. Public web research uses a temporary index with a separate permission setting. The software uses no generative model.
+Atlas Genesis 0.7.3 has three separate places to look for information. The Library searches an installed reference edition. The personal notebook stores what you teach. Public web research uses a temporary index with a separate permission setting. The software uses no generative model.
 
 ## Look up a subject
 

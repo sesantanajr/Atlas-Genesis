@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "atlas-genesis"
-version = "0.7.2"
+version = "0.7.3"
 description = "Atlas Genesis - Personal symbolic assistant with local SQLite memory, offline search, cited research and reviewable drafts."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -34,4 +34,4 @@ include = ["atlas_genesis*", "atlas_lab*", "atlas_desktop*", "atlas_research*"]
 # The web app of Atlas Lab: plain files, no build step.
 [tool.setuptools.package-data]
 atlas_lab = ["static/*.html", "static/*.css", "static/*.js", "static/*.webmanifest",
-             "static/pages/*.js", "static/icons/*.svg", "static/icons/*.png"]
+             "static/pages/*.js", "static/icons/*.svg", "static/icons/*.png", "static/icons/*.jpg"]

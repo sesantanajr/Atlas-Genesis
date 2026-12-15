@@ -1,0 +1,39 @@
+name: ui-screenshots
+on:
+  pull_request:
+    paths: ['atlas_lab/static/**', 'atlas_lab/server.py', 'docs/tools/capture-ui.py', '.github/workflows/ui-screenshots.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  screenshot:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Install browser for UI checks only
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Capture real local UI
+        env:
+          PYTHONPATH: .
+        run: python docs/tools/capture-ui.py
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v7
+        with:
+          name: atlas-genesis-ui-073
+          path: screenshots/*.jpg
+          if-no-files-found: error
+      - name: Image transfer (documentation assets)
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import base64
+          for p in sorted(Path("screenshots").glob("*.jpg")):
+              data=base64.b64encode(p.read_bytes()).decode("ascii")
+              for i in range(0,len(data),2048):
+                  print(f"ASSET {p.name} {i//2048:04d} {data[i:i+2048]}")
+          PY

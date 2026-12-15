@@ -5,8 +5,8 @@
   "start_url": "/#/chat",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0a0f1e",
-  "theme_color": "#0a0f1e",
+  "background_color": "#111925",
+  "theme_color": "#111925",
   "icons": [
     { "src": "/static/icons/atlas.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]

@@ -21,8 +21,8 @@ def _hex(c: str):
     return tuple(int(c[i:i + 2], 16) / 255 for i in (1, 3, 5))
 
 
-BLUE, ORANGE, GREEN, PALE = _hex("#338ced"), _hex("#e76624"), _hex("#00a888"), _hex("#cfdaf0")
-BG0, BG1 = _hex("#0a0f1e"), _hex("#17264a")
+GOLD, PALE = _hex("#D1A65D"), _hex("#F6E0A9")
+BG0, BG1 = _hex("#111925"), _hex("#242325")
 
 
 def _seg(px, py, ax, ay, bx, by):
@@ -36,13 +36,11 @@ def _in_round_rect(x, y, w, h, r):
     return (x - cx) ** 2 + (y - cy) ** 2 <= r * r
 
 
-EDGES = ((256, 134, 184, 252), (256, 134, 338, 252), (184, 252, 148, 354), (184, 252, 222, 354))
-NODES = ((256, 134, 34, BLUE), (184, 252, 27, ORANGE), (338, 252, 27, GREEN),
-         (148, 354, 22, ORANGE), (222, 354, 22, ORANGE))
+# A celestial ring around an angular A: readable at 16px, matching the SVG.
+EDGES = ((148, 365, 256, 126), (256, 126, 364, 365), (192, 271, 320, 271))
 
 
 def sample(x: float, y: float, small: bool):
-    """RGBA of the icon at (x, y) in the 512x512 design space."""
     if not (0 <= x < 512 and 0 <= y < 512) or not _in_round_rect(x, y, 512, 512, 112):
         return (0.0, 0.0, 0.0, 0.0)
     t = (x + y) / 1024
@@ -52,22 +50,15 @@ def sample(x: float, y: float, small: bool):
         for i in range(3):
             col[i] = col[i] * (1 - a) + c[i] * a
 
-    grow = 1.8 if small else 1.0          # thicker strokes so small sizes stay legible
-    if not small:
-        d = math.hypot(x - 256, y - 304)
-        if abs(d - 150) <= 5:
-            over(BLUE, 0.38)
-        e = math.hypot((x - 256) / 64, (y - 304) / 150)
-        if abs(e - 1) * 64 <= 4:
-            over(BLUE, 0.24)
-        if abs(y - 304) <= 4 and 106 <= x <= 406:
-            over(BLUE, 0.24)
+    grow = 1.35 if small else 1.0
+    d = math.hypot(x - 256, y - 256)
+    if abs(d - 184) <= 6 * grow:
+        over(GOLD, .9)
     for ax, ay, bx, by in EDGES:
-        if _seg(x, y, ax, ay, bx, by) <= 6 * grow:
+        if _seg(x, y, ax, ay, bx, by) <= 14 * grow:
             over(PALE, 1.0)
-    for cx, cy, r, c in NODES:
-        if math.hypot(x - cx, y - cy) <= r * (1.25 if small else 1.0):
-            over(c, 1.0)
+    if math.hypot(x - 256, y - 72) <= 12 * grow:
+        over(GOLD, 1.0)
     return (col[0], col[1], col[2], 1.0)
 
 
@@ -122,7 +113,7 @@ def main(argv) -> int:
         fh.write(ico(images))
     if len(argv) > 1:
         with open(argv[1], "wb") as fh:
-            fh.write(images[-1][1])
+            fh.write(render(512))
     return 0
 
 

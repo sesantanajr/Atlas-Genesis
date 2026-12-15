@@ -1,8 +1,8 @@
-![Atlas Genesis](docs/assets/atlas-genesis.png)
+![Atlas Genesis](docs/assets/atlas-genesis-cover.jpg)
 
-# Atlas Genesis 0.7.2
+# Atlas Genesis 0.7.3
 
-**[English](README.md) · [Wiki em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · [Guia prático](docs/memoria-adaptativa.md) · [Novidades da versão](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.7.2)**
+**[English](README.md) · [Wiki em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · [Guia prático](docs/memoria-adaptativa.md) · [Novidades da versão](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.7.3)**
 
 O Atlas Genesis é um assistente simbólico pessoal. Você pode consultar assuntos sem internet, ensinar uma operação por exemplos e pedir que ele explique uma dedução. Ele usa a CPU e mantém a memória pessoal no SQLite. Funciona sem modelo generativo, GPU, chave de API ou cobrança por tokens.
 
@@ -10,17 +10,17 @@ O Atlas Genesis é um assistente simbólico pessoal. Você pode consultar assunt
 
 ## Baixe a edição offline
 
-[![Baixar Atlas Genesis 0.7.2 para Windows x64 em português](docs/assets/download-msi-pt-BR.svg)](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.2/AtlasGenesis-0.7.2-x64-pt-BR.msi)
+[![Baixar Atlas Genesis 0.7.3 para Windows x64 em português](docs/assets/download-msi-pt-BR.svg)](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.3/AtlasGenesis-0.7.3-x64-pt-BR.msi)
 
-[Instalador em inglês](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.2/AtlasGenesis-0.7.2-x64-en-US.msi) · [Verificar SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.2/SHA256SUMS.txt) · [Página da versão](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.7.2) · [Instalação no Windows](docs/windows-app.md)
+[Instalador em inglês](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.3/AtlasGenesis-0.7.3-x64-en-US.msi) · [Verificar SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.3/SHA256SUMS.txt) · [Página da versão](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.7.3) · [Instalação no Windows](docs/windows-app.md)
 
 Os dois instaladores para Windows 10 e 11 x64 têm cerca de **732 MB**. Ambos incluem a interface bilíngue e o mesmo acervo em **português**. A instalação ocupa aproximadamente **950 MB**. Reserve espaço extra para o download, arquivos temporários e dados pessoais. O MSI requer permissão de administrador e ainda não tem assinatura digital. Antes de atualizar, feche o Atlas e faça uma cópia de `%LOCALAPPDATA%\AtlasGenesis`.
 
-![Conversa no Atlas Genesis](docs/assets/conversa.png)
+![Tela de conversa do Atlas Genesis 0.7.3](docs/assets/atlas-073-chat.jpg)
 
-## Novidades da 0.7.2
+## Novidades da 0.7.3
 
-A 0.7.1 integra memória adaptativa temática no SQLite já existente. Consulte em Conhecimento os temas e suas pontuações; habilite nas configurações do chat a retenção opcional de trechos públicos relevantes por até 30 dias. Use `evidências: Conditional Access` para recuperar trechos offline. O suporte à assinatura da 0.7.0 permanece; builds sem certificado confiável continuam não assinados. A 0.7.2 acrescenta a atualização pelo aplicativo; a identidade visual segue no roadmap. Consulte o [guia de assinatura](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/windows-signing.md) e o [roadmap](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/roadmap-0.7.0.md).
+A 0.7.1 integra memória adaptativa temática no SQLite já existente. Consulte em Conhecimento os temas e suas pontuações; habilite nas configurações do chat a retenção opcional de trechos públicos relevantes por até 30 dias. Use `evidências: Conditional Access` para recuperar trechos offline. O suporte à assinatura da 0.7.0 permanece; builds sem certificado confiável continuam não assinados. A 0.7.2 acrescentou a atualização pelo aplicativo; a 0.7.3 traz a identidade visual em bronze celestial, com novo ícone e interface. Consulte o [guia de assinatura](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/windows-signing.md) e o [roadmap](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/roadmap-0.7.0.md).
 
 ### Recursos preservados da 0.6.0
 
@@ -28,7 +28,7 @@ Envie **“Crie um script de manutenção do Windows 11. Esse script deve ser de
 
 Experimente `Crie uma página HTML sobre fotossíntese offline`, `Faça um plano de estudos sobre fotossíntese em 5 dias` ou `Crie um conversor Python de CSV para JSON`. A montagem usa regras e componentes locais. O conjunto de tarefas é limitado. [Exemplos, fontes e cuidados antes de usar](docs/memoria-adaptativa.md#arquivos-criados-no-chat)
 
-![Arquivos e referências no Atlas Genesis](docs/assets/entregas.png)
+![Entrega local de arquivo no Atlas Genesis 0.7.3](docs/assets/atlas-073-delivery.jpg)
 
 ## Experimente sem internet
 
@@ -45,9 +45,9 @@ Abra **Atlas Genesis** pelo menu Iniciar. Envie uma mensagem de cada vez. Para d
 
 A **Biblioteca** contém **1.111.309 introduções de verbetes** da [coleção da Wikipédia em português de novembro de 2023](https://huggingface.co/datasets/wikimedia/wikipedia/tree/b04c8d1ceb2f5cd4588862100d08de323dccfbaa/20231101.pt). O banco de leitura ocupa cerca de 923 MB e permite buscar pelo título e pelo começo do texto. Há trechos incompletos ou desatualizados. Cada resposta inclui a origem para consulta do artigo e do histórico. [Créditos e licença da coleção](packaging/offline/CREDITOS.txt).
 
-![Busca na biblioteca offline](docs/assets/biblioteca.png)
-
 ## Como o Atlas aprende
+
+![Painel Conhecimento do Atlas Genesis 0.7.3](docs/assets/atlas-073-knowledge.jpg)
 
 - **Lembranças pessoais.** Uma observação dura 7 dias, ou 14 quando combina com seus interesses. Repita a mesma informação após pelo menos 24 horas, antes do vencimento, para consolidá-la por 120 dias. Uma leitura não conta como confirmação. Você pode fixar uma nota sem prazo, escolher entre versões conflitantes e carregar um arquivo TXT ou Markdown de até 3.600 caracteres.
 - **Procedimentos.** Mostre exemplos de entrada e saída, dê um nome ao programa encontrado e reutilize essa operação. O [Laboratório](docs/lab.md) mostra o esforço da busca, as incertezas e as verificações das regras propostas.
@@ -82,7 +82,7 @@ No Windows, selecione **Verificar atualização** no menu lateral, depois **Baix
 
 ## Pesquisa e histórico
 
-**0.7.2** é a versão do aplicativo. **v5.0 Fase 0** identifica um programa experimental de pesquisa. Os estudos históricos medem tarefas e configurações específicas. Não medem a capacidade geral de conversar.
+**0.7.3** é a versão do aplicativo. **v5.0 Fase 0** identifica um programa experimental de pesquisa. Os estudos históricos medem tarefas e configurações específicas. Não medem a capacidade geral de conversar.
 
 [Histórico de versões](CHANGELOG.md) · [Plano de pesquisa](ROADMAP.md) · [Resultados do núcleo e metas originais](docs/resultados-do-nucleo.md) · [Relatório da Fase 0](experiments/phase0-v5/REPORT.md) · [Artigo técnico](docs/whitepaper.md) · [Decisões de arquitetura](docs/adr/)
 
