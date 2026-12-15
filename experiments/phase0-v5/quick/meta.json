@@ -1,0 +1,15 @@
+{
+ "environment": {
+  "python": "3.13.17",
+  "implementation": "CPython",
+  "platform": "Windows-11-10.0.26200",
+  "machine": "AMD64",
+  "processor": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+  "logical_cpus": 14,
+  "energy_counter": false
+ },
+ "git": "feature/v5-fase0 at 903b068 with uncommitted changes",
+ "started": "2026-12-15 10:22:12",
+ "workers": 6,
+ "quick": true
+}

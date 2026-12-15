@@ -2,7 +2,7 @@
 
 Architectural decisions are recorded as Architecture Decision Records (ADRs) in [`docs/adr/`](https://github.com/sesantanajr/Atlas-Genesis/tree/main/docs/adr). Each ADR states the context, the decision, the alternatives considered, the consequences and the evidence that would justify revisiting it. For every decision the project asks the specification's question: *is there a more efficient way to perform this operation?*
 
-## Index (v0.1.0)
+## Index
 
 | ADR | Title | In one sentence | Status |
 |---|---|---|---|
@@ -17,6 +17,11 @@ Architectural decisions are recorded as Architecture Decision Records (ADRs) in 
 | [0009](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/adr/0009-language-as-interface.md) | Language as an interface, not as the substrate of thought | A controlled example syntax in, English glosses out; all reasoning happens on ACR; no language model, no tokens. | Accepted, 2026-12-14 |
 | [0010](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/adr/0010-cpu-first-profiles.md) | CPU-first resource profiles | Named, frozen budgets per class of machine (2–16 GB), chosen explicitly, with `reference-12gb` (6 vCPUs, 12 GB) as the default. | Accepted, 2026-12-14 |
 | [0011](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/adr/0011-local-lab-app.md) | Atlas Lab, a local web app in a separate package | The test app lives in its own package (`atlas_lab`): a standard-library HTTP server bound to loopback, one worker thread owning the cognitive system, and a web app with no build step, so the core keeps no network or threading code. | Accepted, 2026-12-14 |
+| [0012](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/adr/0012-conversation-and-windows-app.md) | A symbolic conversation that grows its language, and a Windows app | Deterministic bilingual dialogue rules whose vocabulary grows by use (named skills, learned phrases, shortcuts); actions are descriptors that a host executes from fixed tables; an MSI with no new dependencies. | Accepted, 2026-12-14 |
+| [0013](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/adr/0013-research-knowledge-and-learning-from-errors.md) | Research with consent, a cited knowledge base, and learning from errors | Internet research in a host package after consent, free public sources only, extractive lessons whose every sentence has a source, and repairs chosen by the reason of each error. | Accepted, 2026-12-14 |
+| [0014](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/adr/0014-v5-programme-amendment.md) | Take v5.0 as a research programme: hypotheses first, Python kept, one package | Subsystems of the v5.0 proposal enter only with pre-registered, measured hypotheses; ADR-0001's port rule stays, so Rust waits for a measured trigger. **The owner decides.** | Proposed, 2026-12-15 |
+| [0015](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/adr/0015-cir-and-deduction.md) | A cognitive intermediate representation with four-valued deduction, read by a controlled compiler that abstains | Statements and rules with provenance, semi-naive deduction in an open world with Belnap's four values and budgets, and a pt-BR/English grammar that abstains instead of guessing. | Proposed, 2026-12-15 |
+| [0016](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/adr/0016-concepts-as-synthesized-predicates.md) | Concepts as synthesised predicates promoted through the gate; hypervectors as an auxiliary representation | Concepts are smallest consistent ACR predicates, validated on held-out values and promoted through the evolution gate; hypervector similarity is never taken as meaning. | Proposed, 2026-12-15 |
 
 The repository's [ADR index](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/adr/README.md) explains how the decisions fit together.
 

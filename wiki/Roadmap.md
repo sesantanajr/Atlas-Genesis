@@ -20,6 +20,18 @@ The specification defines nine phases. They are research milestones, not promise
 | **7 — Supervised cognitive evolution** | experimentation with improvements, independent evaluation, version control, supervised incorporation | **Implemented (for library changes)**: sandboxed evaluation against the current library, risk-based authorisation, versioning, rollback, hash-chained audit. Medium- and high-risk changes are recorded as pending, but there is no approval workflow yet. By design the system does not evolve its own engine, policy or limits |
 | **8 — AGI research** | generalised capabilities on unseen problems, unknown environments, multidisciplinary tasks | **Not started**. Prerequisites: results on external benchmarks (e.g. ARC-AGI), transfer at scale, comparisons with language-model baselines, independent replication |
 
+## The v5.0 programme — Phase 0
+
+The v5.0 proposal (*Adaptive Universal Intelligence*) asks for its own Phase 0 before anything is built. That Phase 0 was carried out against this repository. It covers:
+
+- a reconciliation of the proposal with the code;
+- eight pre-registered hypotheses;
+- prototypes of four-valued deduction, a controlled compiler and concept formation;
+- real measurements;
+- a roadmap reordered by the results.
+
+The roadmap starts with correctness and persistence, then brings the vertical slice into the app. Each later phase starts with hypotheses it can fail. The decisions behind it are *Proposed*, Rust included, and wait for the owner. See [`research/v5-phase0/roadmap.md`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/research/v5-phase0/roadmap.md) and the [Decision Log](Decision-Log).
+
 ## Next steps
 
 Ordered by expected information gain, as in [`ROADMAP.md`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/ROADMAP.md). Each ships only with measurements, including negative ones.

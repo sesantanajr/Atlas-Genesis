@@ -1,0 +1,65 @@
+{
+ "concept": "perfect_square",
+ "domain": "int",
+ "seed": 11,
+ "reference": "(is_pos (count (eq_k x0) (map &square (range x0))))",
+ "expressible": false,
+ "reason": "the reference program fails on 961: EvalError: range outside sandbox",
+ "n_test": 70,
+ "pool_positives": 0,
+ "learner": {
+  "budget": 60000,
+  "alt_budget": 4000,
+  "committee": 24
+ },
+ "h11": [
+  {
+   "k": 2,
+   "definition": "(is_even (halve x0))",
+   "status": "contradicted",
+   "acc": 0.8,
+   "coverage": 1.0,
+   "acc_covered": 0.8,
+   "hdc": 0.6285714285714286,
+   "nn": 0.6,
+   "cpu_s": 0.1094,
+   "candidates": 4420,
+   "committee": 7,
+   "limitation": null,
+   "wall_s": 0.1009
+  },
+  {
+   "k": 4,
+   "definition": "(is_even (halve x0))",
+   "status": "contradicted",
+   "acc": 0.8,
+   "coverage": 1.0,
+   "acc_covered": 0.8,
+   "hdc": 0.6285714285714286,
+   "nn": 0.6428571428571429,
+   "cpu_s": 0.0938,
+   "candidates": 4420,
+   "committee": 6,
+   "limitation": null,
+   "wall_s": 0.1195
+  },
+  {
+   "k": 8,
+   "definition": null,
+   "status": "undefined",
+   "acc": 0.0,
+   "coverage": 0.0,
+   "acc_covered": null,
+   "hdc": 0.5285714285714286,
+   "nn": 0.5714285714285714,
+   "cpu_s": 1.2031,
+   "candidates": 60000,
+   "committee": 0,
+   "limitation": "no predicate consistent with all 16 examples (60000 candidates, programs up to size 5); stopped by candidate budget",
+   "wall_s": 1.3517
+  }
+ ],
+ "h12": [],
+ "job_wall_s": 1.63,
+ "peak_rss_mb": 58.35546875
+}

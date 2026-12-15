@@ -1,0 +1,65 @@
+{
+ "concept": "digit_sum_even",
+ "domain": "int",
+ "seed": 23,
+ "reference": null,
+ "expressible": false,
+ "reason": "no reference ACR program is known",
+ "n_test": 200,
+ "pool_positives": 150,
+ "learner": {
+  "budget": 60000,
+  "alt_budget": 4000,
+  "committee": 24
+ },
+ "h11": [
+  {
+   "k": 2,
+   "definition": "(is_even (div x0 (square (double 3))))",
+   "status": "contradicted",
+   "acc": 0.505,
+   "coverage": 1.0,
+   "acc_covered": 0.505,
+   "hdc": 0.485,
+   "nn": 0.455,
+   "cpu_s": 0.375,
+   "candidates": 43165,
+   "committee": 1,
+   "limitation": null,
+   "wall_s": 0.5027
+  },
+  {
+   "k": 4,
+   "definition": null,
+   "status": "undefined",
+   "acc": 0.0,
+   "coverage": 0.0,
+   "acc_covered": null,
+   "hdc": 0.465,
+   "nn": 0.47,
+   "cpu_s": 0.6719,
+   "candidates": 60000,
+   "committee": 0,
+   "limitation": "no predicate consistent with all 8 examples (60000 candidates, programs up to size 5); stopped by candidate budget",
+   "wall_s": 0.8119
+  },
+  {
+   "k": 8,
+   "definition": null,
+   "status": "undefined",
+   "acc": 0.0,
+   "coverage": 0.0,
+   "acc_covered": null,
+   "hdc": 0.465,
+   "nn": 0.495,
+   "cpu_s": 1.1719,
+   "candidates": 60000,
+   "committee": 0,
+   "limitation": "no predicate consistent with all 16 examples (60000 candidates, programs up to size 5); stopped by candidate budget",
+   "wall_s": 1.3392
+  }
+ ],
+ "h12": [],
+ "job_wall_s": 2.82,
+ "peak_rss_mb": 68.4765625
+}

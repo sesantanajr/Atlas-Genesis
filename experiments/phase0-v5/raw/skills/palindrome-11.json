@@ -1,0 +1,463 @@
+{
+ "concept": "palindrome",
+ "seed": 11,
+ "definition": "(eq x0 (reverse x0))",
+ "validation": {
+  "n": 200,
+  "accuracy": 1.0,
+  "status": "validated"
+ },
+ "gate": {
+  "decision": "promoted",
+  "accepted": true,
+  "reason": "correct 0->4, effort ratio None"
+ },
+ "operator": "abs_palindrome",
+ "form_cpu_s": 0.1875,
+ "after": [
+  {
+   "task": "concept-use:palindrome:filter:0",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2581,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:count:1",
+   "solved": true,
+   "correct": true,
+   "program": "(count &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2582,
+   "cpu_s": 0.0312,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:filter:2",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2581,
+   "cpu_s": 0.0312,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:count:3",
+   "solved": true,
+   "correct": true,
+   "program": "(count &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2582,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:filter:4",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2581,
+   "cpu_s": 0.0312,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:count:5",
+   "solved": true,
+   "correct": true,
+   "program": "(count &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2592,
+   "cpu_s": 0.0469,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:filter:6",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2581,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:count:7",
+   "solved": true,
+   "correct": true,
+   "program": "(count &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2592,
+   "cpu_s": 0.0312,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:filter:8",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2581,
+   "cpu_s": 0.0469,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:count:9",
+   "solved": true,
+   "correct": true,
+   "program": "(count &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2582,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:filter:10",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2591,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:count:11",
+   "solved": true,
+   "correct": true,
+   "program": "(count &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2582,
+   "cpu_s": 0.2656,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:filter:12",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2591,
+   "cpu_s": 0.0469,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:count:13",
+   "solved": true,
+   "correct": true,
+   "program": "(count &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2592,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:filter:14",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2581,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:count:15",
+   "solved": true,
+   "correct": true,
+   "program": "(count &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2582,
+   "cpu_s": 0.0469,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:filter:16",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2581,
+   "cpu_s": 0.0469,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:count:17",
+   "solved": true,
+   "correct": true,
+   "program": "(count &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2582,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:filter:18",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2591,
+   "cpu_s": 0.0625,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:count:19",
+   "solved": true,
+   "correct": true,
+   "program": "(count &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2592,
+   "cpu_s": 0.0312,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  }
+ ],
+ "before": [
+  {
+   "task": "concept-use:palindrome:filter:0",
+   "solved": false,
+   "correct": false,
+   "program": null,
+   "strategy": "none",
+   "candidates": 300001,
+   "cpu_s": 3.0,
+   "abstractions": []
+  },
+  {
+   "task": "concept-use:palindrome:count:1",
+   "solved": false,
+   "correct": false,
+   "program": null,
+   "strategy": "none",
+   "candidates": 300001,
+   "cpu_s": 3.2656,
+   "abstractions": []
+  },
+  {
+   "task": "concept-use:palindrome:filter:2",
+   "solved": false,
+   "correct": false,
+   "program": null,
+   "strategy": "none",
+   "candidates": 300001,
+   "cpu_s": 3.4375,
+   "abstractions": []
+  },
+  {
+   "task": "concept-use:palindrome:count:3",
+   "solved": true,
+   "correct": false,
+   "program": "(inc (length (unique (head (tail (tail x0))))))",
+   "strategy": "search",
+   "candidates": 142072,
+   "cpu_s": 2.4062,
+   "abstractions": []
+  },
+  {
+   "task": "concept-use:palindrome:filter:4",
+   "solved": false,
+   "correct": false,
+   "program": null,
+   "strategy": "none",
+   "candidates": 300001,
+   "cpu_s": 3.5,
+   "abstractions": []
+  },
+  {
+   "task": "concept-use:palindrome:count:5",
+   "solved": false,
+   "correct": false,
+   "program": null,
+   "strategy": "none",
+   "candidates": 300001,
+   "cpu_s": 3.2656,
+   "abstractions": []
+  },
+  {
+   "task": "concept-use:palindrome:filter:6",
+   "solved": false,
+   "correct": false,
+   "program": null,
+   "strategy": "none",
+   "candidates": 300001,
+   "cpu_s": 3.3438,
+   "abstractions": []
+  },
+  {
+   "task": "concept-use:palindrome:count:7",
+   "solved": true,
+   "correct": false,
+   "program": "(sub 3 (mod (length (unique x0)) 2))",
+   "strategy": "search",
+   "candidates": 110244,
+   "cpu_s": 2.2031,
+   "abstractions": []
+  },
+  {
+   "task": "concept-use:palindrome:filter:8",
+   "solved": false,
+   "correct": false,
+   "program": null,
+   "strategy": "none",
+   "candidates": 300001,
+   "cpu_s": 3.2969,
+   "abstractions": []
+  },
+  {
+   "task": "concept-use:palindrome:count:9",
+   "solved": false,
+   "correct": false,
+   "program": null,
+   "strategy": "none",
+   "candidates": 300001,
+   "cpu_s": 3.4844,
+   "abstractions": []
+  },
+  {
+   "task": "concept-use:palindrome:filter:10",
+   "solved": false,
+   "correct": false,
+   "program": null,
+   "strategy": "none",
+   "candidates": 300001,
+   "cpu_s": 3.4219,
+   "abstractions": []
+  },
+  {
+   "task": "concept-use:palindrome:count:11",
+   "solved": false,
+   "correct": false,
+   "program": null,
+   "strategy": "none",
+   "candidates": 300001,
+   "cpu_s": 3.0781,
+   "abstractions": []
+  },
+  {
+   "task": "concept-use:palindrome:filter:12",
+   "solved": false,
+   "correct": false,
+   "program": null,
+   "strategy": "none",
+   "candidates": 300001,
+   "cpu_s": 3.1562,
+   "abstractions": []
+  },
+  {
+   "task": "concept-use:palindrome:count:13",
+   "solved": true,
+   "correct": false,
+   "program": "(sub (length x0) 2)",
+   "strategy": "search",
+   "candidates": 3148,
+   "cpu_s": 0.0938,
+   "abstractions": []
+  },
+  {
+   "task": "concept-use:palindrome:filter:14",
+   "solved": false,
+   "correct": false,
+   "program": null,
+   "strategy": "none",
+   "candidates": 300001,
+   "cpu_s": 3.4375,
+   "abstractions": []
+  },
+  {
+   "task": "concept-use:palindrome:count:15",
+   "solved": true,
+   "correct": false,
+   "program": "(mod (length (unique (flatten x0))) 3)",
+   "strategy": "search",
+   "candidates": 29762,
+   "cpu_s": 0.5938,
+   "abstractions": []
+  },
+  {
+   "task": "concept-use:palindrome:filter:16",
+   "solved": false,
+   "correct": false,
+   "program": null,
+   "strategy": "none",
+   "candidates": 300001,
+   "cpu_s": 3.375,
+   "abstractions": []
+  },
+  {
+   "task": "concept-use:palindrome:count:17",
+   "solved": true,
+   "correct": false,
+   "program": "(min2 2 (halve (length x0)))",
+   "strategy": "search",
+   "candidates": 7139,
+   "cpu_s": 0.2031,
+   "abstractions": []
+  },
+  {
+   "task": "concept-use:palindrome:filter:18",
+   "solved": false,
+   "correct": false,
+   "program": null,
+   "strategy": "none",
+   "candidates": 300001,
+   "cpu_s": 3.2031,
+   "abstractions": []
+  },
+  {
+   "task": "concept-use:palindrome:count:19",
+   "solved": true,
+   "correct": false,
+   "program": "(sub (length x0) (halve (length (unique x0))))",
+   "strategy": "search",
+   "candidates": 108104,
+   "cpu_s": 2.4844,
+   "abstractions": []
+  }
+ ],
+ "job_wall_s": 86.37,
+ "peak_rss_mb": 132.6953125
+}

@@ -1,0 +1,114 @@
+{
+ "concept": "has_zero",
+ "domain": "list",
+ "seed": 7,
+ "reference": "(is_pos (count &is_zero x0))",
+ "expressible": true,
+ "reason": "the reference agrees on 216 values",
+ "n_test": 200,
+ "pool_positives": 150,
+ "learner": {
+  "budget": 60000,
+  "alt_budget": 4000,
+  "committee": 24
+ },
+ "h11": [
+  {
+   "k": 2,
+   "definition": "(is_even (last x0))",
+   "status": "contradicted",
+   "acc": 0.58,
+   "coverage": 1.0,
+   "acc_covered": 0.58,
+   "hdc": 0.605,
+   "nn": 0.67,
+   "cpu_s": 0.1094,
+   "candidates": 4369,
+   "committee": 24,
+   "limitation": null,
+   "wall_s": 0.1164
+  },
+  {
+   "k": 4,
+   "definition": "(is_zero (minimum x0))",
+   "status": "validated",
+   "acc": 1.0,
+   "coverage": 1.0,
+   "acc_covered": 1.0,
+   "hdc": 0.7,
+   "nn": 0.765,
+   "cpu_s": 0.1094,
+   "candidates": 4420,
+   "committee": 11,
+   "limitation": null,
+   "wall_s": 0.134
+  },
+  {
+   "k": 8,
+   "definition": "(is_zero (minimum x0))",
+   "status": "validated",
+   "acc": 1.0,
+   "coverage": 1.0,
+   "acc_covered": 1.0,
+   "hdc": 0.73,
+   "nn": 0.78,
+   "cpu_s": 0.2031,
+   "candidates": 4420,
+   "committee": 11,
+   "limitation": null,
+   "wall_s": 0.2571
+  }
+ ],
+ "h12": [
+  {
+   "strategy": "qbc",
+   "q": 2,
+   "definition": "(is_even (minimum x0))",
+   "acc": 0.815,
+   "coverage": 1.0,
+   "acc_covered": 0.815,
+   "labels_used": 2,
+   "cpu_s": 0.2812,
+   "candidates": 13113,
+   "wall_s": 0.6912
+  },
+  {
+   "strategy": "qbc",
+   "q": 4,
+   "definition": "(is_zero (minimum x0))",
+   "acc": 1.0,
+   "coverage": 1.0,
+   "acc_covered": 1.0,
+   "labels_used": 3,
+   "cpu_s": 0.3438,
+   "candidates": 17533,
+   "wall_s": 0.7777
+  },
+  {
+   "strategy": "random",
+   "q": 2,
+   "definition": "(is_even (last x0))",
+   "acc": 0.58,
+   "coverage": 1.0,
+   "acc_covered": 0.58,
+   "labels_used": 2,
+   "cpu_s": 0.2812,
+   "candidates": 13107,
+   "wall_s": 0.3857
+  },
+  {
+   "strategy": "random",
+   "q": 4,
+   "definition": "(is_even (minimum x0))",
+   "acc": 0.815,
+   "coverage": 1.0,
+   "acc_covered": 0.815,
+   "labels_used": 4,
+   "cpu_s": 0.4531,
+   "candidates": 21851,
+   "wall_s": 0.6736
+  }
+ ],
+ "job_wall_s": 3.35,
+ "peak_rss_mb": 52.2421875
+}

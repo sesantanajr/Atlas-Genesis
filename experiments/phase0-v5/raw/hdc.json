@@ -1,0 +1,698 @@
+{
+ "dim": 10000,
+ "words": 1765,
+ "words_by_lang": {
+  "en": 910,
+  "pt": 855
+ },
+ "typo": {
+  "char3": {
+   "hamming": {
+    "4-5": {
+     "n": 1365,
+     "mean": 0.667,
+     "sd": 0.0402,
+     "min": 0.5848,
+     "max": 0.7589,
+     "frac_ge_082": 0.0
+    },
+    "6-7": {
+     "n": 1605,
+     "mean": 0.7172,
+     "sd": 0.0286,
+     "min": 0.6697,
+     "max": 0.7934,
+     "frac_ge_082": 0.0
+    },
+    "8-9": {
+     "n": 1362,
+     "mean": 0.7512,
+     "sd": 0.0229,
+     "min": 0.7174,
+     "max": 0.862,
+     "frac_ge_082": 0.0007
+    },
+    "10-14": {
+     "n": 963,
+     "mean": 0.7812,
+     "sd": 0.0202,
+     "min": 0.746,
+     "max": 0.8753,
+     "frac_ge_082": 0.054
+    }
+   },
+   "cosine": {
+    "4-5": {
+     "n": 1365,
+     "mean": 0.3341,
+     "sd": 0.0804,
+     "min": 0.1696,
+     "max": 0.5178,
+     "frac_ge_082": 0.0
+    },
+    "6-7": {
+     "n": 1605,
+     "mean": 0.4344,
+     "sd": 0.0573,
+     "min": 0.3394,
+     "max": 0.5868,
+     "frac_ge_082": 0.0
+    },
+    "8-9": {
+     "n": 1362,
+     "mean": 0.5025,
+     "sd": 0.0459,
+     "min": 0.4348,
+     "max": 0.724,
+     "frac_ge_082": 0.0
+    },
+    "10-14": {
+     "n": 963,
+     "mean": 0.5624,
+     "sd": 0.0404,
+     "min": 0.492,
+     "max": 0.7506,
+     "frac_ge_082": 0.0
+    }
+   }
+  },
+  "char2": {
+   "hamming": {
+    "4-5": {
+     "n": 1365,
+     "mean": 0.7508,
+     "sd": 0.0275,
+     "min": 0.7087,
+     "max": 0.8494,
+     "frac_ge_082": 0.0271
+    },
+    "6-7": {
+     "n": 1605,
+     "mean": 0.786,
+     "sd": 0.0217,
+     "min": 0.7483,
+     "max": 0.8812,
+     "frac_ge_082": 0.0579
+    },
+    "8-9": {
+     "n": 1362,
+     "mean": 0.8101,
+     "sd": 0.0192,
+     "min": 0.7553,
+     "max": 0.8945,
+     "frac_ge_082": 0.1505
+    },
+    "10-14": {
+     "n": 963,
+     "mean": 0.8318,
+     "sd": 0.0177,
+     "min": 0.7998,
+     "max": 0.9106,
+     "frac_ge_082": 0.7352
+    }
+   },
+   "cosine": {
+    "4-5": {
+     "n": 1365,
+     "mean": 0.5017,
+     "sd": 0.0549,
+     "min": 0.4174,
+     "max": 0.6988,
+     "frac_ge_082": 0.0
+    },
+    "6-7": {
+     "n": 1605,
+     "mean": 0.5721,
+     "sd": 0.0434,
+     "min": 0.4966,
+     "max": 0.7624,
+     "frac_ge_082": 0.0
+    },
+    "8-9": {
+     "n": 1362,
+     "mean": 0.6202,
+     "sd": 0.0383,
+     "min": 0.5106,
+     "max": 0.789,
+     "frac_ge_082": 0.0
+    },
+    "10-14": {
+     "n": 963,
+     "mean": 0.6636,
+     "sd": 0.0354,
+     "min": 0.5996,
+     "max": 0.8212,
+     "frac_ge_082": 0.001
+    }
+   }
+  },
+  "char4": {
+   "hamming": {
+    "4-5": {
+     "n": 1365,
+     "mean": 0.6,
+     "sd": 0.0735,
+     "min": 0.4845,
+     "max": 0.7301,
+     "frac_ge_082": 0.0
+    },
+    "6-7": {
+     "n": 1605,
+     "mean": 0.661,
+     "sd": 0.0566,
+     "min": 0.5583,
+     "max": 0.7759,
+     "frac_ge_082": 0.0
+    },
+    "8-9": {
+     "n": 1362,
+     "mean": 0.7032,
+     "sd": 0.0446,
+     "min": 0.633,
+     "max": 0.8081,
+     "frac_ge_082": 0.0
+    },
+    "10-14": {
+     "n": 963,
+     "mean": 0.7392,
+     "sd": 0.0354,
+     "min": 0.6811,
+     "max": 0.8373,
+     "frac_ge_082": 0.0145
+    }
+   },
+   "cosine": {
+    "4-5": {
+     "n": 1365,
+     "mean": 0.2,
+     "sd": 0.147,
+     "min": -0.031,
+     "max": 0.4602,
+     "frac_ge_082": 0.0
+    },
+    "6-7": {
+     "n": 1605,
+     "mean": 0.3219,
+     "sd": 0.1133,
+     "min": 0.1166,
+     "max": 0.5518,
+     "frac_ge_082": 0.0
+    },
+    "8-9": {
+     "n": 1362,
+     "mean": 0.4063,
+     "sd": 0.0891,
+     "min": 0.266,
+     "max": 0.6162,
+     "frac_ge_082": 0.0
+    },
+    "10-14": {
+     "n": 963,
+     "mean": 0.4785,
+     "sd": 0.0709,
+     "min": 0.3622,
+     "max": 0.6746,
+     "frac_ge_082": 0.0
+    }
+   }
+  },
+  "byte3": {
+   "hamming": {
+    "4-5": {
+     "n": 1365,
+     "mean": 0.6674,
+     "sd": 0.0415,
+     "min": 0.5632,
+     "max": 0.7857,
+     "frac_ge_082": 0.0
+    },
+    "6-7": {
+     "n": 1605,
+     "mean": 0.7185,
+     "sd": 0.0299,
+     "min": 0.6416,
+     "max": 0.8051,
+     "frac_ge_082": 0.0
+    },
+    "8-9": {
+     "n": 1362,
+     "mean": 0.7531,
+     "sd": 0.0242,
+     "min": 0.6922,
+     "max": 0.8556,
+     "frac_ge_082": 0.0044
+    },
+    "10-14": {
+     "n": 963,
+     "mean": 0.7829,
+     "sd": 0.0212,
+     "min": 0.7257,
+     "max": 0.8725,
+     "frac_ge_082": 0.0633
+    }
+   },
+   "cosine": {
+    "4-5": {
+     "n": 1365,
+     "mean": 0.3348,
+     "sd": 0.0829,
+     "min": 0.1264,
+     "max": 0.5714,
+     "frac_ge_082": 0.0
+    },
+    "6-7": {
+     "n": 1605,
+     "mean": 0.437,
+     "sd": 0.0598,
+     "min": 0.2832,
+     "max": 0.6102,
+     "frac_ge_082": 0.0
+    },
+    "8-9": {
+     "n": 1362,
+     "mean": 0.5062,
+     "sd": 0.0483,
+     "min": 0.3844,
+     "max": 0.7112,
+     "frac_ge_082": 0.0
+    },
+    "10-14": {
+     "n": 963,
+     "mean": 0.5658,
+     "sd": 0.0423,
+     "min": 0.4514,
+     "max": 0.745,
+     "frac_ge_082": 0.0
+    }
+   }
+  }
+ },
+ "typo_by_kind_char3": {
+  "hamming": {
+   "insertion": {
+    "n": 1281,
+    "mean": 0.7384,
+    "sd": 0.0465,
+    "min": 0.6277,
+    "max": 0.8753,
+    "frac_ge_082": 0.0211
+   },
+   "substitution": {
+    "n": 1326,
+    "mean": 0.7297,
+    "sd": 0.048,
+    "min": 0.6258,
+    "max": 0.8494,
+    "frac_ge_082": 0.0121
+   },
+   "transposition": {
+    "n": 1330,
+    "mean": 0.7106,
+    "sd": 0.0485,
+    "min": 0.6273,
+    "max": 0.8098,
+    "frac_ge_082": 0.0
+   },
+   "deletion": {
+    "n": 1358,
+    "mean": 0.7206,
+    "sd": 0.0527,
+    "min": 0.5848,
+    "max": 0.8343,
+    "frac_ge_082": 0.0074
+   }
+  },
+  "cosine": {
+   "insertion": {
+    "n": 1281,
+    "mean": 0.4768,
+    "sd": 0.093,
+    "min": 0.2554,
+    "max": 0.7506,
+    "frac_ge_082": 0.0
+   },
+   "substitution": {
+    "n": 1326,
+    "mean": 0.4593,
+    "sd": 0.096,
+    "min": 0.2516,
+    "max": 0.6988,
+    "frac_ge_082": 0.0
+   },
+   "transposition": {
+    "n": 1330,
+    "mean": 0.4211,
+    "sd": 0.097,
+    "min": 0.2546,
+    "max": 0.6196,
+    "frac_ge_082": 0.0
+   },
+   "deletion": {
+    "n": 1358,
+    "mean": 0.4413,
+    "sd": 0.1054,
+    "min": 0.1696,
+    "max": 0.6686,
+    "frac_ge_082": 0.0
+   }
+  }
+ },
+ "unrelated_cosine_char3": {
+  "n": 300,
+  "mean": 0.027,
+  "sd": 0.0455,
+  "min": -0.0298,
+  "max": 0.1998,
+  "frac_ge_082": 0.0
+ },
+ "meaning": {
+  "char3": {
+   "pt": {
+    "same_mean": 0.054,
+    "different_mean": 0.3529,
+    "auc": 0.0
+   },
+   "en": {
+    "same_mean": 0.0187,
+    "different_mean": 0.3386,
+    "auc": 0.0178
+   },
+   "pooled": {
+    "same_mean": 0.0364,
+    "different_mean": 0.3457,
+    "auc": 0.0122
+   }
+  },
+  "byte3": {
+   "pt": {
+    "same_mean": 0.0595,
+    "different_mean": 0.366,
+    "auc": 0.0
+   },
+   "en": {
+    "same_mean": 0.0129,
+    "different_mean": 0.34,
+    "auc": 0.0533
+   },
+   "pooled": {
+    "same_mean": 0.0362,
+    "different_mean": 0.353,
+    "auc": 0.0289
+   }
+  },
+  "difflib_ratio": {
+   "pooled": {
+    "same_mean": 0.2603,
+    "different_mean": 0.7671,
+    "auc": 0.0
+   }
+  }
+ },
+ "pairs": {
+  "pt": {
+   "different": [
+    [
+     "avó",
+     "avô"
+    ],
+    [
+     "casa",
+     "caso"
+    ],
+    [
+     "gato",
+     "pato"
+    ],
+    [
+     "mala",
+     "mola"
+    ],
+    [
+     "fala",
+     "bala"
+    ],
+    [
+     "vela",
+     "tela"
+    ],
+    [
+     "pena",
+     "pera"
+    ],
+    [
+     "mesa",
+     "musa"
+    ],
+    [
+     "bolo",
+     "bola"
+    ],
+    [
+     "selo",
+     "solo"
+    ],
+    [
+     "dedo",
+     "dado"
+    ],
+    [
+     "lama",
+     "cama"
+    ],
+    [
+     "porta",
+     "ponta"
+    ],
+    [
+     "carta",
+     "certa"
+    ],
+    [
+     "festa",
+     "testa"
+    ]
+   ],
+   "same": [
+    [
+     "carro",
+     "automóvel"
+    ],
+    [
+     "casa",
+     "lar"
+    ],
+    [
+     "rápido",
+     "veloz"
+    ],
+    [
+     "começar",
+     "iniciar"
+    ],
+    [
+     "acabar",
+     "terminar"
+    ],
+    [
+     "bonito",
+     "belo"
+    ],
+    [
+     "menino",
+     "garoto"
+    ],
+    [
+     "ajudar",
+     "auxiliar"
+    ],
+    [
+     "cachorro",
+     "cão"
+    ],
+    [
+     "morrer",
+     "falecer"
+    ],
+    [
+     "rosto",
+     "face"
+    ],
+    [
+     "escolher",
+     "selecionar"
+    ],
+    [
+     "perto",
+     "próximo"
+    ],
+    [
+     "feliz",
+     "alegre"
+    ],
+    [
+     "longe",
+     "distante"
+    ]
+   ]
+  },
+  "en": {
+   "different": [
+    [
+     "desert",
+     "dessert"
+    ],
+    [
+     "bear",
+     "beer"
+    ],
+    [
+     "lose",
+     "loose"
+    ],
+    [
+     "mouse",
+     "house"
+    ],
+    [
+     "light",
+     "night"
+    ],
+    [
+     "bread",
+     "break"
+    ],
+    [
+     "train",
+     "brain"
+    ],
+    [
+     "sheep",
+     "sleep"
+    ],
+    [
+     "plate",
+     "plane"
+    ],
+    [
+     "rice",
+     "race"
+    ],
+    [
+     "coat",
+     "boat"
+    ],
+    [
+     "pen",
+     "pan"
+    ],
+    [
+     "hand",
+     "hard"
+    ],
+    [
+     "fine",
+     "fire"
+    ],
+    [
+     "cat",
+     "hat"
+    ]
+   ],
+   "same": [
+    [
+     "car",
+     "automobile"
+    ],
+    [
+     "big",
+     "large"
+    ],
+    [
+     "begin",
+     "start"
+    ],
+    [
+     "end",
+     "finish"
+    ],
+    [
+     "fast",
+     "quick"
+    ],
+    [
+     "happy",
+     "glad"
+    ],
+    [
+     "buy",
+     "purchase"
+    ],
+    [
+     "help",
+     "assist"
+    ],
+    [
+     "child",
+     "kid"
+    ],
+    [
+     "small",
+     "little"
+    ],
+    [
+     "choose",
+     "select"
+    ],
+    [
+     "near",
+     "close"
+    ],
+    [
+     "rich",
+     "wealthy"
+    ],
+    [
+     "answer",
+     "reply"
+    ],
+    [
+     "sick",
+     "ill"
+    ]
+   ]
+  }
+ },
+ "cost": {
+  "bytes": 26944,
+  "hdc_cpu_s": 0.3125,
+  "hdc_wall_s": 0.3154,
+  "split_cpu_s": 0.00028125,
+  "split_wall_s": 0.0002765693499995905,
+  "regex_wall_s": 0.0013748089999990043,
+  "ratio_wall": 1140.3,
+  "ratio_cpu": 1111.1,
+  "hdc_us_per_byte": 11.704,
+  "split_us_per_byte": 0.010265
+ },
+ "lookup": {
+  "vocabulary": 1765,
+  "queries": 299,
+  "excluded_typo_is_a_word": 1,
+  "index_build_s": 0.114,
+  "index_mb": 2.1,
+  "hdc": {
+   "top1": 0.8562,
+   "n": 299,
+   "p50_ms": 2.772,
+   "p95_ms": 4.5455,
+   "max_ms": 6.0625
+  },
+  "difflib": {
+   "top1": 0.9431,
+   "n": 299,
+   "p50_ms": 29.4905,
+   "p95_ms": 41.7297,
+   "max_ms": 57.5919
+  }
+ }
+}

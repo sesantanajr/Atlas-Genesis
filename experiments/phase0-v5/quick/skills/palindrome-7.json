@@ -1,0 +1,67 @@
+{
+ "concept": "palindrome",
+ "seed": 7,
+ "definition": "(eq x0 (reverse x0))",
+ "validation": {
+  "n": 200,
+  "accuracy": 1.0,
+  "status": "validated"
+ },
+ "gate": {
+  "decision": "promoted",
+  "accepted": true,
+  "reason": "correct 0->4, effort ratio None"
+ },
+ "operator": "abs_palindrome",
+ "form_cpu_s": 0.1562,
+ "after": [
+  {
+   "task": "concept-use:palindrome:filter:0",
+   "solved": true,
+   "correct": true,
+   "program": "(filter &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2581,
+   "cpu_s": 0.0312,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  },
+  {
+   "task": "concept-use:palindrome:count:1",
+   "solved": true,
+   "correct": true,
+   "program": "(count &abs_palindrome x0)",
+   "strategy": "search",
+   "candidates": 2582,
+   "cpu_s": 0.0312,
+   "abstractions": [
+    "abs_palindrome"
+   ]
+  }
+ ],
+ "before": [
+  {
+   "task": "concept-use:palindrome:filter:0",
+   "solved": false,
+   "correct": false,
+   "program": null,
+   "strategy": "none",
+   "candidates": 300001,
+   "cpu_s": 1.7656,
+   "abstractions": []
+  },
+  {
+   "task": "concept-use:palindrome:count:1",
+   "solved": false,
+   "correct": false,
+   "program": null,
+   "strategy": "none",
+   "candidates": 300001,
+   "cpu_s": 1.6562,
+   "abstractions": []
+  }
+ ],
+ "job_wall_s": 10.84,
+ "peak_rss_mb": 126.31640625
+}

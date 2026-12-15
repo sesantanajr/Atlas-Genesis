@@ -1,0 +1,114 @@
+{
+ "concept": "even",
+ "domain": "int",
+ "seed": 11,
+ "reference": "(is_even x0)",
+ "expressible": true,
+ "reason": "the reference agrees on 216 values",
+ "n_test": 200,
+ "pool_positives": 150,
+ "learner": {
+  "budget": 60000,
+  "alt_budget": 4000,
+  "committee": 24
+ },
+ "h11": [
+  {
+   "k": 2,
+   "definition": "(is_even x0)",
+   "status": "validated",
+   "acc": 1.0,
+   "coverage": 1.0,
+   "acc_covered": 1.0,
+   "hdc": 0.49,
+   "nn": 0.565,
+   "cpu_s": 0.0625,
+   "candidates": 4065,
+   "committee": 24,
+   "limitation": null,
+   "wall_s": 0.0972
+  },
+  {
+   "k": 4,
+   "definition": "(is_even x0)",
+   "status": "validated",
+   "acc": 1.0,
+   "coverage": 1.0,
+   "acc_covered": 1.0,
+   "hdc": 0.49,
+   "nn": 0.605,
+   "cpu_s": 0.1094,
+   "candidates": 4065,
+   "committee": 23,
+   "limitation": null,
+   "wall_s": 0.1203
+  },
+  {
+   "k": 8,
+   "definition": "(is_even x0)",
+   "status": "validated",
+   "acc": 1.0,
+   "coverage": 1.0,
+   "acc_covered": 1.0,
+   "hdc": 0.545,
+   "nn": 0.63,
+   "cpu_s": 0.1719,
+   "candidates": 4065,
+   "committee": 22,
+   "limitation": null,
+   "wall_s": 0.2139
+  }
+ ],
+ "h12": [
+  {
+   "strategy": "qbc",
+   "q": 2,
+   "definition": "(is_even x0)",
+   "acc": 1.0,
+   "coverage": 1.0,
+   "acc_covered": 1.0,
+   "labels_used": 1,
+   "cpu_s": 0.125,
+   "candidates": 8130,
+   "wall_s": 0.3005
+  },
+  {
+   "strategy": "qbc",
+   "q": 4,
+   "definition": "(is_even x0)",
+   "acc": 1.0,
+   "coverage": 1.0,
+   "acc_covered": 1.0,
+   "labels_used": 1,
+   "cpu_s": 0.1719,
+   "candidates": 8130,
+   "wall_s": 0.4741
+  },
+  {
+   "strategy": "random",
+   "q": 2,
+   "definition": "(is_even x0)",
+   "acc": 1.0,
+   "coverage": 1.0,
+   "acc_covered": 1.0,
+   "labels_used": 2,
+   "cpu_s": 0.2031,
+   "candidates": 12195,
+   "wall_s": 0.3807
+  },
+  {
+   "strategy": "random",
+   "q": 4,
+   "definition": "(is_even x0)",
+   "acc": 1.0,
+   "coverage": 1.0,
+   "acc_covered": 1.0,
+   "labels_used": 4,
+   "cpu_s": 0.5,
+   "candidates": 20325,
+   "wall_s": 1.0262
+  }
+ ],
+ "job_wall_s": 2.77,
+ "peak_rss_mb": 52.3359375
+}

@@ -53,6 +53,28 @@ These are the results of the run of 2026-12-14. The numbers come from the [resul
 | H9 | **Not supported** (exploratory) | +5.0 pp [0.0, 12.5]. Precision 84.2 % vs 88.2 %. Effort 16.7× lower on the median task. |
 | H10 | **Supported** (exploratory) | 13 vs 12 tasks solved. With OE, up to 10× fewer candidates and 36× fewer bank entries. |
 
+## v5.0 Phase 0 hypotheses (H11–H18)
+
+The v5.0 proposal's Phase 0 added eight hypotheses about new prototypes:
+
+- a four-valued deductive reasoner;
+- a controlled compiler that abstains;
+- concept formation;
+- binary hyperdimensional computing.
+
+They were pre-registered with thresholds before the full run. The authoritative text is [`research/v5-phase0/hypotheses.md`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/research/v5-phase0/hypotheses.md), the numbers are in the [Phase 0 report](https://github.com/sesantanajr/Atlas-Genesis/blob/main/experiments/phase0-v5/REPORT.md), and the full Phase 0 is indexed in [`research/v5-phase0/README.md`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/research/v5-phase0/README.md). The data sets were written by the author, so none of this is a blind or external evaluation.
+
+| ID | Prediction | First run (2026-12-15) | Status |
+|---|---|---|---|
+| H11 | Concepts learned from 4 + 4 examples as ACR predicates: accuracy ≥ 0.90, above a hypervector prototype and 1-NN | 0.921, against 0.553 and 0.592 | **Supported** |
+| H12 | Questions by committee beat random questions by ≥ 5 pp after 4 queries | +6.6 pp [+1.5, +11.8], with fewer labels asked | **Supported** |
+| H13 | (a) One typo keeps ≥ 0.82 similarity only for long words; (b) similarity does not track meaning | (a) 0.667–0.781 Hamming; (b) AUC 0.012 | (a) **Not supported**; (b) **Supported** |
+| H14 | (a) Byte-level HDC encoding costs ≥ 10× whitespace splitting; (b) HDC typo lookup against difflib | (a) 1,140×; (b) 85.6 % vs 94.3 % top-1, 4.55 vs 41.73 ms p95 | (a) **Supported**; (b) exploratory |
+| H15 | A controlled compiler that abstains: misreadings < 5 %, out-of-scope abstained ≥ 90 %, language ≥ 95 % | 0 %, 100 %, 100 %; 3 of 19 paraphrases read | **Supported**; (c) exploratory |
+| H16 | Deduction at 10,000 facts: closure ≤ 2 CPU-s, ask and explain p95 ≤ 20 ms, contradictions change no unrelated answer | 0.48 CPU-s; 0.004 and 0.039 ms; 0 changed | **Supported** |
+| H17 | A validated concept becomes a skill: ≥ 80 % of new tasks after promotion, ≤ 20 % before | 98 %, 65 % and 98 % after; 0 % before | **Not supported** |
+| H18 | Resources within the proposal's targets: idle ≤ 150 MB, peak ≤ 500 MB, dispatch p95 ≤ 100 ms | 25.4 MB, 132.1 MB, 0.68 ms | **Supported** |
+
 ## Threats to validity
 
 The authoritative list is in [`research/hypotheses.md`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/research/hypotheses.md) §3. In short: the curriculum, its motifs and the learner were designed by the same team; evaluation is in-distribution (no external benchmark yet); samples are small; the CPU deadline can make outcomes hardware-dependent when it binds; "correct" means consistent with 10 examples; calibration and retention are estimated on small samples; the harness itself could contain bugs (raw per-task records are published to allow checking); and there is no neural or language-model baseline, so nothing here supports a claim of superiority over other approaches.

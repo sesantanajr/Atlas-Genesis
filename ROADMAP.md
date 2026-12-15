@@ -127,6 +127,23 @@ Prerequisites before this phase is meaningful: results on external benchmarks
 (e.g. ARC-AGI), multi-domain transfer at scale, comparisons with language-model
 baselines and independent replication.
 
+## v5.0 programme — Phase 0 · **Done (proposed decisions)**
+
+The v5.0 proposal asks for its own Phase 0 before anything is built. That
+Phase 0 was carried out on the branch `feature/v5-fase0`:
+
+- the proposal reconciled with this code;
+- eight pre-registered hypotheses (H11–H18);
+- prototypes of a cognitive intermediate representation with four-valued
+  deduction, of a controlled compiler and of concept formation;
+- real measurements;
+- a roadmap reordered by the results.
+
+Index: [research/v5-phase0/README.md](research/v5-phase0/README.md). The roadmap
+that follows from it is [research/v5-phase0/roadmap.md](research/v5-phase0/roadmap.md).
+Its decisions are *Proposed* until the owner accepts them, Rust included
+([ADR-0014](docs/adr/0014-v5-programme-amendment.md)–[0016](docs/adr/0016-concepts-as-synthesized-predicates.md)).
+
 ## Next steps (ordered by expected information gain)
 
 1. **A cheaper evolution gate.** In v0.1 the gate consumed 58 % of all effort
@@ -164,12 +181,12 @@ Technologies suggested by the programme and their status in v0.1:
 | Technology | Status | Reason |
 |---|---|---|
 | Python | Used | Research speed, zero-dependency prototype ([ADR-0001](docs/adr/0001-python-stdlib-prototype.md)). |
-| Rust | Deferred | Only after profiling shows where it pays off. |
+| Rust | Deferred | Only after profiling shows where it pays off. v5.0 asks for it as the main language; [ADR-0014](docs/adr/0014-v5-programme-amendment.md) (proposed) keeps the profiling rule. |
 | SQLite | Used | Local, transactional, single-file persistence ([ADR-0007](docs/adr/0007-sqlite-substrate.md)). |
 | Graph structures, compact indices | Used (minimal) | Node/edge tables; in-memory banks keyed by cost and type. |
 | WebAssembly | Not used | The DSL is total and interpreted by closures; WASM is a candidate if compiled abstractions ever become host code. |
 | Z3 | Not used | Candidate for constraint-based synthesis and verification. |
-| Datalog | Not used | Candidate for rule inference over the fact store. |
+| Datalog | Used (experimental) | v5.0 Phase 0: a semi-naive, Datalog-style reasoner with strong negation and four answer values in `atlas_genesis/cir/` ([ADR-0015](docs/adr/0015-cir-and-deduction.md), proposed). It is not wired into the app yet. |
 | SymPy | Not used | The arithmetic domain is integer-only in v0.1. |
 | ONNX Runtime, PyTorch | Not used | No neural component in v0.1 ([ADR-0008](docs/adr/0008-no-neural-component-v0-1.md)). |
 | Profiling | Used | `time.process_time`, `tracemalloc`, peak RSS, RAPL where readable. |

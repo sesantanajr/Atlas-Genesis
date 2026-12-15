@@ -6,6 +6,14 @@ deliberately **not** evaluated yet. Every number lives in
 generated from raw JSON by `benchmarks/make_report.py`; nothing in the report is
 edited by hand.
 
+The v5.0 Phase 0 experiments (H11–H18) have their own runner,
+`benchmarks/phase0_v5.py`, their own report,
+[`experiments/phase0-v5/REPORT.md`](../experiments/phase0-v5/REPORT.md), and
+their own protocol,
+[research/v5-phase0/benchmark-protocol.md](../research/v5-phase0/benchmark-protocol.md).
+The same rule applies to them: their report is generated from raw JSON and never
+edited by hand.
+
 ## 1. Principles
 
 1. **Procedural tasks, hidden programs.** Each task is produced by sampling a

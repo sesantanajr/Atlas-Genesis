@@ -328,6 +328,36 @@ has no dependencies. The interface is in Portuguese and English, with light
 and dark themes. Guide, architecture, API and security model:
 [docs/lab.md](docs/lab.md).
 
+## v5.0 Phase 0 — scientific validation (experimental)
+
+The v5.0 proposal asks for a Phase 0 before anything else is built. Its
+proposal was checked against this code ([reconciliation](research/v5-phase0/reconciliation.md)).
+Eight new hypotheses were pre-registered and three small prototypes built, with
+no language model, no GPU and no external API:
+
+- a **cognitive intermediate representation** with four-valued deduction:
+  answers can be explained, contradictions stay local, facts are bitemporal;
+- a **controlled compiler** for pt-BR and English that abstains instead of
+  guessing;
+- **concept formation**: predicates synthesised from a few examples, which
+  become skills through the evolution gate.
+
+The prototypes are not wired into the app yet. First results
+([report](experiments/phase0-v5/REPORT.md)):
+
+| Measured | Result |
+|---|---|
+| Concepts from 4 + 4 examples (17 concepts × 3 seeds) | accuracy 0.921, against 0.553 for a hypervector prototype and 0.592 for nearest neighbour |
+| Controlled compiler, 87 sentences | 0 misread; 20 of 20 out-of-scope abstained; only 3 of 19 paraphrases read |
+| Deduction over 10,000 facts | closure 0.48 CPU-s; ask p95 0.004 ms; contradictions changed 0 unrelated answers |
+| Resources | 25 MB idle, 132 MB peak, skill dispatch p95 0.68 ms |
+| v4.0 premise "a typo keeps > 82 % similarity" | **not supported**: 0.67–0.78 |
+| A validated concept becomes a skill (≥ 80 % of new tasks) | **not supported**: 98 %, 65 % and 98 % |
+
+Index of the ten deliverables, decisions and roadmap:
+[research/v5-phase0/README.md](research/v5-phase0/README.md). The decisions are
+*Proposed*: ADRs [0014](docs/adr/0014-v5-programme-amendment.md)–[0016](docs/adr/0016-concepts-as-synthesized-predicates.md).
+
 ## Initial goals of the programme
 
 The programme set these as **goals, not results**. Their status in v0.1:
@@ -363,6 +393,7 @@ The programme set these as **goals, not results**. Their status in v0.1:
 | [Benchmarks](docs/benchmarks.md) · [Experiment report](experiments/results/REPORT.md) | what is measured and every number, positive and negative |
 | [Security](docs/security.md) | threat model, controls and explicit non-guarantees |
 | [Literature review](research/literature-review.md) · [Prior-art matrix](research/prior-art-matrix.md) · [Hypotheses](research/hypotheses.md) | scientific foundations |
+| [v5.0 Phase 0](research/v5-phase0/README.md) · [Phase 0 report](experiments/phase0-v5/REPORT.md) | the v5.0 proposal checked against the code: hypotheses, prototypes, measurements, decisions |
 | [Architecture decision records](docs/adr/README.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) | decisions and plans |
 | [Wiki](https://github.com/sesantanajr/Atlas-Genesis/wiki) | a guided tour of all of the above |
 
@@ -384,14 +415,17 @@ atlas_genesis/          the cognitive system (one installable package, stdlib on
   validation/           CEI and the experiment harness
 atlas_genesis/dialogue/ the conversation: intents, skills, learned phrases, facts, commands, research dialogue
 atlas_genesis/knowledge/ knowledge base: passages, BM25, source trust, ranker, lessons, errors (no network)
+atlas_genesis/cir/       v5.0 Phase 0: statements and rules, four-valued deduction, controlled compiler (experimental)
+atlas_genesis/concepts/  v5.0 Phase 0: concepts synthesised from examples, promoted through the gate (experimental)
 atlas_research/         internet research (host side): network guard, HTML reader, search engines
 atlas_lab/              Atlas Lab, the local test app: server, worker, web app (static/)
 atlas_desktop/          Windows app: window, allowed actions, `atlas` command, self-test
 packaging/windows/      MSI (WiX), launchers, icon, build script
 benchmarks/             experiment runners and report generator
 experiments/results/    raw JSON, summary and the generated report
+experiments/phase0-v5/  v5.0 Phase 0: raw JSON and the generated report
 docs/                   whitepaper, specifications, guides, ADRs, figures
-research/               literature review, prior-art matrix, hypotheses
+research/               literature review, prior-art matrix, hypotheses; v5-phase0/
 examples/               runnable examples
 tests/                  unit, integration and static safety tests
 wiki/                   source of the GitHub wiki

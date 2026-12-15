@@ -1,0 +1,65 @@
+{
+ "concept": "prime",
+ "domain": "int",
+ "seed": 7,
+ "reference": null,
+ "expressible": false,
+ "reason": "no reference ACR program is known",
+ "n_test": 60,
+ "pool_positives": 150,
+ "learner": {
+  "budget": 60000,
+  "alt_budget": 4000,
+  "committee": 24
+ },
+ "h11": [
+  {
+   "k": 2,
+   "definition": "(is_even (mod x0 (square 3)))",
+   "status": "contradicted",
+   "acc": 0.48333333333333334,
+   "coverage": 1.0,
+   "acc_covered": 0.48333333333333334,
+   "hdc": 0.48333333333333334,
+   "nn": 0.6833333333333333,
+   "cpu_s": 0.1094,
+   "candidates": 12949,
+   "committee": 2,
+   "limitation": null,
+   "wall_s": 0.1055
+  },
+  {
+   "k": 4,
+   "definition": null,
+   "status": "undefined",
+   "acc": 0.0,
+   "coverage": 0.0,
+   "acc_covered": null,
+   "hdc": 0.48333333333333334,
+   "nn": 0.6666666666666666,
+   "cpu_s": 0.4844,
+   "candidates": 60000,
+   "committee": 0,
+   "limitation": "no predicate consistent with all 8 examples (60000 candidates, programs up to size 5); stopped by candidate budget",
+   "wall_s": 0.4938
+  },
+  {
+   "k": 8,
+   "definition": null,
+   "status": "undefined",
+   "acc": 0.0,
+   "coverage": 0.0,
+   "acc_covered": null,
+   "hdc": 0.5166666666666667,
+   "nn": 0.6666666666666666,
+   "cpu_s": 0.8594,
+   "candidates": 60000,
+   "committee": 0,
+   "limitation": "no predicate consistent with all 16 examples (60000 candidates, programs up to size 5); stopped by candidate budget",
+   "wall_s": 0.8781
+  }
+ ],
+ "h12": [],
+ "job_wall_s": 1.53,
+ "peak_rss_mb": 58.67578125
+}

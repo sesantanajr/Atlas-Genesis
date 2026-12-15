@@ -1,0 +1,448 @@
+{
+ "turns": [
+  {
+   "in": "srv-db1 é um servidor de produção.",
+   "status": "ok",
+   "readings": [
+    "servidor_de_producao(srv-db1)"
+   ],
+   "replies": [
+    "Registrado: servidor_de_producao(srv-db1)."
+   ],
+   "notes": []
+  },
+  {
+   "in": "Todo servidor de produção é crítico.",
+   "status": "ok",
+   "readings": [
+    "critico(?x) :- servidor_de_producao(?x)"
+   ],
+   "replies": [
+    "Regra registrada: critico(?x) :- servidor_de_producao(?x)."
+   ],
+   "notes": []
+  },
+  {
+   "in": "Todos os servidores de produção exigem backup diário.",
+   "status": "ok",
+   "readings": [
+    "requires(?x, \"backup diario\") :- servidor_de_producao(?x)"
+   ],
+   "replies": [
+    "Regra registrada: requires(?x, \"backup diario\") :- servidor_de_producao(?x)."
+   ],
+   "notes": []
+  },
+  {
+   "in": "srv-db1 depende de SAN-01.",
+   "status": "ok",
+   "readings": [
+    "depends_on(srv-db1, san-01)"
+   ],
+   "replies": [
+    "Registrado: depends_on(srv-db1, san-01)."
+   ],
+   "notes": []
+  },
+  {
+   "in": "O app-vendas depende do srv-db1.",
+   "status": "ok",
+   "readings": [
+    "depends_on(app-vendas, srv-db1)"
+   ],
+   "replies": [
+    "Registrado: depends_on(app-vendas, srv-db1)."
+   ],
+   "notes": []
+  },
+  {
+   "in": "A relação 'depende de' é transitiva.",
+   "status": "ok",
+   "readings": [
+    "depends_on(?x, ?z) :- depends_on(?x, ?y), depends_on(?y, ?z)"
+   ],
+   "replies": [
+    "Regra registrada: depends_on(?x, ?z) :- depends_on(?x, ?y), depends_on(?y, ?z)."
+   ],
+   "notes": []
+  },
+  {
+   "in": "srv-db1 exige backup diário?",
+   "status": "ok",
+   "readings": [
+    "? requires(srv-db1, \"backup diario\")"
+   ],
+   "replies": [
+    "Sim."
+   ],
+   "notes": []
+  },
+  {
+   "in": "Por quê?",
+   "status": "ok",
+   "readings": [
+    "why"
+   ],
+   "replies": [
+    "requires(srv-db1, \"backup diario\") - by rule requires(?x, \"backup diario\") :- servidor_de_producao(?x) \"Todos os servidores de produção exigem backup diário.\"",
+    "  servidor_de_producao(srv-db1) - stated by user \"srv-db1 é um servidor de produção.\" (2026-12-15 10:22)"
+   ],
+   "notes": []
+  },
+  {
+   "in": "É verdade que app-vendas depende de SAN-01?",
+   "status": "ok",
+   "readings": [
+    "? depends_on(app-vendas, san-01)"
+   ],
+   "replies": [
+    "Sim."
+   ],
+   "notes": []
+  },
+  {
+   "in": "Por quê?",
+   "status": "ok",
+   "readings": [
+    "why"
+   ],
+   "replies": [
+    "depends_on(app-vendas, san-01) - by rule depends_on(?x, ?z) :- depends_on(?x, ?y), depends_on(?y, ?z) \"A relação 'depende de' é transitiva.\"",
+    "  depends_on(app-vendas, srv-db1) - stated by user \"O app-vendas depende do srv-db1.\" (2026-12-15 10:22)",
+    "  depends_on(srv-db1, san-01) - stated by user \"srv-db1 depende de SAN-01.\" (2026-12-15 10:22)"
+   ],
+   "notes": []
+  },
+  {
+   "in": "Quem depende de SAN-01?",
+   "status": "ok",
+   "readings": [
+    "? depends_on(?x, san-01)"
+   ],
+   "replies": [
+    "app-vendas; srv-db1."
+   ],
+   "notes": []
+  },
+  {
+   "in": "srv-web2 é um servidor de produção.",
+   "status": "ok",
+   "readings": [
+    "servidor_de_producao(srv-web2)"
+   ],
+   "replies": [
+    "Registrado: servidor_de_producao(srv-web2)."
+   ],
+   "notes": []
+  },
+  {
+   "in": "srv-web2 não é crítico.",
+   "status": "ok",
+   "readings": [
+    "not critico(srv-web2)"
+   ],
+   "replies": [
+    "Registrado: not critico(srv-web2)."
+   ],
+   "notes": [
+    "Contradição em critico(srv-web2). A favor: #4 servidor_de_producao(srv-web2) (user). Contra: #5 not critico(srv-web2) (user)."
+   ]
+  },
+  {
+   "in": "srv-db1 é crítico?",
+   "status": "ok",
+   "readings": [
+    "? critico(srv-db1)"
+   ],
+   "replies": [
+    "Sim."
+   ],
+   "notes": []
+  },
+  {
+   "in": "Quais servidores são críticos?",
+   "status": "ok",
+   "readings": [
+    "? critico(?x), servidor(?x)"
+   ],
+   "replies": [
+    "Nenhum caso conhecido."
+   ],
+   "notes": [
+    "Não conheço 'servidor'.",
+    "Conheço 'servidor_de_producao', mas não sei se isso implica 'servidor'. Se sim, diga, por exemplo: \"Todo servidor de producao é um servidor.\""
+   ]
+  },
+  {
+   "in": "Todo servidor de produção é um servidor.",
+   "status": "ok",
+   "readings": [
+    "servidor(?x) :- servidor_de_producao(?x)"
+   ],
+   "replies": [
+    "Regra registrada: servidor(?x) :- servidor_de_producao(?x)."
+   ],
+   "notes": []
+  },
+  {
+   "in": "Quais servidores são críticos?",
+   "status": "ok",
+   "readings": [
+    "? critico(?x), servidor(?x)"
+   ],
+   "replies": [
+    "srv-db1; srv-web2 (?)."
+   ],
+   "notes": []
+  },
+  {
+   "in": "srv-db1 é crítica?",
+   "status": "ok",
+   "readings": [
+    "? critica(srv-db1)"
+   ],
+   "replies": [
+    "Não sei: nada do que foi dito sustenta a resposta nem o contrário."
+   ],
+   "notes": [
+    "Não conheço 'critica'.",
+    "'critica' é parecido com 'critico'; mantive separados. São a mesma coisa?"
+   ]
+  },
+  {
+   "in": "Alguns servidores são críticos.",
+   "status": "abstain",
+   "readings": [],
+   "replies": [
+    "Não entendi com segurança (only 'todo', 'todos' and 'nenhum' are understood as quantifiers ('Alguns')). Nada foi registrado."
+   ],
+   "notes": []
+  },
+  {
+   "in": "Is srv-db1 critical?",
+   "status": "ok",
+   "readings": [
+    "? critical(srv-db1)"
+   ],
+   "replies": [
+    "I don't know: nothing that was said supports the answer or its opposite."
+   ],
+   "notes": [
+    "I don't know 'critical'."
+   ]
+  },
+  {
+   "in": "Quero desativar o acesso USB sem afetar teclados e mouses.",
+   "status": "ok",
+   "readings": [
+    "goal disable \"acesso usb\"; preserve \"teclados e mouses\""
+   ],
+   "replies": [
+    "Objetivo registrado: goal disable \"acesso usb\"; preserve \"teclados e mouses\".",
+    "Não há fatos, regras ou habilidades sobre 'acesso usb' e 'teclados e mouses': não consigo planejar nem verificar este objetivo."
+   ],
+   "notes": []
+  },
+  {
+   "in": "arara, osso e radar são palíndromos.",
+   "status": "ok",
+   "readings": [
+    "palindromo(arara)",
+    "palindromo(osso)",
+    "palindromo(radar)"
+   ],
+   "replies": [
+    "Registrado: palindromo(arara).",
+    "Registrado: palindromo(osso).",
+    "Registrado: palindromo(radar)."
+   ],
+   "notes": []
+  },
+  {
+   "in": "casa e bola não são palíndromos.",
+   "status": "ok",
+   "readings": [
+    "not palindromo(casa)",
+    "not palindromo(bola)"
+   ],
+   "replies": [
+    "Registrado: not palindromo(casa).",
+    "Registrado: not palindromo(bola)."
+   ],
+   "notes": []
+  },
+  {
+   "in": "[learn_concept palindromo]",
+   "status": "action",
+   "readings": [],
+   "replies": [
+    "(eq x0 (reverse x0)) (status hypothesis, confidence 0.8581, 5505 candidates, 0.125 CPU-s)"
+   ],
+   "notes": []
+  },
+  {
+   "in": "ovo é palíndromo?",
+   "status": "ok",
+   "readings": [
+    "? palindromo(ovo)"
+   ],
+   "replies": [
+    "Sim."
+   ],
+   "notes": []
+  },
+  {
+   "in": "Por quê?",
+   "status": "ok",
+   "readings": [
+    "why"
+   ],
+   "replies": [
+    "palindromo(ovo) - computed by learned concept palindromo := (eq x0 (reverse x0)) (revision 1, hypothesis)"
+   ],
+   "notes": []
+  },
+  {
+   "in": "mesa é palíndromo?",
+   "status": "ok",
+   "readings": [
+    "? palindromo(mesa)"
+   ],
+   "replies": [
+    "Não."
+   ],
+   "notes": []
+  },
+  {
+   "in": "reviver não é palíndromo.",
+   "status": "ok",
+   "readings": [
+    "not palindromo(reviver)"
+   ],
+   "replies": [
+    "Registrado: not palindromo(reviver)."
+   ],
+   "notes": [
+    "Contradição em palindromo(reviver). A favor: computed by learned concept palindromo := (eq x0 (reverse x0)) (revision 1, hypothesis). Contra: #11 not palindromo(reviver) (user)."
+   ]
+  }
+ ],
+ "kb": {
+  "facts": 11,
+  "rules": 4,
+  "literals": 24,
+  "derived": 7,
+  "rounds": 2,
+  "complete": true,
+  "closure_cpu_s": 0.0,
+  "contradictions": 2
+ },
+ "concept": {
+  "definition": "(eq x0 (reverse x0))",
+  "status": "validated",
+  "validation": {
+   "n": 30,
+   "accuracy": 1.0
+  },
+  "gate": "promoted",
+  "reason": "correct 0->4, effort ratio None",
+  "operator": "abs_palindromo"
+ },
+ "new_task": {
+  "examples": [
+   [
+    [
+     "reger",
+     "reger",
+     "salas",
+     "festa",
+     "reger",
+     "festa"
+    ],
+    [
+     "reger",
+     "reger",
+     "salas",
+     "reger"
+    ]
+   ],
+   [
+    [
+     "reger",
+     "matam",
+     "backup"
+    ],
+    [
+     "reger",
+     "matam"
+    ]
+   ],
+   [
+    [
+     "rede",
+     "livro",
+     "reger",
+     "salas",
+     "festa"
+    ],
+    [
+     "reger",
+     "salas"
+    ]
+   ],
+   [
+    [
+     "sapo",
+     "salas",
+     "reviver",
+     "reviver",
+     "teclado",
+     "matam"
+    ],
+    [
+     "salas",
+     "reviver",
+     "reviver",
+     "matam"
+    ]
+   ],
+   [
+    [
+     "matam",
+     "livro",
+     "festa",
+     "reviver",
+     "aia",
+     "festa"
+    ],
+    [
+     "matam",
+     "reviver",
+     "aia"
+    ]
+   ]
+  ]
+ },
+ "after": {
+  "task": "concept-use:palindromo:filter:0",
+  "solved": true,
+  "correct": true,
+  "program": "(filter &abs_palindromo x0)",
+  "strategy": "search",
+  "candidates": 2591,
+  "cpu_s": 0.0469,
+  "abstractions": [
+   "abs_palindromo"
+  ]
+ },
+ "before": {
+  "task": "concept-use:palindromo:filter:0",
+  "solved": false,
+  "correct": false,
+  "program": null,
+  "strategy": "none",
+  "candidates": 300001,
+  "cpu_s": 3.0,
+  "abstractions": []
+ }
+}
