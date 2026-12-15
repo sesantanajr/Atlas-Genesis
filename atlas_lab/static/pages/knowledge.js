@@ -95,6 +95,13 @@ export function render(root, ctx, actions) {
         : 'Atlas reads in memory. Recurring topics, interests and feedback determine which routes to keep.' }),
       h('div', { class: 'kpis' }, ['seed','routes','edges'].map((key,i) =>
         metric(['book','globe','layers'][i], labels[i], num(c[key])))),
+      h('h3', { text: pt ? 'Temas recorrentes' : 'Recurring topics' }),
+      h('p', { class: 'muted', text: pt ? 'Relevância de 1 a 10, com decaimento temporal. Trechos válidos: ' + num(brain.evidence_count || 0) : 'Interest from 1 to 10, with time decay. Valid excerpts: ' + num(brain.evidence_count || 0) }),
+      (brain.themes || []).length ? dataTable([
+        { label: pt ? 'Tema' : 'Topic', render: r => r.label },
+        { label: pt ? 'Relevância' : 'Interest', num: true, render: r => num(r.score,2) + '/10' },
+        { label: pt ? 'Dias ativos' : 'Active days', num: true, render: r => num(r.days) }
+      ], brain.themes) : h('p', { class: 'muted', text: pt ? 'Os temas aparecem conforme você conversa.' : 'Topics appear as you talk.' }),
       brain.routes.length ? dataTable([
         { label: pt ? 'Tema' : 'Topic', render: r => r.topic },
         { label: pt ? 'Fonte' : 'Source', render: r => extLink(r.url, r.domain) },

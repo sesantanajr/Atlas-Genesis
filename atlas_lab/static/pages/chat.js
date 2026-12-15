@@ -535,6 +535,9 @@ export function render(root, ctx, actions) {
       placeholder: pt ? 'Ex. infraestrutura, automação' : 'e.g. infrastructure, automation' });
     const speech = h('input', { type: 'checkbox', role: 'switch', checked: voiceOn() });
     const reset = h('input', { type: 'checkbox' });
+    const topics = h('input', { type: 'checkbox', role: 'switch', checked: cfg.topic_learning !== false });
+    const evidence = h('input', { type: 'checkbox', role: 'switch', checked: !!cfg.evidence_cache, disabled: !topics.checked });
+    topics.addEventListener('change', () => { evidence.disabled = !topics.checked; if (!topics.checked) evidence.checked = false; });
     const field = (el, title) => h('label', { class: 'profile-field' }, title, el);
     const body = h('div', { class: 'stack' },
       h('div', { class: 'grid-2' }, field(tone, pt ? 'Personalidade' : 'Personality'),
@@ -544,6 +547,9 @@ export function render(root, ctx, actions) {
       h('p', { class: 'muted', text: pt
         ? 'O Atlas prioriza esses temas. No modo automático, diga “sou iniciante” ou “prefiro respostas curtas” para ajustar o estilo.'
         : 'Atlas prioritizes these topics. In auto mode, say “I am a beginner” or “I prefer short answers” to adjust the style.' }),
+      h('label', { class: 'switch' }, topics, pt ? 'Aprender temas das minhas conversas' : 'Learn topics from my conversations'),
+      h('label', { class: 'switch' }, evidence, pt ? 'Guardar trechos de fontes públicas relevantes (30 dias)' : 'Keep relevant public source excerpts (30 days)'),
+      h('p', { class: 'muted', text: pt ? 'Desligar a memória seletiva apaga os trechos guardados. Não inclua dados confidenciais. Desligar temas também apaga as pontuações.' : 'Disabling selective memory deletes saved excerpts. Do not include confidential data. Disabling topic learning also clears scores.' }),
       h('label', { class: 'switch' }, speech, t('chat.voiceLabel')),
       h('label', { class: 'switch' }, reset, pt ? 'Esquecer preferências aprendidas' : 'Reset learned preferences'));
     const value = await openDialog({ title: t('chat.settings'), body, actions: [
@@ -551,7 +557,7 @@ export function render(root, ctx, actions) {
     if (value !== 'save') return;
     try {
       await runJob('/api/profile', { voice: tone.value, level: level.value, format: format.value,
-        interests: interests.value, reset: reset.checked });
+        interests: interests.value, topic_learning: topics.checked, evidence_cache: evidence.checked, reset: reset.checked });
       try { localStorage.setItem(VOICE_KEY, speech.checked ? '1' : '0'); } catch (_) { /* optional */ }
       toast(t('chat.saved'), 'good');
     } catch (e) { toast(errorText(e), 'warning', 7000); }

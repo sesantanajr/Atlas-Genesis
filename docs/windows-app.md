@@ -1,6 +1,6 @@
-# Atlas Genesis 0.7.0 for Windows
+# Atlas Genesis 0.7.1 for Windows
 
-[Guia em português](memoria-adaptativa.md) · [Release notes](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.7.0) · [Offline library and backup](offline-library.md)
+[Guia em português](memoria-adaptativa.md) · [Release notes](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.7.1) · [Offline library and backup](offline-library.md)
 
 Windows 10 or 11 x64 and administrator access are required for installation. Each **732 MB** installer includes Python, the native Rust policy, the interface in both languages and a read-only **923 MB** SQLite edition of 1,111,309 Portuguese Wikipedia introductions. The installed files occupy about **950 MB**. Allow additional space for the MSI, installer cache, temporary files and personal data. [Collection credits](../packaging/offline/CREDITOS.txt).
 
@@ -11,9 +11,9 @@ See [Files in chat](conversation.md#files-in-chat) for code and study examples, 
 ## Install
 
 <p align="center">
-  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.0/AtlasGenesis-0.7.0-x64-en-US.msi"><img src="assets/download-msi-en.svg" alt="Download Atlas Genesis 0.7.0 for Windows (MSI x64, English)" width="340"></a>
+  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.1/AtlasGenesis-0.7.1-x64-en-US.msi"><img src="assets/download-msi-en.svg" alt="Download Atlas Genesis 0.7.1 for Windows (MSI x64, English)" width="340"></a>
   <br>
-  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.0/AtlasGenesis-0.7.0-x64-pt-BR.msi">Portuguese installer</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">All releases</a></sub>
+  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.1/AtlasGenesis-0.7.1-x64-pt-BR.msi">Portuguese installer</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.1/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">All releases</a></sub>
 </p>
 
 1. Download `AtlasGenesis-<version>-x64-pt-BR.msi` (Portuguese) or
@@ -21,16 +21,16 @@ See [Files in chat](conversation.md#files-in-chat) for code and study examples, 
    [releases](https://github.com/sesantanajr/Atlas-Genesis/releases) or from
    the artifact of the `windows-msi` workflow.
 2. Check its SHA-256 against `SHA256SUMS.txt`:
-   `Get-FileHash .\AtlasGenesis-0.7.0-x64-pt-BR.msi`.
+   `Get-FileHash .\AtlasGenesis-0.7.1-x64-pt-BR.msi`.
 3. Run it. Windows asks for administrator rights (the app goes to Program
    Files). The installer is unsigned. Verify the source and checksum before proceeding.
 
 Silent install (for example with Intune or another deployment tool):
 
 ```powershell
-msiexec /i AtlasGenesis-0.7.0-x64-pt-BR.msi /qn /norestart
-msiexec /i AtlasGenesis-0.7.0-x64-pt-BR.msi /qn INSTALLDESKTOPSHORTCUT=0   # no desktop icon
-msiexec /x AtlasGenesis-0.7.0-x64-pt-BR.msi /qn                             # uninstall
+msiexec /i AtlasGenesis-0.7.1-x64-pt-BR.msi /qn /norestart
+msiexec /i AtlasGenesis-0.7.1-x64-pt-BR.msi /qn INSTALLDESKTOPSHORTCUT=0   # no desktop icon
+msiexec /x AtlasGenesis-0.7.1-x64-pt-BR.msi /qn                             # uninstall
 ```
 
 Microsoft Edge displays the application window.

@@ -7,6 +7,15 @@ and the project intends to follow [Semantic Versioning](https://semver.org/spec/
 
 ## [Unreleased]
 
+## [0.7.1] — 2026-12-15
+
+### Cognitive memory
+- Integrated bounded topic observations into the existing SQLite database; user turns only, canonical aliases, parent topics, daily deduplication and decay over 90 days.
+- Added interest scores (1–10), visible in Knowledge. Topic learning can be disabled and cleared.
+- Added opt-in selective evidence retention for recurring/declared topics: short excerpts from allowlisted reference domains, source URL, digest and 30-day expiry; cached evidence can be searched with `evidence:` / `evidências:` and used when fresh research is unavailable.
+- Invalidate cached evidence on conflict, correction, source change or explicit refresh; no full page retention or automated execution. Privacy filtering is heuristic; do not enter corporate secrets.
+- Preserves existing notes, dialogues, rules, library and the optional signing foundation. No GPU, LLM or paid API.
+
 ## [0.7.0] — 2026-12-15
 
 ### Windows packaging

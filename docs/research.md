@@ -7,7 +7,16 @@ Passages need local evidence for the query. A match scattered across unrelated s
 Atlas reads public sources with permission. It extracts a lesson with
 citations and adapts its route choices from feedback. The document index for
 new web research lives in RAM. The permanent SQLite database stores evaluation
-metadata, user corrections, selected relations and search strategies.
+metadata, user corrections, selected relations and search strategies. Since 0.7.1,
+topic learning adds bounded daily observations and a recency-weighted score.
+Optional evidence retention (<strong>Chat settings</strong>) saves only short selected
+excerpts from allowlisted public reference domains for recurring or explicitly
+declared interests. The public source URL, digest and capture date are retained
+for up to 30 days. No full pages are retained. Use `evidence: Conditional Access` or
+`evidências: Conditional Access` to inspect local excerpts. Disabling evidence
+retention deletes its indexed excerpts; disabling topic learning also clears
+its topic signals. Existing chat histories and notes are separate. Filters
+are heuristic, not a data-loss prevention system; do not enter confidential data.
 Older 0.3 documents remain available after an upgrade. See the
 [Portuguese guide](memoria-adaptativa.md) for retention limits and examples.
 

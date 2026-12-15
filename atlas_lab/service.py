@@ -268,6 +268,11 @@ def op_profile(atlas, job, changes, reset):
         atlas.memory.ucs.set_meta("atlas.preferences", {})
         atlas.memory.ucs.set_meta("atlas.style_stats", {})
     profile = {**brain.profile(), **changes}
+    if not profile.get("topic_learning"):
+        profile["evidence_cache"] = False
+        brain.themes.clear(topics=True)
+    elif not profile.get("evidence_cache"):
+        brain.themes.clear()
     atlas.memory.put("atlas.profile", profile)
     return profile
 
