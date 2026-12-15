@@ -90,7 +90,11 @@ def serve(args) -> int:
             webbrowser.open(existing)
         return 0
 
-    app = LabApp(str(base / "atlas-lab.db"), args.profile, host_actions=HostActions())
+    updater = None
+    if sys.platform == "win32" and not args.no_window:
+        from .updater import UpdateManager
+        updater = UpdateManager(base / "updates", __version__)
+    app = LabApp(str(base / "atlas-lab.db"), args.profile, host_actions=HostActions(), updater=updater)
     port = args.port
     try:
         port = app.start("127.0.0.1", port, background=True)
@@ -100,6 +104,7 @@ def serve(args) -> int:
     info_file.write_text(json.dumps({"port": port, "pid": os.getpid(), "version": __version__}),
                          encoding="utf-8")
     print(f"{APP_NAME} {__version__} at {url} (memory: {base / 'atlas-lab.db'})", flush=True)
+    proc = None
     try:
         if args.no_window:
             print("Press Ctrl+C to stop.", flush=True)
@@ -123,6 +128,14 @@ def serve(args) -> int:
             info_file.unlink()
         except OSError:
             pass
+        if app.pending_installer and sys.platform == "win32":
+            # Normal Windows Installer UI and UAC; no shell, silent flags or bypass.
+            try:
+                if proc is not None and proc.poll() is None:
+                    proc.terminate()
+                os.startfile(str(updater.installer()))
+            except Exception as exc:
+                window.message_box(APP_NAME, "Não foi possível abrir o instalador: " + str(exc))
     return 0
 
 
@@ -131,6 +144,8 @@ def _wait_for_windows(app, proc) -> None:
     started = time.monotonic()
     while True:
         time.sleep(1.0)
+        if app.pending_installer:
+            return
         now = time.monotonic()
         if proc.poll() is not None and now - started > 5:
             # The browser may hand the window to a process it already had; keep

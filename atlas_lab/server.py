@@ -98,7 +98,10 @@ class LabApp:
     """The worker, the read-only views and the HTTP server, wired together."""
 
     def __init__(self, db_path: str, profile: str = "medium-8gb", *, autopilot: bool = True,
-                 idle_seconds: float = 20.0, verbose: bool = False, host_actions=None, researcher=None):
+                 idle_seconds: float = 20.0, verbose: bool = False, host_actions=None, researcher=None, updater=None):
+        self.updater = updater
+        self.pending_installer = None
+        self._install_lock = threading.Lock()
         self.db_path = str(db_path)
         self.research = ResearchHost(None if self.db_path == ":memory:"
                                      else Path(self.db_path).with_name("research.json"),
@@ -118,6 +121,10 @@ class LabApp:
         self._serve_thread: Optional[threading.Thread] = None
         self.routes: List[Tuple[str, re.Pattern, Callable]] = [
             ("GET", re.compile(r"^/api/status$"), self.h_status),
+            ("GET", re.compile(r"^/api/update$"), self.h_update),
+            ("POST", re.compile(r"^/api/update/check$"), self.h_update_check),
+            ("POST", re.compile(r"^/api/update/download$"), self.h_update_download),
+            ("POST", re.compile(r"^/api/update/install$"), self.h_update_install),
             ("GET", re.compile(r"^/api/overview$"), self.h_overview),
             ("GET", re.compile(r"^/api/timeline$"), self.h_timeline),
             ("GET", re.compile(r"^/api/episodes$"), self.h_episodes),
@@ -212,7 +219,48 @@ class LabApp:
     # ----------------------------------------------------------- handlers
     def h_status(self, q, body):
         return {"version": __version__, "profile": self.profile,
-                "worker": self.worker.status(), "pulse": self.views.pulse()}
+                "worker": self.worker.status(), "pulse": self.views.pulse(),
+                "updater": self.updater is not None}
+
+    def h_update(self, q, body):
+        return self.updater.snapshot() if self.updater else {"state": "unavailable"}
+
+    def _update_action(self, action):
+        if not self.updater or self.pending_installer:
+            raise ApiError(403, "unavailable", "Windows desktop updater unavailable")
+        from atlas_desktop.updater import UpdateError
+        try:
+            return action()
+        except UpdateError as exc:
+            raise ApiError(409, "update_error", str(exc)) from None
+
+    def h_update_check(self, q, body):
+        lang = _field(body, "lang", str, default="pt-BR", max_len=10)
+        return self._update_action(lambda: self.updater.check(lang))
+
+    def h_update_download(self, q, body):
+        return self._update_action(lambda: self.updater.download())
+
+    def h_update_install(self, q, body):
+        def prepare():
+            if body.get("confirmed") is not True:
+                raise ApiError(400, "confirmation_required", "Explicit confirmation is required")
+            status = self.worker.status()
+            if status.get("running") or status.get("queued"):
+                raise ApiError(409, "busy", "Wait for the current Atlas tasks to finish")
+            from atlas_desktop.window import confirm_update
+            if not self._install_lock.acquire(blocking=False):
+                raise ApiError(409, "busy", "Installation confirmation already pending")
+            try:
+                if self.pending_installer:
+                    raise ApiError(409, "busy", "Installation already pending")
+                if not confirm_update():
+                    return self.updater.snapshot()
+                self.pending_installer = self.updater.installer()
+                return {"state": "closing"}
+            finally:
+                self._install_lock.release()
+        return self._update_action(prepare)
 
     def h_overview(self, q, body):
         out = self.views.overview()
