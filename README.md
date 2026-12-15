@@ -18,7 +18,21 @@
   <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/AtlasGenesis-0.3.0-x64-pt-BR.msi">Portuguese installer</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">All releases</a></sub>
 </p>
 
-🇧🇷 [Leia em português](README.pt-BR.md) · 📖 [Wiki](https://github.com/sesantanajr/Atlas-Genesis/wiki) · 📄 [Whitepaper](docs/whitepaper.md) · 📊 [Results](experiments/results/REPORT.md)
+🇧🇷 [Leia em português](README.pt-BR.md) · 📖 [Wiki](https://github.com/sesantanajr/Atlas-Genesis/wiki) · 📄 [Whitepaper](docs/whitepaper.md) · 📊 [Results](experiments/results/REPORT.md) · 🧪 [v5.0 Phase 0](research/v5-phase0/README.md)
+
+> [!NOTE]
+> **New: v5.0 Phase 0 (experimental).** The v5.0 proposal was checked against
+> this code before anything else of v5.0 is built: eight pre-registered
+> hypotheses, three small prototypes and real measurements. The prototypes are
+> four-valued deduction over the user's statements and rules, a pt-BR/English
+> compiler that abstains instead of guessing, and concepts learned from a few
+> examples. Two hypotheses were not supported, including the v4.0 premise that
+> a typo keeps at least 0.82 hypervector similarity. Nothing here is wired into
+> the app yet.
+>
+> [Summary](#v50-phase-0--scientific-validation-experimental) ·
+> [Report](experiments/phase0-v5/REPORT.md) ·
+> [The ten deliverables](research/v5-phase0/README.md)
 
 Atlas Genesis is a research programme and a working prototype that explores an
 alternative path to general problem solving: **one cognitive system that
@@ -26,10 +40,12 @@ accumulates, compresses and reuses what it learns, so that every solved problem
 makes later problems cheaper** — on an ordinary CPU, with no language model, no
 GPU and zero external tokens.
 
-Version 0.1 is deliberately small and fully measured. It is **not** AGI and does
-not claim to be. It exists to test, with reproducible numbers, whether
-*cumulative cognitive compilation* reduces the effort needed to solve problems
-the system has never seen — and what that learning costs.
+The current release is **0.3.0**. Its core, from version 0.1, is deliberately
+small and fully measured; 0.2 added conversation and the Windows app, and 0.3
+added research with consent. Atlas Genesis is **not** AGI and does not claim to
+be. It exists to test, with reproducible numbers, whether *cumulative cognitive
+compilation* reduces the effort needed to solve problems the system has never
+seen — and what that learning costs.
 
 ## At a glance
 

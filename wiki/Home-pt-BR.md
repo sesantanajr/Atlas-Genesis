@@ -15,9 +15,11 @@
   <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/AtlasGenesis-0.3.0-x64-en-US.msi">Instalador em inglês</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">Todas as versões</a></sub>
 </p>
 
+> **Novo: Fase 0 da v5.0 (experimental).** A proposta v5.0 foi conferida com o código antes de qualquer outra construção da v5.0: oito hipóteses pré-registradas, três protótipos pequenos e medições reais. Duas hipóteses não se confirmaram. Leia [v5 Phase 0](v5-Phase-0) (em inglês).
+
 O Atlas Genesis é um programa de pesquisa e engenharia de longo prazo organizado em torno de uma pergunta verificável: **um único runtime cognitivo integrado, executado apenas em CPU, pode se tornar mensuravelmente mais competente — e mais barato por resposta correta — à medida que acumula experiência, sem modelo de linguagem, sem GPU e sem retreinamento?**
 
-A versão **0.1.0** é um protótipo de pesquisa que testa essa pergunta em um mundo pequeno e totalmente controlado: problemas gerados proceduralmente sobre listas de inteiros, textos, inteiros e pequenas grades, além de ambientes de brinquedo determinísticos para modelagem de mundo. AGI e ASI são tratadas como questões de pesquisa de longo prazo — nunca como resultados, nem como desfechos garantidos.
+A versão atual é a **0.3.0**, um protótipo de pesquisa. O núcleo dela, da versão 0.1.0, testa essa pergunta em um mundo pequeno e totalmente controlado: problemas gerados proceduralmente sobre listas de inteiros, textos, inteiros e pequenas grades, além de ambientes de brinquedo determinísticos para modelagem de mundo. A versão 0.2 trouxe a [conversa](Conversation) e o [app para Windows](Windows-App); a 0.3 trouxe a [pesquisa com consentimento](Research-and-Knowledge). AGI e ASI são tratadas como questões de pesquisa de longo prazo — nunca como resultados, nem como desfechos garantidos.
 
 > As páginas técnicas desta wiki estão em inglês. Os links abaixo levam a elas, com uma descrição em português.
 
@@ -65,7 +67,7 @@ Os três foram medidos contra hipóteses pré-registradas:
 - a dedução sobre 10.000 fatos levou 0,48 CPU-s;
 - o núcleo ocupa 25 MB em repouso.
 
-Duas hipóteses não se confirmaram. Uma delas é a premissa da v4.0 de que um erro de digitação mantém mais de 82 % de similaridade entre hipervetores. Veja [Scientific Hypotheses](Scientific-Hypotheses) e [`research/v5-phase0/`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/research/v5-phase0/README.md) (em inglês).
+Duas hipóteses não se confirmaram. Uma delas é a premissa da v4.0 de que um erro de digitação mantém pelo menos 0,82 de similaridade entre hipervetores. O resumo completo está em [v5 Phase 0](v5-Phase-0); veja também [Scientific Hypotheses](Scientific-Hypotheses) e [`research/v5-phase0/`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/research/v5-phase0/README.md) (em inglês).
 
 ## O que não é
 
@@ -166,6 +168,7 @@ usuário. Guia completo (em inglês): [Atlas Lab](Atlas-Lab).
 | [Cognitive Efficiency Index](Cognitive-Efficiency-Index) | definição do CEI e protocolo de comparação |
 | [Benchmarks and Results](Benchmarks-and-Results) | experimentos, condições, reprodução e resultados |
 | [Scientific Hypotheses](Scientific-Hypotheses) | hipóteses, critérios de falha e metas iniciais |
+| [v5 Phase 0](v5-Phase-0) | Fase 0 da v5.0: protótipos, hipóteses H11–H18, resultados e próximos passos |
 | [Research Foundations](Research-Foundations) | anterioridade científica e resultados contrários |
 | [Roadmap](Roadmap) | fases 0–8 e próximos passos |
 | [Decision Log](Decision-Log) | registros de decisões arquiteturais (ADRs) |

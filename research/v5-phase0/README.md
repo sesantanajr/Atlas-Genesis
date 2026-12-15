@@ -1,6 +1,6 @@
 # v5.0 Phase 0 — scientific validation
 
-*Atlas Genesis research programme · 2026-12-15 · branch `feature/v5-fase0`*
+*Atlas Genesis research programme · 2026-12-15 · developed on branch `feature/v5-fase0`, merged into `main` in [pull request #5](https://github.com/sesantanajr/Atlas-Genesis/pull/5)*
 
 The v5.0 proposal (*Adaptive Universal Intelligence*) asks for a Phase 0 before anything else is built (its §26). This folder contains that Phase 0, carried out against the real repository, which is v0.3.0. The proposal itself was written against the v4.0 specification.
 
