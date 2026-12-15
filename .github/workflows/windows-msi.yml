@@ -2,8 +2,8 @@ name: windows-msi
 
 # Builds the Windows installer, installs it on a clean runner, checks the
 # installed app with its self-test and the `atlas` command, uninstalls it, and
-# keeps the MSI as an artifact. A release is created only when a maintainer
-# pushes a version tag (v*): nothing is published automatically otherwise.
+# keeps the MSI as an artifact. A tagged version is released only after the build
+# passes. The explicitly approved 0.7.0 milestone can also publish from main.
 on:
   push:
     branches: [main]
@@ -85,7 +85,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main'
     needs: msi
     runs-on: ubuntu-latest
     permissions:
@@ -100,9 +100,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="${GITHUB_REF_NAME}"
+          version=$(sed -n 's/^__version__ = "\([0-9.]*\)"$/\1/p' atlas_genesis/__init__.py)
+          test -n "$version"
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            # One-time, requested release from main; later releases require tags.
+            [[ "$version" == "0.7.0" ]] || exit 0
+            tag="v$version"
+          else
+            tag="${GITHUB_REF_NAME}"
+            [[ "$tag" == "v$version" ]] || { echo "Tag/version mismatch"; exit 1; }
+          fi
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "release $tag already exists; not touching it"; exit 0
           fi
           awk -v v="${tag#v}" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ && f {exit} f' CHANGELOG.md > notes.md
-          gh release create "$tag" dist/* --title "Atlas Genesis ${tag#v}" --notes-file notes.md
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          gh release create "$tag" dist/* --target "$GITHUB_SHA" --title "Atlas Genesis ${tag#v}" --notes-file notes.md
