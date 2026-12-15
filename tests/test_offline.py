@@ -44,6 +44,14 @@ class OfflineTests(unittest.TestCase):
         self.reopen()
         self.addCleanup(lambda: self.atlas.close())
 
+    def test_study_with_leading_article_uses_offline_title(self):
+        for command in ("Crie uma página HTML sobre o Sistema Solar offline",
+                        "Faça um plano de estudos sobre o Sistema Solar em 3 dias"):
+            reply = self.chat.handle(command, "pt-BR")
+            self.assertEqual(reply["actions"], [])
+            self.assertEqual(reply["references"][0]["id"], 21)
+            self.assertIn("Sistema Solar", reply["files"][0]["content"])
+
     def reopen(self):
         if hasattr(self, "atlas"):
             self.atlas.close()

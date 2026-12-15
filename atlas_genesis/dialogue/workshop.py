@@ -85,7 +85,7 @@ def _study_plan(key, match, previous):
     tail = key[match.end():] if match else ""
     tail = _DAYS.sub(" ", tail)
     tail = re.sub(r"\b(?:offline|online|na internet|na web|com fontes|por favor|please|para iniciantes)\b", "", tail)
-    tail = re.sub(r"^(?:(?:de|em|do|da|dos|das|para|sobre|o|a|um|uma|of|on|about|the|for|estudar)\b[\s:]*)+",
+    tail = re.sub(r"^(?:(?:de|em|do|da|dos|das|para|sobre|of|on|about|for|estudar)\b[\s:]*)+",
                   "", tail.strip(" :.-"))
     subject = " ".join(tail.split()).strip(" :.,!?-")
     if not subject or subject in ("isso", "isto", "esse tema", "o mesmo assunto", "it", "this"):
@@ -250,7 +250,14 @@ def _study(c, plan, pt, online, local):
         return _clarify(c, pt, "Qual é o tema? Escolha um prazo de 1 a 30 dias.",
                          "What subject? Choose a period of 1 to 30 days.")
     c.state["draft"] = plan
-    hits = [] if online and not local else offline.find(c, query, True)
+    hits = []
+    if local or not online:
+        hits = offline.find(c, query, True)
+        # Keep literal titles such as "O Globo" ahead of the article-free fallback.
+        if not hits:
+            short = re.sub(r"^(?:o|a|os|as|um|uma|the|an)\s+", "", query)
+            if short != query:
+                query, hits = short, offline.find(c, short, True)
     if hits:
         row = hits[0]
         ref = {k: row[k] for k in ("id", "title", "url", "credit")}
