@@ -1,5 +1,5 @@
 // Atlas Lab - application shell: navigation, worker status, theme, language.
-import { get, runJob } from './api.js';
+import { get, post, runJob } from './api.js';
 import { t, lang, setLang } from './i18n.js';
 import { h, icon, mount, clear, emptyState, toast, errorText } from './ui.js';
 import * as chat from './pages/chat.js';
@@ -121,6 +121,57 @@ function workerLabel(job) {
   return p.total ? `${base} · ${p.done}/${p.total}` : base;
 }
 
+// Update operations never originate from chat or research. Explicit clicks only.
+let updateState = {state: 'idle'};
+let updateBusy = false;
+async function updateAction(path, body = {}) {
+  if (updateBusy) return;
+  updateBusy = true;
+  try {
+    updateState = await post(path, body);
+    while (['checking', 'downloading'].includes(updateState.state)) {
+      renderUpdater();
+      await new Promise(resolve => setTimeout(resolve, 800));
+      updateState = await get('/api/update');
+    }
+  } catch (e) {
+    toast(errorText(e), 'warning');
+  } finally {
+    updateBusy = false;
+    renderUpdater();
+  }
+}
+function renderUpdater() {
+  const panel = document.getElementById('updater');
+  if (!state.status?.updater) { panel.hidden = true; return; }
+  panel.hidden = false;
+  const L = (a, b) => pt() ? a : b;
+  const u = updateState;
+  let label = L('Verificar atualização', 'Check for updates');
+  let message = '';
+  let action = () => updateAction('/api/update/check', {lang: pt() ? 'pt-BR' : 'en-US'});
+  if (u.state === 'current') message = L('Versão atualizada.', 'Up to date.');
+  if (u.state === 'checking') message = L('Verificando…', 'Checking…');
+  if (u.state === 'available') {
+    label = L('Baixar atualização', 'Download update');
+    message = 'v' + u.version + ' · ' + Math.ceil(u.size / 1048576) + ' MB';
+    action = () => updateAction('/api/update/download');
+  }
+  if (u.state === 'downloading') message = L('Baixando… ', 'Downloading… ') +
+    Math.floor(100 * (u.downloaded || 0) / (u.size || 1)) + '%';
+  if (u.state === 'ready') {
+    label = L('Instalar atualização', 'Install update');
+    message = L('SHA-256 verificado. O Windows poderá alertar sobre a assinatura.',
+                'SHA-256 verified. Windows may warn about the signature.');
+    action = () => updateAction('/api/update/install', {confirmed: true});
+  }
+  if (u.state === 'closing') message = L('Fechando para instalar…', 'Closing to install…');
+  if (u.state === 'error') message = u.error || L('Falha na atualização.', 'Update failed.');
+  mount(panel, h('div', {class: 'worker'}, h('button', {type: 'button',
+    class: 'btn', disabled: updateBusy || u.state === 'closing', onclick: action}, label),
+    message ? h('div', {class: 'meta', text: message}) : null));
+}
+
 function renderWorker() {
   const el = document.getElementById('worker');
   const head = (cls, text) => h('div', { class: 'head' }, h('span', { class: ['led', cls] }), h('span', { text }));
@@ -147,6 +198,7 @@ function renderWorker() {
     bar = h('div', { class: 'bar' }, fill);
   }
   mount(el, head(job || w.queued ? 'busy' : null, label), h('div', { class: 'meta', text: meta }), bar);
+  renderUpdater();
   document.getElementById('brand-sub').textContent = `v${st.version} · ${t('brand.local')}`;
 }
 

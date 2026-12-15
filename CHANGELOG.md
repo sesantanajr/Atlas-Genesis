@@ -7,6 +7,14 @@ and the project intends to follow [Semantic Versioning](https://semver.org/spec/
 
 ## [Unreleased]
 
+## [0.7.2] — 2026-12-15
+
+### Windows updater
+- Explicit in-app release check, background download with progress, exact stable version and official GitHub asset validation, bounded size, SHA-256 verification and cleanup on failure.
+- Native confirmation before saving and closing Atlas and opening the standard Windows Installer; no silent installation, UAC bypass or SmartScreen bypass.
+- Installs the selected language edition (full MSI), maintains the existing user data directory. Code signing remains unconfigured; checksum is not proof of publisher identity.
+- No automatic network access by default. New visual identity remains planned.
+
 ## [0.7.1] — 2026-12-15
 
 ### Cognitive memory

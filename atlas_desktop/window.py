@@ -101,3 +101,18 @@ def message_box(title: str, text: str) -> None:
         ctypes.windll.user32.MessageBoxW(None, text, title, 0x40 | 0x40000)  # info, topmost
     else:
         print(f"{title}: {text}")
+
+
+def confirm_update() -> bool:
+    """Native confirmation, independent of content displayed in the conversation."""
+    if sys.platform != "win32":
+        return False
+    import ctypes
+    return ctypes.windll.user32.MessageBoxW(
+        None,
+        "Fechar o Atlas Genesis e abrir o instalador verificado?\n"
+        "O SHA-256 confere, mas isso não substitui uma assinatura confiável. "
+        "O Windows pode exibir um aviso.\n\n"
+        "Close Atlas Genesis and open the verified installer? "
+        "Windows security warnings may still appear.",
+        "Atlas Genesis", 0x04 | 0x30 | 0x100 | 0x40000) == 6

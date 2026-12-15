@@ -1,22 +1,22 @@
 ![Atlas Genesis](https://raw.githubusercontent.com/sesantanajr/Atlas-Genesis/main/docs/assets/atlas-genesis.png)
 
-# Atlas Genesis 0.7.1
+# Atlas Genesis 0.7.2
 
-[English](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home) · [Guia completo](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/memoria-adaptativa.md) · [Código-fonte](https://github.com/sesantanajr/Atlas-Genesis) · [Notas da versão](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.7.1)
+[English](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home) · [Guia completo](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/memoria-adaptativa.md) · [Código-fonte](https://github.com/sesantanajr/Atlas-Genesis) · [Notas da versão](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.7.2)
 
 O Atlas Genesis é um assistente simbólico pessoal para consultar assuntos offline, aprender com exemplos e explicar deduções. Conversas, habilidades e anotações ficam no banco SQLite do usuário. Ele roda em CPU, sem IA generativa ou serviço pago por tokens.
 
 ## Instale a edição offline
 
-**[Baixar para Windows x64 em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.1/AtlasGenesis-0.7.1-x64-pt-BR.msi) · [Windows x64 in English](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.1/AtlasGenesis-0.7.1-x64-en-US.msi) · [SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.1/SHA256SUMS.txt)**
+**[Baixar para Windows x64 em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.2/AtlasGenesis-0.7.2-x64-pt-BR.msi) · [Windows x64 in English](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.2/AtlasGenesis-0.7.2-x64-en-US.msi) · [SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.2/SHA256SUMS.txt)**
 
 Os dois instaladores de **732 MB** para Windows 10 e 11 incluem a interface bilíngue e a mesma coleção em português. Separe cerca de **950 MB** para os arquivos instalados, além do espaço para o download e os temporários. O MSI não é assinado digitalmente. Feche o Atlas e faça uma cópia de `%LOCALAPPDATA%\AtlasGenesis` antes de atualizar. [Instalação e atualização](https://github.com/sesantanajr/Atlas-Genesis/wiki/Windows-App)
 
 ![Conversa no Atlas Genesis](https://raw.githubusercontent.com/sesantanajr/Atlas-Genesis/main/docs/assets/conversa.png)
 
-## Novidades da 0.7.1
+## Novidades da 0.7.2
 
-A 0.7.1 integra memória adaptativa temática no SQLite já existente. Consulte em Conhecimento os temas e suas pontuações; habilite nas configurações do chat a retenção opcional de trechos públicos relevantes por até 30 dias. Use `evidências: Conditional Access` para recuperar trechos offline. O suporte à assinatura da 0.7.0 permanece; builds sem certificado confiável continuam não assinados. Atualizador e nova identidade visual seguem no roadmap. Consulte o [guia de assinatura](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/windows-signing.md) e o [roadmap](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/roadmap-0.7.0.md).
+A 0.7.1 integra memória adaptativa temática no SQLite já existente. Consulte em Conhecimento os temas e suas pontuações; habilite nas configurações do chat a retenção opcional de trechos públicos relevantes por até 30 dias. Use `evidências: Conditional Access` para recuperar trechos offline. O suporte à assinatura da 0.7.0 permanece; builds sem certificado confiável continuam não assinados. A 0.7.2 acrescenta a atualização pelo aplicativo; a identidade visual segue no roadmap. Consulte o [guia de assinatura](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/windows-signing.md) e o [roadmap](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/roadmap-0.7.0.md).
 
 ### Recursos preservados da 0.6.0
 
@@ -47,4 +47,4 @@ Para pesquisar somente nos dados locais, use **Conhecimento → Internet → Des
 - [Arquitetura](https://github.com/sesantanajr/Atlas-Genesis/wiki/Architecture-Overview) · [Laboratório](https://github.com/sesantanajr/Atlas-Genesis/wiki/Atlas-Lab) · [Perguntas frequentes](https://github.com/sesantanajr/Atlas-Genesis/wiki/FAQ) · [Glossário](https://github.com/sesantanajr/Atlas-Genesis/wiki/Glossary)
 - [Histórico de versões](https://github.com/sesantanajr/Atlas-Genesis/blob/main/CHANGELOG.md) · [Decisões de arquitetura](https://github.com/sesantanajr/Atlas-Genesis/wiki/Decision-Log) · [Plano de pesquisa](https://github.com/sesantanajr/Atlas-Genesis/wiki/Roadmap)
 
-A versão disponível é a **0.7.1**. O nome [v5.0 Fase 0](https://github.com/sesantanajr/Atlas-Genesis/wiki/v5-Phase-0) identifica um programa de pesquisa. O [arquivo de resultados em português](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/resultados-do-nucleo.md) preserva os ensaios anteriores e suas limitações.
+A versão disponível é a **0.7.2**. O nome [v5.0 Fase 0](https://github.com/sesantanajr/Atlas-Genesis/wiki/v5-Phase-0) identifica um programa de pesquisa. O [arquivo de resultados em português](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/resultados-do-nucleo.md) preserva os ensaios anteriores e suas limitações.
