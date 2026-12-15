@@ -7,6 +7,17 @@ and the project intends to follow [Semantic Versioning](https://semver.org/spec/
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-12-15
+
+### Arquivos no chat e pesquisa com fontes
+
+- Peça diretamente scripts de detecção e remediação do Intune para verificar a imagem do Windows 11. O Atlas oferece prévia, cópia e download. Ele não executa os arquivos.
+- Crie uma página HTML, ajuste o tema por conversa, converta tabelas CSV e JSON, conte palavras e monte material de estudo com trechos citados.
+- A pesquisa verifica a relação entre a pergunta e cada trecho. A conferência opcional de documentação procura termos específicos. Ela não substitui testes em ambiente piloto.
+- As tarefas suportadas são delimitadas. O Atlas continua simbólico e sem modelo de linguagem. O MSI inclui a biblioteca offline em português. Feche o Atlas e faça backup de `%LOCALAPPDATA%\AtlasGenesis` antes da atualização. Os instaladores não são assinados digitalmente.
+
+[Guia prático](https://github.com/sesantanajr/Atlas-Genesis/blob/v0.6.0/docs/memoria-adaptativa.md) · [Examples in English](https://github.com/sesantanajr/Atlas-Genesis/blob/v0.6.0/docs/conversation.md#files-in-chat) · [Créditos do acervo](https://github.com/sesantanajr/Atlas-Genesis/blob/v0.6.0/packaging/offline/CREDITOS.txt)
+
 ### Documentation
 - Aligned both READMEs, download labels, setup instructions and Wiki pages with the 0.5.0 installers. Added an [offline guide](docs/offline-library.md) and [Wiki publication checks](docs/development.md#publishing-the-wiki).
 - Preserved the [original synthesis results](docs/core-results.md) and [resultados em português](docs/resultados-do-nucleo.md) with their experimental scope.
@@ -413,7 +424,8 @@ effort it spends.
 - Measured results, positive and negative, are in
   [experiments/results/REPORT.md](experiments/results/REPORT.md).
 
-[Unreleased]: https://github.com/sesantanajr/Atlas-Genesis/compare/v0.5.0...main
+[Unreleased]: https://github.com/sesantanajr/Atlas-Genesis/compare/v0.6.0...main
+[0.6.0]: https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.6.0
 [0.5.0]: https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.5.0
 [0.4.0]: https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.4.0
 [Research archive]: research/v5-phase0/README.md

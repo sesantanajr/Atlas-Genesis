@@ -65,6 +65,7 @@ GLOSSARY_PT_EN: Dict[str, str] = {
     "arquivo": "file", "arquivos": "files", "pasta": "folder", "pastas": "folders", "servidor": "server",
     "nuvem": "cloud", "conta": "account", "contas": "accounts", "computador": "computer",
     "impressora": "printer", "certificado": "certificate", "certificados": "certificates",
+    "remediacao": "remediation", "remediacoes": "remediations", "manutencao": "maintenance",
     "script": "script", "erro": "error", "erros": "errors", "falha": "failure", "corrigir": "fix",
     "solucao": "solution", "problema": "problem", "diferenca": "difference", "exemplo": "example",
     "nao": "non", "conforme": "compliant", "acao": "action", "acoes": "actions", "agendar": "schedule",

@@ -4,6 +4,8 @@
 
 ## Released application
 
+[0.6.0](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.6.0) adds [reviewable files](https://github.com/sesantanajr/Atlas-Genesis/wiki/Files-in-chat), study plans, HTML revisions and relevance checks for web evidence.
+
 [0.5.0](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.5.0) includes the Portuguese [offline library](https://github.com/sesantanajr/Atlas-Genesis/wiki/Offline-Library), personal notes with expiry and conflict review, dependency chains and search feedback. The 0.4 series introduced controlled logic in chat, short-lived web indexing and the Rust policy for adaptive decisions. Source and Windows downloads are available from [Home](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home).
 
 ## Research milestones

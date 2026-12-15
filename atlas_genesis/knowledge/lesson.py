@@ -108,6 +108,39 @@ def _date(ts) -> Optional[str]:
     return time.strftime("%Y-%m-%d", time.gmtime(float(ts)))
 
 
+def _focused(candidates, query):
+    """Require evidence near the selected passage, not scattered across an entire site."""
+    groups = {stem(w): {s for s, _ in expand([w])} for w in query if w not in GENERIC}
+    if not groups:
+        return candidates
+    # Product-specific terms may never be supplied by a neighbouring, unrelated article.
+    anchors = [{stem("intune")}] if "intune" in query else []
+    if any(w.startswith("remedia") for w in query):
+        anchors.append(set(terms("remediação remediações remediation remediations")))
+    ranked = []
+    for candidate in candidates:
+        if candidate["engine"] == "user":
+            ranked.append(candidate)
+            continue
+        head = (candidate.get("doc_title") or "") + " " + (candidate.get("heading") or "")
+        body = (candidate.get("text") or "") + " " + " ".join(candidate.get("items") or [])
+        near = set(terms(head + " " + body[:3500]))
+        overlap = sum(bool(near & group) for group in groups.values()) / len(groups)
+        if anchors:
+            if any(not near.intersection(required) for required in anchors):
+                continue
+            # The index can merge consecutive paragraphs into a single passage.
+            head_terms = set(terms(head))
+            units = (head_terms | set(terms(s)) for s in sentences(body[:3500]) or [""])
+            if not any(all(unit & required for required in anchors) for unit in units):
+                continue
+        if len(groups) >= 3 and overlap < .40:
+            continue
+        coverage = min(candidate["coverage"], overlap)
+        ranked.append(dict(candidate, coverage=coverage, score=candidate["score"] * (.55 + .45 * overlap)))
+    return sorted(ranked, key=lambda c: -c["score"])
+
+
 def compose(kb: KnowledgeBase, analysis: dict, *, origin: str = "memory",
             exclude_domains: Sequence[str] = ()) -> Optional[dict]:
     """Build a lesson from the knowledge base, or ``None`` if it knows nothing
@@ -120,6 +153,7 @@ def compose(kb: KnowledgeBase, analysis: dict, *, origin: str = "memory",
         return None
     cands = kb.search(words, lang=lang, intent=intent, topic=analysis["topic"], limit=80,
                       exclude_domains=exclude_domains)
+    cands = _focused(cands, analysis["core"])
     if not cands:
         return None
     core_stems = [stem(w) for w in analysis["core"]] or [stem(w) for w in words]
@@ -133,6 +167,7 @@ def compose(kb: KnowledgeBase, analysis: dict, *, origin: str = "memory",
                                           "modified": c["modified"], "coverage": c["coverage"],
                                           "trust": c["features"]["trust"], "doc_status": c.get("doc_status"),
                                           "scores": [], "cands": []})
+        d["coverage"] = max(d["coverage"], c["coverage"])
         d["scores"].append(c["score"])
         d["cands"].append(c)
     for d in docs.values():
@@ -202,7 +237,8 @@ def compose(kb: KnowledgeBase, analysis: dict, *, origin: str = "memory",
     pool = []
     para_cands = [c for c in cands if c["kind"] in ("para", "note") and c["engine"] != "user"
                   and c["coverage"] >= 0.4 and c["score"] >= 0.5 * cands[0]["score"]]
-    intro = [p for p in primary_passages if p["kind"] == "para"][:3]
+    matched_passages = {c["id"] for c in cands}
+    intro = [p for p in primary_passages if p["kind"] == "para" and p["id"] in matched_passages][:3]
     for p in intro:
         p = dict(p, doc_id=primary["doc_id"], domain=primary["domain"], score=primary["rank"] / 2,
                  features=None, doc_title=primary["title"])
@@ -290,6 +326,8 @@ def compose(kb: KnowledgeBase, analysis: dict, *, origin: str = "memory",
     confidence = 0.45 * primary["coverage"] + 0.25 * min(1.0, top) + 0.15 * primary["trust"] + 0.15 * has_core
     if taught:
         confidence = max(confidence, 0.75)
+    if not taught and (primary["coverage"] < .5 or not has_core):
+        confidence = min(confidence, .44)
     # Selection is not proof: without the user's confirmation it never claims more than 0.9.
     confirmed = any((c.get("helpful") or 0) > (c.get("wrong") or 0) for c in cands[:3])
     confidence = round(max(0.0, min(0.95 if confirmed else 0.9, confidence)), 2)

@@ -22,6 +22,7 @@ from typing import List, Optional
 from ..knowledge.working import evaluate
 from .adaptive import express, style
 from ..knowledge import KnowledgeBase, analyze, compose, lesson_text
+from . import workshop
 from ..knowledge.textproc import clip, content_words, fold
 
 RP = {
@@ -499,6 +500,8 @@ class ResearchMixin:
     def study(self, docs: List[dict], request: dict, trace: Optional[dict] = None) -> dict:
         """The host read ``docs`` for ``request``: learn them and answer."""
         lang = request.get("lang") or self.state.get("lang") or "pt-BR"
+        if request.get("check") in workshop.CHECKS:
+            return self._finish(workshop.verify(self, request, docs, lang), lang)
         a = analyze(request.get("query") or request.get("question") or "", lang)
         a["question"] = request.get("question") or a["question"]
         if not a["core"] and docs:
@@ -526,11 +529,14 @@ class ResearchMixin:
             note += "\n" + "\n".join(res["lesson"]["conflicts"])
         reply = self._lesson_reply(res, lesson_id, a, lang, origin="research", trace=trace, note=note)
         reply["details"]["working"] = {"read": len(added), "relations": learned}
+        workshop.attach_study(reply, request, lang)
         return self._finish(reply, lang)
 
     def research_failed(self, request: dict, error: str) -> dict:
         """The host could not research (offline, blocked): answer from memory if possible."""
         lang = request.get("lang") or self.state.get("lang") or "pt-BR"
+        if request.get("check") in workshop.CHECKS:
+            return self._finish(workshop.verify(self, request, [], lang), lang)
         a = analyze(request.get("query") or request.get("question") or "", lang)
         a["question"] = request.get("question") or a["question"]
         self.kb.enqueue(a["question"], lang, error)

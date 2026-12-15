@@ -190,3 +190,28 @@
   .input-modes { gap:4px; flex-wrap:wrap }
 }
 @media(max-width:370px) { .mode svg { display:none } }
+
+/* A local file stays inert until its owner explicitly downloads it. */
+.msg .bubble.with-files { min-width:0; width:100%; max-width:min(100%,750px) }
+.msg.atlas:has(.with-files) { min-width:0 }
+.file-group { display:grid; gap:8px; margin:5px 0; min-width:0 }
+.file-caption { font-size:12px; color:var(--ink-2); display:flex; align-items:center; gap:6px; line-height:1.5 }
+.file-card { background:var(--surface); border:1px solid var(--line-2); border-radius:14px; overflow:hidden; min-width:0 }
+.file-head { display:flex; align-items:center; padding:10px 12px; gap:10px; flex-wrap:wrap }
+.file-name { flex:1; font:600 13px/1.45 Consolas,monospace; overflow-wrap:anywhere }
+.file-tag { border-radius:8px; min-width:39px; text-align:center; color:var(--accent); background:var(--accent-soft); padding:8px 5px; font-size:11px; font-weight:700 }
+.file-actions { display:flex; gap:5px; align-items:center }
+.file-source { white-space:pre; max-width:100%; max-height:360px; overflow:auto; margin:0; padding:16px; background:#0d192c; color:#dcf2fc; font:12px/1.65 Consolas,monospace; border-top:1px solid var(--line) }
+.file-source[hidden] { display:none }
+.doc-checks { display:grid; gap:6px; font-size:12px; padding:4px 0; line-height:1.5 }
+.doc-checks a { overflow-wrap:anywhere }
+.doc-check { display:flex; flex-wrap:wrap; gap:5px 10px; align-items:center }
+.doc-check small { color:var(--ink-2); font-size:12px }
+.doc-checks .matched { color:var(--accent); font-weight:600 }
+.consent p { overflow-wrap:anywhere }
+@media(max-width:620px) {
+  .file-head { padding:9px; gap:7px }
+  .file-actions { width:100%; justify-content:flex-end }
+  .file-actions .btn { padding:6px 9px; font-size:12px }
+  .file-name { font-size:12px }
+}

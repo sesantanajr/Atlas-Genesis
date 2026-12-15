@@ -102,6 +102,11 @@ class LocalSession:
 
 def _print_reply(r: dict, verbose: bool) -> None:
     print(r.get("text", ""))
+    for file in r.get("files", []):
+        if file["content"].strip() != r.get("text", "").strip():
+            print("\n--- " + file["name"] + " ---\n" + file["content"])
+    for ref in r.get("guides", []):
+        print(ref["title"] + " · " + ref["url"])
     if r.get("program") and r.get("intent", {}).get("name") in ("teach", "explain"):
         print(f"  program: {r['program']}")
     if r.get("options"):

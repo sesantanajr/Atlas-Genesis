@@ -52,7 +52,8 @@ class DocumentationTests(unittest.TestCase):
                     self.assertIn(DOWNLOAD + name, body)
         for path in ("wiki/_Sidebar.md", "wiki/_Footer.md", "wiki/FAQ.md"):
             self.assertIn(REPO + "/releases/tag/v" + VERSION, read(path), path)
-        for path in ("wiki/Biblioteca-pt-BR.md", "wiki/Offline-Library.md", "docs/offline-library.md"):
+        for path in ("wiki/Biblioteca-pt-BR.md", "wiki/Offline-Library.md", "wiki/Files-in-chat.md",
+                     "wiki/Arquivos-no-chat.md", "docs/offline-library.md"):
             self.assertIn(VERSION, read(path), path)
         for path in list((ROOT / "wiki").glob("*.md")) + [ROOT / p for p in GUIDES]:
             for link in targets(read(path)):

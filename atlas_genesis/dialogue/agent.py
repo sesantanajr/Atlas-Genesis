@@ -43,7 +43,7 @@ from ..representation.interpreter import run
 from . import arith, commands
 from ..knowledge.adaptive import Adaptive
 from .adaptive import express, local
-from . import offline
+from . import offline, workshop
 from ..knowledge.notebook import private
 from .research import LESSON_INTENTS, ResearchMixin
 from .text import PLACEHOLDER, Literal, between, fold, scan_literals, skeleton, strip_quotes, tokens
@@ -434,7 +434,7 @@ class Conversation(ResearchMixin):
     # ----------------------------------------------------------- routing
     def _dispatch(self, text: str, lang: str) -> dict:
         folded = fold(text)
-        local_answer = offline.commands(self, text, folded, lang)
+        local_answer = offline.commands(self, text, folded, lang) or workshop.dispatch(self, text, folded, lang)
         if local_answer:
             self.state["pending"] = None
             return local_answer
@@ -1107,6 +1107,7 @@ class Conversation(ResearchMixin):
         hist = hist[-MAX_HISTORY:]
         # Lessons carry their sources and how they were made; older ones keep only their text.
         for old in hist[:-RICH_HISTORY]:
+            old.pop("files", None)
             if "lesson" in old or (old.get("details") or {}).get("research"):
                 old.pop("lesson", None)
                 old.pop("details", None)

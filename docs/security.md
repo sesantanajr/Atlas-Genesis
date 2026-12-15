@@ -207,6 +207,8 @@ C11 still hold for `atlas_genesis` ([ADR-0011](adr/0011-local-lab-app.md)).
 
 ### Conversation and the Windows app
 
+- **Reviewable drafts.** The [file builders](../atlas_genesis/dialogue/recipes.py) return text and fixed file names. The interface uses text nodes for preview and an explicit download action. Study HTML escapes source text and blocks scripts, remote resources and form submissions. The application does not run a draft. Downloaded scripts can change a system if executed by the owner. Review them separately and pilot before deployment. Reference checks only look for terms at planned addresses.
+
 - **The dialogue core describes, the host acts.** `atlas_genesis.dialogue`
   has no OS or network code; it returns action descriptors and refuses
   destructive requests (shut down, delete, install, format, registry,

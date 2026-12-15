@@ -2,7 +2,7 @@
 
 > Detailed document: [`docs/architecture.md`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/architecture.md) · Entry point in code: [`atlas_genesis/core/atlas.py`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/atlas_genesis/core/atlas.py)
 
-## Application 0.5.0
+## Application 0.6.0
 
 The [Windows app](https://github.com/sesantanajr/Atlas-Genesis/wiki/Windows-App) runs [Atlas Lab](https://github.com/sesantanajr/Atlas-Genesis/wiki/Atlas-Lab) on loopback. A controlled dialogue selects a local operation, a logic notebook, a search of the [offline library](https://github.com/sesantanajr/Atlas-Genesis/wiki/Offline-Library) or a [web request](https://github.com/sesantanajr/Atlas-Genesis/wiki/Research-and-Knowledge) subject to permission. The host handles networking and idle work. The Python core supports a native [Rust scoring policy](https://github.com/sesantanajr/Atlas-Genesis/blob/main/native/policy.rs) loaded by the host, with a portable fallback.
 

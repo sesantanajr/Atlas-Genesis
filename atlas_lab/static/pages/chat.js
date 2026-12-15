@@ -5,7 +5,7 @@
 // Text from the server always goes in as textContent; links only if http(s).
 import { get, post, runJob } from '../api.js';
 import { t, lang, num, pct, secs } from '../i18n.js';
-import { h, icon, badge, mount, codeBlock, toast, errorText, spinner, openDialog, confirmDialog } from '../ui.js';
+import { h, icon, badge, mount, codeBlock, copyText, toast, errorText, spinner, openDialog, confirmDialog } from '../ui.js';
 
 const VOICE_KEY = 'atlas-chat-voice';
 const SAFE_URL = /^https?:\/\/[^\s]+$/i;
@@ -102,7 +102,7 @@ export function render(root, ctx, actions) {
 
     const parts = [t(`chat.intent.${it.name}`) !== `chat.intent.${it.name}` ? t(`chat.intent.${it.name}`) : it.name];
     if (it.rule && it.rule !== parts[0]) parts.push(it.rule);
-    if (typeof it.confidence === 'number') parts.push(t('chat.sure', { p: pct(it.confidence) }));
+    if (!['draft', 'evidence', 'clarify', 'lesson'].includes(it.name) && typeof it.confidence === 'number') parts.push(t('chat.sure', { p: pct(it.confidence) }));
     if (it.via_alias) parts.push(t('chat.viaAlias', { a: it.via_alias }));
     if (it.learned_phrase) parts.push(t('chat.learnedPhrase'));
     return h('div', { class: 'chat-meta', title: t('chat.understoodHelp') }, icon('target'),
@@ -356,15 +356,63 @@ export function render(root, ctx, actions) {
     return mount(host, button(pt ? 'Ajudou' : 'Helpful', true), button(pt ? 'Não era isso' : 'Wrong result', false));
   }
 
+  function fileGroup(files) {
+    const card = file => {
+      const source = h('pre', { class: 'file-source', tabindex: 0, text: file.content });
+      source.hidden = true;
+      const toggle = h('button', { type: 'button', class: 'btn small ghost',
+        text: pt ? 'Ver conteúdo' : 'Preview', 'aria-expanded': 'false', onclick: () => {
+          source.hidden = !source.hidden;
+          toggle.setAttribute('aria-expanded', String(!source.hidden));
+          toggle.textContent = source.hidden ? (pt ? 'Ver conteúdo' : 'Preview') : (pt ? 'Ocultar' : 'Hide');
+          if (!source.hidden) source.scrollIntoView({ block: 'nearest' });
+        } });
+      const download = () => {
+        // Only builder-controlled base names are downloadable. Never render an HTML preview.
+        if (!/^[A-Za-z0-9-]+\.(?:html|py|js|ps1|txt)$/.test(file.name)) return;
+        const url = URL.createObjectURL(new Blob([file.content], { type: 'application/octet-stream' }));
+        const a = h('a', { href: url, download: file.name });
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+      };
+      return h('section', { class: 'file-card', 'aria-label': file.name },
+        h('div', { class: 'file-head' },
+          h('span', { class: 'file-tag', text: file.name.split('.').pop().toUpperCase() }),
+          h('strong', { class: 'file-name', text: file.name }),
+          h('div', { class: 'file-actions' }, toggle,
+            h('button', { type: 'button', class: 'btn small ghost', text: t('common.copy'),
+              onclick: () => copyText(file.content) }),
+            h('button', { type: 'button', class: 'btn small primary', text: pt ? 'Baixar' : 'Download',
+              'aria-label': (pt ? 'Baixar ' : 'Download ') + file.name, onclick: download }))), source);
+    };
+    return h('div', { class: 'file-group' },
+      h('div', { class: 'file-caption', text: pt ? 'Arquivos para revisão · Nenhum código foi executado' :
+        'Files for review · No code was run' }), files.map(card));
+  }
+
+  function guideList(refs) {
+    const checked = refs.some(r => typeof r.matched === 'boolean');
+    return h('div', { class: 'doc-checks' },
+      !checked ? h('span', { class: 'file-caption', text: pt ? 'Referências sugeridas · sem verificação ao vivo neste rascunho' :
+        'Suggested references · no live check in this draft' }) : null,
+      refs.map(ref => h('div', { class: 'doc-check' }, extLink(ref.url, ref.title + ' ↗'),
+        checked ? h('small', { class: ref.matched ? 'matched' : null,
+          text: ref.matched ? '✓ ' + ref.terms : (pt ? 'Não confirmado' : 'Unconfirmed') }) : null)));
+  }
+
   function bubble(m, live) {
     const mine = m.role === 'user';
     if (mine) {
       return h('div', { class: 'msg user' }, h('div', { class: 'bubble' }, h('p', { text: m.text })));
     }
     const lines = m.lesson ? String(m.note || '').split('\n').filter(Boolean) : String(m.text || '').split('\n');
-    const body = h('div', { class: ['bubble', m.lesson && 'has-lesson'] },
+    const body = h('div', { class: ['bubble', m.lesson && 'has-lesson', m.files?.length && 'with-files'] },
       lines.map((line) => h('p', { class: line.startsWith('• ') ? 'li' : null, text: line })),
       m.lesson ? lessonCard(m) : null,
+      m.files?.length ? fileGroup(m.files) : null,
+      m.guides?.length ? guideList(m.guides) : null,
       m.references ? h('div', { class: 'offline-cites' }, m.references.map(r =>
         h('a', { href: 'https://pt.wikipedia.org/?curid=' + Number(r.id), target: '_blank',
           rel: 'noopener noreferrer' }, icon('book'), r.title + ' ↗')),
@@ -529,15 +577,15 @@ export function render(root, ctx, actions) {
   mount(actions, action('layers', t('chat.skillsButton'), showSkills),
     action('archive', t('chat.clear'), clearChat), action('user', t('chat.settings'), showSettings, true));
   const picks = pt ? [
-    ['book','Consultar offline', 'Como funciona a fotossíntese?', 'offline: fotossíntese'],
-    ['layers','Aprender uma regra','Descobrir um padrão com duas listas', 'transforme [1, 2, 3] em [3, 2, 1] e [4, 5] em [5, 4]'],
-    ['cpu','Deduzir', 'Testar uma regra sobre servidores', 'lógica: srv-db1 é um servidor de produção.'],
-    ['clock','Lembrar', 'Guardar o horário de uma reunião', 'lembre que a reunião é às 15h']
+    ['layers', 'Criar scripts', 'Detecção e remediação no Intune', 'Crie um script de manutenção do Windows 11 para remediação no Intune.'],
+    ['globe', 'Montar uma página', 'HTML e CSS em um arquivo', 'Crie um portfólio em HTML com o título "Meus projetos", tema escuro e contato.'],
+    ['book', 'Estudar offline', 'Revisão com perguntas e respostas', 'Faça um plano de estudos sobre fotossíntese em 3 dias offline.'],
+    ['cpu', 'Programar em Python', 'Converter uma tabela CSV em JSON', 'Crie um script em Python para converter CSV em JSON sem linhas duplicadas.']
   ] : [
-    ['book','Look up offline','Portuguese reference library', 'offline: fotossíntese'],
-    ['layers','Learn a rule','Find a pattern from two lists', 'turn [1, 2, 3] into [3, 2, 1] and [4, 5] into [5, 4]'],
-    ['cpu','Deduce','Test a rule about servers', 'logic: srv-db1 is a production server.'],
-    ['clock','Remember','Save a meeting time','remember that the meeting is at 3 pm']
+    ['layers', 'Create scripts', 'Intune detection and remediation', 'Create a Windows 11 maintenance script for Intune remediation.'],
+    ['globe', 'Build a web page', 'HTML and CSS in one file', 'Build an HTML portfolio titled "My work" with a dark theme and contact.'],
+    ['book', 'Study offline', 'Review with practice questions', 'Make an offline study plan about fotossíntese in 3 days.'],
+    ['cpu', 'Write Python', 'Convert a CSV table to JSON', 'Create a Python script to convert CSV to JSON without duplicates.']
   ];
   const insert = text => {
     input.value = text;
@@ -546,7 +594,7 @@ export function render(root, ctx, actions) {
   };
   mount(starters, mark(78),
     h('h2', { text: pt ? 'O que vamos explorar?' : 'What shall we explore?' }),
-    h('p', { text: pt ? 'Pesquise com fontes, ensine por exemplos ou teste uma ideia.' : 'Research with sources, teach by example or test an idea.' }),
+    h('p', { text: pt ? 'Peça um arquivo, estude com fontes ou ensine por exemplos.' : 'Ask for a file, study with sources or teach by example.' }),
     h('div', { class: 'picks' }, picks.map(([i,title,desc,example]) =>
       h('button', { type: 'button', class: 'pick', onclick: () => insert(example) },
         h('span', { class: 'pick-icon' }, icon(i)), h('span', null, h('strong', { text: title }), h('small', { text: desc }))))));

@@ -18,5 +18,5 @@ from .core.atlas import AtlasConfig, AtlasGenesis
 from .core.task import Task
 from .reasoning.engine import SolveResult
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 __all__ = ["AtlasGenesis", "AtlasConfig", "Task", "SolveResult", "__version__"]

@@ -427,16 +427,17 @@ class ApiTests(unittest.TestCase):
         self.assertIn("consent", audit)
 
     def test_2_decline_and_settings(self):
-        r = self.chat("o que é criptografia de disco?")
+        # A definition alone is answered locally when the reference edition is present.
+        r = self.chat("pesquise o que é criptografia de disco?")
         token = r["actions"][0]["token"]
         job = self.api("POST", "/api/research/decline", {"token": token, "lang": "pt-BR"})["job"]
         self.assertIn(job["state"], ("queued", "running", "done"))
         self.api("POST", "/api/research/settings", {"internet": "nope"}, status=400)
         self.assertEqual(self.api("POST", "/api/research/settings", {"internet": "deny"})["internet"], "deny")
-        r = self.chat("o que é criptografia de disco?")
+        r = self.chat("pesquise o que é criptografia de disco?")
         self.assertEqual(r["actions"], [])
         self.api("POST", "/api/research/settings", {"internet": "allow"})
-        r = self.chat("o que é criptografia de disco?")
+        r = self.chat("pesquise o que é criptografia de disco?")
         self.assertEqual(r["actions"][0]["status"], "running")
         self.follow(r["actions"][0]["research_id"])
         self.api("POST", "/api/research/settings", {"internet": "ask"})

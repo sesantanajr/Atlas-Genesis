@@ -144,6 +144,10 @@ def run_selftest() -> int:
             _chat(base, "aprenda: cor de teste = jade")
             r = _chat(base, "cor de teste?")
             check("personal notebook", "jade" in r["text"], r["text"][:90])
+            draft = _chat(base, "Crie um script de manutenção do Windows 11 para remediação do Intune offline.")
+            files = draft.get("files", [])
+            check("Intune pair without execution", len(files) == 2 and not draft["actions"]
+                  and "exit 1" in files[0]["content"] and "-RestoreHealth" in files[1]["content"])
             if _call(base, "api/library")["edition"]["entries"]:
                 r = _chat(base, "offline: fotossíntese")
                 check("Portuguese offline index", bool(r.get("references")) and not r["actions"]

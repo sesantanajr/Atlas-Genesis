@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="400" height="88" viewBox="0 0 400 88" role="img" aria-labelledby="t d">
   <title id="t">BAIXAR PARA WINDOWS</title>
-  <desc id="d">MSI 0.5.0  •  Windows 10 e 11 x64  •  732 MB</desc>
+  <desc id="d">MSI 0.6.0  •  Windows 10 e 11 x64  •  732 MB</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#3f97f2"/>
@@ -22,6 +22,6 @@
   <circle cx="61" cy="61" r="9" fill="#e76624" stroke="#ffffff" stroke-width="1.5"/>
   <path d="M61 56v9m-3.5-3.5L61 65l3.5-3.5" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="84" y="37" fill="#ffffff" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="18" font-weight="700" letter-spacing="0.3">BAIXAR PARA WINDOWS</text>
-  <text x="84" y="58" fill="#e3efff" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="12.5" font-weight="500">MSI 0.5.0  •  Windows 10 e 11 x64  •  732 MB</text>
+  <text x="84" y="58" fill="#e3efff" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="12.5" font-weight="500">MSI 0.6.0  •  Windows 10 e 11 x64  •  732 MB</text>
   <path d="M372 34l7 7-7 7" fill="none" stroke="#ffffff" stroke-opacity="0.9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

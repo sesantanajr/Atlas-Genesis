@@ -4,7 +4,11 @@
 
 ### What is the current release?
 
-[Atlas Genesis 0.5.0](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.5.0) is the application. [v5.0 Phase 0](https://github.com/sesantanajr/Atlas-Genesis/wiki/v5-Phase-0) is the name of an earlier research programme measured on 0.3.0. The [synthesis results](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/core-results.md) describe specific tasks and hardware.
+[Atlas Genesis 0.6.0](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.6.0) is the application. [v5.0 Phase 0](https://github.com/sesantanajr/Atlas-Genesis/wiki/v5-Phase-0) is the name of an earlier research programme measured on 0.3.0. The [synthesis results](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/core-results.md) describe specific tasks and hardware.
+
+### Can it write arbitrary software?
+
+It assembles specific [drafts](https://github.com/sesantanajr/Atlas-Genesis/wiki/Files-in-chat) for Intune maintenance, inventory, data conversion, word counts, HTML pages and study. When a task is outside this range it may ask for clarification or research instructions. Documentation checks are textual. Atlas cannot certify production readiness.
 
 ### Does Atlas use a generative AI or a token service?
 

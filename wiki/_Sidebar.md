@@ -1,9 +1,10 @@
-### [Atlas Genesis 0.5.0](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home)
-[Português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · [English](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home) · [Release](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.5.0)
+### [Atlas Genesis 0.6.0](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home)
+[Português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · [English](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home) · [Release](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.6.0)
 
 **Use o Atlas · Get started**
 - [Windows x64 · Instalação](https://github.com/sesantanajr/Atlas-Genesis/wiki/Windows-App)
 - [Biblioteca e memória](https://github.com/sesantanajr/Atlas-Genesis/wiki/Biblioteca-pt-BR)
+- [Arquivos no chat](https://github.com/sesantanajr/Atlas-Genesis/wiki/Arquivos-no-chat) · [Files in chat](https://github.com/sesantanajr/Atlas-Genesis/wiki/Files-in-chat)
 - [Offline library](https://github.com/sesantanajr/Atlas-Genesis/wiki/Offline-Library)
 - [Conversation](https://github.com/sesantanajr/Atlas-Genesis/wiki/Conversation)
 - [Pesquisa · Web research](https://github.com/sesantanajr/Atlas-Genesis/wiki/Research-and-Knowledge)

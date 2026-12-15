@@ -4,6 +4,7 @@
 
 | Version | Available to users |
 | --- | --- |
+| [0.6.0](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.6.0) | [Code and study files](docs/conversation.md#files-in-chat), source checks and relevance filtering. |
 | [0.5.0](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.5.0) | [Offline Portuguese edition](docs/offline-library.md), rated search results, personal notes with retention and conflict handling, dependency chains and text import. |
 | 0.4.0 | [Controlled deduction in chat](docs/conversation.md), adaptive route scoring with a [Rust policy](native/policy.rs) and a Python fallback, temporary web indexing and optional idle review. |
 | 0.3.0 and 0.2.0 | Desktop conversation, learned commands and permission-based web research. Storage and runtime choices have since changed. |

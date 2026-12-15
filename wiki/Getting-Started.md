@@ -4,7 +4,7 @@
 
 ## Windows desktop
 
-[Download 0.5.0](https://github.com/sesantanajr/Atlas-Genesis/wiki/Windows-App) for Windows 10/11 x64. Open Atlas Genesis and try `offline: Sistema Solar`. The MSI includes the Portuguese collection. See [Conversation](https://github.com/sesantanajr/Atlas-Genesis/wiki/Conversation) and [Offline Library](https://github.com/sesantanajr/Atlas-Genesis/wiki/Offline-Library).
+[Download 0.6.0](https://github.com/sesantanajr/Atlas-Genesis/wiki/Windows-App) for Windows 10/11 x64. Open Atlas Genesis and try `offline: Sistema Solar`. The MSI includes the Portuguese collection. See [Conversation](https://github.com/sesantanajr/Atlas-Genesis/wiki/Conversation) and [Offline Library](https://github.com/sesantanajr/Atlas-Genesis/wiki/Offline-Library).
 
 ## Run from source
 

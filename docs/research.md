@@ -2,6 +2,8 @@
 
 Use the [offline library](offline-library.md) for a local query. To disable public research, select **Knowledge → Internet → Off**. The defaults ask before sending a query. Only send terms suitable for public search.
 
+Passages need local evidence for the query. A match scattered across unrelated sections can be rejected. Intune and remediation requests check for those concepts together. The displayed relevance score measures text selection, without claiming a probability of truth. [File requests](conversation.md#files-in-chat) use separate local builders. Their optional documentation check compares planned addresses and terms. A sourced study file is assembled only when usable evidence is available.
+
 Atlas reads public sources with permission. It extracts a lesson with
 citations and adapts its route choices from feedback. The document index for
 new web research lives in RAM. The permanent SQLite database stores evaluation
@@ -149,7 +151,7 @@ network code (checked by `tests/test_security.py`).
   expires in 10 minutes. Every request, consent and page read is audited.
 - **What leaves the computer.** Only the text of the question (as a search
   query) and ordinary page requests, with the user agent
-  `AtlasGenesis/0.5 (research assistant; +https://github.com/sesantanajr/Atlas-Genesis)`.
+  `AtlasGenesis/0.6 (research assistant; +https://github.com/sesantanajr/Atlas-Genesis)`.
   No cookies are kept, nothing is logged in, nothing is posted except the
   DuckDuckGo search form.
 - **Public addresses only.** http/https on ports 80/443; names are resolved and

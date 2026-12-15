@@ -27,7 +27,7 @@ NOISE = re.compile(r"(?:^|[\s_\-])(?:nav|navbar|navigation|menu|footer|header|si
                    r"consent|banner|advert\w*|ads?|share|sharing|social|comments?|related|feedback|toc|"
                    r"doc-outline|skip|popover|modal|notification|subscribe|newsletter|promo|display-none|"
                    r"visually-hidden|sr-only|hidden|print-only|page-metadata|contributors|rating|signin|login|"
-                   r"author-box|tags|pagination|pager|infobox|navbox|mw-editsection|reference|reflist)"
+                   r"author-box|tags|pagination|pager|infobox|navbox|mw-editsection|reference(?!-layout)|reflist)"
                    r"(?:$|[\s_\-])", re.I)
 NOTE_CLASS = re.compile(r"(?:^|\s)(note|tip|important|warning|caution|alert|callout|admonition|notice)"
                         r"(?:$|[\s_\-])", re.I)

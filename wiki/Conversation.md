@@ -4,6 +4,12 @@
 
 Atlas interprets a limited set of English and Portuguese phrases. Send one message at a time. The following examples illustrate different kinds of learning. Output wording and confidence can vary with the history of your database.
 
+## Ask for a file
+
+[Files in chat](https://github.com/sesantanajr/Atlas-Genesis/wiki/Files-in-chat) · [Arquivos no chat](https://github.com/sesantanajr/Atlas-Genesis/wiki/Arquivos-no-chat)
+
+Try `Build a dark HTML portfolio`, then `Change the color to green`. Drafts appear in a plain text preview with separate copy and download buttons. Check the scope of a result and review it before use.
+
 ## Search, teach and check
 
 - `offline: fotossíntese` searches the [bundled collection](https://github.com/sesantanajr/Atlas-Genesis/wiki/Offline-Library).
