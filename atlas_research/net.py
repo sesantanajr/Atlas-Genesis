@@ -11,6 +11,8 @@
 
 from __future__ import annotations
 
+import gzip
+import io
 import ipaddress
 import json
 import re
@@ -158,6 +160,7 @@ class Fetcher:
         body = urlencode(data).encode() if data else None
         req = urllib.request.Request(url, data=body, headers={
             "User-Agent": self.user_agent, "Accept": accept, "Accept-Language": language,
+            "Accept-Encoding": "gzip",
             **({"Content-Type": "application/x-www-form-urlencoded"} if body else {})})
         try:
             with self._opener.open(req, timeout=self.timeout) as resp:
@@ -168,9 +171,22 @@ class Fetcher:
                     raise Blocked("the connection went to a non-public address")
                 ctype = resp.headers.get_content_type() or ""
                 charset = resp.headers.get_content_charset()
-                if ctype and not ctype.startswith(TEXT_TYPES):
+                if ctype and not (ctype.startswith(TEXT_TYPES) or ctype.endswith("+json")):
                     raise FetchError(f"not a text page ({ctype})")
                 raw = resp.read(self.max_bytes + 1)
+                encoding = resp.headers.get("Content-Encoding", "").strip().lower()
+                if encoding == "gzip":
+                    if len(raw) > self.max_bytes:
+                        raise FetchError("compressed response exceeds limit")
+                    try:
+                        with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:
+                            raw = stream.read(self.max_bytes + 1)
+                    except (OSError, EOFError) as exc:
+                        raise FetchError("malformed gzip response") from exc
+                    if len(raw) > self.max_bytes:
+                        raise FetchError("decompressed response exceeds limit")
+                elif encoding not in ("", "identity"):
+                    raise FetchError("unsupported content encoding")
                 return Response(resp.geturl(), resp.status, ctype, raw[: self.max_bytes], charset)
         except Blocked:
             raise

@@ -3,20 +3,26 @@
 * **DuckDuckGo** (HTML endpoint) for the general web, and restricted to
   official documentation sites (``site:``) when the subject calls for it;
 * **Microsoft Learn** search API for Microsoft products;
-* **Wikipedia** search and plain-text extracts for concepts.
+* **Wikipedia** search and plain-text extracts for concepts;
+* **Stack Exchange** and **GitHub Issues** for technical discussions;
+* **SearXNG** for an optional, user-configured search aggregator.
 
 Each engine returns ``SearchResult`` items; failures are reported, never fatal.
 """
 
 from __future__ import annotations
 
+import hashlib
 import re
+import time
+from collections import OrderedDict
+from html import unescape
 from html.parser import HTMLParser
 from typing import List, NamedTuple, Optional
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 from .extract import extract_wiki_text
-from .net import Fetcher
+from .net import Fetcher, FetchError
 
 MICROSOFT_TERMS = {
     "intune", "azure", "entra", "microsoft", "windows", "office", "m365", "o365", "teams", "sharepoint",
@@ -30,6 +36,10 @@ MICROSOFT_PHRASES = ("active directory", "power bi", "power automate", "power ap
 
 class Unavailable(Exception):
     """The engine refused automated queries for now (rate limit, human check)."""
+
+    def __init__(self, message, retry_after=0):
+        super().__init__(message)
+        self.retry_after = retry_after
 
 
 class SearchResult(NamedTuple):
@@ -163,6 +173,155 @@ def searxng(fetcher: Fetcher, query: str, lang: str = "pt-BR", limit: int = 8, *
         if url.startswith("http"):
             out.append(SearchResult(str(r.get("title") or url), url, str(r.get("content") or "")[:300], "searxng"))
     return out
+
+
+# Public, documented endpoints. Search terms only; no credentials or profile data.
+STACK_SITES = {
+    "stackoverflow": "stackoverflow.com",
+    "serverfault": "serverfault.com",
+    "superuser": "superuser.com",
+}
+_stack_pause = 0.0
+_stack_cache = OrderedDict()
+
+
+def _stack_json(fetcher, path, params):
+    global _stack_pause
+    if time.monotonic() < _stack_pause:
+        raise Unavailable("Stack Exchange requested a pause", _stack_pause - time.monotonic())
+    try:
+        data = fetcher.get("https://api.stackexchange.com/2.3/" + path,
+                           params=params, accept="application/json").json()
+    except FetchError as exc:
+        if str(exc) in ("HTTP 403", "HTTP 429"):
+            _stack_pause = time.monotonic() + 600
+            raise Unavailable("Stack Exchange quota/rate limit", 600) from exc
+        raise
+    if isinstance(data.get("backoff"), (int, float)):
+        _stack_pause = max(_stack_pause, time.monotonic() + max(0, data["backoff"]))
+    if data.get("quota_remaining") == 0:
+        _stack_pause = max(_stack_pause, time.monotonic() + 86400)
+    if data.get("error_id"):
+        raise Unavailable("Stack Exchange API error")
+    return data
+
+
+def stackexchange(fetcher, query, lang="pt-BR", limit=5, *, site="stackoverflow"):
+    if site not in STACK_SITES:
+        raise ValueError("unsupported Stack Exchange site")
+    key = (site, query, limit)
+    cached = _stack_cache.get(key)
+    if cached and time.monotonic() - cached[0] < 60:
+        return list(cached[1])
+    data = _stack_json(fetcher, "search/advanced",
+                       {"site": site, "q": query, "sort": "relevance", "order": "desc",
+                        "pagesize": min(limit, 10)})
+    results = []
+    for hit in data.get("items", [])[:limit]:
+        number = hit.get("question_id")
+        if not isinstance(number, int) or number <= 0:
+            continue
+        url = f"https://{STACK_SITES[site]}/questions/{number}"
+        results.append(SearchResult(unescape(str(hit.get("title") or "")), url,
+                                    " ".join(str(tag) for tag in (hit.get("tags") or []))[:300], site))
+    _stack_cache[key] = (time.monotonic(), results)
+    while len(_stack_cache) > 64:
+        _stack_cache.popitem(last=False)
+    return results
+
+
+def github_issues(fetcher, query, lang="pt-BR", limit=5):
+    try:
+        data = fetcher.get("https://api.github.com/search/issues",
+                           params={"q": query + " is:issue", "per_page": min(limit, 10)},
+                           accept="application/vnd.github+json").json()
+    except FetchError as exc:
+        if str(exc) in ("HTTP 403", "HTTP 429"):
+            raise Unavailable("GitHub API rate limit", 600) from exc
+        raise
+    out = []
+    for hit in data.get("items", [])[:limit]:
+        url = str(hit.get("html_url") or "")
+        if not github_issue_path(url):
+            continue
+        out.append(SearchResult(str(hit.get("title") or ""), url,
+                                str(hit.get("body") or "")[:300], "github"))
+    return out
+
+
+def github_issue_path(url):
+    p = urlsplit(url)
+    match = re.fullmatch(r"/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)/issues/([0-9]+)/*", p.path)
+    if p.scheme == "https" and p.netloc.lower() == "github.com" and match:
+        owner, repo, number = match.groups()
+        if owner not in (".", "..") and repo not in (".", ".."):
+            return f"{owner}/{repo}/issues/{number}"
+    return None
+
+
+class _PlainText(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts = []
+
+    def handle_data(self, data):
+        self.parts.append(data)
+
+
+def _plain(html):
+    parser = _PlainText()
+    parser.feed(str(html or "")[:60000])
+    return " ".join(" ".join(parser.parts).split())
+
+
+def community_page(fetcher, url):
+    """Read supported community discussions through public APIs, not scraped pages."""
+    p = urlsplit(url)
+    site = next((k for k, v in STACK_SITES.items() if p.netloc.lower() == v), None)
+    question = re.match(r"^/questions/([0-9]+)(?:/|$)", p.path)
+    if p.scheme == "https" and site and question:
+        qid = question.group(1)
+        data = _stack_json(fetcher, f"questions/{qid}",
+                           {"site": site, "filter": "withbody"})
+        items = data.get("items") or []
+        if not items:
+            raise ValueError("question unavailable")
+        item = items[0]
+        title = unescape(str(item.get("title") or "Community question"))
+        body = _plain(item.get("body"))
+        text = "Community question (not official guidance): " + body
+        try:
+            answers = _stack_json(fetcher, f"questions/{qid}/answers",
+                                  {"site": site, "filter": "withbody", "sort": "votes",
+                                   "order": "desc", "pagesize": 2})
+        except (FetchError, Unavailable):
+            answers = {}
+        for answer in (answers.get("items") or [])[:2]:
+            text += "\n\nCommunity answer (unverified): " + _plain(answer.get("body"))
+        engine = site
+    elif github_issue_path(url):
+        path = github_issue_path(url)
+        item = fetcher.get("https://api.github.com/repos/" + path,
+                           accept="application/vnd.github+json").json()
+        title = str(item.get("title") or "GitHub issue")
+        text = "GitHub community issue (not official guidance; state: " + str(item.get("state") or "unknown") + "): " + str(item.get("body") or "")
+        engine = "github"
+    else:
+        return None
+    text = text[:60000]
+    doc = extract_wiki_text(text, title[:300], url, "en")
+    doc["digest"] = hashlib.sha256(text.encode()).hexdigest()
+    doc["engine"] = engine
+    return doc
+
+
+TECH_TERMS = set(MICROSOFT_TERMS) | {
+    "linux", "ubuntu", "debian", "python", "javascript", "typescript", "java", "rust", "golang",
+    "docker", "kubernetes", "sql", "postgresql", "mysql", "api", "github", "git", "script",
+    "programacao", "programming", "terraform", "ansible", "cloud", "aws", "oracle", "gcp",
+    "network", "rede", "dns", "dhcp", "firewall", "vpn", "server", "servidor", "ssl", "tls",
+    "erro", "error", "troubleshooting", "bug", "exception", "bash", "windows", "macos",
+}
 
 
 def is_microsoft_topic(words) -> bool:

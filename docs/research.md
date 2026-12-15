@@ -50,11 +50,18 @@ atlas > I learned from the mistake: step 2 corrected … (the lesson again, step
    action. The host asks for consent (default), or starts at once if you chose
    *Always allow*, or answers from memory and queues the question if internet
    research is *Off*.
-4. **Search** (`atlas_research.research.Researcher.plan`). Engines, in order:
-   your own SearXNG (if configured), DuckDuckGo restricted to
-   `learn.microsoft.com` for Microsoft subjects, DuckDuckGo, the Microsoft Learn
-   search API (Microsoft subjects), Wikipedia (definitions and other subjects).
-   Results are ranked by position, official documentation and title overlap.
+4. **Search** (`atlas_research.research.Researcher.plan`). Microsoft Learn
+   is the first choice for Microsoft subjects. Technical queries also select
+   an enabled Stack Exchange community (Stack Overflow, Server Fault or
+   Super User) and GitHub Issues. General search uses DuckDuckGo and Wikipedia;
+   an optional trusted, public HTTPS SearXNG instance with JSON enabled can
+   aggregate additional engines, according to its configuration. Atlas
+   attempts independent providers before repeating DuckDuckGo with a site
+   restriction, ranks official documentation higher and limits the initial
+   selection to two pages per domain when alternatives exist. Community
+   discussions are secondary evidence, not verified guidance. Their public API
+   responses are subject to quotas and backoff. Existing always-allow users
+   must explicitly enable the new providers in Knowledge settings.
 5. **Read** up to 4 pages (setting: 1–8) in parallel. Each page is fetched with
    the network guard (below), parsed by an HTML reader that keeps the article
    (`main`/`article`) and drops navigation, footers, scripts, feedback and

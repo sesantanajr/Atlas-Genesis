@@ -202,7 +202,8 @@ class ResearcherTests(unittest.TestCase):
         r = Researcher(fetcher=object(), engines={"duckduckgo": None, "mslearn": None, "wikipedia": None})
         plan = r.plan({"query": "intune politica de conformidade", "keywords": "intune politica conformidade",
                        "intent": "howto"})
-        self.assertEqual(plan[0], ("duckduckgo", "site:learn.microsoft.com intune politica de conformidade"))
+        self.assertEqual(plan[0][0], "mslearn")
+        self.assertIn(("duckduckgo", "site:learn.microsoft.com intune politica de conformidade"), plan)
         self.assertIn("mslearn", [e for e, _ in plan])
         self.assertNotIn("wikipedia", [e for e, _ in plan])
         plan = r.plan({"query": "o que é criptografia", "keywords": "criptografia", "intent": "what"})

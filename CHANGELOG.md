@@ -16,6 +16,12 @@ and the project intends to follow [Semantic Versioning](https://semver.org/spec/
 - Invalidate cached evidence on conflict, correction, source change or explicit refresh; no full page retention or automated execution. Privacy filtering is heuristic; do not enter corporate secrets.
 - Preserves existing notes, dialogues, rules, library and the optional signing foundation. No GPU, LLM or paid API.
 
+### Multi-source research
+- Added public API connectors for Stack Overflow, Server Fault, Super User and GitHub Issues. Technical queries select a relevant enabled community; Microsoft Learn is prioritized.
+- Avoids filling the initial reading budget with one domain when alternatives exist; respects API quota/backoff and bounded gzip decoding.
+- New community sources require explicit opt-in for existing always-allow users. Optional SearXNG still requires a trusted HTTPS endpoint with JSON search enabled.
+- Community discussion is not official guidance; no paid AI API or GPU is required.
+
 ## [0.7.0] — 2026-12-15
 
 ### Windows packaging
