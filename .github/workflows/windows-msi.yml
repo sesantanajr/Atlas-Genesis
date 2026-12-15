@@ -20,7 +20,7 @@ env:
 jobs:
   msi:
     runs-on: windows-latest
-    timeout-minutes: 40
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v7
 
@@ -39,43 +39,48 @@ jobs:
       - name: Install, check and uninstall
         shell: pwsh
         run: |
-          $msi = Get-ChildItem dist -Filter '*-pt-BR.msi' | Select-Object -First 1
-          $log = Join-Path $env:RUNNER_TEMP 'install.log'
-          $p = Start-Process msiexec.exe -Wait -PassThru -ArgumentList @('/i', "`"$($msi.FullName)`"", '/qn', '/norestart', '/l*v', "`"$log`"")
-          if ($p.ExitCode -ne 0) { Get-Content $log -Tail 80; throw "install failed: $($p.ExitCode)" }
-          $root = Join-Path $env:ProgramFiles 'Atlas Genesis'
-          foreach ($f in 'AtlasGenesis.exe', 'bin\atlas.exe', 'runtime\python.exe', 'runtime\pythonw.exe',
-                         'app\atlas_genesis\__init__.py', 'app\atlas_lab\static\index.html', 'app\atlas_desktop\__main__.py') {
-            if (-not (Test-Path (Join-Path $root $f))) { throw "missing after install: $f" }
+          $expected = (Select-String -Path atlas_genesis/__init__.py -Pattern '^__version__ = "([0-9]+\.[0-9]+\.[0-9]+)"').Matches[0].Groups[1].Value
+          foreach ($culture in 'pt-BR', 'en-US') {
+            $msi = Get-Item "dist/AtlasGenesis-$expected-x64-$culture.msi"
+            $log = Join-Path $env:RUNNER_TEMP "install-$culture.log"
+            $p = Start-Process msiexec.exe -Wait -PassThru -ArgumentList @('/i', "`"$($msi.FullName)`"", '/qn', '/norestart', '/l*v', "`"$log`"")
+            if ($p.ExitCode -ne 0) { Get-Content $log -Tail 80; throw "install failed: $($p.ExitCode)" }
+            $root = Join-Path $env:ProgramFiles 'Atlas Genesis'
+            foreach ($f in 'AtlasGenesis.exe', 'bin\atlas.exe', 'runtime\python.exe', 'runtime\pythonw.exe',
+                           'app\atlas_genesis\__init__.py', 'app\atlas_lab\static\index.html', 'app\atlas_desktop\__main__.py') {
+              if (-not (Test-Path (Join-Path $root $f))) { throw "missing after install: $f" }
+            }
+            $menu = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Atlas Genesis.lnk'
+            if (-not (Test-Path $menu)) { throw 'Start menu shortcut missing' }
+            $path = [Environment]::GetEnvironmentVariable('PATH', 'Machine')
+            if ($path -notlike "*Atlas Genesis\bin*") { throw 'bin folder not on the system PATH' }
+
+            & (Join-Path $root 'runtime\python.exe') -m atlas_desktop --selftest
+            if ($LASTEXITCODE -ne 0) { throw 'self-test of the installed app failed' }
+            $out = & (Join-Path $root 'bin\atlas.exe') --offline --data "$env:RUNNER_TEMP\atlas-data" 'quanto é 6 x 7?'
+            Write-Host $out
+            if (-not ($out -match '= 42')) { throw "atlas.exe did not answer: $out" }
+
+            # The window launcher starts the server; the server answers on loopback.
+            Start-Process (Join-Path $root 'AtlasGenesis.exe') -ArgumentList '--no-window', '--port', '18765'
+            $ok = $false
+            foreach ($i in 1..40) {
+              Start-Sleep -Milliseconds 500
+              try {
+                $r = Invoke-RestMethod -Uri 'http://127.0.0.1:18765/api/status' -Headers @{ 'X-Atlas-Lab' = '1' } -TimeoutSec 2
+                if ($r.version -eq $expected) { $ok = $true; break }
+              } catch { }
+            }
+            Get-Process pythonw -ErrorAction SilentlyContinue | Stop-Process -Force
+            # Do not let the first locale's launcher satisfy the second locale's probe.
+            Get-Process pythonw -ErrorAction SilentlyContinue | Wait-Process -Timeout 15
+            if (-not $ok) { throw 'AtlasGenesis.exe did not start the server' }
+
+            $p = Start-Process msiexec.exe -Wait -PassThru -ArgumentList @('/x', "`"$($msi.FullName)`"", '/qn', '/norestart')
+            if ($p.ExitCode -ne 0) { throw "uninstall failed: $($p.ExitCode)" }
+            if (Test-Path (Join-Path $root 'runtime')) { throw 'files left after uninstall' }
+            Write-Host "$culture install, self-test, command, window launcher and uninstall: OK"
           }
-          $menu = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Atlas Genesis.lnk'
-          if (-not (Test-Path $menu)) { throw 'Start menu shortcut missing' }
-          $path = [Environment]::GetEnvironmentVariable('PATH', 'Machine')
-          if ($path -notlike "*Atlas Genesis\bin*") { throw 'bin folder not on the system PATH' }
-
-          & (Join-Path $root 'runtime\python.exe') -m atlas_desktop --selftest
-          if ($LASTEXITCODE -ne 0) { throw 'self-test of the installed app failed' }
-          $out = & (Join-Path $root 'bin\atlas.exe') --offline --data "$env:RUNNER_TEMP\atlas-data" 'quanto é 6 x 7?'
-          Write-Host $out
-          if (-not ($out -match '= 42')) { throw "atlas.exe did not answer: $out" }
-
-          # The window launcher starts the server; the server answers on loopback.
-          Start-Process (Join-Path $root 'AtlasGenesis.exe') -ArgumentList '--no-window', '--port', '18765'
-          $ok = $false
-          foreach ($i in 1..40) {
-            Start-Sleep -Milliseconds 500
-            try {
-              $r = Invoke-RestMethod -Uri 'http://127.0.0.1:18765/api/status' -Headers @{ 'X-Atlas-Lab' = '1' } -TimeoutSec 2
-              if ($r.version) { $ok = $true; break }
-            } catch { }
-          }
-          Get-Process pythonw -ErrorAction SilentlyContinue | Stop-Process -Force
-          if (-not $ok) { throw 'AtlasGenesis.exe did not start the server' }
-
-          $p = Start-Process msiexec.exe -Wait -PassThru -ArgumentList @('/x', "`"$($msi.FullName)`"", '/qn', '/norestart')
-          if ($p.ExitCode -ne 0) { throw "uninstall failed: $($p.ExitCode)" }
-          if (Test-Path (Join-Path $root 'runtime')) { throw 'files left after uninstall' }
-          Write-Host 'install, self-test, command, window launcher and uninstall: OK'
 
       - name: Upload the installers
         uses: actions/upload-artifact@v7
@@ -84,9 +89,15 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
+  release-tests:
+    if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/tests.yml
+    permissions:
+      contents: read
+
   release:
     if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main'
-    needs: msi
+    needs: [msi, release-tests]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -104,7 +115,7 @@ jobs:
           test -n "$version"
           if [[ "$GITHUB_REF" == refs/heads/main ]]; then
             # Approved incremental milestones from main; other releases require tags.
-            [[ "$version" == "0.7.0" || "$version" == "0.7.1" || "$version" == "0.7.2" || "$version" == "0.7.3" ]] || exit 0
+            [[ "$version" == "0.7.4" ]] || exit 0
             tag="v$version"
           else
             tag="${GITHUB_REF_NAME}"

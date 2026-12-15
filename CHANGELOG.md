@@ -7,6 +7,16 @@ and the project intends to follow [Semantic Versioning](https://semver.org/spec/
 
 ## [Unreleased]
 
+## [0.7.4] — 2026-12-15
+
+### Stability and maintenance
+- Serialize update requests and reserve download state atomically; report a missing or altered verified installer without launching it.
+- When rechecking, remove only the installer staged by this session; preserve unrelated files and personal data.
+- Restrict service-worker caching to bundled shell assets and purge only older Atlas-owned caches. Network responses remain usable if cache writes fail.
+- Test both Windows MSI locales and require the complete multi-platform test matrix before publishing releases; make screenshot capture version-independent.
+- Remove accidentally tracked Python bytecode; align bilingual download links, documentation sources and version metadata. Keep the 0.7.3 visual identity and research records.
+- Add offline updater and service-worker regression tests. No new runtime dependencies or network permissions.
+
 ## [0.7.3] — 2026-12-15
 
 ### Identity and desktop experience

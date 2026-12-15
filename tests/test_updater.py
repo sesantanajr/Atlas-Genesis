@@ -4,6 +4,7 @@ import io
 import json
 import tempfile
 import time
+import threading
 import unittest
 from pathlib import Path
 
@@ -87,6 +88,60 @@ class UpdaterTests(unittest.TestCase):
             offer["digest"] = "0" * 64
             with self.assertRaises(UpdateError):
                 download_verified(offer, tmp, opener)
+
+    def test_download_reserves_state_atomically(self):
+        release_download = threading.Event()
+        def blocked(url):
+            if url == PREFIX + NAME:
+                release_download.wait(3)
+            return opener(url)
+        with tempfile.TemporaryDirectory() as tmp:
+            m = UpdateManager(tmp, "0.7.2", blocked)
+            m.check("pt-BR")
+            self.wait(m, "available")
+            m.download()
+            try:
+                with self.assertRaises(UpdateError):
+                    m.download()
+                with self.assertRaises(UpdateError):
+                    m.check("pt-BR")
+            finally:
+                release_download.set()
+            self.wait(m, "ready")
+            self.assertEqual(len(list(Path(tmp).glob("*.msi"))), 1)
+
+    def wait(self, m, target):
+        for _ in range(300):
+            if m.snapshot()["state"] == target:
+                return
+            time.sleep(.01)
+        self.fail(m.snapshot())
+
+    def test_recheck_discards_only_own_staged_installer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            unrelated = Path(tmp) / "manual.msi"
+            unrelated.write_bytes(b"keep")
+            m = UpdateManager(tmp, "0.7.2", opener)
+            m.check("pt-BR")
+            self.wait(m, "available")
+            m.download()
+            self.wait(m, "ready")
+            path = m.installer()
+            m.check("pt-BR")
+            self.wait(m, "available")
+            self.assertFalse(path.exists())
+            self.assertEqual(unrelated.read_bytes(), b"keep")
+
+    def test_missing_verified_installer_is_update_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            m = UpdateManager(tmp, "0.7.2", opener)
+            m.check("pt-BR")
+            self.wait(m, "available")
+            m.download()
+            self.wait(m, "ready")
+            m.installer().unlink()
+            with self.assertRaises(UpdateError):
+                m.installer()
 
     def test_manager_explicit_check_download_and_recheck(self):
         def wait(m, target):

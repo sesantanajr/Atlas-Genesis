@@ -1,4 +1,4 @@
-# Offline Library and personal notes · 0.7.3
+# Offline Library and personal notes · 0.7.4
 
 [Português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Biblioteca-pt-BR) · [Installation](https://github.com/sesantanajr/Atlas-Genesis/wiki/Windows-App) · [Technical reference](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/offline-library.md)
 

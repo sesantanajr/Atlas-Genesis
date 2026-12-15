@@ -1,9 +1,9 @@
-# Atlas Genesis 0.7.3 · Guia prático
+# Atlas Genesis 0.7.4 · Guia prático
 
 > **Memória seletiva (0.7.1):** em Conhecimento, consulte temas recorrentes e relevância de 1 a 10. Nas configurações do chat, escolha se deseja aprender temas e ativar a retenção de pequenos trechos públicos (até 30 dias). Use `evidências: Conditional Access` para consultar a memória offline. Desative a retenção para excluir os trechos da busca; desligar o aprendizado também remove pontuações. Históricos e notas são separados. Não armazene dados confidenciais.
 
 
-[Baixar para Windows x64 em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.3/AtlasGenesis-0.7.3-x64-pt-BR.msi) · [Versão em inglês](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.3/AtlasGenesis-0.7.3-x64-en-US.msi) · [Conferir SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.3/SHA256SUMS.txt)
+[Baixar para Windows x64 em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.4/AtlasGenesis-0.7.4-x64-pt-BR.msi) · [Versão em inglês](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.4/AtlasGenesis-0.7.4-x64-en-US.msi) · [Conferir SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.4/SHA256SUMS.txt)
 
 [Wiki em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · [Instalação no Windows](windows-app.md) · [Guia da biblioteca em inglês](offline-library.md)
 
@@ -79,7 +79,7 @@ A cadeia de dependências percorre até 12 vínculos confirmados, com um único 
 
 Abra **Atlas Genesis** pelo menu Iniciar. Na primeira tela, os cartões preenchem o campo de texto para você conferir e editar. Pressione Enter para enviar. Shift + Enter abre outra linha.
 
-![Conversa no aplicativo para Windows](assets/conversa.png)
+![Conversa no aplicativo para Windows](assets/atlas-073-chat.jpg)
 
 Experimente cada mensagem separadamente, na mesma conversa.
 

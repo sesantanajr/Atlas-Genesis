@@ -24,7 +24,7 @@ jobs:
       - name: Upload screenshots
         uses: actions/upload-artifact@v7
         with:
-          name: atlas-genesis-ui-073
+          name: atlas-genesis-ui-${{ github.sha }}
           path: screenshots/*.jpg
           if-no-files-found: error
       - name: Image transfer (documentation assets)

@@ -1,4 +1,4 @@
-# Atlas Genesis 0.7.3
+# Atlas Genesis 0.7.4
 
 [Home](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home) · [Windows](https://github.com/sesantanajr/Atlas-Genesis/wiki/Windows-App) · [Português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Arquivos-no-chat)
 
