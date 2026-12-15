@@ -7,7 +7,16 @@ Passages need local evidence for the query. A match scattered across unrelated s
 Atlas reads public sources with permission. It extracts a lesson with
 citations and adapts its route choices from feedback. The document index for
 new web research lives in RAM. The permanent SQLite database stores evaluation
-metadata, user corrections, selected relations and search strategies.
+metadata, user corrections, selected relations and search strategies. Since 0.7.1,
+topic learning adds bounded daily observations and a recency-weighted score.
+Optional evidence retention (<strong>Chat settings</strong>) saves only short selected
+excerpts from allowlisted public reference domains for recurring or explicitly
+declared interests. The public source URL, digest and capture date are retained
+for up to 30 days. No full pages are retained. Use `evidence: Conditional Access` or
+`evidências: Conditional Access` to inspect local excerpts. Disabling evidence
+retention deletes its indexed excerpts; disabling topic learning also clears
+its topic signals. Existing chat histories and notes are separate. Filters
+are heuristic, not a data-loss prevention system; do not enter confidential data.
 Older 0.3 documents remain available after an upgrade. See the
 [Portuguese guide](memoria-adaptativa.md) for retention limits and examples.
 
@@ -41,11 +50,18 @@ atlas > I learned from the mistake: step 2 corrected … (the lesson again, step
    action. The host asks for consent (default), or starts at once if you chose
    *Always allow*, or answers from memory and queues the question if internet
    research is *Off*.
-4. **Search** (`atlas_research.research.Researcher.plan`). Engines, in order:
-   your own SearXNG (if configured), DuckDuckGo restricted to
-   `learn.microsoft.com` for Microsoft subjects, DuckDuckGo, the Microsoft Learn
-   search API (Microsoft subjects), Wikipedia (definitions and other subjects).
-   Results are ranked by position, official documentation and title overlap.
+4. **Search** (`atlas_research.research.Researcher.plan`). Microsoft Learn
+   is the first choice for Microsoft subjects. Technical queries also select
+   an enabled Stack Exchange community (Stack Overflow, Server Fault or
+   Super User) and GitHub Issues. General search uses DuckDuckGo and Wikipedia;
+   an optional trusted, public HTTPS SearXNG instance with JSON enabled can
+   aggregate additional engines, according to its configuration. Atlas
+   attempts independent providers before repeating DuckDuckGo with a site
+   restriction, ranks official documentation higher and limits the initial
+   selection to two pages per domain when alternatives exist. Community
+   discussions are secondary evidence, not verified guidance. Their public API
+   responses are subject to quotas and backoff. Existing always-allow users
+   must explicitly enable the new providers in Knowledge settings.
 5. **Read** up to 4 pages (setting: 1–8) in parallel. Each page is fetched with
    the network guard (below), parsed by an HTML reader that keeps the article
    (`main`/`article`) and drops navigation, footers, scripts, feedback and

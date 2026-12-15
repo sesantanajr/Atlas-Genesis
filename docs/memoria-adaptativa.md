@@ -1,6 +1,9 @@
-# Atlas Genesis 0.7.0 · Guia prático
+# Atlas Genesis 0.7.1 · Guia prático
 
-[Baixar para Windows x64 em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.0/AtlasGenesis-0.7.0-x64-pt-BR.msi) · [Versão em inglês](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.0/AtlasGenesis-0.7.0-x64-en-US.msi) · [Conferir SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.0/SHA256SUMS.txt)
+> **Memória seletiva (0.7.1):** em Conhecimento, consulte temas recorrentes e relevância de 1 a 10. Nas configurações do chat, escolha se deseja aprender temas e ativar a retenção de pequenos trechos públicos (até 30 dias). Use `evidências: Conditional Access` para consultar a memória offline. Desative a retenção para excluir os trechos da busca; desligar o aprendizado também remove pontuações. Históricos e notas são separados. Não armazene dados confidenciais.
+
+
+[Baixar para Windows x64 em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.1/AtlasGenesis-0.7.1-x64-pt-BR.msi) · [Versão em inglês](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.1/AtlasGenesis-0.7.1-x64-en-US.msi) · [Conferir SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.1/SHA256SUMS.txt)
 
 [Wiki em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · [Instalação no Windows](windows-app.md) · [Guia da biblioteca em inglês](offline-library.md)
 

@@ -7,11 +7,12 @@ import re
 import time
 
 from .base import domain_of, is_official
+from .themes import Themes, SCHEMA as THEMES_SCHEMA
 from .notebook import Notebook, NOTEBOOK_SCHEMA
 from .textproc import fold, topic_key
 
 DAY = 86400
-DEFAULTS = {"voice": "direct", "level": "auto", "format": "auto", "interests": ""}
+DEFAULTS = {"voice": "direct", "level": "auto", "format": "auto", "interests": "", "topic_learning": True, "evidence_cache": False}
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS atlas_routes (
  topic TEXT, url TEXT, domain TEXT, engine TEXT, uses INTEGER, evidence REAL, learned REAL,
@@ -98,7 +99,7 @@ class Adaptive:
         self.policy = policy or Policy()
         self.clock = clock
         if not memory.ucs.readonly and not getattr(memory, "_adaptive_ready", False):
-            self.db.executescript(SCHEMA + NOTEBOOK_SCHEMA)
+            self.db.executescript(SCHEMA + NOTEBOOK_SCHEMA + THEMES_SCHEMA)
             self.db.executemany("INSERT OR REPLACE INTO atlas_seed VALUES(?,?,?)", SEED)
             if not self.db.execute("SELECT 1 FROM atlas_dialogues WHERE id='main'").fetchone():
                 history = self.memory.get("dialogue.history") or []
@@ -107,6 +108,7 @@ class Adaptive:
                                 (first.get("text", "")[:60], history[-1].get("time", 0) if history else 0))
             self.memory.commit()
             memory._adaptive_ready = True
+        self.themes = Themes(self)
 
     def profile(self):
         return {**DEFAULTS, **(self.memory.get("atlas.profile") or {})}
@@ -163,6 +165,8 @@ class Adaptive:
             self.reinforce(topic, r["url"], r["engine"], 2. if helpful else -3., r["digest"], False)
             if not helpful:
                 self.db.execute("DELETE FROM atlas_edges WHERE source=? AND topic=?", (r["url"], topic))
+        if not helpful and topic:
+            self.themes.invalidate(topic=topic)
         if helpful and topic:
             self.db.execute("UPDATE atlas_signals SET hits=max(2,hits) WHERE key=?", (fingerprint(topic),))
         stats = self.memory.get("atlas.style_stats") or {}
@@ -174,6 +178,7 @@ class Adaptive:
 
     def collect(self):
         Notebook(self).collect()
+        self.themes.collect()
         now = self.clock()
         self.db.execute("DELETE FROM atlas_signals WHERE seen<?", (now - 90 * DAY,))
         self.db.execute("DELETE FROM atlas_routes WHERE learned<?", (now - 180 * DAY,))
@@ -222,6 +227,7 @@ class Adaptive:
             outcome = "changed"
             weight = 0.
             self.db.execute("DELETE FROM atlas_edges WHERE source=?", (task["url"],))
+            self.themes.invalidate(url=task["url"])
         due = now + DAY * self.policy.interval(old["uses"], weight, failures)
         self.db.execute("UPDATE atlas_routes SET digest=?, due=?, failures=?, checked=?, outcome=?, "
                         "evidence=CASE WHEN ?='changed' THEN 0 ELSE evidence END WHERE topic=? AND url=?",
@@ -240,4 +246,6 @@ class Adaptive:
             "SELECT * FROM atlas_routes ORDER BY learned DESC LIMIT 20")]
         data["edges"] = [dict(r) for r in self.db.execute(
             "SELECT * FROM atlas_edges WHERE expires>? ORDER BY observed DESC LIMIT 30", (self.clock(),))]
+        data["themes"] = self.themes.summary()
+        data["evidence_count"] = self.db.execute("SELECT count(*) FROM atlas_evidence WHERE expires>?", (self.clock(),)).fetchone()[0]
         return data

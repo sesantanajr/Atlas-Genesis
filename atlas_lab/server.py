@@ -385,6 +385,9 @@ class LabApp:
                     raise ApiError(400, "bad_profile")
         if "interests" in body:
             changes["interests"] = _field(body, "interests", str, max_len=300).strip()
+        for key in ("topic_learning", "evidence_cache"):
+            if key in body:
+                changes[key] = _field(body, key, bool)
         reset = _field(body, "reset", bool, default=False)
         return self._job_response(self._submit("chat", service.op_profile, changes, reset, label="profile"))
 

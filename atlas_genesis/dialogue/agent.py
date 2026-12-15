@@ -407,6 +407,9 @@ class Conversation(ResearchMixin):
         reply["time"] = self.clock()
         if reply.get("program") and reply["intent"]["name"] not in LESSON_INTENTS:
             self.state["last_kind"] = "program"
+        if reply["intent"]["name"] not in ("forget", "lesson_feedback", "lesson_error", "sensitive", "evidence_cache"):
+            research_topic = next((a.get("topic", "") for a in reply["actions"] if a.get("kind") == "research"), "")
+            self.brain.themes.observe(message, self.thread, research_topic)
         if act is not None and reply["actions"]:
             act(reply)
         express(reply, self.brain)
@@ -434,6 +437,11 @@ class Conversation(ResearchMixin):
     # ----------------------------------------------------------- routing
     def _dispatch(self, text: str, lang: str) -> dict:
         folded = fold(text)
+        cached = re.match(r"^(?:evidencias|evidence):\s*(.+)$", folded)
+        if cached:
+            rows = self.brain.themes.search(cached.group(1))
+            return self._reply("evidence_cache", "evidência local", .5 if rows else .1,
+                               self.brain.themes.render(rows, lang))
         local_answer = offline.commands(self, text, folded, lang) or workshop.dispatch(self, text, folded, lang)
         if local_answer:
             self.state["pending"] = None
@@ -1093,6 +1101,8 @@ class Conversation(ResearchMixin):
         hist = self.memory.get(self.history_key) or []
         entry = dict(entry)
         entry.setdefault("time", self.clock())
+        if (entry.get("intent") or {}).get("name") == "evidence_cache":
+            entry = dict(entry, text=("Consulta à memória seletiva." if entry.get("lang")=="pt-BR" else "Selective memory lookup."))
         if entry.get("lesson") and entry["lesson"].get("origin") == "research":
             # Reopening a chat must not rehydrate the pages that produced the answer.
             cites = [s["domain"] for s in entry["lesson"].get("sources", [])]

@@ -221,6 +221,8 @@ class ResearchMixin:
                 "confirm": False, "thread": self.thread, "routes": self.brain.routes(analysis["topic"])}
 
     def _start_research(self, analysis: dict, lang: str, *, prefix: str = "", **kw) -> dict:
+        if kw.get("fresh"):
+            self.brain.themes.invalidate(topic=analysis["topic"])
         if self.internet == "deny":
             return self._offline_answer(analysis, lang, prefix)
         action = self._research_action(analysis, lang, **kw)
@@ -238,6 +240,9 @@ class ResearchMixin:
                                               res["confidence"], res["used"], res["lesson"])
             note = ((prefix + "\n") if prefix else "") + _rp("research_off_memory", lang)
             return self._lesson_reply(res, lesson_id, analysis, lang, origin="memory", note=note)
+        rows = self.brain.themes.search(analysis["query"], exact=True)
+        if rows:
+            return self._reply("evidence_cache", "evidência local", .5, self.brain.themes.render(rows, lang))
         text = ((prefix + "\n") if prefix else "") + _rp("research_off", lang)
         return self._reply("research_failed", "pesquisa indisponível", 0.5, text)
 
@@ -411,6 +416,7 @@ class ResearchMixin:
             return self._reply("lesson_error", "passo errado", .5, _rp("ask_step", lang))
         head = _rp("learned", lang, learned=out["learned"], action=out["action"])
         a = analyze(last["question"], last.get("lang") or lang)
+        self.brain.themes.invalidate(topic=a["topic"])
         if kind == "outdated":
             self.state["stale_topic"] = a["topic"]
         hint = out.get("research")
@@ -481,7 +487,7 @@ class ResearchMixin:
             return None
         from ..knowledge.textproc import topic_key
         from ..knowledge.adaptive import fingerprint
-        n = self.kb.forget_topic(m.group(1))
+        n = self.kb.forget_topic(m.group(1)) + self.brain.themes.forget(m.group(1))
         from ..knowledge.notebook import digest
         from ..knowledge.library import normalize
         n += self.brain.db.execute("DELETE FROM atlas_picks WHERE topic=?", (digest(m.group(1)),)).rowcount
@@ -515,6 +521,9 @@ class ResearchMixin:
                                 _rp("research_none", lang, n=len(docs)),
                                 details={"research": trace or {}})
             return self._finish(reply, lang)
+        if res["lesson"].get("conflicts"):
+            self.brain.themes.invalidate(topic=a["topic"])
+        saved = self.brain.themes.store_lesson(a, res["lesson"])
         meta = {"routes": routes, "style": style(self.brain, a["intent"])[2],
                 "step_count": len(res["lesson"].get("steps", []))}
         lesson_id = self.kb.record_lesson(a["question"], a["topic"], lang, "web-ram", res["confidence"],
@@ -528,7 +537,7 @@ class ResearchMixin:
                     "The sources disagree. I withheld the conclusion and did not save the relation.")
             note += "\n" + "\n".join(res["lesson"]["conflicts"])
         reply = self._lesson_reply(res, lesson_id, a, lang, origin="research", trace=trace, note=note)
-        reply["details"]["working"] = {"read": len(added), "relations": learned}
+        reply["details"]["working"] = {"read": len(added), "relations": learned, "evidence": saved}
         workshop.attach_study(reply, request, lang)
         return self._finish(reply, lang)
 
@@ -548,6 +557,10 @@ class ResearchMixin:
             reply = self._lesson_reply(res, lesson_id, a, lang, origin="memory",
                                        note=_rp("research_offline_memory", lang, error=short))
         else:
+            rows = [] if request.get("fresh") else self.brain.themes.search(a["query"], exact=True)
+            if rows:
+                return self._finish(self._reply("evidence_cache", "evidência local", .5,
+                                                self.brain.themes.render(rows, lang)), lang)
             reply = self._reply("research_failed", "pesquisa indisponível", 0.2,
                                 _rp("research_offline", lang, error=short) + "\n" + _rp("research_queued", lang))
         return self._finish(reply, lang)

@@ -1,8 +1,8 @@
 ![Atlas Genesis](docs/assets/atlas-genesis.png)
 
-# Atlas Genesis 0.7.0
+# Atlas Genesis 0.7.1
 
-**[English](README.md) · [Wiki em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · [Guia prático](docs/memoria-adaptativa.md) · [Novidades da versão](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.7.0)**
+**[English](README.md) · [Wiki em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · [Guia prático](docs/memoria-adaptativa.md) · [Novidades da versão](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.7.1)**
 
 O Atlas Genesis é um assistente simbólico pessoal. Você pode consultar assuntos sem internet, ensinar uma operação por exemplos e pedir que ele explique uma dedução. Ele usa a CPU e mantém a memória pessoal no SQLite. Funciona sem modelo generativo, GPU, chave de API ou cobrança por tokens.
 
@@ -10,17 +10,17 @@ O Atlas Genesis é um assistente simbólico pessoal. Você pode consultar assunt
 
 ## Baixe a edição offline
 
-[![Baixar Atlas Genesis 0.7.0 para Windows x64 em português](docs/assets/download-msi-pt-BR.svg)](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.0/AtlasGenesis-0.7.0-x64-pt-BR.msi)
+[![Baixar Atlas Genesis 0.7.1 para Windows x64 em português](docs/assets/download-msi-pt-BR.svg)](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.1/AtlasGenesis-0.7.1-x64-pt-BR.msi)
 
-[Instalador em inglês](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.0/AtlasGenesis-0.7.0-x64-en-US.msi) · [Verificar SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.0/SHA256SUMS.txt) · [Página da versão](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.7.0) · [Instalação no Windows](docs/windows-app.md)
+[Instalador em inglês](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.1/AtlasGenesis-0.7.1-x64-en-US.msi) · [Verificar SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.1/SHA256SUMS.txt) · [Página da versão](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.7.1) · [Instalação no Windows](docs/windows-app.md)
 
 Os dois instaladores para Windows 10 e 11 x64 têm cerca de **732 MB**. Ambos incluem a interface bilíngue e o mesmo acervo em **português**. A instalação ocupa aproximadamente **950 MB**. Reserve espaço extra para o download, arquivos temporários e dados pessoais. O MSI requer permissão de administrador e ainda não tem assinatura digital. Antes de atualizar, feche o Atlas e faça uma cópia de `%LOCALAPPDATA%\AtlasGenesis`.
 
 ![Conversa no Atlas Genesis](docs/assets/conversa.png)
 
-## Novidades da 0.7.0
+## Novidades da 0.7.1
 
-Primeira etapa incremental da série 0.7.x: assinatura Authenticode opcional e verificação no build Windows. Os instaladores gerados sem identidade de assinatura confiável continuam não assinados. Memória temática persistente, atualização pelo próprio aplicativo e nova identidade visual serão entregues em versões 0.7.x posteriores. Consulte o [guia de assinatura](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/windows-signing.md) e o [roadmap](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/roadmap-0.7.0.md).
+A 0.7.1 integra memória adaptativa temática no SQLite já existente. Consulte em Conhecimento os temas e suas pontuações; habilite nas configurações do chat a retenção opcional de trechos públicos relevantes por até 30 dias. Use `evidências: Conditional Access` para recuperar trechos offline. O suporte à assinatura da 0.7.0 permanece; builds sem certificado confiável continuam não assinados. Atualizador e nova identidade visual seguem no roadmap. Consulte o [guia de assinatura](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/windows-signing.md) e o [roadmap](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/roadmap-0.7.0.md).
 
 ### Recursos preservados da 0.6.0
 
@@ -52,6 +52,7 @@ A **Biblioteca** contém **1.111.309 introduções de verbetes** da [coleção d
 - **Lembranças pessoais.** Uma observação dura 7 dias, ou 14 quando combina com seus interesses. Repita a mesma informação após pelo menos 24 horas, antes do vencimento, para consolidá-la por 120 dias. Uma leitura não conta como confirmação. Você pode fixar uma nota sem prazo, escolher entre versões conflitantes e carregar um arquivo TXT ou Markdown de até 3.600 caracteres.
 - **Procedimentos.** Mostre exemplos de entrada e saída, dê um nome ao programa encontrado e reutilize essa operação. O [Laboratório](docs/lab.md) mostra o esforço da busca, as incertezas e as verificações das regras propostas.
 - **Pesquisas.** O padrão é pedir autorização antes de usar a internet. O Atlas lê páginas novas na RAM e preserva avaliações, rotas de busca, relações selecionadas e correções. A revisão em segundo plano requer permissão contínua e uma opção separada. Ela revisita fontes elegíveis enquanto o Atlas estiver aberto. A coleção instalada muda com a edição do software.
+- **Busca em múltiplas fontes.** Microsoft Learn, DuckDuckGo, Wikipédia, Stack Overflow, Server Fault, Super User e GitHub Issues, com SearXNG opcional. Consulte o [guia de pesquisa](docs/research.md).
 
 As conversas compartilham notas, fatos pessoais e habilidades. Cada uma tem seu histórico e caderno de lógica. Excluir uma nota e limpar uma conversa são ações independentes. O Atlas não criptografa os dados pessoais. Evite registrar segredos. A linguagem aceita tem limites e uma conclusão pode ficar em aberto ou ser contraditória. [Guia de uso e memória](docs/memoria-adaptativa.md) · [Segurança](docs/security.md)
 
@@ -77,7 +78,7 @@ Para testar, execute `python -m unittest discover -s tests` e `python -m atlas_d
 
 ## Pesquisa e histórico
 
-**0.7.0** é a versão do aplicativo. **v5.0 Fase 0** identifica um programa experimental de pesquisa. Os estudos históricos medem tarefas e configurações específicas. Não medem a capacidade geral de conversar.
+**0.7.1** é a versão do aplicativo. **v5.0 Fase 0** identifica um programa experimental de pesquisa. Os estudos históricos medem tarefas e configurações específicas. Não medem a capacidade geral de conversar.
 
 [Histórico de versões](CHANGELOG.md) · [Plano de pesquisa](ROADMAP.md) · [Resultados do núcleo e metas originais](docs/resultados-do-nucleo.md) · [Relatório da Fase 0](experiments/phase0-v5/REPORT.md) · [Artigo técnico](docs/whitepaper.md) · [Decisões de arquitetura](docs/adr/)
 

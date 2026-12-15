@@ -1,8 +1,8 @@
 ![Atlas Genesis](docs/assets/atlas-genesis.png)
 
-# Atlas Genesis 0.7.0
+# Atlas Genesis 0.7.1
 
-**[Português do Brasil](README.pt-BR.md) · [Baixar para Windows em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.0/AtlasGenesis-0.7.0-x64-pt-BR.msi) · [Wiki em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR)**
+**[Português do Brasil](README.pt-BR.md) · [Baixar para Windows em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.1/AtlasGenesis-0.7.1-x64-pt-BR.msi) · [Wiki em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR)**
 
 Atlas Genesis is a personal symbolic assistant. Look up a subject offline, teach it a procedure by example or ask it to explain a deduction. It runs on your CPU and keeps your personal memory in SQLite. No generative model, GPU, paid API or inference service is required.
 
@@ -10,17 +10,17 @@ Atlas Genesis is a personal symbolic assistant. Look up a subject offline, teach
 
 ## Download the offline edition
 
-[![Download Atlas Genesis 0.7.0 for Windows x64 in English](docs/assets/download-msi-en.svg)](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.0/AtlasGenesis-0.7.0-x64-en-US.msi)
+[![Download Atlas Genesis 0.7.1 for Windows x64 in English](docs/assets/download-msi-en.svg)](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.1/AtlasGenesis-0.7.1-x64-en-US.msi)
 
-[Portuguese installer](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.0/AtlasGenesis-0.7.0-x64-pt-BR.msi) · [SHA-256 checksums](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.0/SHA256SUMS.txt) · [Release notes](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.7.0) · [Windows guide](docs/windows-app.md) · [Wiki](https://github.com/sesantanajr/Atlas-Genesis/wiki)
+[Portuguese installer](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.1/AtlasGenesis-0.7.1-x64-pt-BR.msi) · [SHA-256 checksums](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.1/SHA256SUMS.txt) · [Release notes](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.7.1) · [Windows guide](docs/windows-app.md) · [Wiki](https://github.com/sesantanajr/Atlas-Genesis/wiki)
 
 Both Windows 10/11 x64 installers are about **732 MB**. They ship the same **Portuguese** reference collection and a bilingual interface. The installed files take about **950 MB**. Allow extra space for the download, temporary files and personal data. Installation requires administrator privileges. The MSI is unsigned. Close Atlas and back up `%LOCALAPPDATA%\AtlasGenesis` before upgrading.
 
 ![Conversation in Atlas Genesis](docs/assets/conversa.png)
 
-## What's new in 0.7.0
+## What's new in 0.7.1
 
-This is the first incremental 0.7.x milestone. It adds optional Authenticode signing and verification to the Windows build. Installers generated without a trusted signing identity are still unsigned. Adaptive evidence memory, in-app updating and the redesigned visual identity are planned for later 0.7.x releases. See the [signing guide](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/windows-signing.md) and the [release roadmap](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/roadmap-0.7.0.md).
+This release introduces selective adaptive memory within the existing SQLite database. Recurring topics and interest scores appear under Knowledge. Enable public evidence retention in Chat settings to keep short, relevant cited excerpts for up to 30 days; use `evidence: Conditional Access` to retrieve them offline. Signing support from 0.7.0 is preserved; installers built without a trusted identity remain unsigned. The updater and visual redesign are planned for subsequent milestones. See the [signing guide](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/windows-signing.md) and the [release roadmap](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/roadmap-0.7.0.md).
 
 ### Features carried over from 0.6.0
 
@@ -51,7 +51,8 @@ The **Library** contains **1,111,309 article introductions** from the [November 
 
 - **Personal notes.** Observe an answer for 7 days, or 14 for a matching interest. Repeat the same observation at least 24 hours later, before expiry, to keep it for 120 days. Reading it back does not count. Pin it to retain it indefinitely. Conflicting versions await your decision. You can load a TXT or Markdown file of up to 3,600 characters.
 - **Procedures.** Give input/output examples, name the resulting program and reuse it. The [laboratory](docs/lab.md) shows search effort, uncertainty and the validation of proposed abstractions.
-- **Research.** Atlas asks before going online by default. New web pages are indexed in RAM. It retains ratings, route weights, selected relations and corrections. Background checks require continuous internet permission and a separate opt-in. They revisit eligible sources while Atlas is running. The bundled edition changes with the software release.
+- **Research.** Atlas asks before going online by default. New web pages are indexed in RAM; with explicit opt-in, short selected public excerpts can be retained in SQLite for up to 30 days. Ratings, route weights, selected relations and corrections remain supported. Background checks require continuous internet permission and a separate opt-in. They revisit eligible sources while Atlas is running. The bundled edition changes with the software release.
+- **Multi-source search.** Microsoft Learn, DuckDuckGo, Wikipedia, Stack Overflow, Server Fault, Super User and GitHub Issues; optional SearXNG. Learn more in the [research guide](docs/research.md).
 
 Notes, facts and skills are shared. Each chat owns its history and logic notebook. Clearing a chat and deleting a personal note are separate operations. Personal data is stored locally without application-level encryption. Avoid entering secrets. The grammar is limited and an answer can be unknown or contradictory. See [conversation](docs/conversation.md), [memory](docs/offline-library.md), [research](docs/research.md) and [security](docs/security.md).
 
@@ -77,7 +78,7 @@ Run `python -m unittest discover -s tests` and `python -m atlas_desktop --selfte
 
 ## Research and release history
 
-**0.7.0** is the application release. **v5.0 Phase 0** names an experimental research programme. Its results and the original synthesis benchmarks cover specific tasks and hardware. They do not measure general conversational accuracy.
+**0.7.1** is the application release. **v5.0 Phase 0** names an experimental research programme. Its results and the original synthesis benchmarks cover specific tasks and hardware. They do not measure general conversational accuracy.
 
 [Release history](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Core results and original goals](docs/core-results.md) · [Phase 0 report](experiments/phase0-v5/REPORT.md) · [Whitepaper](docs/whitepaper.md) · [Decision log](docs/adr/)
 

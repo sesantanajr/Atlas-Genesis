@@ -28,7 +28,7 @@ from urllib.parse import urlsplit, urlunsplit
 from atlas_genesis.knowledge.base import domain_of, is_official
 from atlas_genesis.knowledge.textproc import GENERIC, expand, fold, stem, terms
 
-from .engines import (SearchResult, Unavailable, duckduckgo, is_microsoft_topic, mslearn, searxng, wikipedia_page,
+from .engines import (TECH_TERMS, community_page, github_issues, stackexchange, SearchResult, Unavailable, duckduckgo, is_microsoft_topic, mslearn, searxng, wikipedia_page,
                       wikipedia_search)
 from .extract import extract_html
 from .net import Blocked, FetchError, Fetcher
@@ -41,8 +41,10 @@ TRACKING = re.compile(r"^(utm_\w+|fbclid|gclid|msclkid|ref|ocid)$", re.I)
 ACTION = re.compile(r"\b(criar|crie|configur\w*|adicion\w*|defin\w*|implant\w*|gerenc\w*|instal\w*|ativ\w*|"
                     r"habilit\w*|create|configur\w*|add|set up|setup|deploy\w*|manag\w*|install\w*|enabl\w*)\b")
 MODES = ("ask", "allow", "deny")
+COMMUNITY_ENGINES = ("stackoverflow", "serverfault", "superuser", "github")
 DEFAULT_SETTINGS = {"internet": "ask", "recycle": False, "max_pages": 4, "follow_links": 2, "searxng_url": "",
-                    "engines": {"duckduckgo": True, "mslearn": True, "wikipedia": True, "searxng": False}}
+                    "engines": {"duckduckgo": True, "mslearn": True, "wikipedia": True, "searxng": False,
+                                **dict.fromkeys(COMMUNITY_ENGINES, True)}}
 COOLDOWN_SECONDS = 600.0
 _COOLDOWN: Dict[str, float] = {}       # engine -> monotonic time until which it is skipped
 
@@ -68,7 +70,10 @@ class Researcher:
         self.follow_links = follow_links
         self.searxng_url = searxng_url
         self.engines = engines or {"duckduckgo": duckduckgo, "mslearn": mslearn, "wikipedia": wikipedia_search,
-                                   "searxng": lambda f, q, lang: searxng(f, q, lang, base_url=self.searxng_url)}
+                                   "searxng": lambda f, q, lang: searxng(f, q, lang, base_url=self.searxng_url),
+                                   "github": github_issues,
+                                   **{site: (lambda f, q, lang, site=site: stackexchange(f, q, lang, site=site))
+                                      for site in COMMUNITY_ENGINES if site != "github"}}
         self.reader = reader or self.read
 
     # ---------------------------------------------------------------- plan
@@ -80,21 +85,38 @@ class Researcher:
         words = [w for w in fold(keywords).split() if w]
         plan: List[Tuple[str, str]] = []
         ms = is_microsoft_topic(words)
-        if on("searxng") and self.searxng_url:
-            plan.append(("searxng", query))
-        if ms and on("duckduckgo"):
-            plan.append(("duckduckgo", f"site:learn.microsoft.com {query}"))
-        if on("duckduckgo"):
-            plan.append(("duckduckgo", query))
+        technical = ms or bool(set(words) & TECH_TERMS)
         if ms and on("mslearn"):
             plan.append(("mslearn", keywords))
+        if on("searxng") and self.searxng_url:
+            plan.append(("searxng", query))
+        if technical:
+            if ms or set(words) & {"server", "servidor", "linux", "dns", "cloud", "aws", "vpn", "firewall", "docker", "kubernetes"}:
+                priority = ("serverfault", "stackoverflow", "superuser")
+            elif set(words) & {"windows", "macos", "ubuntu"}:
+                priority = ("superuser", "stackoverflow", "serverfault")
+            else:
+                priority = ("stackoverflow", "serverfault", "superuser")
+            for site in priority:
+                if on(site):
+                    plan.append((site, keywords))
+                    break
+            if on("github"):
+                plan.append(("github", keywords))
+        if on("duckduckgo"):
+            plan.append(("duckduckgo", query))
         if on("wikipedia") and (not ms or request.get("intent") in ("what", "overview", "why", "compare")):
             plan.append(("wikipedia", keywords))
-        # Order providers by topic experience. Do not silently enable a provider.
+        # Prefer independent providers before repeating the same engine.
+        # Keep official documentation first for Microsoft queries.
         weights = {}
         for r in request.get("routes", []):
             weights.setdefault(r["engine"], r["score"])
-        return sorted(plan, key=lambda pair: -weights.get(pair[0], 0))
+        plan = sorted(plan, key=lambda pair: (0 if ms and pair[0] == "mslearn" else 1,
+                                             -weights.get(pair[0], 0)))
+        if ms and on("duckduckgo"):
+            plan.append(("duckduckgo", f"site:learn.microsoft.com {query}"))
+        return plan
 
     def _rank(self, r: SearchResult, position: int, engine: str, site_only: bool, words: Sequence[str],
               ms: bool, intent: str) -> float:
@@ -156,7 +178,7 @@ class Researcher:
                 try:
                     results = self.engines[name](self.fetcher, q, lang)
                 except Unavailable as exc:
-                    _COOLDOWN[name] = time.monotonic() + COOLDOWN_SECONDS
+                    _COOLDOWN[name] = time.monotonic() + max(COOLDOWN_SECONDS, exc.retry_after)
                     trace["engines"].append({"name": name, "query": q, "results": 0, "error": str(exc)[:200]})
                     continue
                 except (FetchError, Blocked, ValueError, KeyError, OSError) as exc:
@@ -174,6 +196,8 @@ class Researcher:
                     candidates.append((base + adjustment, r))
         chosen: List[SearchResult] = []
         seen = set()
+        deferred = []
+        domains = {}
         for score, r in sorted(candidates, key=lambda x: -x[0]):
             key = _normal_url(r.url)
             domain = domain_of(r.url)
@@ -186,9 +210,17 @@ class Researcher:
                     for _, other in candidates):
                 continue
             seen.add(key)
+            # First pass allows at most two pages per domain; fill spare
+            # slots from deferred candidates if no alternatives exist.
+            if not urls and domains.get(domain, 0) >= 2:
+                deferred.append(r)
+                continue
             chosen.append(r)
+            domains[domain] = domains.get(domain, 0) + 1
             if len(chosen) >= (len(urls) or self.max_pages):
                 break
+        if not urls:
+            chosen.extend(deferred[:max(0, self.max_pages - len(chosen))])
         docs = self._read_all(chosen, trace, progress, deadline)
         # Follow the most promising links of what was read (an overview page
         # usually links to the procedure), within the same site or official docs.
@@ -268,6 +300,14 @@ class Researcher:
             doc = wikipedia_page(self.fetcher, r.url)
             doc["engine"] = "wikipedia"
         else:
+            doc = community_page(self.fetcher, r.url) if r.engine in COMMUNITY_ENGINES else None
+            if doc is not None:
+                doc["domain"] = domain_of(doc["url"])
+                size = sum(len(b.get("text", "")) + sum(len(i) for i in b.get("items", []) or [])
+                           for b in doc["blocks"])
+                if size < 200:
+                    raise FetchError("no readable community text")
+                return doc
             resp = self.fetcher.get(r.url, check_robots=True)
             if not resp.content_type.startswith(("text/html", "application/xhtml")):
                 raise FetchError(f"not a page ({resp.content_type})")
@@ -313,6 +353,10 @@ class ResearchHost:
                     out["follow_links"] = max(0, min(4, saved["follow_links"]))
                 if isinstance(saved.get("searxng_url"), str) and saved["searxng_url"].startswith("https://"):
                     out["searxng_url"] = saved["searxng_url"][:300]
+                # Existing always-allow consent did not cover new third parties.
+                if out["internet"] == "allow":
+                    for k in COMMUNITY_ENGINES:
+                        out["engines"][k] = False
                 for k, v in (saved.get("engines") or {}).items():
                     if k in out["engines"]:
                         out["engines"][k] = bool(v)
