@@ -16,7 +16,7 @@ O Atlas Genesis é um assistente simbólico pessoal. Você pode consultar assunt
 
 Os dois instaladores para Windows 10 e 11 x64 têm cerca de **732 MB**. Ambos incluem a interface bilíngue e o mesmo acervo em **português**. A instalação ocupa aproximadamente **950 MB**. Reserve espaço extra para o download, arquivos temporários e dados pessoais. O MSI requer permissão de administrador e ainda não tem assinatura digital. Antes de atualizar, feche o Atlas e faça uma cópia de `%LOCALAPPDATA%\AtlasGenesis`.
 
-![Conversa (versão anterior)](docs/assets/conversa.png)
+![Tela de conversa do Atlas Genesis 0.7.3](docs/assets/atlas-073-chat.jpg)
 
 ## Novidades da 0.7.3
 
@@ -28,7 +28,7 @@ Envie **“Crie um script de manutenção do Windows 11. Esse script deve ser de
 
 Experimente `Crie uma página HTML sobre fotossíntese offline`, `Faça um plano de estudos sobre fotossíntese em 5 dias` ou `Crie um conversor Python de CSV para JSON`. A montagem usa regras e componentes locais. O conjunto de tarefas é limitado. [Exemplos, fontes e cuidados antes de usar](docs/memoria-adaptativa.md#arquivos-criados-no-chat)
 
-![Arquivos e referências no Atlas Genesis](docs/assets/entregas.png)
+![Entrega local de arquivo no Atlas Genesis 0.7.3](docs/assets/atlas-073-delivery.jpg)
 
 ## Experimente sem internet
 
@@ -45,9 +45,9 @@ Abra **Atlas Genesis** pelo menu Iniciar. Envie uma mensagem de cada vez. Para d
 
 A **Biblioteca** contém **1.111.309 introduções de verbetes** da [coleção da Wikipédia em português de novembro de 2023](https://huggingface.co/datasets/wikimedia/wikipedia/tree/b04c8d1ceb2f5cd4588862100d08de323dccfbaa/20231101.pt). O banco de leitura ocupa cerca de 923 MB e permite buscar pelo título e pelo começo do texto. Há trechos incompletos ou desatualizados. Cada resposta inclui a origem para consulta do artigo e do histórico. [Créditos e licença da coleção](packaging/offline/CREDITOS.txt).
 
-![Busca na biblioteca offline](docs/assets/biblioteca.png)
-
 ## Como o Atlas aprende
+
+![Painel Conhecimento do Atlas Genesis 0.7.3](docs/assets/atlas-073-knowledge.jpg)
 
 - **Lembranças pessoais.** Uma observação dura 7 dias, ou 14 quando combina com seus interesses. Repita a mesma informação após pelo menos 24 horas, antes do vencimento, para consolidá-la por 120 dias. Uma leitura não conta como confirmação. Você pode fixar uma nota sem prazo, escolher entre versões conflitantes e carregar um arquivo TXT ou Markdown de até 3.600 caracteres.
 - **Procedimentos.** Mostre exemplos de entrada e saída, dê um nome ao programa encontrado e reutilize essa operação. O [Laboratório](docs/lab.md) mostra o esforço da busca, as incertezas e as verificações das regras propostas.

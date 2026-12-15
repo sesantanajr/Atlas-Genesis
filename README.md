@@ -16,7 +16,7 @@ Atlas Genesis is a personal symbolic assistant. Look up a subject offline, teach
 
 Both Windows 10/11 x64 installers are about **732 MB**. They ship the same **Portuguese** reference collection and a bilingual interface. The installed files take about **950 MB**. Allow extra space for the download, temporary files and personal data. Installation requires administrator privileges. The MSI is unsigned. Close Atlas and back up `%LOCALAPPDATA%\AtlasGenesis` before upgrading.
 
-![Conversation (previous version)](docs/assets/conversa.png)
+![Atlas Genesis 0.7.3 conversation screen](docs/assets/atlas-073-chat.jpg)
 
 ## What's new in 0.7.3
 
@@ -28,7 +28,7 @@ Ask **“Create a Windows 11 maintenance script for Intune remediation.”** Atl
 
 Try `Create a Python CSV to JSON converter`, `Build an HTML portfolio with a dark theme` or `Make a study plan about fotossíntese in 5 days`. These tasks use local rules and reusable components. The supported range is limited. [Examples and safe use](docs/conversation.md#files-in-chat)
 
-![Files and source checks in Atlas Genesis](docs/assets/entregas.png)
+![Local file delivery in Atlas Genesis 0.7.3](docs/assets/atlas-073-delivery.jpg)
 
 ## Try it offline
 
@@ -45,9 +45,9 @@ Open **Atlas Genesis** from the Start menu. Send these messages separately. You 
 
 The **Library** contains **1,111,309 article introductions** from the [November 2023 Portuguese Wikipedia dataset](https://huggingface.co/datasets/wikimedia/wikipedia/tree/b04c8d1ceb2f5cd4588862100d08de323dccfbaa/20231101.pt). Its read-only SQLite file takes about 923 MB. It indexes titles and the beginning of each text. Extracts can be incomplete or out of date. Open the source link for the article and its history. [Collection credits and license](packaging/offline/CREDITOS.txt).
 
-![Searching the offline collection](docs/assets/biblioteca.png)
-
 ## What Atlas learns
+
+![Knowledge panel in Atlas Genesis 0.7.3](docs/assets/atlas-073-knowledge.jpg)
 
 - **Personal notes.** Observe an answer for 7 days, or 14 for a matching interest. Repeat the same observation at least 24 hours later, before expiry, to keep it for 120 days. Reading it back does not count. Pin it to retain it indefinitely. Conflicting versions await your decision. You can load a TXT or Markdown file of up to 3,600 characters.
 - **Procedures.** Give input/output examples, name the resulting program and reuse it. The [laboratory](docs/lab.md) shows search effort, uncertainty and the validation of proposed abstractions.
