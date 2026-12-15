@@ -1,10 +1,20 @@
 # Glossary
 
-**Abstraction** — A learned operator: an ACR template with holes, a polymorphic signature and a compiled closure, promoted to the library by the evolution gate. Named `abs_` + 6 hexadecimal digits of its content identifier. See [Adaptive Cognitive Compilation](Adaptive-Cognitive-Compilation).
+**Offline collection** — Read-only Portuguese article introductions with an index, date and source. See [Offline Library](https://github.com/sesantanajr/Atlas-Genesis/wiki/Offline-Library).
+
+**Personal note** — A shared answer that can be provisional, consolidated, pinned or awaiting a choice between values. See [Memory](https://github.com/sesantanajr/Atlas-Genesis/wiki/Memory).
+
+**Route** — An association between a topic and a URL whose score changes with feedback and time. See [Web research](https://github.com/sesantanajr/Atlas-Genesis/wiki/Research-and-Knowledge).
+
+**Logic notebook** — The statements supplied to the deduction engine in a single [conversation](https://github.com/sesantanajr/Atlas-Genesis/wiki/Conversation).
+
+## Research terminology
+
+**Abstraction** — A learned operator: an ACR template with holes, a polymorphic signature and a compiled closure, promoted to the library by the evolution gate. Named `abs_` + 6 hexadecimal digits of its content identifier. See [Adaptive Cognitive Compilation](https://github.com/sesantanajr/Atlas-Genesis/wiki/Adaptive-Cognitive-Compilation).
 
 **ACC — Adaptive Cognitive Compilation** — The process that turns validated solutions into abstractions: candidate templates, anti-unification, MDL scoring, type inference, compilation, gated promotion.
 
-**ACR — Atlas Cognitive Representation** — The typed, executable internal language of Atlas Genesis. See [Atlas Cognitive Representation](Atlas-Cognitive-Representation).
+**ACR — Atlas Cognitive Representation** — The typed, executable internal language of Atlas Genesis. See [Atlas Cognitive Representation](https://github.com/sesantanajr/Atlas-Genesis/wiki/Atlas-Cognitive-Representation).
 
 **Ambiguity analysis** — After a solution is found, a bounded search for alternative programs consistent with the examples; if they behave differently on probe inputs, confidence drops and a query is proposed.
 
@@ -20,11 +30,11 @@
 
 **Behaviours** — The number of distinct output patterns among alternative consistent programs on probe inputs; 1 means no observed ambiguity.
 
-**Break-even** — Learning overhead divided by the per-task test saving: the number of further tasks from the same distribution after which learning has paid for itself, if the saving persists. See [Cognitive Efficiency Index](Cognitive-Efficiency-Index).
+**Break-even** — Learning overhead divided by the per-task test saving: the number of further tasks from the same distribution after which learning has paid for itself, if the saving persists. See [Cognitive Efficiency Index](https://github.com/sesantanajr/Atlas-Genesis/wiki/Cognitive-Efficiency-Index).
 
 **Candidate** — A program whose output values were computed during search (plus one per recall or reuse attempt). The hardware-independent unit of effort.
 
-**CEI — Cognitive Efficiency Index** — A profile of quality, effort, resources, ratios and anytime performance. See [Cognitive Efficiency Index](Cognitive-Efficiency-Index).
+**CEI — Cognitive Efficiency Index** — A profile of quality, effort, resources, ratios and anytime performance. See [Cognitive Efficiency Index](https://github.com/sesantanajr/Atlas-Genesis/wiki/Cognitive-Efficiency-Index).
 
 **CEI_cpu / CEI_search** — Correct solutions per CPU-second; correct solutions per million candidates.
 
@@ -38,13 +48,13 @@
 
 **Corpus** — The latest validated search solution of each task, used for consolidation.
 
-**ECE — Elastic Cognitive Engine** — The reasoning engine: recall, reuse and tiered search. See [Elastic Cognitive Engine](Elastic-Cognitive-Engine). (Not to be confused with *ECE, expected calibration error*.)
+**ECE — Elastic Cognitive Engine** — The reasoning engine: recall, reuse and tiered search. See [Elastic Cognitive Engine](https://github.com/sesantanajr/Atlas-Genesis/wiki/Elastic-Cognitive-Engine). (Not to be confused with *ECE, expected calibration error*.)
 
 **Effort ratio** — In the gate: candidates spent by the candidate library divided by those of the current library, over validation tasks both solve.
 
 **Epistemic status** — `verified`, `reported`, `hypothesis`, `inferred` or `obsolete`.
 
-**Evolution gate** — The empirical, sandboxed validation every self-change must pass: zero regressions, a measurable benefit, authorisation by risk. See [Cognitive Evolution and Safety](Cognitive-Evolution-and-Safety).
+**Evolution gate** — The empirical, sandboxed validation every self-change must pass: zero regressions, a measurable benefit, authorisation by risk. See [Cognitive Evolution and Safety](https://github.com/sesantanajr/Atlas-Genesis/wiki/Cognitive-Evolution-and-Safety).
 
 **Expected calibration error (ECE)** — Weighted mean gap between confidence and accuracy over confidence bins (Naeini et al., 2015).
 
@@ -60,7 +70,7 @@
 
 **Library** — The immutable set of innate operators plus learned abstractions; its version is a hash of the abstractions.
 
-**MDL gain** — Size saved by rewriting the corpus with a template minus the size of the template's body. See [Adaptive Cognitive Compilation](Adaptive-Cognitive-Compilation).
+**MDL gain** — Size saved by rewriting the corpus with a template minus the size of the template's body. See [Adaptive Cognitive Compilation](https://github.com/sesantanajr/Atlas-Genesis/wiki/Adaptive-Cognitive-Compilation).
 
 **`min_tasks`** — The number of distinct tasks that must use a template before it can become an abstraction (default 2): abstraction rather than memorisation.
 
@@ -70,7 +80,7 @@
 
 **Probe inputs** — Fixed inputs used to fingerprint function values and to compare alternative programs.
 
-**Profile** — A named resource configuration (tiers, maximum program size, bank cap, deadlines). See [CPU-First Runtime](CPU-First-Runtime).
+**Profile** — A named resource configuration (tiers, maximum program size, bank cap, deadlines). See [CPU-First Runtime](https://github.com/sesantanajr/Atlas-Genesis/wiki/CPU-First-Runtime).
 
 **Proposal** — A described self-change (kind, target, risk, payload) submitted to the gate.
 
@@ -96,8 +106,8 @@
 
 **Tier** — One level of the cumulative candidate budgets of the engine.
 
-**UCS — Universal Cognitive Substrate** — The persistent typed graph and tables in SQLite. See [Universal Cognitive Substrate](Universal-Cognitive-Substrate).
+**UCS — Universal Cognitive Substrate** — The persistent typed graph and tables in SQLite. See [Universal Cognitive Substrate](https://github.com/sesantanajr/Atlas-Genesis/wiki/Universal-Cognitive-Substrate).
 
 **Value bank** — The enumerator's store of distinct programs and their outputs, indexed by size and type, capped by the profile.
 
-**World model** — Learned action effects (as programs) used for prediction, simulation, planning and counterfactuals. See [World Model](World-Model).
+**World model** — Learned action effects (as programs) used for prediction, simulation, planning and counterfactuals. See [World Model](https://github.com/sesantanajr/Atlas-Genesis/wiki/World-Model).

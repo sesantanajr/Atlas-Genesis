@@ -1,4 +1,6 @@
-# Atlas Lab — the local test app
+# Atlas Lab
+
+Atlas Lab provides the interface for the [Windows desktop app](windows-app.md) and runs from a Python checkout. The [reference collection](offline-library.md) comes with both MSIs and can be added separately when running from source.
 
 Atlas Lab is the app for trying Atlas Genesis on your own computer. You teach
 it tasks by example, test the programs it writes, correct it, and watch what
@@ -9,12 +11,7 @@ continual learning changes:
 - how well its confidence is calibrated;
 - which abstractions enter its library, and why the others were refused.
 
-The app is part of this repository. Like the core, it uses only the Python
-standard library, and it runs entirely on your machine:
-
-- the server listens on the loopback address only;
-- the pages load nothing from the internet;
-- the cognitive core it drives has no network code at all.
+The server listens on loopback. It delivers the interface from local files. The Python core runs without network code. The host can load the Rust policy library and can contact public sources with permission. Disable web research under **Knowledge → Internet** for local use.
 
 > **What the app shows, and what it does not.** Atlas Lab shows what the
 > system does. It is not evidence that the system understands anything, has
@@ -63,6 +60,10 @@ install it in its own window. Installed or not, it needs the server running.
 
 Talk to Atlas Genesis and give it commands; it learns from your examples and
 grows its own language with you. See [conversation.md](conversation.md).
+
+### Library and knowledge
+
+Search the [bundled edition](offline-library.md), rate results, import a short note or resolve a conflict in Library. In Knowledge, review sources, route weights, corrections and [internet permission](research.md). The optional source review and procedural consolidation are separate idle tasks.
 
 ### Lab: teach and test
 
@@ -319,6 +320,9 @@ with `GET /api/jobs/<id>`.
 
 | Method and path | Purpose |
 |---|---|
+| `GET /api/library` · `POST /api/library/search` · `POST /api/library` | [Reference search, notebook and ratings](offline-library.md#local-api) |
+| `GET /api/chats` · `POST /api/chats` · `POST /api/chat` | [Chat and history](conversation.md#api) |
+| `GET /api/brain` · `POST /api/profile` | Routes, idle review status, interests and preferences |
 | `GET /api/status` | version, profile, worker state, automatic consolidation, memory pulse |
 | `GET /api/overview` · `/api/timeline` | key figures; per-episode points and library events |
 | `GET /api/episodes` · `/api/episodes/<id>` | list (`limit`, `solved`, `domain`, `q`) and detail |
@@ -388,8 +392,7 @@ in the [security guide](security.md).
 - One user, one computer and one memory per running app.
 - Updates arrive by polling, so a change can take up to 2.5 s to show while
   idle.
-- Tasks are given only in the controlled example syntax: there is no
-  free-text input.
+- The Lab task editor uses controlled example syntax. Conversation accepts text within a limited grammar.
 - Explanations come from the core in its controlled English. The interface
   around them is in Portuguese and English.
 - Under heavy search, the pages respond more slowly (one Python process,

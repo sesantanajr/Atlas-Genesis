@@ -2,6 +2,8 @@
 
 **Status:** Accepted — 2026-12-14
 
+> **Implementation update.** This record documents the 0.2 design. The optional language bridge described below was removed in 0.4. The [current dialogue](../conversation.md) uses local rules, deduction and search.
+
 ## Context
 
 People want to *talk* to Atlas Genesis and give it commands, and to install it

@@ -1,8 +1,20 @@
 # Memory
 
-> Source: [`memory/store.py`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/atlas_genesis/memory/store.py) over the [Universal Cognitive Substrate](Universal-Cognitive-Substrate) · Demo: [`examples/knowledge_memory.py`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/examples/knowledge_memory.py)
+> Source: [`memory/store.py`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/atlas_genesis/memory/store.py) over the [Universal Cognitive Substrate](https://github.com/sesantanajr/Atlas-Genesis/wiki/Universal-Cognitive-Substrate) · Demo: [`examples/knowledge_memory.py`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/examples/knowledge_memory.py)
 
-Atlas Genesis has **one persistent memory with several dimensions**, all stored in the same substrate (one SQLite file). Memory takes part in cognition directly: recall and reuse answer problems, the solution corpus feeds compilation, feedback vetoes wrong generalisations, the library is versioned, and confidence calibration and strategy statistics live here too.
+## Where information lives
+
+| Store | Content | Scope |
+| --- | --- | --- |
+| Personal SQLite database | Procedures, conversations, logic statements, notes, preferences, ratings and selected web evidence | Per user. Logic and history are scoped to the conversation. |
+| Read-only SQLite collection | Indexed titles and introductions in Portuguese | Shared edition installed with the program |
+| Working memory | Downloaded page text and temporary search index | Index closed after a research task. Recent responses can remain in RAM. |
+
+[Personal retention and conflicts](https://github.com/sesantanajr/Atlas-Genesis/wiki/Offline-Library) · [Rotas e fontes](https://github.com/sesantanajr/Atlas-Genesis/wiki/Research-and-Knowledge) · [Backup](https://github.com/sesantanajr/Atlas-Genesis/wiki/Windows-App)
+
+## How the procedural engine remembers
+
+The original v0.1 substrate combines recall, reuse, compilation, versioning, confidence calibration and strategy statistics in the personal database. This section covers that engine.
 
 ## Dimensions
 
@@ -11,7 +23,7 @@ Atlas Genesis has **one persistent memory with several dimensions**, all stored 
 | Semantic — facts and concepts | `facts` with predicates, sources, confidence and epistemic status; concept `nodes` | implemented |
 | Episodic — experiences and events | `episodes`: task, examples, program, strategy, effort, confidence, feedback, library version | implemented |
 | Procedural — ways of solving problems | versioned library of abstractions (`library_versions`) + solved programs indexed by type signature (used by reuse) | implemented |
-| Causal — cause and effect | action programs induced from interventions by the [world model](World-Model); their episodes are stored, but no causal graph is persisted | minimal |
+| Causal — cause and effect | action programs induced from interventions by the [world model](https://github.com/sesantanajr/Atlas-Genesis/wiki/World-Model); their episodes are stored, but no causal graph is persisted | minimal |
 | Temporal — evolution of states and information | validity intervals of facts, timestamps, library lineage (`parent`) | implemented |
 | Abstract — generalised patterns | `abstraction` nodes with `derived_from` links to the tasks they came from | implemented |
 | Metacognitive — limitations, errors, strategies | `meta`: calibrator weights, per-domain strategy statistics, rejected templates; per-episode features and feedback | implemented |
@@ -63,9 +75,9 @@ The specification asks memory growth to be governed by relevance, utility, recur
 
 ## Persistence
 
-All state lives in one SQLite file (write-ahead logging for on-disk databases). Competence survives a restart: a new `AtlasGenesis` opened on the same file finds its active library, calibration and episodes (`test_competence_survives_restart`). Everything is stored as text — s-expressions, type strings, JSON — never as pickled objects, so a memory file can move between machines and operating systems.
+The procedural state lives in one SQLite file (write-ahead logging for on-disk databases). Competence survives a restart: a new `AtlasGenesis` opened on the same file finds its active library, calibration and episodes (`test_competence_survives_restart`). Everything is stored as text — s-expressions, type strings, JSON — never as pickled objects, so a memory file can move between machines and operating systems.
 
-## Limitations
+## Limitations of the v0.1 procedural engine
 
 - Recall is exact and reuse is purely structural; there is no similarity-based retrieval.
 - The semantic fact store is not yet used by the reasoning engine.

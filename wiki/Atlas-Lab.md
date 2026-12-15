@@ -1,9 +1,6 @@
-# Atlas Lab — the local test app
+# Atlas Lab
 
-Atlas Lab is Atlas Genesis's own app for teaching and testing the system on
-your computer, and for watching its continual learning as it happens. It
-comes with the repository, needs nothing else installed and runs only on
-your machine.
+This bilingual local interface powers the [Windows app](https://github.com/sesantanajr/Atlas-Genesis/wiki/Windows-App). From a checkout, Python 3.9+ runs the personal memory, controlled conversation and experiments. The [offline collection](https://github.com/sesantanajr/Atlas-Genesis/wiki/Offline-Library) needs a separate build when running from source.
 
 ```bash
 git clone https://github.com/sesantanajr/Atlas-Genesis.git
@@ -19,10 +16,13 @@ The full guide, with every option, the API and the security model, is
 
 | Page | What it is for |
 |---|---|
+| **Conversation** | Open a chat, teach a skill, run a deduction or ask for an explanation. |
+| **Library** | Search the Portuguese edition, rate an entry, add a note and resolve a conflict. |
+| **Knowledge** | Inspect sources, route scores and corrections. Configure web permission and idle review. |
 | **Lab** | Teach a task with input → output examples. See the program, the strategy that found it (recall, reuse or search), the effort in candidate programs and a calibrated confidence. Answer the question Atlas asks when your examples are ambiguous. Mark the answer correct or incorrect. Run the program on new inputs. |
 | **Evolution** | Key figures; consolidation, on request or by itself when the app is idle, with the gate's report; calibration of confidence; effort per task over time; where solutions come from; the library timeline. |
-| **Training** | Curriculum training with an automatic teacher, using the [benchmark](Benchmarks-and-Results) protocol. A **learning test** that solves unseen tasks with the current memory and with an empty one, and compares them with confidence intervals. |
-| **Memory** | Learned abstractions, episodes, library versions with one-click restore, and every [evolution gate](Cognitive-Evolution-and-Safety) decision with its evidence. |
+| **Training** | Curriculum training with an automatic teacher, using the [benchmark](https://github.com/sesantanajr/Atlas-Genesis/wiki/Benchmarks-and-Results) protocol. A **learning test** that solves unseen tasks with the current memory and with an empty one, and compares them with confidence intervals. |
+| **Memory** | Learned abstractions, episodes, library versions with one-click restore, and every [evolution gate](https://github.com/sesantanajr/Atlas-Genesis/wiki/Cognitive-Evolution-and-Safety) decision with its evidence. |
 | **Safety** | The hash-chained audit log, the immutable policy, the resource profile and limits, and what the app can and cannot do. |
 
 ## How it shows continual learning
@@ -60,7 +60,7 @@ describes one measured run and how to reproduce it.
 - **The pages read the memory** through read-only SQLite connections.
 - **A web app with no build step:**
   - plain ES modules, CSS and SVG charts;
-  - nothing loaded from other hosts;
+  - local static assets. The host can fetch public sources with permission;
   - a strict Content-Security-Policy;
   - installable as an app in Chrome and Edge.
 
@@ -72,7 +72,7 @@ The app protects against three things:
 - other web sites open in your browser: it checks `Host`, `Origin`,
   `Sec-Fetch-Site` and a custom header, so cross-site requests and DNS
   rebinding are refused;
-- itself: every library change goes through the same evolution gate,
+- itself: each proposed procedural abstraction goes through the same evolution gate,
   policy and audit as the command line.
 
 It has **no authentication**: any program on the computer can use it while it
@@ -81,4 +81,4 @@ loopback. Details:
 [security guide](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/security.md)
 (C13 and N10).
 
-Next: [Getting Started](Getting-Started) · [Continual Learning](Continual-Learning) · [Cognitive Evolution and Safety](Cognitive-Evolution-and-Safety)
+Next: [Getting Started](https://github.com/sesantanajr/Atlas-Genesis/wiki/Getting-Started) · [Continual Learning](https://github.com/sesantanajr/Atlas-Genesis/wiki/Continual-Learning) · [Cognitive Evolution and Safety](https://github.com/sesantanajr/Atlas-Genesis/wiki/Cognitive-Evolution-and-Safety)

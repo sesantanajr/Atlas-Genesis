@@ -1,5 +1,7 @@
 # Runtime — the Elastic Cognitive Engine on CPU
 
+For the application, see the [local host](lab.md), the optional [native policy](../native/policy.rs), [offline reference storage](offline-library.md) and [web research](research.md). The reference machine below describes a research target.
+
 > **Scope.** This document covers how Atlas Genesis v0.1 spends computation:
 > the solve pipeline in `reasoning/engine.py` and `reasoning/enumerator.py`,
 > the resource profiles in `compute/profiles.py`, and measurement in

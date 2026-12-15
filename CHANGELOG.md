@@ -5,6 +5,12 @@ All notable changes to Atlas Genesis are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project intends to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Documentation
+- Aligned both READMEs, download labels, setup instructions and Wiki pages with the 0.5.0 installers. Added an [offline guide](docs/offline-library.md) and [Wiki publication checks](docs/development.md#publishing-the-wiki).
+- Preserved the [original synthesis results](docs/core-results.md) and [resultados em português](docs/resultados-do-nucleo.md) with their experimental scope.
+
 ## [0.5.0] — 2026-12-15
 
 ### Atlas Genesis · Edição offline
@@ -34,9 +40,11 @@ Baixe o MSI x64 no idioma desejado e compare seu hash com SHA256SUMS.txt. O MSI 
 
 [Guia em português](https://github.com/sesantanajr/Atlas-Genesis/blob/v0.4.0/docs/memoria-adaptativa.md) · [English](https://github.com/sesantanajr/Atlas-Genesis/blob/v0.4.0/README.md)
 
-## [Unreleased]
+## [Research archive] — v5.0 Phase 0 on application 0.3.0
 
-v5.0 Phase 0: the v5.0 proposal checked against the code, with pre-registered
+These notes describe the study and its documentation at the time of measurement. See the [current application](README.md) for current downloads and behaviour.
+
+Phase 0 examined the v5.0 proposal against the code with pre-registered
 hypotheses, small prototypes and real measurements. Everything below is
 **experimental**. The controlled reasoning subset is available in chat as of 0.4.0. Index: [research/v5-phase0/README.md](research/v5-phase0/README.md).
 
@@ -219,11 +227,9 @@ Conversation, a language that grows with its user, and a Windows app.
 - The static safety test bans the `eval`/`exec`/`compile` built-ins only;
   `re.compile` is allowed.
 
-## [0.1.0] — Unreleased
+## [0.1.0] — Research prototype
 
-> **No release or tag has been published.** `0.1.0` is the version declared in
-> `pyproject.toml` and `atlas_genesis.__version__`. Releases are made
-> deliberately by the maintainers, never automatically.
+> The prototype used version 0.1.0 in its package metadata. No release or tag was published for that version.
 
 First research prototype: a CPU-first, standard-library-only implementation
 of one integrated cognitive runtime that solves tasks given as examples,
@@ -407,6 +413,10 @@ effort it spends.
 - Measured results, positive and negative, are in
   [experiments/results/REPORT.md](experiments/results/REPORT.md).
 
+[Unreleased]: https://github.com/sesantanajr/Atlas-Genesis/compare/v0.5.0...main
+[0.5.0]: https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.5.0
+[0.4.0]: https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.4.0
+[Research archive]: research/v5-phase0/README.md
 [0.3.0]: https://github.com/sesantanajr/Atlas-Genesis/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.2.0
 [0.1.0]: https://github.com/sesantanajr/Atlas-Genesis

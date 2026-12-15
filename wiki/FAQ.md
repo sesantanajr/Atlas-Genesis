@@ -1,61 +1,39 @@
-# FAQ
+# Frequently asked questions
 
-### Is Atlas Genesis an AGI?
+[Guia em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · [Install](https://github.com/sesantanajr/Atlas-Genesis/wiki/Windows-App) · [Examples](https://github.com/sesantanajr/Atlas-Genesis/wiki/Conversation)
 
-No. v0.1 is a research prototype that synthesises small programs from examples in four procedural domains and learns from that experience. AGI is the long-term research question that motivates the project, not a property of the system.
+### What is the current release?
 
-### Is it on a path to AGI or ASI?
+[Atlas Genesis 0.5.0](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.5.0) is the application. [v5.0 Phase 0](https://github.com/sesantanajr/Atlas-Genesis/wiki/v5-Phase-0) is the name of an earlier research programme measured on 0.3.0. The [synthesis results](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/core-results.md) describe specific tasks and hardware.
 
-Nobody knows, and the project does not claim so. It turns that question into narrower hypotheses — for example, that compiled experience reduces the effort needed for new problems — which can be tested and can fail. See [Scientific Hypotheses](Scientific-Hypotheses).
+### Does Atlas use a generative AI or a token service?
 
-### Does it use a large language model, GPT, Claude or any external AI service?
+No. A controlled grammar, program synthesis, explicit rules and extractive search produce its answers. A question outside the grammar or the evidence can remain unanswered. Atlas makes no claim of general intelligence or superiority over other systems.
 
-No. The runtime contains no language model and makes no network calls; local and external token counts are structurally zero. Static tests forbid networking and process-spawning modules in the core. (The repository itself was developed with the help of an AI coding assistant, and commits are co-authored accordingly; that concerns how the code was written, not what it runs.)
+### Why is my download smaller than the installed database?
 
-### Why not Transformers?
+The Windows installer compresses the files. Both languages include the same [Portuguese collection](https://github.com/sesantanajr/Atlas-Genesis/wiki/Offline-Library) of 1,111,309 introductions. The code checkout and GitHub source archives omit the generated database. To add it to a checkout, [build the collection](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/offline-library.md#build-the-collection).
 
-Not because they are bad — they are remarkable at language and perception, which v0.1 does not address at all. The project tests whether *other* mechanisms — program synthesis, compilation of experience, explicit memory, empirical self-validation — can deliver cumulative, measurable efficiency on ordinary CPUs, with knowledge that can be inspected, versioned and rolled back. Small neural components may be added later as internal mechanisms, never as separate intelligences (ADR 0008 in the [Decision Log](Decision-Log)).
+### Can I work without internet?
 
-### What does "minimal computation" mean, and how is it measured?
+Yes. Turn off web research under **Knowledge → Internet**. Try `offline: Sistema Solar`. The MSI includes the database. Following a source link opens an external page. [Web research](https://github.com/sesantanajr/Atlas-Genesis/wiki/Research-and-Knowledge) uses public services with permission and has separate settings for idle checks.
 
-It means "as much computation as a problem needs, and no more" — not an absolute minimum. It is measured, not asserted: candidate programs evaluated (a hardware-independent count), CPU-seconds, peak memory, storage and tokens (zero); energy is readable on Linux machines that expose a RAPL counter but is not yet part of the results. The central metrics are candidates and CPU-seconds **per correct answer** on unseen tasks, plus the anytime curve of correct answers versus budget. See the [Cognitive Efficiency Index](Cognitive-Efficiency-Index).
+### What improves with use?
 
-### Why Python, if efficiency is the point?
+Solved examples can be recalled and compiled into abstractions. Votes affect the order of offline results. Repeated observations can become durable notes and competing values require a choice. Web feedback changes route weights. The [evolution gate](https://github.com/sesantanajr/Atlas-Genesis/wiki/Cognitive-Evolution-and-Safety) tests proposed changes to the procedural library. It does not rewrite the application or its permissions.
 
-Because the main effort metric does not depend on the language, the scientific question can be answered with a portable prototype that has zero dependencies. Absolute speed will be addressed by a native hot loop once profiling justifies it.
+### What happens when I start a new chat?
 
-### How can it learn without retraining?
+It starts a fresh history and logic notebook. Skills, facts, preferences and personal notes are shared. Deleting a note is independent of clearing a conversation. Close the app before copying `%LOCALAPPDATA%\AtlasGenesis` for backup. Personal storage is unencrypted. See [Memory](https://github.com/sesantanajr/Atlas-Genesis/wiki/Memory) and [security](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/security.md).
 
-Knowledge is added, not trained: solved episodes, reusable procedures and compiled abstractions (new operators). Nothing is overwritten, so there are no weights to retrain. See [Continual Learning](Continual-Learning).
+### Which parts run in Rust?
 
-### Can it modify itself?
+The native policy scores affinity, retention, route weights and review intervals. Python implements the symbolic core and a fallback for that policy. SQLite stores personal data and serves the read-only reference edition. [Runtime details](https://github.com/sesantanajr/Atlas-Genesis/wiki/CPU-First-Runtime)
 
-Only its library of abstractions — adding or archiving operators — and only through the [evolution gate](Cognitive-Evolution-and-Safety): sandboxed validation, zero regressions, a measurable benefit, versioning, an audit entry and rollback. It cannot change its policy, permissions, objectives, resource limits, audit log or supervision.
+### How are learning claims checked?
 
-### Can it access the internet, run arbitrary code or copy itself?
+The [benchmarks](https://github.com/sesantanajr/Atlas-Genesis/wiki/Benchmarks-and-Results) measure candidates and CPU time per correct answer on defined tasks. Search is deterministic for fixed inputs and budgets unless a deadline cuts it short. Timing and memory vary by machine. [Metacognition](https://github.com/sesantanajr/Atlas-Genesis/wiki/Metacognition) refers to confidence and ambiguity checks.
 
-No. The core has no networking, process-spawning, serialisation-with-code or dynamic-code facilities, and the ACR has no I/O operators. Requests are parsed as data, never executed as code.
+### What are the terms of reuse?
 
-### What can't it do?
-
-Plenty. It does not understand natural language, handle noisy or contradictory examples when solving tasks, express recursion, general folds or element-wise operations over two lists (a zip), reason probabilistically, model stochastic worlds, or scale to long programs (the profiles cap programs at 10–16 nodes). It has not been evaluated on ARC-AGI and has not been compared with language models, agents or RAG systems. These gaps are listed on the [Roadmap](Roadmap).
-
-### Are the results reproducible?
-
-That is the intent, and the tooling supports it: the search is deterministic, tasks are generated from seeds, raw per-task results are committed, and the report is regenerated by a script. Candidate counts reproduce exactly with the same code and seeds, as long as the per-task CPU deadline does not cut a search short; CPU-seconds and memory vary with the machine. Independent replication has not happened yet and is on the [Roadmap](Roadmap).
-
-### Does it beat other systems?
-
-No such claim is made. Comparisons with other systems under equal hardware and budget are a roadmap item, and no superiority will be claimed without reproducible evidence.
-
-### Does "metacognition" mean it is self-aware?
-
-No. It means calibrated confidence, ambiguity detection, explicit statements of limitations and per-domain strategy statistics — measurable functions, not awareness or experience.
-
-### Under which licence is the code?
-
-The repository owner has not chosen a licence yet. Check the repository root for a `LICENSE` file before reusing the code.
-
-### How do I contribute?
-
-Read the [Developer Guide](Developer-Guide). Contributions are judged by evidence; negative results and reproductions are welcome.
+The project code has no separate licence file. The collection has its own [credits and terms](https://github.com/sesantanajr/Atlas-Genesis/blob/main/packaging/offline/CREDITOS.txt). See the [Developer Guide](https://github.com/sesantanajr/Atlas-Genesis/wiki/Developer-Guide) for reproductions, fixes and contributions.

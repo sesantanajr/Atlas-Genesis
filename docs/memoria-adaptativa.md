@@ -1,6 +1,10 @@
-# Atlas Genesis 0.5 · Guia prático
+# Atlas Genesis 0.5.0 · Guia prático
 
 [Baixar para Windows x64 em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.5.0/AtlasGenesis-0.5.0-x64-pt-BR.msi) · [Versão em inglês](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.5.0/AtlasGenesis-0.5.0-x64-en-US.msi) · [Conferir SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.5.0/SHA256SUMS.txt)
+
+[Wiki em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · [Instalação no Windows](windows-app.md) · [Guia da biblioteca em inglês](offline-library.md)
+
+O download de cada MSI é de aproximadamente **732 MB**. A instalação ocupa cerca de **950 MB** e requer privilégios de administrador. Reserve espaço adicional para o download, temporários e dados pessoais. Ao clonar o repositório, siga a seção [Recriar o acervo](#recriar-o-acervo-ao-usar-o-código-fonte) para incluir a enciclopédia na execução local.
 
 O Atlas aprende com exemplos, fatos, regras e avaliações. Trabalha em CPU, sem serviço generativo, chaves de API ou modelo de linguagem. Ele reconhece formas de pergunta delimitadas. Se não entender, reformule ou ensine um exemplo.
 

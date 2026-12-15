@@ -1,12 +1,12 @@
 # Benchmarks and Results
 
-> Harness: [`validation/benchmark.py`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/atlas_genesis/validation/benchmark.py) · Runners: [`benchmarks/`](https://github.com/sesantanajr/Atlas-Genesis/tree/main/benchmarks) · Generated report: [`experiments/results/REPORT.md`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/experiments/results/REPORT.md) · Methodology: [`docs/benchmarks.md`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/benchmarks.md) · Hypotheses: [Scientific Hypotheses](Scientific-Hypotheses)
+> Harness: [`validation/benchmark.py`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/atlas_genesis/validation/benchmark.py) · Runners: [`benchmarks/`](https://github.com/sesantanajr/Atlas-Genesis/tree/main/benchmarks) · Generated report: [`experiments/results/REPORT.md`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/experiments/results/REPORT.md) · Methodology: [`docs/benchmarks.md`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/benchmarks.md) · Hypotheses: [Scientific Hypotheses](https://github.com/sesantanajr/Atlas-Genesis/wiki/Scientific-Hypotheses)
 
 The v0.1 evaluation asks whether experience makes Atlas Genesis **cheaper per correct answer on problems it has never seen**, which component is responsible, what learning itself costs, whether the effect transfers across domains, and whether it depends on the world having reusable structure. Every number is produced by scripts in the repository from committed raw files; nothing is hand-edited.
 
 ## Tasks
 
-Procedurally generated from hidden programs in four domains — integer lists, strings, integers and small grids — with disjoint training, validation and test splits (see [Continual Learning](Continual-Learning)):
+Procedurally generated from hidden programs in four domains — integer lists, strings, integers and small grids — with disjoint training, validation and test splits (see [Continual Learning](https://github.com/sesantanajr/Atlas-Genesis/wiki/Continual-Learning)):
 
 | Split | Programs | Use |
 |---|---|---|
@@ -34,7 +34,7 @@ Every condition starts from the same innate library and sees exactly the same ta
 1. Build the suite from a seed.
 2. For each training round: solve every training task (recording episodes), give teacher feedback from its hidden examples, then consolidate using the validation tasks. Record promoted, rejected and archived abstractions, revisited tasks, retention, and the candidates and CPU spent on consolidation and the gate.
 3. Solve every test task **without learning from it** (`learn=False`); score generalisation on its hidden examples.
-4. Report the [CEI profile](Cognitive-Efficiency-Index) of the test phase, per-domain summaries, calibration of the prior and of the learned confidence model, the final library, peak memory, storage, wall time and a description of the machine.
+4. Report the [CEI profile](https://github.com/sesantanajr/Atlas-Genesis/wiki/Cognitive-Efficiency-Index) of the test phase, per-domain summaries, calibration of the prior and of the learned confidence model, the final library, peak memory, storage, wall time and a description of the machine.
 
 Each job runs in a fresh process, so peak-memory figures are per job.
 
@@ -86,7 +86,7 @@ Candidate counts are deterministic: with the same code and seeds they reproduce 
 
 ## Latest results
 
-Run of 2026-12-14 on the v0.1 code. The [generated report](https://github.com/sesantanajr/Atlas-Genesis/blob/main/experiments/results/REPORT.md) has the full tables: per-domain breakdowns, every gate decision and every learned abstraction. Hypothesis statuses are on [Scientific Hypotheses](Scientific-Hypotheses).
+Run of 2026-12-14 on the v0.1 code. The [generated report](https://github.com/sesantanajr/Atlas-Genesis/blob/main/experiments/results/REPORT.md) has the full tables: per-domain breakdowns, every gate decision and every learned abstraction. Hypothesis statuses are on [Scientific Hypotheses](https://github.com/sesantanajr/Atlas-Genesis/wiki/Scientific-Hypotheses).
 
 ### Main experiment: cumulative learning (3 seeds, 120 unseen test tasks)
 

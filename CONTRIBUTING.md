@@ -5,14 +5,13 @@ measurements, reproductions and well-argued negative results are as valuable as
 new code.
 
 - **Code:** read the [development guide](docs/development.md) — repository
-  layout, coding rules (standard library only, total functions, no
+  layout, core coding rules (standard library only, total functions, no
   `eval`/`exec`, no network or process code), how to add operators and domains,
   and how to run the tests.
 - **Experiments:** follow the [experimentation guide](docs/experimentation.md) —
   state the hypothesis first, never tune on test tasks, change one thing per
   condition, report effort with accuracy and include negative results.
-- **Documentation:** every number must come from a generated file in
-  `experiments/results/`; every reference must be checkable.
+- Link measurements to the corresponding experiment, build or release. Update both READMEs and the pages under `wiki/`. Follow the [Wiki publication and comparison steps](docs/development.md#publishing-the-wiki) after merging.
 - **Security issues:** do not open a public issue; see [SECURITY.md](SECURITY.md).
 
 Before opening a pull request:

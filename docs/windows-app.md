@@ -1,12 +1,10 @@
-# Atlas Genesis for Windows
+# Atlas Genesis 0.5.0 for Windows
 
-The Windows installer gives Atlas Genesis a window of its own, a Start menu
-entry and the `atlas` command, with **every dependency inside**: no Python, no
-GPU and no internet connection are needed on the computer.
+[Guia em português](memoria-adaptativa.md) · [Release notes](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.5.0) · [Offline library and backup](offline-library.md)
 
-Both installers include a read-only SQLite edition of Portuguese Wikipedia introductions.
-Budget about 1 GB for installed files plus free space for the MSI, Windows Installer cache,
-personal data and temporary files. [Credits](../packaging/offline/CREDITOS.txt).
+Windows 10 or 11 x64 and administrator access are required for installation. Each **732 MB** installer includes Python, the native Rust policy, the interface in both languages and a read-only **923 MB** SQLite edition of 1,111,309 Portuguese Wikipedia introductions. The installed files occupy about **950 MB**. Allow additional space for the MSI, installer cache, temporary files and personal data. [Collection credits](../packaging/offline/CREDITOS.txt).
+
+The local application runs on CPU without internet. Public web research requires permission. Close the app and back up `%LOCALAPPDATA%\AtlasGenesis` before upgrading.
 
 ## Install
 
@@ -23,8 +21,7 @@ personal data and temporary files. [Credits](../packaging/offline/CREDITOS.txt).
 2. Check its SHA-256 against `SHA256SUMS.txt`:
    `Get-FileHash .\AtlasGenesis-0.5.0-x64-pt-BR.msi`.
 3. Run it. Windows asks for administrator rights (the app goes to Program
-   Files). The installer is not code-signed yet, so SmartScreen may warn:
-   *More info → Run anyway*.
+   Files). The installer is unsigned. Verify the source and checksum before proceeding.
 
 Silent install (for example with Intune or another deployment tool):
 
@@ -34,8 +31,7 @@ msiexec /i AtlasGenesis-0.5.0-x64-pt-BR.msi /qn INSTALLDESKTOPSHORTCUT=0   # no 
 msiexec /x AtlasGenesis-0.5.0-x64-pt-BR.msi /qn                             # uninstall
 ```
 
-Requirements: Windows 10 or 11, 64-bit (x64), a 12 MB download and about 30 MB of disk. Microsoft
-Edge, which ships with Windows, shows the window.
+Microsoft Edge displays the application window.
 
 ## What is installed
 
@@ -45,13 +41,15 @@ C:\Program Files\Atlas Genesis\
   bin\atlas.exe           the terminal command (this folder is added to PATH)
   runtime\                the official Python embeddable distribution (pinned, SHA-256 checked)
   app\                    atlas_genesis, atlas_lab, atlas_desktop, atlas_research (precompiled)
+    atlas_genesis\knowledge\ptwiki.sqlite3   reference collection
+    atlas_research\atlas_policy.dll          native scoring policy
 ```
 
 Each user's data lives in `%LOCALAPPDATA%\AtlasGenesis`:
 
 | File | Content |
 |---|---|
-| `atlas-lab.db` | the memory: episodes, library, facts, skills, conversation, audit log |
+| `atlas-lab.db` | personal memory, notes, votes, history, logic notebooks, skills, routes and audit log |
 | `research.json` | internet research settings: ask / allow / off, engines, pages (if you changed them) |
 | `window-profile\` | the private browser profile of the app window |
 | `desktop.log` | messages of the app when something goes wrong |
@@ -98,7 +96,7 @@ using a skill, a fact, a computer command sent to a stand-in, a refused
 command), checks that HTTPS root certificates load, then researches a sample
 page **offline** (a stand-in replaces the internet): it asks for consent,
 extracts three steps, checks feedback and the retained route, verifies that
-no passages remain, then tests local deduction.
+no passages remain, then tests local deduction and personal notes. If a reference edition is present, it also searches for `fotossíntese`.
 
 ## Build the installer
 
@@ -122,7 +120,7 @@ the staged copy, and produces one MSI per language plus `SHA256SUMS.txt` in
 `dist\`. The icon is drawn by `packaging/windows/make_icon.py` (standard
 library only).
 
-The `windows-msi` workflow does the same on every pull request, then
+The `windows-msi` workflow builds on pull requests, pushes to `main` and version tags, then
 installs the MSI on a clean runner, checks files, shortcut and PATH, runs the
 self-test and the `atlas` command, starts the window launcher, uninstalls and
 checks that nothing is left. A release is created only when a maintainer

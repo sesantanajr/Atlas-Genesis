@@ -1,8 +1,10 @@
 # Continual Learning
 
+The application can learn a procedure, remember a personal observation, re-rank results from a vote and change the weight of a route. See [Conversation](https://github.com/sesantanajr/Atlas-Genesis/wiki/Conversation), [personal memory](https://github.com/sesantanajr/Atlas-Genesis/wiki/Offline-Library) and [web research](https://github.com/sesantanajr/Atlas-Genesis/wiki/Research-and-Knowledge). This page describes the controlled procedural experiments behind the first of those abilities.
+
 > Source: [`learning/curriculum.py`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/atlas_genesis/learning/curriculum.py), consolidation in [`core/atlas.py`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/atlas_genesis/core/atlas.py), harness in [`validation/benchmark.py`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/atlas_genesis/validation/benchmark.py) · Demo: [`examples/cumulative_learning.py`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/examples/cumulative_learning.py)
 
-Atlas Genesis starts with a minimal set of innate operators and develops competence through experience. Learning never retrains anything: knowledge is **added** — as episodes, as reusable procedures and as compiled abstractions — and every addition to the library must pass the [evolution gate](Cognitive-Evolution-and-Safety).
+Atlas Genesis starts with a minimal set of innate operators and develops competence through experience. Learning never retrains anything: knowledge is **added** — as episodes, as reusable procedures and as compiled abstractions — and every addition to the library must pass the [evolution gate](https://github.com/sesantanajr/Atlas-Genesis/wiki/Cognitive-Evolution-and-Safety).
 
 ## The procedural curriculum
 
@@ -17,7 +19,7 @@ Tasks are generated from **hidden programs**: a random ACR program is sampled, r
 
 Each task has 5 visible examples (3 in the few-shot experiment) and 5 hidden ones. Degenerate tasks are discarded: (near-)constant outputs, the identity function, mostly empty outputs, lists longer than 24 elements or integers beyond ±10,000.
 
-**Structured vs. unstructured.** In the *structured* distribution, a fraction of stages (about one half, depending on the domain) are drawn from a fixed set of latent multi-step **motifs** — sort descending, top-k, select-and-transform, distinct-sorted, mirror; sum of f(x); rotations of grids. This models the hypothesis that the world has reusable structure. The *unstructured* control draws only primitive stages uniformly; abstraction learning was expected to help less there, and that expectation was measured rather than assumed. In v0.1 it did **not** help less: recurring short compositions of the primitive stages are structure too (H6, [Benchmarks and Results](Benchmarks-and-Results)).
+**Structured vs. unstructured.** In the *structured* distribution, a fraction of stages (about one half, depending on the domain) are drawn from a fixed set of latent multi-step **motifs** — sort descending, top-k, select-and-transform, distinct-sorted, mirror; sum of f(x); rotations of grids. This models the hypothesis that the world has reusable structure. The *unstructured* control draws only primitive stages uniformly; abstraction learning was expected to help less there, and that expectation was measured rather than assumed. In v0.1 it did **not** help less: recurring short compositions of the primitive stages are structure too (H6, [Benchmarks and Results](https://github.com/sesantanajr/Atlas-Genesis/wiki/Benchmarks-and-Results)).
 
 **Splits.** Training is organised in rounds of increasing difficulty (round 1: 1–2 stages; later rounds: 1–3 stages); validation and test tasks have 2–3 stages. Train, validation and test are generated from different seeds and are **disjoint at the level of hidden programs**: a program text used in one split is never reused in another.
 
@@ -37,7 +39,7 @@ flowchart LR
 
 1. **Solve.** Each training task is solved and stored as an episode.
 2. **Feedback.** In the benchmarks, the correctness of each training solution on its hidden examples acts as an external teacher. It trains the confidence model, and solutions marked wrong are excluded from recall, reuse and compilation — an error is not allowed to become a habit.
-3. **Consolidate.** Recurring structure in the validated solutions is compiled into candidate abstractions ([ACC](Adaptive-Cognitive-Compilation)) and each candidate is validated by the gate on held-out validation tasks.
+3. **Consolidate.** Recurring structure in the validated solutions is compiled into candidate abstractions ([ACC](https://github.com/sesantanajr/Atlas-Genesis/wiki/Adaptive-Cognitive-Compilation)) and each candidate is validated by the gate on held-out validation tasks.
 4. **Archive.** Abstractions unused for two rounds are proposed for archival, also through the gate.
 5. **Revisit.** If anything was promoted, up to 12 never-solved tasks are retried with the new library at a capped budget; successes feed the next consolidation.
 6. **Deduplicate** exact duplicate episodes.
@@ -56,7 +58,7 @@ Outside the benchmarks, consolidation is an explicit phase that the host trigger
 | Error correction | yes — feedback flags; revisiting failures |
 | Knowledge transfer | yes — polymorphic abstractions across domains |
 | Hypothesis comparison | yes — ambiguity analysis |
-| Observation, controlled experimentation | yes, in toy worlds — [World Model](World-Model) |
+| Observation, controlled experimentation | yes, in toy worlds — [World Model](https://github.com/sesantanajr/Atlas-Genesis/wiki/World-Model) |
 | Reading, open-ended interaction, learning from simulation | no |
 
 The specification's developmental curriculum (identity, relations, sequences, quantities, transformations, logic, causality, constraints, abstraction, composition, planning, language, complex problems) is covered in v0.1 for sequences, quantities, transformations, simple logic (predicates), abstraction and composition; causality and planning only in toy worlds; the rest not yet.

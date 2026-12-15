@@ -51,9 +51,17 @@ atlas_genesis/              the cognitive core (one installable package, ADR-000
   world_model/              action effects induced as programs; planning, counterfactuals
   language/                 controlled-language parsing and English rendering
   learning/                 procedural curriculum (task generators)
+  knowledge/                offline collection, notes, retention and web evidence
+  dialogue/                 bilingual conversation and commands
+  cir/                      controlled reasoning and proof
   validation/               experiment harness (conditions) and CEI profile
   compute/                  resource profiles and meters
   __main__.py               command-line interface
+atlas_lab/                  local HTTP server and interface
+atlas_research/             web access, extraction and native policy loading
+atlas_desktop/              desktop window and action handling
+native/                     Rust policy
+packaging/                  collection builder, user service and Windows installer
 benchmarks/                 experiment scripts (outside the package)
 experiments/results/        raw JSON results, SUMMARY.json, REPORT.md
 examples/                   runnable demonstrations
@@ -81,6 +89,8 @@ python -m unittest tests.test_reasoning.EngineTests.test_policy_caps_budget
 | `test_evolution.py` | Gate decisions (promote, reject, forbidden, pending approval), policy tampering, consolidation end to end |
 | `test_memory.py` | Persistence across restarts, episodes, contradictions, temporal succession, audit tamper evidence |
 | `test_world_language_meta.py` | World model, controlled language, calibrator, CEI |
+| `test_offline.py`, `test_adaptive.py` | Reference search, retention, ratings and idle review |
+| `test_documentation.py` | Versions, installers, Wiki navigation, repository links and optional Wiki comparison |
 | `test_security.py` | Static safety checks on the package source |
 | `test_lab.py` | Atlas Lab: the real server on a free loopback port (learning loop, jobs, training, learning test, rollback, automatic consolidation), its request guards, and static checks of the app and its web pages |
 
@@ -332,27 +342,32 @@ read-only repository permissions:
 The experiment suite is **not** run in CI (too long); its results are
 produced deliberately and committed with the report.
 
-## Publishing the wiki
+## Publishing the Wiki
 
-`wiki/` is the source of the GitHub wiki: one Markdown file per page, plus
-`_Sidebar.md` and `_Footer.md`. GitHub creates the wiki's own repository
-(`Atlas-Genesis.wiki.git`) only after a first page is saved in the web
-interface (the repository's **Wiki** tab → *Create the first page*). Wikis are
-available on public repositories on every GitHub plan, and on private
-repositories only on paid plans. Once the wiki exists, publish the pages from a
-clone of it:
+GitHub renders the root README from the default branch, `main`. The [Wiki](https://github.com/sesantanajr/Atlas-Genesis/wiki) has a [separate Git repository](https://docs.github.com/en/communities/documenting-your-project-with-wikis/adding-or-editing-wiki-pages#cloning-wikis-to-your-computer). Its default branch here is `master`. Committing to `wiki/`, tagging a release and uploading an installer leave the public Wiki unchanged.
+
+1. Use the release files and their actual sizes to update the two READMEs, the two download SVGs, the Windows and offline guides, and `wiki/`. Retain the measured versions in research reports. Use absolute GitHub Wiki URLs so the same links work in both repositories.
+2. Run `python -m unittest discover -s tests -p test_documentation.py`. The standard CI matrix includes these checks. Publish the reviewed source changes to `main`.
+3. From a clean checkout of that revision, clone the Wiki next to it. For an existing clean Wiki checkout, use `git -C ../atlas-wiki pull --ff-only`. Review the comparison **before copying**. Reconcile independent web edits back into the source first.
 
 ```bash
-git clone https://github.com/sesantanajr/Atlas-Genesis.wiki.git
-cp wiki/*.md Atlas-Genesis.wiki/
-cd Atlas-Genesis.wiki
-git add -A && git commit -m "Update the wiki from wiki/" && git push
+git clone https://github.com/sesantanajr/Atlas-Genesis.wiki.git ../atlas-wiki
+ATLAS_WIKI_DIR=../atlas-wiki python -m unittest discover -s tests -p test_documentation.py
 ```
 
-Links from wiki pages to repository files are absolute
-(`https://github.com/sesantanajr/Atlas-Genesis/blob/main/…`, images through
-`…/raw/main/…`), because wiki pages cannot use paths relative to the
-repository.
+4. After reconciling differences, copy the Markdown files, including the sidebar and footer. Review each rename or retirement individually. The comparison reports unexpected pages. In PowerShell use `Copy-Item wiki/*.md ../atlas-wiki/` and set `$env:ATLAS_WIKI_DIR = '../atlas-wiki'` before running the same Python command.
+
+```bash
+cp wiki/*.md ../atlas-wiki/
+git -C ../atlas-wiki add -- '*.md'
+git -C ../atlas-wiki diff --cached --check
+git -C ../atlas-wiki diff --cached
+ATLAS_WIKI_DIR=../atlas-wiki python -m unittest discover -s tests -p test_documentation.py
+git -C ../atlas-wiki commit -m "Sync published pages with the reviewed main revision"
+git -C ../atlas-wiki push origin HEAD:master
+```
+
+5. Verify [Home](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home), [Português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR), [Windows](https://github.com/sesantanajr/Atlas-Genesis/wiki/Windows-App) and the release links on GitHub. For a publication audit, repeat the comparison against a fresh clone. The comparison reads local files and ignores newline conventions. CI does not write to the Wiki.
 
 ## Contribution workflow
 
@@ -370,8 +385,7 @@ repository.
    contribution.
 6. Reviews check: correctness, safety rules, determinism, measurement
    honesty, documentation. CI must pass.
-7. Releases and tags are made only by the maintainers, deliberately; nothing
-   is published automatically.
+7. Maintainers create tags deliberately. The `windows-msi` workflow publishes release assets on `v*` tags. Wiki publication is separate.
 
 ## Debugging tips
 

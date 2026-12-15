@@ -20,8 +20,15 @@ atlas_genesis/          the cognitive runtime (standard library only)
   learning/             procedural curriculum
   world_model/          world model
   language/             controlled language
+  knowledge/            offline collection, personal notebook and policy
+  cir/                  controlled reasoning
   validation/           Cognitive Efficiency Index, experiment harness
   __main__.py           command-line interface
+atlas_lab/              local HTTP server and web interface
+atlas_desktop/          desktop launch and permitted actions
+atlas_research/         web client, extraction and native policy host
+native/                 Rust numeric policy
+packaging/              offline collection builder and platform packaging
 benchmarks/             experiment runners and report generator
 experiments/results/    raw JSON results, SUMMARY.json, REPORT.md
 examples/               runnable demonstrations
@@ -54,6 +61,8 @@ python -W error::ResourceWarning -m unittest discover -s tests -v
 | `test_memory.py` | survival across restarts, episode round-trip, contradictions, temporal succession, audit tamper evidence |
 | `test_evolution.py` | promotion, rejection, forbidden targets, human approval, policy tampering, end-to-end consolidation |
 | `test_world_language_meta.py` | world model, controlled language, calibration, strategy monitor, profiles, bootstrap |
+| `test_offline.py`, `test_adaptive.py` | library search, personal retention, route learning and review |
+| `test_documentation.py` | release numbers, downloads, local references and Wiki navigation |
 | `test_security.py` | static safety guarantees |
 
 Continuous integration ([`.github/workflows/tests.yml`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/.github/workflows/tests.yml)) runs the suite on Ubuntu (Python 3.9, 3.11, 3.13), Windows and macOS (3.13), plus a CLI smoke test.
@@ -96,14 +105,14 @@ python benchmarks/measure_memory.py
 python benchmarks/make_report.py
 ```
 
-Raw results are cached per (experiment, condition, seed) in `experiments/results/raw/`; pass `--force` to recompute. The report, the summary and the figures are regenerated from those files and never edited by hand; commit raw results together with the report and record the commit that produced them. Benchmarks are CPU-heavy: each job is single-threaded, so `--workers` should not exceed the number of cores you can spare. If a result is disappointing, it is reported — see the [Benchmarks and Results](Benchmarks-and-Results) caveats.
+Raw results are cached per (experiment, condition, seed) in `experiments/results/raw/`; pass `--force` to recompute. The report, the summary and the figures are regenerated from those files and never edited by hand; commit raw results together with the report and record the commit that produced them. Benchmarks are CPU-heavy: each job is single-threaded, so `--workers` should not exceed the number of cores you can spare. If a result is disappointing, it is reported — see the [Benchmarks and Results](https://github.com/sesantanajr/Atlas-Genesis/wiki/Benchmarks-and-Results) caveats.
 
 ## Documentation and decisions
 
-- Architectural decisions are recorded as ADRs in `docs/adr/` (see the [Decision Log](Decision-Log) for the template).
+- Architectural decisions are recorded as ADRs in `docs/adr/` (see the [Decision Log](https://github.com/sesantanajr/Atlas-Genesis/wiki/Decision-Log) for the template).
 - User-visible changes go into `CHANGELOG.md`.
 - Wiki pages are edited in `wiki/` in the main repository and published to the GitHub wiki.
-- Nothing is released or published automatically.
+- [Publishing the Wiki](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/development.md#publishing-the-wiki) requires a separate Git push. The Windows workflow publishes release assets for version tags.
 
 ## Contributing
 

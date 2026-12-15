@@ -2,6 +2,12 @@
 
 > Repository version: [`ROADMAP.md`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/ROADMAP.md) · Changes per release: [`CHANGELOG.md`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/CHANGELOG.md)
 
+## Released application
+
+[0.5.0](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.5.0) includes the Portuguese [offline library](https://github.com/sesantanajr/Atlas-Genesis/wiki/Offline-Library), personal notes with expiry and conflict review, dependency chains and search feedback. The 0.4 series introduced controlled logic in chat, short-lived web indexing and the Rust policy for adaptive decisions. Source and Windows downloads are available from [Home](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home).
+
+## Research milestones
+
 The specification defines nine phases. They are research milestones, not promises: each phase becomes meaningful only when the previous ones have produced measurable evidence, and new hypotheses are investigated only on the basis of results obtained.
 
 **Status labels.** *Done*: the phase's deliverables exist and are checked in. *Implemented (minimal)*: working, tested code exists for every item, at small scale — not finished research. *Partial*: some items exist, others are missing. *Not started*: nothing beyond design notes.
@@ -30,7 +36,7 @@ The v5.0 proposal (*Adaptive Universal Intelligence*) asks for its own Phase 0 b
 - real measurements;
 - a roadmap reordered by the results.
 
-The roadmap starts with correctness and persistence, then brings the vertical slice into the app. Each later phase starts with hypotheses it can fail. The decisions behind it are *Proposed*, Rust included, and wait for the owner. See [`research/v5-phase0/roadmap.md`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/research/v5-phase0/roadmap.md) and the [Decision Log](Decision-Log).
+The roadmap starts with correctness and persistence, then brings the vertical slice into the app. Each later phase starts with hypotheses it can fail. The decisions behind it are *Proposed*, Rust included, and wait for the owner. See [`research/v5-phase0/roadmap.md`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/research/v5-phase0/roadmap.md) and the [Decision Log](https://github.com/sesantanajr/Atlas-Genesis/wiki/Decision-Log).
 
 ## Next steps
 
@@ -47,7 +53,7 @@ Ordered by expected information gain, as in [`ROADMAP.md`](https://github.com/se
 9. **Energy and real machines.** RAPL-based energy measurement on Linux; profile sweeps on real 2, 4, 8 and 16 GB machines.
 10. **Independent replication** of the main results.
 
-Also tracked in the [Decision Log](Decision-Log) revisit criteria: a human-approval workflow with an authenticated approver recorded in the audit log (ADR 0006), an optional local language component with its tokens counted (ADR 0009), and schema versioning for the memory database (ADR 0007).
+Also tracked in the [Decision Log](https://github.com/sesantanajr/Atlas-Genesis/wiki/Decision-Log) revisit criteria: a human-approval workflow with an authenticated approver recorded in the audit log (ADR 0006), an optional local language component with its tokens counted (ADR 0009), and schema versioning for the memory database (ADR 0007).
 
 ## Technologies
 
@@ -55,11 +61,11 @@ Also tracked in the [Decision Log](Decision-Log) revisit criteria: a human-appro
 |---|---|---|
 | Python, SQLite | used | zero-dependency prototype; local transactional persistence |
 | Graph structures, compact indices | used (minimal) | node and edge tables; in-memory banks keyed by size and type |
-| Rust | deferred | only after profiling shows where it pays off |
+| Rust | deferred in v0.1 | Now used for the numeric policy. Porting the synthesis engine remains a separate proposal. |
 | WebAssembly | not used | the ACR is total and run as closures; a candidate if compiled abstractions ever become host code |
 | Z3, Datalog, SymPy | not used | candidates for constraint-based synthesis, rule inference over facts and richer arithmetic |
 | ONNX Runtime, PyTorch | not used | no neural component in v0.1 (ADR 0008) |
 
 ## Not on the roadmap
 
-Autonomous replication, acquisition of infrastructure, unrestricted code execution, self-modification of safety controls, and automatic publication of releases. These are excluded by design, not deferred.
+Autonomous replication, acquisition of infrastructure, unrestricted code execution, self-modification of safety controls, and autonomous release decisions by the application. Maintainers can publish installers through the tag workflow. These are excluded by design, not deferred.

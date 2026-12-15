@@ -1,23 +1,11 @@
 # Conversation — talking to Atlas Genesis
 
-Version 0.2 adds a way to **talk to Atlas Genesis and give it commands**, in
-Brazilian Portuguese or English. It is the *Conversation* page of the app, the
-`atlas` terminal command and the `atlas_genesis.dialogue` package.
+Atlas understands a controlled set of phrases in Portuguese and English. Use **Conversation** in the app, the `atlas` terminal command or the `atlas_genesis.dialogue` package. Local replies use explicit rules, stored examples and extracts. No generative model or inference service is needed.
 
-It is not a chatbot wrapped around a language model. The conversation is
-symbolic and deterministic, like the rest of the core:
-
-- no language model, no tokens, no network;
-- every answer says **how the message was understood**: the intent, the rule
-  that recognised it and how sure that reading is;
-- anything that is learned goes to the same memory, the same library and the
-  same audit log as the rest of the system.
-
-Version 0.3 adds **research**: questions about the world ("pesquise como
-criar uma política de conformidade no Intune", "o que é BitLocker?") are
-researched in public sources with your permission and answered with a lesson
-that cites them; "ajudou", "está errado" and corrections teach it. See
-[research.md](research.md).
+- Search the installed [collection](offline-library.md) with `offline: fotossíntese`. Its source and edition date accompany the answer.
+- Send `teach: project database = SQLite`, then `project database?`. The personal notebook survives a restart. A conflicting value requires a decision in Library.
+- [Public web research](research.md) asks permission by default. In **Knowledge → Internet**, choose **Off** for local use. New pages are indexed temporarily. Questions, ratings, corrections and selected relations can persist.
+- Start a new chat for a fresh history and logic context. Notes, skills, preferences and general facts remain shared. Personal data is stored locally without application-level encryption.
 
 ## What is different: a language that grows
 
@@ -64,7 +52,7 @@ grids, text in quotes, integers) replaced by `§`. Literals are read with
 | computer commands | `abra a calculadora` · `abra a pasta Downloads` · `abra github.com` · `como está o computador?` |
 | navigation | `vá para a página de memória` · `go to the memory page` |
 | time, date, status, help | `que horas são?` · `que dia é hoje?` · `o que você aprendeu?` · `ajuda` |
-| research and lessons (v0.3) | `pesquise sobre X` · `me ensine como …` · `o que é …?` · `aprenda com https://…` (`research X` · `teach me how to …` · `what is …?`) |
+| web research and lessons | `pesquise sobre X` · `me ensine como …` · `o que é …?` · `aprenda com https://…` (`research X` · `teach me how to …` · `what is …?`) |
 | feedback on a lesson | `ajudou` · `está errado` · `passo 2: …` · `correção: …` · `pesquise de novo` (`it helped` · `that's wrong` · `step 2: …`) |
 | what it learned | `o que você aprendeu sobre X?` · `o que aprendeu com os erros?` · `estude as pendências` · `esqueça o que aprendeu sobre X` |
 
@@ -105,7 +93,7 @@ Send `logic: Every production server is critical.`, then `logic: web-02 is a pro
 then `logic: Is web-02 critical?` and `Why?`. The equivalent Portuguese prefix is
 `lógica:`. Each chat owns its proof context. Explicit skills and general facts
 are shared. A new chat does not erase the shared memory.
-[Version 0.4 walkthrough](memoria-adaptativa.md).
+[Guia prático em português](memoria-adaptativa.md).
 
 ## Voice
 
@@ -120,11 +108,11 @@ request guards as the rest of [Atlas Lab](lab.md)):
 
 | Method | Path | Purpose |
 |---|---|---|
-| POST | `/api/chat` | `{message, lang?}` → job whose result is the reply |
+| POST | `/api/chat` | `{message, lang?, thread?}` → job whose result is the reply |
 | POST | `/api/chat/confirm` | `{token, lang}` → carries out a confirmed action |
-| GET | `/api/chat/history` | last messages (kept in memory, at most 300) |
+| GET | `/api/chat/history` | saved history for this chat, up to 300 messages |
 | GET | `/api/chat/skills` | skills, shortcuts and learned phrases |
-| POST | `/api/chat/clear` | clears the history (not what was learned) |
+| POST | `/api/chat/clear` | clears this chat's history and logic context. Shared memory remains |
 | GET/POST | `/api/chats` | list chats or create one, pass its `thread` to chat and history |
 | GET | `/api/brain` | profile, routes, relations and recheck state |
 | POST | `/api/profile` | set voice, level, format and interests |

@@ -2,10 +2,18 @@
 
 > Repository guide: [`docs/installation.md`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/installation.md) · CLI source: [`atlas_genesis/__main__.py`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/atlas_genesis/__main__.py)
 
-## Requirements
+## Windows desktop
+
+[Download 0.5.0](https://github.com/sesantanajr/Atlas-Genesis/wiki/Windows-App) for Windows 10/11 x64. Open Atlas Genesis and try `offline: Sistema Solar`. The MSI includes the Portuguese collection. See [Conversation](https://github.com/sesantanajr/Atlas-Genesis/wiki/Conversation) and [Offline Library](https://github.com/sesantanajr/Atlas-Genesis/wiki/Offline-Library).
+
+## Run from source
+
+The checkout contains the program, its tests and a [collection builder](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/offline-library.md#build-the-collection). The generated database is distributed with the installer. Start the local interface with `python -m atlas_lab` from the checkout. The examples below use the separate synthesis CLI.
+
+### Requirements
 
 - Python **3.9 or newer** (CPython). Tested on Linux, Windows and macOS.
-- **No third-party dependencies**, no GPU, no network access, no API keys.
+- Core CLI and local examples use the standard library and CPU. Web research is optional. Building the collection separately requires downloads and DuckDB.
 
 ## Install
 
@@ -71,7 +79,7 @@ By default every solved request is remembered in `atlas.db` in the current direc
 | `rollback VERSION` | re-activate a stored library version |
 | `profiles` | list resource profiles |
 
-Global options: `--db PATH` (default `atlas.db`), `--profile NAME` (default `reference-12gb`; also `tiny-2gb`, `small-4gb`, `medium-8gb`, `large-16gb`, `test`), `--version`. See [CPU-First Runtime](CPU-First-Runtime) for what each profile allows.
+Global options: `--db PATH` (default `atlas.db`), `--profile NAME` (default `reference-12gb`; also `tiny-2gb`, `small-4gb`, `medium-8gb`, `large-16gb`, `test`), `--version`. See [CPU-First Runtime](https://github.com/sesantanajr/Atlas-Genesis/wiki/CPU-First-Runtime) for what each profile allows.
 
 ## Python API
 
@@ -123,7 +131,7 @@ python -m atlas_lab        # then open http://127.0.0.1:8765/
 ```
 
 Teach tasks, give feedback, train on a curriculum, consolidate and run a
-controlled learning test, with charts of what changed. See [Atlas Lab](Atlas-Lab).
+controlled learning test, with charts of what changed. See [Atlas Lab](https://github.com/sesantanajr/Atlas-Genesis/wiki/Atlas-Lab).
 
 ## Run the tests
 
@@ -131,4 +139,4 @@ controlled learning test, with charts of what changed. See [Atlas Lab](Atlas-Lab
 python -m unittest discover -s tests
 ```
 
-Next: [Developer Guide](Developer-Guide) · [Architecture Overview](Architecture-Overview)
+Next: [Developer Guide](https://github.com/sesantanajr/Atlas-Genesis/wiki/Developer-Guide) · [Architecture Overview](https://github.com/sesantanajr/Atlas-Genesis/wiki/Architecture-Overview)

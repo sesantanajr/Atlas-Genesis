@@ -29,11 +29,11 @@ The long-term ambition is to study a possible path toward Artificial General Int
 - That learning new answers is the same as acquiring new cognitive capabilities.
 - That unrestricted autonomy is necessary for advanced intelligence.
 
-Questioning is not dismissing. Large neural models are remarkable engineering, and the strongest argument against this project — that general methods which scale with computation tend to beat hand-built structure — is taken seriously (see [Research Foundations](Research-Foundations)). v0.1 tests whether *other* mechanisms can deliver cumulative, measurable efficiency on modest hardware, and reports where they cannot.
+Questioning is not dismissing. Large neural models are remarkable engineering, and the strongest argument against this project — that general methods which scale with computation tend to beat hand-built structure — is taken seriously (see [Research Foundations](https://github.com/sesantanajr/Atlas-Genesis/wiki/Research-Foundations)). v0.1 tests whether *other* mechanisms can deliver cumulative, measurable efficiency on modest hardware, and reports where they cannot.
 
 ## What v0.1 shows — and what it does not
 
-v0.1 is the smallest system in which the central hypothesis can be tested end to end: a representation, a reasoning engine, a persistent memory, a compiler of abstractions, an evolution gate, a confidence model and an evaluation harness, all in one process on one CPU. Its world is tiny — four procedural task domains and toy environments — so it demonstrates *mechanisms*, not general intelligence. What the measurements support, and what they do not, is reported on [Benchmarks and Results](Benchmarks-and-Results); the hypotheses and their failure criteria are on [Scientific Hypotheses](Scientific-Hypotheses).
+v0.1 is the smallest system in which the central hypothesis can be tested end to end: a representation, a reasoning engine, a persistent memory, a compiler of abstractions, an evolution gate, a confidence model and an evaluation harness, all in one process on one CPU. Its world is tiny — four procedural task domains and toy environments — so it demonstrates *mechanisms*, not general intelligence. What the measurements support, and what they do not, is reported on [Benchmarks and Results](https://github.com/sesantanajr/Atlas-Genesis/wiki/Benchmarks-and-Results); the hypotheses and their failure criteria are on [Scientific Hypotheses](https://github.com/sesantanajr/Atlas-Genesis/wiki/Scientific-Hypotheses).
 
 ## Identity
 

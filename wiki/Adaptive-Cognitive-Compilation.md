@@ -58,7 +58,7 @@ For every place where the template occurs, the compiler infers the types of the 
 
 ### 6. Validation, versioning and negative evidence
 
-Proposals are hypotheses. Each one enters the production library only through the [evolution gate](Cognitive-Evolution-and-Safety): no regressions on held-out validation tasks and a measurable benefit (more tasks correct, or at least 5 % fewer candidates). In addition:
+Proposals are hypotheses. Each one enters the production library only through the [evolution gate](https://github.com/sesantanajr/Atlas-Genesis/wiki/Cognitive-Evolution-and-Safety): no regressions on held-out validation tasks and a measurable benefit (more tasks correct, or at least 5 % fewer candidates). In addition:
 
 - a rejected template is remembered and not re-tested for `retry_after_rounds` (2) consolidation rounds — new experience may change the verdict later;
 - a proposal that depends on a rejected abstraction is rejected;
@@ -128,4 +128,4 @@ The lists for every seed are in the
 - **No library refactoring.** Existing abstractions are never rewritten in terms of newer ones.
 - **Greedy MDL.** The chosen set depends on the composition of the corpus and is not globally optimal.
 
-Closest prior art: DreamCoder, Stitch and babble for library learning; ACT-R knowledge compilation and Soar chunking for "compiling" experience into faster procedures. See [Research Foundations](Research-Foundations).
+Closest prior art: DreamCoder, Stitch and babble for library learning; ACT-R knowledge compilation and Soar chunking for "compiling" experience into faster procedures. See [Research Foundations](https://github.com/sesantanajr/Atlas-Genesis/wiki/Research-Foundations).

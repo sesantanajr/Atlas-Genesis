@@ -1,5 +1,7 @@
 # Atlas Genesis — Architecture (v0.1)
 
+For the current application, see [Atlas Lab](lab.md), [storage and retention](offline-library.md), [controlled dialogue](conversation.md), [web research](research.md) and the [Windows host](windows-app.md). The architecture below is the original procedural baseline.
+
 > **Scope.** This document describes the code in `atlas_genesis/` at version
 > 0.1.0. It is descriptive, not aspirational: everything below exists and is
 > exercised by the test suite, and what does not exist is listed in

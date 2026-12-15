@@ -143,7 +143,7 @@ These are the primitives every Atlas Genesis instance is born with ([`operators.
 
 **Leaves.** Every search can use the task inputs, the integer constants `0`, `1`, `2`, `3`, the space character `' '`, and every unary operator as a function value (`&name`) at the types relevant to the task.
 
-**Learned abstractions are operators too.** An abstraction carries its ACR body, a polymorphic signature and a compiled closure, and the engine treats it exactly like an innate operator, at cost 1. An abstraction without parameters behaves as a lazily evaluated, cached constant; a unary abstraction can be passed as a function value (`&abs_…`) to `map`, `filter` or `count` — which is how an abstraction learned on lists can act on the rows of a grid (see [Adaptive Cognitive Compilation](Adaptive-Cognitive-Compilation)).
+**Learned abstractions are operators too.** An abstraction carries its ACR body, a polymorphic signature and a compiled closure, and the engine treats it exactly like an innate operator, at cost 1. An abstraction without parameters behaves as a lazily evaluated, cached constant; a unary abstraction can be passed as a function value (`&abs_…`) to `map`, `filter` or `count` — which is how an abstraction learned on lists can act on the rows of a grid (see [Adaptive Cognitive Compilation](https://github.com/sesantanajr/Atlas-Genesis/wiki/Adaptive-Cognitive-Compilation)).
 
 ## Semantics and the sandbox
 
@@ -170,4 +170,4 @@ The specification asks for the limits of the representation to be assessed expli
 - **Three base types only.** No reals, records, maps, sets, symbols or probability distributions. Uncertainty lives outside the ACR, in memory (confidence, epistemic status).
 - **No natural-language nuance.** Requests reach the ACR only as examples in a controlled syntax.
 
-These restrictions keep the language small, total and fast to enumerate. Lifting them — lambdas or folds, richer types, canonicalisation with e-graphs — is the ACR v0.2 agenda in the [Roadmap](Roadmap), to be justified by measurement like any other change.
+These restrictions keep the language small, total and fast to enumerate. Lifting them — lambdas or folds, richer types, canonicalisation with e-graphs — is the ACR v0.2 agenda in the [Roadmap](https://github.com/sesantanajr/Atlas-Genesis/wiki/Roadmap), to be justified by measurement like any other change.

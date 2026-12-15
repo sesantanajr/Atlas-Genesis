@@ -1,5 +1,7 @@
 # Architecture Decision Records
 
+The entries describe choices made or proposed at a specific time. For the current implementation see [release history](../../CHANGELOG.md), [offline storage](../offline-library.md) and the [Rust policy](../../native/policy.rs). A proposal to change the main language of the project is separate from the shipped numeric policy.
+
 An Architecture Decision Record (ADR) captures one significant decision: the
 context that forced it, what was decided, the alternatives that were rejected
 and why, and the consequences we accept. ADRs are written so that a future

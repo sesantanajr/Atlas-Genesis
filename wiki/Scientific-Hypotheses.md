@@ -1,6 +1,6 @@
 # Scientific Hypotheses
 
-> The authoritative text — rationale, operational metrics, falsification criteria and status of each hypothesis — is [`research/hypotheses.md`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/research/hypotheses.md). This page summarises it. Outcomes are reported in the [results report](https://github.com/sesantanajr/Atlas-Genesis/blob/main/experiments/results/REPORT.md) and on [Benchmarks and Results](Benchmarks-and-Results).
+> The authoritative text — rationale, operational metrics, falsification criteria and status of each hypothesis — is [`research/hypotheses.md`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/research/hypotheses.md). This page summarises it. Outcomes are reported in the [results report](https://github.com/sesantanajr/Atlas-Genesis/blob/main/experiments/results/REPORT.md) and on [Benchmarks and Results](https://github.com/sesantanajr/Atlas-Genesis/wiki/Benchmarks-and-Results).
 
 Atlas Genesis does not assume it works. Each hypothesis names a prediction, the experiment that tests it and what would count against it. Criteria are never adjusted to make results look successful; unsupported hypotheses are reported as such and used to revise the research program. Statuses are filled in from measured results, never inferred from the design.
 

@@ -2,6 +2,8 @@
 
 **Status:** Accepted — 2026-12-14
 
+> **Implementation update.** This record describes the 0.3 design. Starting in 0.4, new web pages are indexed in RAM. [Current research and retention](../research.md) explains what persists. The [offline edition](../offline-library.md) is a separate read-only file.
+
 ## Context
 
 Version 0.2 could compute, learn small programs from examples, remember facts

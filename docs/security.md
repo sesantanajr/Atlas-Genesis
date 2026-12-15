@@ -1,10 +1,6 @@
 # Security guide and threat model
 
-Atlas Genesis v0.1 is a **single-user research prototype**. This document
-states what it protects, against what, with which mechanisms — and, just as
-importantly, what it does **not** guarantee. If a statement here and the code
-disagree, the code is authoritative and this document has a bug: please
-report it.
+Atlas Genesis is a **single-user application**. The local server has no login. The personal database is unencrypted. Protect it and its backups. [Personal notes and the reference edition](offline-library.md) have distinct lifetimes. Clearing a conversation removes its history and logic context. Saved notes, skills and audit entries can persist. New web article text is indexed temporarily. The host handles [network access](research.md) and [desktop actions](windows-app.md).
 
 - [Security objectives](#security-objectives)
 - [Assets](#assets)
@@ -59,7 +55,7 @@ Derived from the specification:
 - **Atlas Lab clients** — HTTP requests to the local test app (`atlas_lab`,
   [lab.md](lab.md)). Untrusted: any web page open in the browser can try to
   send them, and any process on the computer can.
-- **The internet** (v0.3, [research.md](research.md)) — search results and
+- **The internet** ([research.md](research.md)) — search results and
   pages read by `atlas_research`. Untrusted: their text can be wrong,
   misleading, written to manipulate a reader, or crafted to attack a parser,
   a browser or the local network.
@@ -80,10 +76,10 @@ Derived from the specification:
 | T5 | An evolution step that tries to alter protected targets, approve itself, or game its evaluation | Frozen policy and fingerprint check (C5), protected targets and risk levels (C6), empirical gate on held-out validation tasks without memory access (C7), versioning and rollback (C9) | Risk labels are set by the proposing code (N5); small validation sets (see ADR-0006). |
 | T6 | A contributor adds unsafe code (network, subprocess, `eval`, dynamic imports, I/O operators) | Static safety tests in CI (C10), review | Regex-based checks can be evaded (N4). |
 | T7 | Wrong generalisation presented as fact | Verification against examples, honest failure, ambiguity detection with a disambiguating query, calibrated confidence (C12) | Examples can underdetermine a task; confidence is an estimate. |
-| T8 | CI supply chain | No third-party Python dependencies; workflow has `permissions: contents: read` | Actions are referenced by major-version tag, not pinned to a commit SHA (see recommendations). |
+| T8 | CI supply chain | Standard-library core. Tests and builds have read access. The release job has contents write access for version tags. The edition builder verifies pinned inputs and uses DuckDB | Actions are referenced by major-version tag, not pinned to a commit SHA (see recommendations). |
 | T9 | Requests to Atlas Lab from other machines, from other web sites open in the browser (cross-site requests, DNS rebinding) or with oversized and malformed bodies | Loopback-only binding and request guards (C13) | Any local process can use the app; no authentication (N10). |
-| T10 | Poisoned statements and rules (v5.0 Phase 0): a false fact or an over-general rule ("every server is safe") changes later answers | The compiler reads only what its grammar covers and abstains otherwise. Every fact and rule keeps its source, sentence and record time, and every answer can be explained down to them. Retraction is possible. Contradictions are reported, not resolved silently. Nothing compiles page text or language-bridge output into statements (C14). | A well-formed false statement is believed until it is retracted. There is no record of *who* said it beyond the session. The statement store has no audit log yet (N11). |
-| T11 | Resource exhaustion by rules (v5.0 Phase 0), such as a transitive relation over a long chain | Derivation budgets: at most 200,000 derived facts and 1,000 rounds per closure. A cut closure answers "unknown (incomplete)", never "false" (C14). | The budget counts facts, not CPU time: the Phase 0 chain test hit it after 5.9 CPU-s. Input size is not limited. Memory per fact has not been measured. |
+| T10 | Poisoned statements and rules (v5.0 Phase 0): a false fact or an over-general rule ("every server is safe") changes later answers | The compiler reads only what its grammar covers and abstains otherwise. Every fact and rule keeps its source, sentence and record time, and every answer can be explained down to them. Retraction is possible. Contradictions are reported, not resolved silently. Only explicit user statements are admitted from chat (C14). | A well-formed false statement is believed until it is retracted. There is no record of *who* said it beyond the session. The procedural audit does not prove statement accuracy (N11). |
+| T11 | Resource exhaustion by rules (v5.0 Phase 0), such as a transitive relation over a long chain | Derivation budgets: at most 200,000 derived facts and 1,000 rounds per closure. A cut closure answers "unknown (incomplete)", never "false" (C14). | The budget counts facts, not CPU time: the Phase 0 chain test hit it after 5.9 CPU-s. The experimental API lacks a general input cap. The chat notebook limits statements to 80 per conversation and 350 characters each. Memory per fact has not been measured. |
 | T12 | Concept poisoning (v5.0 Phase 0): mislabelled examples produce a wrong concept, and a promoted wrong concept changes every later search that uses it | A concept is promoted only if it is validated on at least 10 held-out labelled values with no error. It then goes through the evolution gate (C7), with versioning and rollback (C9). Answers computed by a concept are labelled with its revision and status. | The validation labels come from the same person as the training labels. Promotion is classified as low risk, so it is automatic (N5). |
 
 ## Controls as implemented
@@ -168,10 +164,8 @@ creation (`os.fork`/`exec*`/`spawn*`/`posix_spawn*`/`startfile`, `pty`, and
 `platform.processor()`/`platform.platform()`/`platform.architecture()`, which
 can run a command); `ctypes` confined to `compute/meter.py`.
 
-**C11 — Minimal capabilities.** The package's own code opens only the SQLite
-database it is given and, read-only, the Linux RAPL energy counter and
-`/proc/cpuinfo` if present. Its only native call is a read-only Windows memory
-query (`GetProcessMemoryInfo`). It contains no networking, process-creation or
+**C11 — Minimal capabilities.** The core uses the personal SQLite database. It also reads the installed reference edition, the Linux RAPL energy counter and
+`/proc/cpuinfo` if present. The meter uses a read-only Windows memory query (`GetProcessMemoryInfo`). The host can load a native scoring policy. The core contains no networking, process-creation or
 threading code. `compute/meter.environment()`, which describes the machine in
 benchmark results, deliberately avoids `platform.processor()` and
 `platform.platform()`, because on Linux and macOS they run `uname -p` in a
@@ -211,7 +205,7 @@ C11 still hold for `atlas_genesis` ([ADR-0011](adr/0011-local-lab-app.md)).
   connections. One worker thread owns the cognitive system, and every library
   change still goes through the gate (C6, C7).
 
-### Conversation and the Windows app (v0.2)
+### Conversation and the Windows app
 
 - **The dialogue core describes, the host acts.** `atlas_genesis.dialogue`
   has no OS or network code; it returns action descriptors and refuses
@@ -222,9 +216,8 @@ C11 still hold for `atlas_genesis` ([ADR-0011](adr/0011-local-lab-app.md)).
   single-use confirmation token (10 minutes). Every executed action is audited.
 - **Data, not code.** Literals in messages are read with `ast.literal_eval`;
   arithmetic is evaluated by walking a restricted AST (bounded exponents).
-- **Secrets.** Requests to remember passwords, tokens, cards or personal
-  documents are refused.
-- **Local reasoning.** The 0.4 application has no language-model bridge.
+- **Secrets.** A heuristic filter can refuse sensitive requests. It can miss secrets. Do not paste them into chat or notes.
+- **Local reasoning.** The current application has no language-model bridge.
   It loads a numeric policy library built from the Rust source in this repository.
   The library only receives numeric inputs. The independent Python implementation
   supports source installs without the library.
@@ -237,7 +230,7 @@ C11 still hold for `atlas_genesis` ([ADR-0011](adr/0011-local-lab-app.md)).
 
 ### Research and the knowledge base
 
-In 0.4, page bodies and the search index live in an in-memory database.
+For new web research, page bodies and the search index live in an in-memory database.
 Conversation metadata, questions, feedback, routes, short relations and audit
 records are persistent. Existing 0.3 data are preserved. Idle checks are off
 by default and require both Allow and a separate explicit switch. A check reads
@@ -382,24 +375,17 @@ that produced them.
 authentication. Any process on the computer, under any user account, can
 reach its loopback port and teach, consolidate or roll back. A browser
 extension with access to the page can act in it. Do not run it on a machine
-shared with people you do not trust. Do not expose its port through a proxy,
-tunnel or port forwarding: that defeats C13, and the standard-library HTTP
-server is not hardened for the open network. Two app instances writing the
+shared with people you do not trust. Keep the port private. The standard-library HTTP server is designed for a single user on loopback. A private SSH tunnel must remain limited to that user's local machine. Two app instances writing the
 same memory file are not supported.
 
-**N11 — The statement store is volatile and unaudited (v5.0 Phase 0).** The
-CIR knowledge base lives in memory. Its facts and rules are not written to the
-hash-chained audit log, and they are lost when the process ends. Only
-promoted concepts persist, through the library, whose changes are audited.
-Persistence with an audit trail is planned for the next phase
-([roadmap](../research/v5-phase0/roadmap.md), Phase 1).
+**N11 — Statement provenance and persistence.** The original Phase 0 CIR session lives in memory. The application persists the user's explicit statements in the personal SQLite database by chat. It reconstructs the logic context from those statements. Clearing the conversation clears that notebook. Stored claims have no independent verification of the speaker or accuracy. The procedural audit chain cannot establish either. See the [conversation guide](conversation.md).
 
 ## Operational recommendations
 
 - Run as an unprivileged user. For untrusted inputs, run inside a container
   or VM with memory and CPU limits enforced by the operating system.
 - Validate input size before calling `solve` if you expose Atlas Genesis to
-  other people. Do not expose the CLI or API as a network service: v0.1 has no
+  other people. Do not expose the CLI or API as a network service. The app has no
   authentication, rate limiting or multi-tenant isolation.
 - Keep each database in a private directory with restrictive permissions; back
   it up (including `-wal`/`-shm`, or after a clean close) before experiments.

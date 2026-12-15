@@ -1,8 +1,18 @@
 # Roadmap
 
-This roadmap follows the nine phases of the Atlas Genesis research programme.
-Status refers to the **v0.1 research prototype** in this repository. "Implemented"
-means implemented *in minimal form and tested*, not finished research.
+## Shipped application
+
+| Version | Available to users |
+| --- | --- |
+| [0.5.0](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.5.0) | [Offline Portuguese edition](docs/offline-library.md), rated search results, personal notes with retention and conflict handling, dependency chains and text import. |
+| 0.4.0 | [Controlled deduction in chat](docs/conversation.md), adaptive route scoring with a [Rust policy](native/policy.rs) and a Python fallback, temporary web indexing and optional idle review. |
+| 0.3.0 and 0.2.0 | Desktop conversation, learned commands and permission-based web research. Storage and runtime choices have since changed. |
+
+See the [current guide](README.md), [guia em português](README.pt-BR.md) and [changelog](CHANGELOG.md). The v5.0 Phase 0 study measured application 0.3.0.
+
+## Research baseline
+
+The nine phases below describe the original **v0.1 research prototype**. Later additions are marked by version. The status labels identify tested scope at that time.
 
 | Status | Meaning |
 |---|---|
@@ -141,7 +151,7 @@ Phase 0 was carried out on the branch `feature/v5-fase0`:
 
 Index: [research/v5-phase0/README.md](research/v5-phase0/README.md). The roadmap
 that follows from it is [research/v5-phase0/roadmap.md](research/v5-phase0/roadmap.md).
-Its decisions are *Proposed* until the owner accepts them, Rust included
+Its decisions remain *Proposed*, including the choice of a primary language for the full engine
 ([ADR-0014](docs/adr/0014-v5-programme-amendment.md)–[0016](docs/adr/0016-concepts-as-synthesized-predicates.md)).
 
 ## Next steps (ordered by expected information gain)
@@ -176,12 +186,12 @@ Its decisions are *Proposed* until the owner accepts them, Rust included
 
 ## Technology evaluation
 
-Technologies suggested by the programme and their status in v0.1:
+The table tracks the original technology choices and notes subsequent changes.
 
 | Technology | Status | Reason |
 |---|---|---|
 | Python | Used | Research speed, zero-dependency prototype ([ADR-0001](docs/adr/0001-python-stdlib-prototype.md)). |
-| Rust | Deferred | Only after profiling shows where it pays off. v5.0 asks for it as the main language; [ADR-0014](docs/adr/0014-v5-programme-amendment.md) (proposed) keeps the profiling rule. |
+| Rust | Deferred in v0.1 | Used since 0.4 for the native policy. For a larger port, [ADR-0014](docs/adr/0014-v5-programme-amendment.md) (proposed) keeps the profiling rule. |
 | SQLite | Used | Local, transactional, single-file persistence ([ADR-0007](docs/adr/0007-sqlite-substrate.md)). |
 | Graph structures, compact indices | Used (minimal) | Node/edge tables; in-memory banks keyed by cost and type. |
 | WebAssembly | Not used | The DSL is total and interpreted by closures; WASM is a candidate if compiled abstractions ever become host code. |

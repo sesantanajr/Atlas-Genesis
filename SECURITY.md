@@ -1,8 +1,6 @@
 # Security policy
 
-Atlas Genesis is a research prototype (v0.1). The threat model, the controls
-that are implemented and the things that are explicitly **not** guaranteed are
-described in [docs/security.md](docs/security.md).
+Atlas Genesis is a single-user local application. The loopback server has no login and personal SQLite data is unencrypted. Avoid sharing a running instance or publishing its port. The [security guide](docs/security.md) covers the core, desktop actions, [offline edition](docs/offline-library.md) and optional [public research](docs/research.md).
 
 ## Reporting a vulnerability
 
@@ -21,8 +19,8 @@ what we want to hear about:
   without passing the gate;
 - audit-chain tampering that `verify_audit` does not detect (beyond the documented
   limitation of an unanchored chain);
-- code paths that execute host code, open network connections or start processes.
+- unapproved host execution, network requests outside the consent policy or process creation by the core.
 
 ## Supported versions
 
-Only the `main` branch is maintained. No release has been published yet.
+Only the `main` branch is maintained. See the [published packages](https://github.com/sesantanajr/Atlas-Genesis/releases) and [change history](CHANGELOG.md). Report the installed version and platform without attaching private conversations or databases.

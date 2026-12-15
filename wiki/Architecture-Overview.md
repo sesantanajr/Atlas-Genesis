@@ -2,6 +2,14 @@
 
 > Detailed document: [`docs/architecture.md`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/architecture.md) · Entry point in code: [`atlas_genesis/core/atlas.py`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/atlas_genesis/core/atlas.py)
 
+## Application 0.5.0
+
+The [Windows app](https://github.com/sesantanajr/Atlas-Genesis/wiki/Windows-App) runs [Atlas Lab](https://github.com/sesantanajr/Atlas-Genesis/wiki/Atlas-Lab) on loopback. A controlled dialogue selects a local operation, a logic notebook, a search of the [offline library](https://github.com/sesantanajr/Atlas-Genesis/wiki/Offline-Library) or a [web request](https://github.com/sesantanajr/Atlas-Genesis/wiki/Research-and-Knowledge) subject to permission. The host handles networking and idle work. The Python core supports a native [Rust scoring policy](https://github.com/sesantanajr/Atlas-Genesis/blob/main/native/policy.rs) loaded by the host, with a portable fallback.
+
+[Personal memory](https://github.com/sesantanajr/Atlas-Genesis/wiki/Memory) and the read-only collection use separate SQLite files. New web documents are indexed in RAM. The following diagram describes the underlying procedural engine.
+
+## Original synthesis architecture
+
 Atlas Genesis v0.1 is **one integrated runtime**: one identity, one memory, one representation, one library of operators, one reasoning engine and one evolution gate. Lists, text, integers, grids and the dynamics of toy worlds are all handled by the same machinery. Different strategies (recall, reuse, search, experimentation, planning) are operations of that one system, not separate agents.
 
 ## Components
@@ -51,17 +59,17 @@ flowchart TB
 
 | Component | Role | Page |
 |---|---|---|
-| Atlas Cognitive Representation (ACR) | Typed, executable internal language for problems, hypotheses, solutions and abstractions | [ACR](Atlas-Cognitive-Representation) |
-| Elastic Cognitive Engine (ECE) | Decides how much computation a problem deserves: recall → reuse → tiered search | [ECE](Elastic-Cognitive-Engine) |
-| Adaptive Cognitive Compilation (ACC) | Turns validated solutions into new reusable operators | [ACC](Adaptive-Cognitive-Compilation) |
-| Evolution gate | Empirically validates every self-change; versioning, audit, rollback | [Evolution and Safety](Cognitive-Evolution-and-Safety) |
-| Universal Cognitive Substrate (UCS) | Persistent typed graph, facts, episodes and versions in SQLite | [UCS](Universal-Cognitive-Substrate) |
-| Memory | Memory dimensions on top of the substrate | [Memory](Memory) |
-| Metacognition | Calibrated confidence, strategy statistics, calibration metrics | [Metacognition](Metacognition) |
-| World model | Learns action effects as programs from interventions; plans; counterfactuals | [World Model](World-Model) |
-| Security and sandbox | Immutable policy, tamper detection, value limits, static safety tests | [Evolution and Safety](Cognitive-Evolution-and-Safety) |
-| Compute | Resource profiles (2–16 GB) and real measurement of CPU time and memory (energy counter readable on Linux, not yet in results) | [CPU-First Runtime](CPU-First-Runtime) |
-| Validation | Cognitive Efficiency Index and the experiment harness | [CEI](Cognitive-Efficiency-Index), [Benchmarks](Benchmarks-and-Results) |
+| Atlas Cognitive Representation (ACR) | Typed, executable internal language for problems, hypotheses, solutions and abstractions | [ACR](https://github.com/sesantanajr/Atlas-Genesis/wiki/Atlas-Cognitive-Representation) |
+| Elastic Cognitive Engine (ECE) | Decides how much computation a problem deserves: recall → reuse → tiered search | [ECE](https://github.com/sesantanajr/Atlas-Genesis/wiki/Elastic-Cognitive-Engine) |
+| Adaptive Cognitive Compilation (ACC) | Turns validated solutions into new reusable operators | [ACC](https://github.com/sesantanajr/Atlas-Genesis/wiki/Adaptive-Cognitive-Compilation) |
+| Evolution gate | Empirically validates every self-change; versioning, audit, rollback | [Evolution and Safety](https://github.com/sesantanajr/Atlas-Genesis/wiki/Cognitive-Evolution-and-Safety) |
+| Universal Cognitive Substrate (UCS) | Persistent typed graph, facts, episodes and versions in SQLite | [UCS](https://github.com/sesantanajr/Atlas-Genesis/wiki/Universal-Cognitive-Substrate) |
+| Memory | Memory dimensions on top of the substrate | [Memory](https://github.com/sesantanajr/Atlas-Genesis/wiki/Memory) |
+| Metacognition | Calibrated confidence, strategy statistics, calibration metrics | [Metacognition](https://github.com/sesantanajr/Atlas-Genesis/wiki/Metacognition) |
+| World model | Learns action effects as programs from interventions; plans; counterfactuals | [World Model](https://github.com/sesantanajr/Atlas-Genesis/wiki/World-Model) |
+| Security and sandbox | Immutable policy, tamper detection, value limits, static safety tests | [Evolution and Safety](https://github.com/sesantanajr/Atlas-Genesis/wiki/Cognitive-Evolution-and-Safety) |
+| Compute | Resource profiles (2–16 GB) and real measurement of CPU time and memory (energy counter readable on Linux, not yet in results) | [CPU-First Runtime](https://github.com/sesantanajr/Atlas-Genesis/wiki/CPU-First-Runtime) |
+| Validation | Cognitive Efficiency Index and the experiment harness | [CEI](https://github.com/sesantanajr/Atlas-Genesis/wiki/Cognitive-Efficiency-Index), [Benchmarks](https://github.com/sesantanajr/Atlas-Genesis/wiki/Benchmarks-and-Results) |
 
 ## The cognitive cycle
 
@@ -91,11 +99,11 @@ flowchart LR
 5. **Evolve under control.** Each candidate is validated in a sandbox against held-out tasks. Only changes with no regressions and a measurable benefit are promoted, as a new library version with a parent pointer, an evidence record and an audit entry.
 6. **Reuse.** New operators are searched first and cost one node, so solutions that needed deep programs become shallow — the mechanism by which experience is expected to reduce future effort.
 
-Consolidation is an explicit offline phase, not a background thread: the core contains no threading or process-spawning code, and it does no work while idle unless the host asks for it.
+Within the core, consolidation is an explicit offline phase. The host can schedule it while idle. In the original design, the core contains no threading or process-spawning code, and it does no work while idle unless the host asks for it.
 
 ## From the specification's folders to the package
 
-The specification suggested a set of top-level folders and allowed the structure to change if a more efficient organisation was demonstrated. Python package names cannot contain hyphens, and a single importable package keeps one runtime with internal modularity, so v0.1 maps each suggested component to a subpackage of `atlas_genesis` (see ADR 0002 in the [Decision Log](Decision-Log)).
+The specification suggested a set of top-level folders and allowed the structure to change if a more efficient organisation was demonstrated. Python package names cannot contain hyphens, and a single importable package keeps one runtime with internal modularity, so v0.1 maps each suggested component to a subpackage of `atlas_genesis` (see ADR 0002 in the [Decision Log](https://github.com/sesantanajr/Atlas-Genesis/wiki/Decision-Log)).
 
 | Suggested folder | v0.1 location | Contents |
 |---|---|---|
@@ -117,13 +125,13 @@ The specification suggested a set of top-level folders and allowed the structure
 | `sandbox/` | `atlas_genesis/sandbox/` | ACR value limits |
 | `benchmarks/`, `experiments/`, `tests/`, `research/`, `docs/`, `examples/` | repository root | runners, results, tests, research notes, documentation, demos |
 
-## Design invariants
+## Design invariants of the procedural engine
 
 - **Immutable libraries.** A `Library` is never changed in place: adding or archiving an abstraction returns a new object. Sandboxed evaluation therefore cannot touch production, and rollback is a pointer swap to a stored version.
-- **Reasoning happens in ACR.** Language exists only at the boundary (parsing examples, glossing programs).
+- **Program synthesis uses ACR.** Parsing examples and explaining programs happen at the boundary. The current application also exposes a distinct logic notebook.
 - **Effort is always counted.** Every evaluated candidate program is counted, so effort can be compared across machines independently of CPU speed.
 - **The core cannot reach the outside world.** No networking, process, serialisation-with-code or dynamic-code modules are imported in `atlas_genesis/`; this is enforced by static tests.
-- **One file of state.** Everything the system knows — episodes, facts, library versions, proposals, calibration, audit — lives in a single SQLite file.
+- **Personal state.** Episodes, facts, procedural library versions, proposals, calibration and audit belong to the personal SQLite file. Read-only reference data lives separately.
 
 ## Key types
 

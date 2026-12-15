@@ -1,8 +1,8 @@
 # Universal Cognitive Substrate (UCS)
 
-> Source: [`atlas_genesis/substrate/graph.py`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/atlas_genesis/substrate/graph.py) · Related: [Memory](Memory), [Atlas Cognitive Representation](Atlas-Cognitive-Representation)
+> Source: [`atlas_genesis/substrate/graph.py`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/atlas_genesis/substrate/graph.py) · Related: [Memory](https://github.com/sesantanajr/Atlas-Genesis/wiki/Memory), [Atlas Cognitive Representation](https://github.com/sesantanajr/Atlas-Genesis/wiki/Atlas-Cognitive-Representation)
 
-The UCS is the common persistent representation underneath all of Atlas Genesis's knowledge. In v0.1 it is a **typed, weighted graph with executable payloads**, plus tables for propositions, experiences, versions and audit, stored in a single SQLite file.
+The UCS is the common persistent representation underneath the procedural engine. See [Memory](https://github.com/sesantanajr/Atlas-Genesis/wiki/Memory) for the separate offline collection, notes and temporary web index. In v0.1 it is a **typed, weighted graph with executable payloads**, plus tables for propositions, experiences, versions and audit, stored in a single SQLite file.
 
 Every piece of knowledge — a learned abstraction, a solved program, a task, an entity of the world, a fact — has a stable identifier, a kind, an optional ACR payload and type, an epistemic status, a confidence and its provenance.
 
@@ -13,11 +13,11 @@ Every piece of knowledge — a learned abstraction, a solved program, a task, an
 | Concepts, procedural knowledge, abstract patterns | `abstraction` and `program` nodes whose payload is an executable ACR expression |
 | Entities and relations | fact subjects and objects; typed, weighted edges |
 | Events | `episodes` (every attempt to solve a task) |
-| States and actions | ACR values; actions of toy worlds are programs (see [World Model](World-Model)) |
+| States and actions | ACR values; actions of toy worlds are programs (see [World Model](https://github.com/sesantanajr/Atlas-Genesis/wiki/World-Model)) |
 | Hypotheses, evidence, uncertainty | epistemic status, `confidence`, `provenance`, gate evidence records |
 | Temporal information | validity intervals of facts, timestamps, library version lineage |
 | Contradictions | facts flagged `contested`, kept side by side until resolved |
-| Goals, intentions, constraints, probability distributions, causal graphs | **not yet represented** (see [Roadmap](Roadmap)) |
+| Goals, intentions, constraints, probability distributions, causal graphs | **not yet represented** (see [Roadmap](https://github.com/sesantanajr/Atlas-Genesis/wiki/Roadmap)) |
 
 ## Schema
 
@@ -43,15 +43,15 @@ Programs and abstractions are identified by content: `concept_id` is the first 1
 
 ## The audit chain
 
-Every entry stores `hash = SHA-256(JSON{ts, actor, action, detail, prev})`, where `prev` is the previous entry's hash (`"genesis"` for the first). `verify_audit()` recomputes the chain; any edited, inserted or deleted entry breaks it (`test_audit_log_is_tamper_evident`). The chain is tamper-*evident*, not tamper-*proof*: someone with write access to the file could rebuild the whole chain. Anchoring the head hash outside the database is listed in the [Roadmap](Roadmap).
+Every entry stores `hash = SHA-256(JSON{ts, actor, action, detail, prev})`, where `prev` is the previous entry's hash (`"genesis"` for the first). `verify_audit()` recomputes the chain; any edited, inserted or deleted entry breaks it (`test_audit_log_is_tamper_evident`). The chain is tamper-*evident*, not tamper-*proof*: someone with write access to the file could rebuild the whole chain. Anchoring the head hash outside the database is listed in the [Roadmap](https://github.com/sesantanajr/Atlas-Genesis/wiki/Roadmap).
 
 ## Why SQLite
 
-Local, single-file, crash-safe (write-ahead logging is enabled for on-disk databases), part of the Python standard library, portable between operating systems and processor architectures, and cheap on CPU-only machines. Storage is measured exactly (`page_count × page_size`) and reported in the [Cognitive Efficiency Index](Cognitive-Efficiency-Index). Payloads are text (s-expressions, type strings, JSON) — no pickled objects — so a memory file can move between machines and Python versions. See ADR 0007 in the [Decision Log](Decision-Log).
+Local, single-file, crash-safe (write-ahead logging is enabled for on-disk databases), part of the Python standard library, portable between operating systems and processor architectures, and cheap on CPU-only machines. Storage is measured exactly (`page_count × page_size`) and reported in the [Cognitive Efficiency Index](https://github.com/sesantanajr/Atlas-Genesis/wiki/Cognitive-Efficiency-Index). Payloads are text (s-expressions, type strings, JSON) — no pickled objects — so a memory file can move between machines and Python versions. See ADR 0007 in the [Decision Log](https://github.com/sesantanajr/Atlas-Genesis/wiki/Decision-Log).
 
 ## Alternatives studied but not adopted in v0.1
 
-The specification asked to investigate typed graphs, hypergraphs, sparse tensor representations, algebraic structures, probabilistic logic, latent representations and executable intermediate languages without assuming any single one suffices. v0.1 combines two of them — a typed graph and an executable intermediate language (ACR) — because together they make knowledge both *addressable* and *testable*: a stored abstraction is not a compressed description but an operation that is re-validated on held-out examples. Distributed representations (hyperdimensional computing / vector-symbolic architectures, sparse distributed memory) are the leading candidates for similarity-based retrieval, which v0.1 lacks; see [Research Foundations](Research-Foundations).
+The specification asked to investigate typed graphs, hypergraphs, sparse tensor representations, algebraic structures, probabilistic logic, latent representations and executable intermediate languages without assuming any single one suffices. v0.1 combines two of them — a typed graph and an executable intermediate language (ACR) — because together they make knowledge both *addressable* and *testable*: a stored abstraction is not a compressed description but an operation that is re-validated on held-out examples. Distributed representations (hyperdimensional computing / vector-symbolic architectures, sparse distributed memory) are the leading candidates for similarity-based retrieval, which v0.1 lacks; see [Research Foundations](https://github.com/sesantanajr/Atlas-Genesis/wiki/Research-Foundations).
 
 ## Limitations
 

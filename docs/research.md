@@ -1,6 +1,8 @@
 # Research, knowledge and learning from mistakes
 
-Version 0.4 reads public sources with permission. It extracts a lesson with
+Use the [offline library](offline-library.md) for a local query. To disable public research, select **Knowledge → Internet → Off**. The defaults ask before sending a query. Only send terms suitable for public search.
+
+Atlas reads public sources with permission. It extracts a lesson with
 citations and adapts its route choices from feedback. The document index for
 new web research lives in RAM. The permanent SQLite database stores evaluation
 metadata, user corrections, selected relations and search strategies.
@@ -114,6 +116,12 @@ reason. The *recent success* figure on the Knowledge page is the share of
 helpful ratings among the last 20 rated lessons, next to the 20 before — a raw
 count, not a claim of accuracy: it measures what you rated.
 
+## Route memory and optional idle review
+
+An interest, feedback or a repeat query within 90 days can give a topic enough affinity to retain routes. The database holds up to 512 topic–URL pairs. Scores decay with a 30-day half-life. Up to 1,024 selected relations are retained for 30 days. Support, requirement and rename statements need relevance and a recognised reference or corroboration across domains. Recognised conflicts suspend the claim.
+
+With continuing permission and a separate opt-in, the running application checks the queue every 90 seconds. After a minute of inactivity it may reserve one recurring HTTPS route from a reference domain per 15 minutes. It avoids concurrent training or research. A changed SHA-256 of the first 64 KiB resets the score and invalidates relations from that source. Changes outside the prefix can be missed and a layout change can trigger revalidation. Failures increase the retry interval. Robots rules and redirects may add requests. This process leaves the installed edition and software unchanged.
+
 ## What you can say
 
 | Português | English |
@@ -141,7 +149,7 @@ network code (checked by `tests/test_security.py`).
   expires in 10 minutes. Every request, consent and page read is audited.
 - **What leaves the computer.** Only the text of the question (as a search
   query) and ordinary page requests, with the user agent
-  `AtlasGenesis/0.4 (research assistant; +https://github.com/sesantanajr/Atlas-Genesis)`.
+  `AtlasGenesis/0.5 (research assistant; +https://github.com/sesantanajr/Atlas-Genesis)`.
   No cookies are kept, nothing is logged in, nothing is posted except the
   DuckDuckGo search form.
 - **Public addresses only.** http/https on ports 80/443; names are resolved and

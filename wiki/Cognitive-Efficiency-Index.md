@@ -11,7 +11,7 @@ The CEI measures **useful intelligence delivered relative to the resources consu
 | Quality | `solve_rate` | tasks for which a program consistent with the visible examples was returned ÷ tasks |
 | | `generalization_rate` | tasks whose program is also correct on the **hidden** examples ÷ tasks |
 | | `precision` | correct ÷ solved |
-| | `brier`, `calibration_error` | honesty of the confidence on solved tasks (see [Metacognition](Metacognition)) |
+| | `brier`, `calibration_error` | honesty of the confidence on solved tasks (see [Metacognition](https://github.com/sesantanajr/Atlas-Genesis/wiki/Metacognition)) |
 | Effort | `candidates_total`, `cpu_seconds_total` | over **all** tasks, including unsolved ones — failures are not free |
 | | `candidates_per_correct`, `cpu_seconds_per_correct` | effort totals ÷ correct solutions |
 | | `median_candidates_correct` | median effort among correctly solved tasks |

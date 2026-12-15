@@ -1,7 +1,8 @@
 # Installation and usage
 
-Atlas Genesis v0.1 is a pure-Python research prototype. It needs no GPU, no
-network access at run time, no API keys and no third-party packages.
+For Windows 10/11 x64, [install the desktop edition](windows-app.md) with the Portuguese reference collection. The installer includes Python. [Guia em português](memoria-adaptativa.md)
+
+The rest of this guide covers the source checkout. The Python application works locally without API keys or a GPU. Start it with `python -m atlas_lab`. Web research is optional. The [reference database](offline-library.md#build-the-collection) is built separately from the checkout. It needs SQLite FTS5. The native policy is optional when running from source.
 
 - [Requirements](#requirements)
 - [Get the code](#get-the-code)
@@ -17,10 +18,10 @@ network access at run time, no API keys and no third-party packages.
 | Requirement | Value |
 |---|---|
 | Python | **3.9 or newer** (`requires-python = ">=3.9"`); CI tests 3.9, 3.11 and 3.13 on Linux, and 3.13 on Windows and macOS |
-| Third-party packages | **None** (`dependencies = []`; standard library only) |
+| Third-party packages | No runtime Python dependencies. Building the optional collection requires DuckDB and curl. |
 | Hardware | Any 64-bit CPU; no GPU. Budgets are selected with a [resource profile](#choosing-a-resource-profile) |
 | Operating system | Linux, Windows or macOS |
-| Disk | A few megabytes for the code; the memory database grows with use |
+| Disk | Allow 923 MB for the optional reference edition, several GB during its build and space for personal memory |
 
 ## Get the code
 
@@ -193,7 +194,7 @@ python -m atlas_genesis --db my.db history
 python -m atlas_genesis --db my.db stats
 ```
 
-## Atlas Lab (local test app)
+## Atlas Lab (local app)
 
 The same system, in a local web app: teach tasks, test the programs, give
 feedback, consolidate, train on a curriculum and run a controlled learning

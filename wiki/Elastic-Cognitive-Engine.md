@@ -1,6 +1,6 @@
 # Elastic Cognitive Engine (ECE)
 
-> Source: [`reasoning/engine.py`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/atlas_genesis/reasoning/engine.py), [`reasoning/enumerator.py`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/atlas_genesis/reasoning/enumerator.py) · Budgets: [CPU-First Runtime](CPU-First-Runtime)
+> Source: [`reasoning/engine.py`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/atlas_genesis/reasoning/engine.py), [`reasoning/enumerator.py`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/atlas_genesis/reasoning/enumerator.py) · Budgets: [CPU-First Runtime](https://github.com/sesantanajr/Atlas-Genesis/wiki/CPU-First-Runtime)
 
 The ECE decides how much computation a problem deserves and spends it. Simple or familiar problems take short paths; novel or ambiguous ones receive more search, in escalating tiers. Its strategies are operations of one intelligence — they share the same library, memory, representation and confidence model — not separate agents.
 
@@ -27,13 +27,13 @@ Exact episodic recall. A task's *signature* is a SHA-1 hash over its input and o
 
 Analogy by application: programs that solved earlier tasks with the same *type signature* (for example `([int]) -> [int]`) are tried, most frequently used first, up to 200, at 1 candidate each. This is a structural, not semantic, form of analogy — it finds procedures that happen to fit, without understanding why.
 
-A procedure that fits a few examples may fit them by accident. By default (`verify_reuse=False`) the engine accepts it without looking for competing hypotheses, which keeps reuse cheap; the benchmark report measures how often that shortcut is wrong. With `verify_reuse=True` the engine also searches up to 2,000 candidates for other programs that fit and runs the ambiguity analysis below over all of them. The [World Model](World-Model) always verifies reuse, because a wrong action model silently corrupts every plan built on it.
+A procedure that fits a few examples may fit them by accident. By default (`verify_reuse=False`) the engine accepts it without looking for competing hypotheses, which keeps reuse cheap; the benchmark report measures how often that shortcut is wrong. With `verify_reuse=True` the engine also searches up to 2,000 candidates for other programs that fit and runs the ambiguity analysis below over all of them. The [World Model](https://github.com/sesantanajr/Atlas-Genesis/wiki/World-Model) always verifies reuse, because a wrong action model silently corrupts every plan built on it.
 
 ## 3. Search: typed bottom-up enumeration
 
 The enumerator builds programs in order of increasing size, from leaves (inputs, constants, function values) upwards, up to the profile's maximum program size. For each size it combines smaller programs with every operator whose signature unifies with their types. Learned abstractions are tried first (most used first), then the innate operators. Each candidate is evaluated on all examples at once; its vector of outputs is its observable identity.
 
-- **Observational equivalence (OE).** Two programs that produce identical outputs on every example are interchangeable for the rest of the search, so only the first — the smallest — is kept. Function values are compared by their outputs on fixed probe inputs (for integers: −3, −1, 0, 1, 2, 3, 4, 7, 10, 25). OE is a classic pruning technique of enumerative synthesis (see [Research Foundations](Research-Foundations)); its effect is measured by an ablation.
+- **Observational equivalence (OE).** Two programs that produce identical outputs on every example are interchangeable for the rest of the search, so only the first — the smallest — is kept. Function values are compared by their outputs on fixed probe inputs (for integers: −3, −1, 0, 1, 2, 3, 4, 7, 10, 25). OE is a classic pruning technique of enumerative synthesis (see [Research Foundations](https://github.com/sesantanajr/Atlas-Genesis/wiki/Research-Foundations)); its effect is measured by an ablation.
 - **Hardware-independent effort.** `candidates` counts every program whose values were computed, plus one per recall or reuse attempt. It is deterministic — as long as the CPU deadline does not cut a search short — so effort can be compared across machines; CPU time is measured separately.
 - **Elastic tiers.** The profile's `tiers` are cumulative candidate budgets — on the reference profile 5,000, then 60,000, then 700,000.
 - **Resumable state.** The enumerator is a generator. Escalating to the next tier resumes exactly where the previous one stopped; nothing is recomputed.
@@ -86,13 +86,13 @@ An unverified program is never returned as a solution, and confidence is never s
 | Analogy | reuse by type signature (structural only) |
 | Induction, composition, program synthesis | typed enumerative search |
 | Hypothesis revision | ambiguity analysis and query; revisiting failures after learning |
-| Experimentation | active experiments in the [world model](World-Model) |
+| Experimentation | active experiments in the [world model](https://github.com/sesantanajr/Atlas-Genesis/wiki/World-Model) |
 | Planning, simulation | breadth-first search over predicted states in the world model |
 | Deduction, abduction, probabilistic inference, learned heuristic search | not implemented as distinct operations in v0.1 |
 
 | Monitored quantity (§8) | v0.1 signal |
 |---|---|
-| Confidence | calibrated probability ([Metacognition](Metacognition)) |
+| Confidence | calibrated probability ([Metacognition](https://github.com/sesantanajr/Atlas-Genesis/wiki/Metacognition)) |
 | Residual uncertainty | number of behaviours; query |
 | Computational progress | candidates, maximum size reached, tier |
 | Marginal cost of continuing | tier budgets |

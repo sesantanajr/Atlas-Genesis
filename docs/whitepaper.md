@@ -581,7 +581,7 @@ ambiguity:
 
 **Relation to the programme's goals.** The status of each of the twelve initial
 goals, with its conditions, is in the
-[README](../README.md#initial-goals-of-the-programme).
+[original goals](core-results.md#initial-goals-of-the-programme).
 
 ## 8. Limitations and threats to validity
 

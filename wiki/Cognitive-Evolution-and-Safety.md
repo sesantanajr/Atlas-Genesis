@@ -1,5 +1,7 @@
 # Cognitive Evolution and Safety
 
+The gate on this page controls changes to the **procedural** library. Personal notes, the reference collection and online searches follow separate policies. Consult the [current security guide](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/security.md) for the desktop application, permissions and storage.
+
 > Source: [`evolution/gate.py`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/atlas_genesis/evolution/gate.py), [`security/policy.py`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/atlas_genesis/security/policy.py), [`tests/test_security.py`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/tests/test_security.py) · Security guide and threat model: [`docs/security.md`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/security.md)
 
 Atlas Genesis may improve its own cognition, but only inside explicit limits. Every change it proposes to itself is **tested in isolation, compared with the current version, versioned, logged and reversible**. Its policy, permissions, objectives, resource limits, audit log and supervision are outside the space of things it can change.
@@ -90,7 +92,7 @@ Atlas Genesis v0.1 is a **single-user research prototype**. The full threat mode
 | T5 | An evolution step that tries to alter protected targets, approve itself or game its evaluation | frozen policy and fingerprint check; protected targets and risk levels; gate on held-out tasks without memory access; versioning and rollback | risk labels are set by the proposing code; validation sets are small |
 | T6 | A contributor adds unsafe code | static safety tests in CI; review | regex-based checks can be evaded |
 | T7 | A wrong generalisation presented as fact | verification against examples, honest failure, ambiguity detection, calibrated confidence | examples can underdetermine a task; confidence is an estimate |
-| T8 | CI supply chain | no third-party Python dependencies; read-only workflow permissions | actions referenced by version tag rather than pinned to a commit |
+| T8 | CI supply chain | standard-library core and read-only test jobs. Release jobs can publish on tags | actions referenced by version tag rather than pinned to a commit |
 
 **What is not guaranteed.** The audit chain has no external anchor; the database is trusted on load; there is no authentication and no approval command; code running in the same interpreter is trusted (the guard defends against the evolution mechanism, not against other code in the process); limits are enforced in Python, not by an OS sandbox; data at rest is not encrypted; and the integrity of published results relies on committing raw results with the report. Scripts in `benchmarks/` and `examples/` are outside the scanned package — the benchmark runner uses local multiprocessing, started by an operator.
 

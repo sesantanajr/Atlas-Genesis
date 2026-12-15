@@ -1,12 +1,16 @@
-# Conversation — a language that grows
+# Conversation
 
-Atlas Genesis 0.2 can be **talked to and given commands**, in Portuguese or
-English: the *Conversation* page of the app and the `atlas` terminal command.
-Since 0.3 it also **researches** what it does not know and learns from your
-corrections — see [Research and Knowledge](Research-and-Knowledge).
-There is no language model inside. The conversation is symbolic,
-deterministic and local, and **every answer says how the message was
-understood** (intent, rule, reading confidence).
+[Exemplos em português](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/memoria-adaptativa.md) · [Windows app](https://github.com/sesantanajr/Atlas-Genesis/wiki/Windows-App) · [Full guide](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/conversation.md)
+
+Atlas interprets a limited set of English and Portuguese phrases. Send one message at a time. The following examples illustrate different kinds of learning. Output wording and confidence can vary with the history of your database.
+
+## Search, teach and check
+
+- `offline: fotossíntese` searches the [bundled collection](https://github.com/sesantanajr/Atlas-Genesis/wiki/Offline-Library).
+- `teach: project database = SQLite` pins a shared answer. Ask `project database?` in a new conversation. Use the Library to resolve a conflicting value.
+- In one conversation, send `logic: Every production server is critical.`, then `logic: web-02 is a production server.` and `logic: Is web-02 critical?`. Ask `Why?` to inspect the proof.
+- A rule can support a claim, oppose it, do both or leave it open. Clearing the chat clears that notebook. Personal notes and skills are shared across chats.
+- [Online research](https://github.com/sesantanajr/Atlas-Genesis/wiki/Research-and-Knowledge) asks permission by default. The internet can be disabled under Knowledge.
 
 ## Teach it, name it, use it
 
@@ -19,8 +23,8 @@ you   > espelhar [7, 8, 9]
 atlas > [7, 8, 9] → [9, 8, 7]
 ```
 
-The program is found by the same [Elastic Cognitive Engine](Elastic-Cognitive-Engine)
-and stored in the same [Memory](Memory) as everything else; naming it turns a
+The program is found by the same [Elastic Cognitive Engine](https://github.com/sesantanajr/Atlas-Genesis/wiki/Elastic-Cognitive-Engine)
+and stored in [procedural memory](https://github.com/sesantanajr/Atlas-Genesis/wiki/Memory); naming it turns a
 verified program into a **verb** of the conversation.
 
 ## It learns your phrases
@@ -43,26 +47,14 @@ audited and reversible ("esqueça …").
 
 | Ask | Atlas |
 |---|---|
-| `lembre que a reunião é às 15h` / `quando é a reunião?` | stores a fact with time; a newer one closes the old, history kept; refuses secrets |
+| `lembre que a reunião é às 15h` / `quando é a reunião?` | stores a fact with time; a newer one closes the old, history kept, with a heuristic filter for secrets |
 | `quanto é 15% de 240?` | safe arithmetic, words or symbols |
 | `ordene`, `some`, `maiúsculas`, `sem repetidos`… | built-in verbs |
 | `explique` · `certo` / `errado` | program, meaning, effort · feedback that calibrates confidence |
-| `consolide` | compiles experience into abstractions through the [evolution gate](Cognitive-Evolution-and-Safety) |
+| `consolide` | compiles experience into abstractions through the [evolution gate](https://github.com/sesantanajr/Atlas-Genesis/wiki/Cognitive-Evolution-and-Safety) |
 | `abra a calculadora` · `abra a pasta Downloads` · `abra github.com` | fixed list of apps and folders; web sites after confirmation |
 | `desligue o computador` · `abra o terminal` | refused and audited |
 
-## Optional language bridge
+## Limits
 
-For free-form small talk, messages Atlas does not understand can go to a model
-**you run on the same computer** with Ollama — off by default, loopback only,
-labelled, and unable to execute anything.
-
-<p align="center">
-  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/AtlasGenesis-0.3.0-x64-en-US.msi"><img src="https://raw.githubusercontent.com/sesantanajr/Atlas-Genesis/main/docs/assets/download-msi-en.svg" alt="Download Atlas Genesis 0.3.0 for Windows (MSI x64, English)" width="340"></a>
-  <br>
-  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/AtlasGenesis-0.3.0-x64-pt-BR.msi">Portuguese installer</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.3.0/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">All releases</a></sub>
-</p>
-
-Full guide: [docs/conversation.md](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/conversation.md) ·
-Decision: [ADR-0012](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/adr/0012-conversation-and-windows-app.md) ·
-Install on Windows: [Windows App](Windows-App)
+Desktop actions use a limited set of targets. Availability depends on the host. Avoid entering secrets. The filters cannot recognise every sensitive value. Review [security](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/security.md) before sharing a machine.

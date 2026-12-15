@@ -59,4 +59,4 @@ The specification insists on not confusing correlation with causality. In v0.1 t
 - **Exhaustive planning**: breadth-first search is exact but only practical for short horizons and small branching.
 - **Not persisted as such**: the action → program table lives in the `WorldModel` object; the induction episodes are in memory, so re-inducing from the same observations after a restart is answered by recall.
 
-Stochastic world models, partial observability and interventional causal discovery are on the [Roadmap](Roadmap).
+Stochastic world models, partial observability and interventional causal discovery are on the [Roadmap](https://github.com/sesantanajr/Atlas-Genesis/wiki/Roadmap).

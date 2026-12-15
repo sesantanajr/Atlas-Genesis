@@ -2,11 +2,11 @@
 
 > Source: [`compute/profiles.py`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/atlas_genesis/compute/profiles.py), [`compute/meter.py`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/atlas_genesis/compute/meter.py) · Runtime documentation with measured memory costs: [`docs/runtime.md`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/runtime.md)
 
-Atlas Genesis is designed for ordinary computers: laptops, inexpensive servers and VPSs. It needs **no GPU, no network and no external service**.
+Atlas Genesis is designed for ordinary computers: laptops, inexpensive servers and VPSs. Its local features run on CPU without external services. Web research is optional.
 
 **Reference environment:** x86-64 or ARM64 processor, 6 vCPUs, 12 GB of RAM, SSD storage, Linux, no dedicated GPU, cognitive core running locally.
 
-The prototype is pure Python (≥ 3.9) using only the standard library, so it runs wherever CPython runs. Continuous integration runs the test suite on Ubuntu (Python 3.9, 3.11, 3.13), Windows and macOS (Python 3.13).
+The desktop application uses a [Rust policy](https://github.com/sesantanajr/Atlas-Genesis/blob/main/native/policy.rs) for numeric decisions including affinity and retention. The Python core (≥ 3.9) works without that shared library. The [offline collection](https://github.com/sesantanajr/Atlas-Genesis/wiki/Offline-Library) is read from disk as needed. Its build tools are separate from the runtime. The resource profiles below cover the synthesis engine. Continuous integration runs the test suite on Ubuntu (Python 3.9, 3.11, 3.13), Windows and macOS (Python 3.13).
 
 ## Resource profiles
 
@@ -21,7 +21,7 @@ A profile bounds the reasoning engine for a class of machine. In v0.1 the bindin
 | `large-16gb` | 16 GB | 8 | 5,000 / 80,000 / 1,000,000 | 16 | 3,500,000 | 40,000 | 600 | 8 | 90 |
 | `test` | 1 GB | 1 | 1,000 / 10,000 / 60,000 | 10 | 200,000 | 2,000 | 80 | 1 | 10 |
 
-- **Tiers** are cumulative candidate budgets: the [Elastic Cognitive Engine](Elastic-Cognitive-Engine) tries the cheap tier first and escalates only when needed, resuming its search state.
+- **Tiers** are cumulative candidate budgets: the [Elastic Cognitive Engine](https://github.com/sesantanajr/Atlas-Genesis/wiki/Elastic-Cognitive-Engine) tries the cheap tier first and escalates only when needed, resuming its search state.
 - **Max program size** bounds the search depth (in ACR nodes).
 - **Max bank entries** is a hard safety cap on the number of distinct programs kept in memory per task. With the shipped tiers the candidate budget binds first, because the bank never holds more entries than the candidates evaluated (plus the level-1 entries). `benchmarks/measure_memory.py` measures the bytes per entry for each domain and projects the worst-case bank memory of every profile; the measurements are in [`docs/runtime.md`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/runtime.md) and the benchmark report.
 - **Alternatives budget cap** limits the post-solution search used for ambiguity detection.
@@ -31,7 +31,7 @@ A profile bounds the reasoning engine for a class of machine. In v0.1 the bindin
 
 Every tier budget is additionally clamped by the policy cap of 5,000,000 candidates per task. Hardware is not auto-detected: list the profiles with `python -m atlas_genesis profiles` and choose one with `--profile` (or `AtlasConfig(profile=...)`). Compare configurations only under the same profile — the budgets define the effort axis of every experiment.
 
-**What each profile can do.** For a given library, the search explores programs in the same order on every profile, so a larger profile solves every task a smaller one solves (CPU deadlines permitting), plus tasks that need deeper programs (12, 14 or 16 nodes) or more candidates. Recall and reuse work identically on all profiles, so familiar tasks are answered just as cheaply on the smallest machine; unfamiliar multi-stage tasks are where small profiles report limitations sooner. Learned abstractions are *expected* to matter most on small profiles, because they shorten programs — an expectation, not a result. The main benchmarks use the reference profile; a profile sweep runs the same suite under `tiny-2gb`, `small-4gb`, `medium-8gb` and `large-16gb` (see [Benchmarks and Results](Benchmarks-and-Results)). Those runs enforce each profile's limits inside the process on one machine; sweeps on real 2, 4, 8 and 16 GB machines are on the [Roadmap](Roadmap).
+**What each profile can do.** For a given library, the search explores programs in the same order on every profile, so a larger profile solves every task a smaller one solves (CPU deadlines permitting), plus tasks that need deeper programs (12, 14 or 16 nodes) or more candidates. Recall and reuse work identically on all profiles, so familiar tasks are answered just as cheaply on the smallest machine; unfamiliar multi-stage tasks are where small profiles report limitations sooner. Learned abstractions are *expected* to matter most on small profiles, because they shorten programs — an expectation, not a result. The main benchmarks use the reference profile; a profile sweep runs the same suite under `tiny-2gb`, `small-4gb`, `medium-8gb` and `large-16gb` (see [Benchmarks and Results](https://github.com/sesantanajr/Atlas-Genesis/wiki/Benchmarks-and-Results)). Those runs enforce each profile's limits inside the process on one machine; sweeps on real 2, 4, 8 and 16 GB machines are on the [Roadmap](https://github.com/sesantanajr/Atlas-Genesis/wiki/Roadmap).
 
 ## Measuring real consumption
 
@@ -58,8 +58,8 @@ Nothing is estimated silently: a quantity that cannot be measured on the current
 | Load on demand | parameterless abstractions are lazy, cached thunks |
 | Optimisation by real cost per solved problem | candidates per correct solution and CPU-s per correct solution are first-class metrics; the gate requires measurable effort reductions |
 | Event-driven processing | consolidation only when enough new experience exists (`should_consolidate()`) — no busy work while idle |
-| SIMD and vectorisation, quantisation, compact binary structures, memory-mapped files, controlled asynchronous processing, adaptive parallelism, approximate computation with explicit error bounds | not yet — candidates for a native (Rust) hot loop; see the [Roadmap](Roadmap) |
+| SIMD and vectorisation, quantisation, compact binary structures, memory-mapped files, controlled asynchronous processing, adaptive parallelism, approximate computation with explicit error bounds | not yet — candidates for a native (Rust) hot loop; see the [Roadmap](https://github.com/sesantanajr/Atlas-Genesis/wiki/Roadmap) |
 
 ## Why Python, if efficiency matters?
 
-Because the primary effort metric — candidates evaluated — does not depend on the implementation language, the scientific question (does experience reduce effort?) can be answered in a portable, dependency-free prototype. Absolute speed matters for usefulness; it will be addressed by moving the enumerator's hot loop to native code once profiling justifies it (ADR 0001 in the [Decision Log](Decision-Log)).
+Because the primary effort metric — candidates evaluated — does not depend on the implementation language, the scientific question (does experience reduce effort?) can be answered in a portable, dependency-free prototype. Absolute speed matters for usefulness; it will be addressed by moving the enumerator's hot loop to native code once profiling justifies it (ADR 0001 in the [Decision Log](https://github.com/sesantanajr/Atlas-Genesis/wiki/Decision-Log)).

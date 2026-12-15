@@ -52,7 +52,7 @@ The benchmark harness reports these for the **learned** calibrator and for the *
 | Which strategies worked better | strategy monitor (below) |
 | Which errors were made before | episodes marked incorrect are excluded from recall, reuse and compilation; rejected abstraction templates are remembered |
 | When a solution must be revisited | unsolved tasks are retried after the library improves |
-| When further processing is not worth it | stopping rules of the [Elastic Cognitive Engine](Elastic-Cognitive-Engine) |
+| When further processing is not worth it | stopping rules of the [Elastic Cognitive Engine](https://github.com/sesantanajr/Atlas-Genesis/wiki/Elastic-Cognitive-Engine) |
 
 ## Strategy monitor
 

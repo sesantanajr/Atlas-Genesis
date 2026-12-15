@@ -1,5 +1,7 @@
 # v5.0 Phase 0
 
+> **Research archive.** The measurements below used application 0.3.0. For the current Windows release see [Home](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home). The controlled logic subset subsequently reached [Conversation](https://github.com/sesantanajr/Atlas-Genesis/wiki/Conversation) in 0.4.0. The proposed next steps below reflect the original report.
+
 > **Experimental.** Nothing on this page is wired into the conversation, Atlas Lab or the Windows app yet. The authoritative text is [`research/v5-phase0/`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/research/v5-phase0/README.md) in the repository. This page summarises it.
 
 The v5.0 proposal (*Adaptive Universal Intelligence*) asks for a Phase 0 before anything else is built. Phase 0 asks for four things:
@@ -23,7 +25,7 @@ Three rules were taken from the proposal:
 |---|---|---|
 | Cognitive intermediate representation (CIR) | Keeps the user's statements and rules, each with its sentence, language and source. Deduces in an open world with four values: true, false, unknown and contradictory. Explains each answer down to the user's sentences. A contradiction stays local, and a budget that runs out answers "unknown (incomplete)". | [`atlas_genesis/cir/`](https://github.com/sesantanajr/Atlas-Genesis/tree/main/atlas_genesis/cir) |
 | Controlled compiler | Reads a fixed set of pt-BR and English sentence forms into the CIR. For any other sentence it abstains and gives a reason; it does not guess. | [`cir/semantic.py`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/atlas_genesis/cir/semantic.py) |
-| Concept formation | Learns a concept as the smallest typed [ACR](Atlas-Cognitive-Representation) predicate consistent with a few positive and negative examples. It asks the most informative questions and validates the concept on held-out values. It then promotes the concept as a skill through the [evolution gate](Cognitive-Evolution-and-Safety). | [`atlas_genesis/concepts/`](https://github.com/sesantanajr/Atlas-Genesis/tree/main/atlas_genesis/concepts) |
+| Concept formation | Learns a concept as the smallest typed [ACR](https://github.com/sesantanajr/Atlas-Genesis/wiki/Atlas-Cognitive-Representation) predicate consistent with a few positive and negative examples. It asks the most informative questions and validates the concept on held-out values. It then promotes the concept as a skill through the [evolution gate](https://github.com/sesantanajr/Atlas-Genesis/wiki/Cognitive-Evolution-and-Safety). | [`atlas_genesis/concepts/`](https://github.com/sesantanajr/Atlas-Genesis/tree/main/atlas_genesis/concepts) |
 | Binary hyperdimensional computing | A baseline only, used to test premises of the v4.0 specification. | [`representation/hdc.py`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/atlas_genesis/representation/hdc.py) |
 
 ## Results
@@ -42,7 +44,7 @@ Eight hypotheses, H11–H18, were pre-registered before the run, each with a thr
 | H17 A validated concept becomes a skill | 98 %, 65 % and 98 % of new tasks; 0 % before promotion | **Not supported** (one concept below 80 %) |
 | H18 Resources | 25.4 MB idle; 132.1 MB peak; skill dispatch p95 0.68 ms | Supported |
 
-Every number comes from the [raw results](https://github.com/sesantanajr/Atlas-Genesis/tree/main/experiments/phase0-v5/raw) and from the [report](https://github.com/sesantanajr/Atlas-Genesis/blob/main/experiments/phase0-v5/REPORT.md) generated from them. [Scientific Hypotheses](Scientific-Hypotheses) gives each hypothesis with its rationale and decision rule.
+Every number comes from the [raw results](https://github.com/sesantanajr/Atlas-Genesis/tree/main/experiments/phase0-v5/raw) and from the [report](https://github.com/sesantanajr/Atlas-Genesis/blob/main/experiments/phase0-v5/REPORT.md) generated from them. [Scientific Hypotheses](https://github.com/sesantanajr/Atlas-Genesis/wiki/Scientific-Hypotheses) gives each hypothesis with its rationale and decision rule.
 
 ## What the results do not show
 
@@ -55,7 +57,7 @@ Every number comes from the [raw results](https://github.com/sesantanajr/Atlas-G
 
 ## Decisions waiting for the owner
 
-The three architecture decisions are *Proposed* (see the [Decision Log](Decision-Log)):
+The three architecture decisions are *Proposed* (see the [Decision Log](https://github.com/sesantanajr/Atlas-Genesis/wiki/Decision-Log)):
 
 - [ADR-0014](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/adr/0014-v5-programme-amendment.md) treats v5.0 as a research programme. It keeps Python until a measured trigger fires; the proposal asks for Rust.
 - [ADR-0015](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/adr/0015-cir-and-deduction.md) makes the CIR and its deduction part of the architecture.
@@ -71,4 +73,4 @@ These results set the order of the [roadmap after Phase 0](https://github.com/se
 4. measure on Linux and under a small resource limit;
 5. build an adversarial suite for statements: poisoned rules, contradictions at scale, budget exhaustion.
 
-The project-wide plan is on the [Roadmap](Roadmap) page.
+The project-wide plan is on the [Roadmap](https://github.com/sesantanajr/Atlas-Genesis/wiki/Roadmap) page.
