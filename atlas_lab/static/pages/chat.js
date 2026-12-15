@@ -8,25 +8,6 @@ import { t, lang, num, pct, secs } from '../i18n.js';
 import { h, icon, badge, mount, codeBlock, toast, errorText, spinner, openDialog, confirmDialog } from '../ui.js';
 
 const VOICE_KEY = 'atlas-chat-voice';
-const DRAFT_KEY = 'atlas-chat-draft';
-const STARTERS = {
-  'pt-BR': [
-    'pesquise como criar uma política de conformidade no Intune',
-    'o que é BitLocker?',
-    'como configurar o Windows Hello para Empresas?',
-    'o que você aprendeu com os erros?',
-    'transforme [1, 2, 3] em [3, 2, 1] e [4, 5] em [5, 4]',
-    'abra a calculadora',
-  ],
-  en: [
-    'research how to create a compliance policy in Intune',
-    'what is BitLocker?',
-    'how do I configure Windows Hello for Business?',
-    'what did you learn from your mistakes?',
-    'turn [1, 2, 3] into [3, 2, 1] and [4, 5] into [5, 4]',
-    'open the calculator',
-  ],
-};
 const SAFE_URL = /^https?:\/\/[^\s]+$/i;
 const STAGE_SHARE = { queued: 0.02, search: 0.05, read: 0.35, follow: 0.8, learn: 0.92, done: 1 };
 
@@ -57,7 +38,8 @@ function speak(text) {
   const u = new SpeechSynthesisUtterance(text.replace(/[\[\]→•]/g, ' ').slice(0, 600));
   u.lang = lang() === 'pt-BR' ? 'pt-BR' : 'en-US';
   const local = speechSynthesis.getVoices().filter((v) => v.localService && v.lang.startsWith(u.lang.slice(0, 2)));
-  if (local.length) u.voice = local[0];
+  if (!local.length) return;
+  u.voice = local[0];
   speechSynthesis.cancel();
   speechSynthesis.speak(u);
 }
@@ -65,19 +47,23 @@ function speak(text) {
 export function render(root, ctx, actions) {
   let alive = true;
   let busy = false;
-  let bridge = { enabled: false, model: '' };
+  const pt = lang() === 'pt-BR';
+  const thread = ctx.thread;
+  const DRAFT_KEY = 'atlas-chat-draft-' + thread;
   const sent = [];
   let recall = -1;
 
   const list = h('div', { class: 'chat-log', role: 'log', 'aria-live': 'polite', 'aria-label': t('chat.log') });
   const input = h('textarea', {
-    id: 'chat-input', rows: 2, spellcheck: 'true', autocomplete: 'off', maxlength: 4000,
+    id: 'chat-input', rows: 1, spellcheck: 'true', autocomplete: 'off', maxlength: 4000,
     placeholder: t('chat.placeholder'), 'aria-label': t('chat.placeholder'),
   });
   try { input.value = sessionStorage.getItem(DRAFT_KEY) || ''; } catch (_) { /* storage off */ }
-  const sendBtn = h('button', { class: 'btn primary', type: 'button', onclick: () => send(input.value) },
-    icon('send'), h('span', { text: t('chat.send') }));
-  const starters = h('div', { class: 'chips chat-starters' });
+  const sendBtn = h('button', { class: 'btn primary', type: 'button', title: t('chat.send'), 'aria-label': t('chat.send'),
+    onclick: () => send(input.value) }, icon('arrow'));
+  const starters = h('div', { class: 'welcome' });
+  const inputModes = h('div', { class: 'input-modes' });
+  const mark = size => h('img', { src: '/static/icons/atlas.png', width: size, height: size, alt: '' });
 
   input.addEventListener('input', () => {
     try { sessionStorage.setItem(DRAFT_KEY, input.value); } catch (_) { /* storage off */ }
@@ -113,9 +99,7 @@ export function render(root, ctx, actions) {
 
   function understood(m) {
     const it = m.intent || {};
-    if (m.source === 'bridge') {
-      return h('div', { class: 'chat-meta' }, icon('cpu'), h('span', { text: t('chat.viaBridge', { model: m.model || '' }) }));
-    }
+
     const parts = [t(`chat.intent.${it.name}`) !== `chat.intent.${it.name}` ? t(`chat.intent.${it.name}`) : it.name];
     if (it.rule && it.rule !== parts[0]) parts.push(it.rule);
     if (typeof it.confidence === 'number') parts.push(t('chat.sure', { p: pct(it.confidence) }));
@@ -166,6 +150,9 @@ export function render(root, ctx, actions) {
     const d = m.details || {};
     const r = d.research;
     const parts = [];
+    if (d.working) parts.push(h('p', { text: pt
+      ? d.working.read + ' páginas lidas em RAM · ' + d.working.relations + ' relações novas'
+      : d.working.read + ' pages read in RAM · ' + d.working.relations + ' new relations' }));
     if (d.learned) parts.push(h('p', { text: t('chat.l.learned', d.learned) }));
     if (r && r.engines && r.engines.length) {
       parts.push(h('h5', { text: t('chat.l.searched') }), h('ul', null, r.engines.map((e) => h('li', {
@@ -241,6 +228,15 @@ export function render(root, ctx, actions) {
     if (L.related && L.related.length) {
       parts.push(section(t('chat.l.also'), 'layers', h('ul', { class: 'lesson-related' }, L.related.map((x) => h('li', null,
         extLink(x.url, x.title), h('span', { class: 'meta', text: ` — ${x.domain}` }))))));
+    }
+    if (m.layout === 'steps') {
+      const steps = parts.findIndex(part => part.querySelector('.lesson-steps'));
+      if (steps > 0) parts.splice(1, 0, parts.splice(steps, 1)[0]);
+    }
+    if (m.layout === 'short' && parts.length > 2) {
+      const rest = parts.splice(2);
+      parts.push(h('details', { class: 'expanded-answer' },
+        h('summary', { text: pt ? 'Ver detalhes e fontes' : 'Show details and sources' }), rest));
     }
     return h('article', { class: 'lesson', 'aria-label': L.title }, parts);
   }
@@ -367,10 +363,15 @@ export function render(root, ctx, actions) {
         h('button', { class: 'btn small', type: 'button', onclick: () => send(lang() === 'pt-BR' ? 'certo' : 'right') }, icon('check'), t('chat.right')),
         h('button', { class: 'btn small', type: 'button', onclick: () => send(lang() === 'pt-BR' ? 'errado' : 'wrong') }, icon('x'), t('chat.wrong'))) : null,
       chips(m.suggestions, 'chat-suggestions', (s) => { input.value = s; input.focus(); autosize(); }),
+      m.has_answer ? chips([pt ? 'Por quê?' : 'Why?'], 'chat-options', s => send(s)) : null,
       details(m),
-      understood(m));
-    return h('div', { class: ['msg', 'atlas', m.source === 'bridge' && 'bridge'] },
-      h('div', { class: 'avatar', 'aria-hidden': 'true' }, icon(m.source === 'bridge' ? 'cpu' : 'spark')), body);
+      h('div', { class: 'message-tools' },
+        h('button', { class: 'tool-copy', type: 'button', title: pt ? 'Copiar resposta' : 'Copy answer',
+          'aria-label': pt ? 'Copiar resposta' : 'Copy answer', onclick: async () => {
+            try { await navigator.clipboard.writeText(m.text || ''); toast(pt ? 'Resposta copiada' : 'Answer copied', 'good'); }
+            catch (e) { toast(errorText(e), 'warning'); }
+          } }, icon('copy')), understood(m)));
+    return h('div', { class: 'msg atlas' }, h('div', { class: 'avatar' }, mark(32)), body);
   }
 
   function add(m) {
@@ -378,6 +379,7 @@ export function render(root, ctx, actions) {
     if (m.lesson) list.querySelectorAll('.lesson-feedback').forEach((el) => el.remove());
     list.append(bubble(m, true));
     starters.hidden = true;
+    root.classList.remove('is-empty');
     scrollDown();
   }
 
@@ -416,23 +418,12 @@ export function render(root, ctx, actions) {
     add({ role: 'user', text });
     const wait = thinking(t('chat.thinking'));
     try {
-      const reply = await runJob('/api/chat', { message: text, lang: lang() });
+      const reply = await runJob('/api/chat', { message: text, lang: lang(), thread });
       wait.remove();
       add(reply);
       speak(reply.text);
       await clientActions(reply);
-      if (reply.intent && reply.intent.name === 'unknown' && bridge.enabled) {
-        const w2 = thinking(t('chat.askingBridge'));
-        try {
-          const r2 = await runJob('/api/chat/bridge', { message: text, lang: lang() });
-          w2.remove();
-          add(r2);
-          speak(r2.text);
-        } catch (e) {
-          w2.remove();
-          toast(`${t('chat.bridgeFailed')}: ${errorText(e)}`, 'warning', 7000);
-        }
-      }
+      ctx.refreshChats();
     } catch (e) {
       wait.remove();
       add({ role: 'atlas', text: errorText(e), intent: { name: 'error' } });
@@ -465,31 +456,35 @@ export function render(root, ctx, actions) {
 
   async function showSettings() {
     let cfg;
-    try { cfg = await get('/api/bridge?probe=1'); } catch (e) { toast(errorText(e), 'warning'); return; }
-    const enabled = h('input', { type: 'checkbox', role: 'switch', checked: cfg.enabled, id: 'bridge-on' });
-    const url = h('input', { type: 'text', value: cfg.url, id: 'bridge-url', spellcheck: 'false' });
-    const model = h('select', { id: 'bridge-model' },
-      h('option', { value: '', text: t('chat.bridgeAuto') }),
-      (cfg.models || []).map((m) => h('option', { value: m, text: m, selected: m === cfg.model })));
-    if (cfg.model && !(cfg.models || []).includes(cfg.model)) model.append(h('option', { value: cfg.model, text: cfg.model, selected: true }));
-    const voice = h('input', { type: 'checkbox', role: 'switch', checked: voiceOn(), id: 'voice-on' });
+    try { cfg = (await get('/api/brain')).profile; } catch (e) { toast(errorText(e), 'warning'); return; }
+    const select = (id, values) => h('select', { id, value: cfg[id] },
+      values.map(([key, a, b]) => h('option', { value: key, text: pt ? a : b })));
+    const tone = select('voice', [['direct','Direto','Direct'],['teacher','Didático','Teacher'],
+      ['playful','Bem-humorado','Playful'],['grumpy','Ranzinza','Grumpy']]);
+    const level = select('level', [['auto','Automático','Auto'],['beginner','Iniciante','Beginner'],['expert','Especialista','Expert']]);
+    const format = select('format', [['auto','Automático','Auto'],['short','Resumido','Brief'],['steps','Passos primeiro','Steps first']]);
+    const interests = h('input', { type: 'text', value: cfg.interests, id: 'interests', maxlength: 300,
+      placeholder: pt ? 'Ex. infraestrutura, automação' : 'e.g. infrastructure, automation' });
+    const speech = h('input', { type: 'checkbox', role: 'switch', checked: voiceOn() });
+    const reset = h('input', { type: 'checkbox' });
+    const field = (el, title) => h('label', { class: 'profile-field' }, title, el);
     const body = h('div', { class: 'stack' },
-      h('h3', { text: t('chat.voiceTitle') }),
-      h('label', { class: 'switch', for: 'voice-on' }, voice, h('span', { text: t('chat.voiceLabel') })),
-      h('p', { class: 'muted', text: t('chat.voiceHelp') }),
-      h('h3', { text: t('chat.bridgeTitle') }),
-      h('p', { class: 'lead', text: t('chat.bridgeLead') }),
-      h('label', { class: 'switch', for: 'bridge-on' }, enabled, h('span', { text: t('chat.bridgeEnable') })),
-      h('label', { class: 'field', for: 'bridge-url', text: t('chat.bridgeUrl') }), url,
-      h('label', { class: 'field', for: 'bridge-model', text: t('chat.bridgeModel') }), model,
-      h('p', { class: cfg.reachable ? 'good-text' : 'muted', text: cfg.reachable
-        ? t('chat.bridgeFound', { n: (cfg.models || []).length }) : t('chat.bridgeMissing', { err: cfg.error || '' }) }));
+      h('div', { class: 'grid-2' }, field(tone, pt ? 'Personalidade' : 'Personality'),
+        field(level, pt ? 'Nível técnico' : 'Technical level')),
+      field(format, pt ? 'Formato da resposta' : 'Response format'),
+      field(interests, pt ? 'Interesses separados por vírgula' : 'Interests separated by commas'),
+      h('p', { class: 'muted', text: pt
+        ? 'O Atlas prioriza esses temas. No modo automático, diga “sou iniciante” ou “prefiro respostas curtas” para ajustar o estilo.'
+        : 'Atlas prioritizes these topics. In auto mode, say “I am a beginner” or “I prefer short answers” to adjust the style.' }),
+      h('label', { class: 'switch' }, speech, t('chat.voiceLabel')),
+      h('label', { class: 'switch' }, reset, pt ? 'Esquecer preferências aprendidas' : 'Reset learned preferences'));
     const value = await openDialog({ title: t('chat.settings'), body, actions: [
       { label: t('common.cancel'), value: 'cancel' }, { label: t('chat.save'), value: 'save', primary: true }] });
     if (value !== 'save') return;
-    try { localStorage.setItem(VOICE_KEY, voice.checked ? '1' : '0'); } catch (_) { /* storage off */ }
     try {
-      bridge = await post('/api/bridge', { enabled: enabled.checked, url: url.value.trim(), model: model.value });
+      await runJob('/api/profile', { voice: tone.value, level: level.value, format: format.value,
+        interests: interests.value, reset: reset.checked });
+      try { localStorage.setItem(VOICE_KEY, speech.checked ? '1' : '0'); } catch (_) { /* optional */ }
       toast(t('chat.saved'), 'good');
     } catch (e) { toast(errorText(e), 'warning', 7000); }
   }
@@ -497,31 +492,56 @@ export function render(root, ctx, actions) {
   async function clearChat() {
     if (!(await confirmDialog({ title: t('chat.clear'), text: t('chat.clearText'), confirm: t('chat.clear'), danger: true }))) return;
     try {
-      await runJob('/api/chat/clear', {});
+      await runJob('/api/chat/clear', { thread });
+      sent.length = 0;
+      input.value = '';
+      root.classList.add('is-empty');
+      ctx.refreshChats();
       mount(list);
       starters.hidden = false;
     } catch (e) { toast(errorText(e), 'warning'); }
   }
 
   // --------------------------------------------------------------- layout
-  mount(actions,
-    h('button', { class: 'btn', type: 'button', onclick: showSkills }, icon('layers'), h('span', { text: t('chat.skillsButton') })),
-    h('button', { class: 'btn', type: 'button', onclick: showSettings }, icon('cpu'), h('span', { text: t('chat.settings') })),
-    h('button', { class: 'btn ghost', type: 'button', onclick: clearChat, title: t('chat.clear') }, icon('archive'), h('span', { text: t('chat.clear') })));
-
-  mount(starters, h('div', { class: 'label', text: t('chat.tryThese') }),
-    (STARTERS[lang()] || STARTERS.en).map((s) => h('button', { class: 'chip', type: 'button', onclick: () => send(s) }, s)));
-
-  mount(root, h('section', { class: 'card chat' },
-    h('div', { class: 'chat-intro' }, icon('spark'), h('p', { text: t('chat.intro') })),
-    list, starters,
-    h('div', { class: 'composer' }, input, sendBtn),
-    h('p', { class: 'chat-foot', text: t('chat.foot') })));
-
+  const action = (i, label, onClick, full = false) => h('button', { class: 'action-link', type: 'button',
+    onclick: onClick, title: label, 'aria-label': label }, icon(i), full && h('span', { text: label }));
+  mount(actions, action('layers', t('chat.skillsButton'), showSkills),
+    action('archive', t('chat.clear'), clearChat), action('user', t('chat.settings'), showSettings, true));
+  const picks = pt ? [
+    ['globe','Pesquisar', 'Como criar uma política de acesso no Intune?', 'Pesquise como criar uma política de acesso no Intune'],
+    ['layers','Aprender uma regra','Descobrir um padrão com duas listas', 'transforme [1, 2, 3] em [3, 2, 1] e [4, 5] em [5, 4]'],
+    ['cpu','Deduzir', 'Testar uma regra sobre servidores', 'lógica: srv-db1 é um servidor de produção.'],
+    ['clock','Lembrar', 'Guardar o horário de uma reunião', 'lembre que a reunião é às 15h']
+  ] : [
+    ['globe','Research','How do I create an access policy in Intune?', 'research how to create an access policy in Intune'],
+    ['layers','Learn a rule','Find a pattern from two lists', 'turn [1, 2, 3] into [3, 2, 1] and [4, 5] into [5, 4]'],
+    ['cpu','Deduce','Test a rule about servers', 'logic: srv-db1 is a production server.'],
+    ['clock','Remember','Save a meeting time','remember that the meeting is at 3 pm']
+  ];
+  const insert = text => {
+    input.value = text;
+    input.dispatchEvent(new Event('input'));
+    input.focus();
+  };
+  mount(starters, mark(78),
+    h('h2', { text: pt ? 'O que vamos explorar?' : 'What shall we explore?' }),
+    h('p', { text: pt ? 'Pesquise com fontes, ensine por exemplos ou teste uma ideia.' : 'Research with sources, teach by example or test an idea.' }),
+    h('div', { class: 'picks' }, picks.map(([i,title,desc,example]) =>
+      h('button', { type: 'button', class: 'pick', onclick: () => insert(example) },
+        h('span', { class: 'pick-icon' }, icon(i)), h('span', null, h('strong', { text: title }), h('small', { text: desc }))))));
+  const mode = (i, label, prefix) => h('button', { class: 'mode', type: 'button', onclick: () =>
+    insert(prefix + input.value.replace(/^(?:pesquise |research |lógica: |logic: )/i, '')) }, icon(i), label);
+  mount(inputModes, mode('globe', pt ? 'Pesquisar' : 'Research', pt ? 'Pesquise ' : 'Research '),
+    mode('cpu', pt ? 'Lógica' : 'Logic', pt ? 'lógica: ' : 'logic: '));
+  root.classList.add('is-empty');
+  mount(root, h('section', { class: 'card chat' }, list, starters,
+    h('div', { class: 'composer-area' },
+      h('div', { class: 'composer' }, input, h('div', { class: 'compose-bottom' }, inputModes, sendBtn)),
+      h('p', { class: 'chat-foot', text: pt ? 'Memória local  ·  Enter envia  ·  Shift + Enter quebra a linha' :
+        'Local memory  ·  Enter to send  ·  Shift + Enter for a new line' }))));
   (async () => {
     try {
-      const data = await get('/api/chat/history?limit=120');
-      bridge = data.bridge || bridge;
+      const data = await get('/api/chat/history?limit=300&thread=' + thread);
       if (!alive) return;
       const msgs = data.messages || [];
       const lastLesson = msgs.map((m) => !!m.lesson).lastIndexOf(true);
@@ -533,6 +553,7 @@ export function render(root, ctx, actions) {
       });
       for (let i = sent.length - 1; i >= 0; i -= 1) if (sent[i] === null) sent.splice(i, 1);
       starters.hidden = msgs.length > 0;
+      root.classList.toggle('is-empty', !msgs.length && !sent.length);
       scrollDown();
     } catch (e) {
       toast(errorText(e), 'warning');
@@ -541,5 +562,5 @@ export function render(root, ctx, actions) {
   autosize();
   input.focus();
 
-  return () => { alive = false; };
+  return () => { alive = false; root.classList.remove('is-empty'); };
 }

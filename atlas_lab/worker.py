@@ -212,14 +212,25 @@ class CognitiveWorker:
                 "progress": dict(job.progress)}
 
     def _finish_locked(self, job: Job, state: str, error: Optional[str] = None) -> None:
+        job.args = ()  # release the inputs, especially parsed documents
         job.state = state
         job.error = error
         job.finished = time.time()
         job.done.set()
 
+    def idle(self, seconds=60):
+        with self._lock:
+            return (not self._stopping and not self._running and not self._interactive
+                    and not self._background and not self._bg and
+                    time.monotonic() - self._last_user_activity >= seconds)
+
     def _main(self) -> None:
         try:
             self.atlas = AtlasGenesis(self.db_path, self.config)
+            from atlas_genesis.knowledge.adaptive import Adaptive
+            from atlas_research.policy import load_policy
+            self.atlas.route_policy = load_policy()
+            Adaptive(self.atlas.memory, self.atlas.route_policy)
             self.atlas.memory.ucs.audit("lab", "session_start",
                                         {"profile": self.profile, "autopilot": self._autopilot})
             self.atlas.memory.commit()

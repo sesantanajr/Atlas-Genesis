@@ -37,7 +37,8 @@ from atlas_genesis import __version__
 
 from atlas_research import ResearchHost
 
-from . import bridge, service
+from . import service
+from .recycle import Recycler
 from .views import Views
 from .worker import CognitiveWorker
 
@@ -83,10 +84,10 @@ def static_table() -> Dict[str, Path]:
         for p in sorted(STATIC_DIR.rglob("*")):
             if p.is_file() and p.suffix in CONTENT_TYPES:
                 table["/static/" + p.relative_to(STATIC_DIR).as_posix()] = p
-    # Browsers ask for /favicon.ico on their own; answer with the SVG icon.
+    # Browsers ask for /favicon.ico on their own; answer with the PNG icon.
     for url, name in (("/", "index.html"), ("/index.html", "index.html"),
                       ("/sw.js", "sw.js"), ("/manifest.webmanifest", "manifest.webmanifest"),
-                      ("/favicon.ico", "icons/icon.svg")):
+                      ("/favicon.ico", "icons/atlas.png")):
         if (STATIC_DIR / name).is_file():
             table[url] = STATIC_DIR / name
     return table
@@ -105,15 +106,12 @@ class LabApp:
         self.chat_host = service.ChatHost(host_actions, self.research)
         self.last_request = 0.0          # monotonic time of the last API request (0: none yet)
         self.goodbye = 0.0               # when a page said it was closing (0: none)
-        self._bridge_lock = threading.Lock()
-        self._bridge_file = (None if self.db_path == ":memory:"
-                             else Path(self.db_path).with_name("bridge.json"))
-        self._bridge = bridge.settings_from(self._load_bridge())
         self.profile = profile
         self.verbose = verbose
         self.worker = CognitiveWorker(self.db_path, profile, autopilot=autopilot,
                                       idle_seconds=idle_seconds,
                                       consolidation_job=service.job_consolidate)
+        self.recycler = Recycler(self.worker, self.research)
         self.views = Views(self.db_path, profile, self.worker.config.consolidate_min_new)
         self.static = static_table()
         self.httpd: Optional[LabHTTPServer] = None
@@ -145,7 +143,10 @@ class LabApp:
             ("POST", re.compile(r"^/api/chat$"), self.h_chat),
             ("POST", re.compile(r"^/api/chat/confirm$"), self.h_chat_confirm),
             ("POST", re.compile(r"^/api/chat/clear$"), self.h_chat_clear),
-            ("POST", re.compile(r"^/api/chat/bridge$"), self.h_chat_bridge),
+            ("GET", re.compile(r"^/api/chats$"), self.h_chats),
+            ("POST", re.compile(r"^/api/chats$"), self.h_chat_new),
+            ("GET", re.compile(r"^/api/brain$"), self.h_brain),
+            ("POST", re.compile(r"^/api/profile$"), self.h_profile),
             ("POST", re.compile(r"^/api/research/start$"), self.h_research_start),
             ("POST", re.compile(r"^/api/research/decline$"), self.h_research_decline),
             ("GET", re.compile(r"^/api/research/settings$"), self.h_research_settings),
@@ -153,8 +154,6 @@ class LabApp:
             ("GET", re.compile(r"^/api/research/([0-9a-f]{12})$"), self.h_research_get),
             ("GET", re.compile(r"^/api/knowledge$"), self.h_knowledge),
             ("POST", re.compile(r"^/api/bye$"), self.h_bye),
-            ("GET", re.compile(r"^/api/bridge$"), self.h_bridge_get),
-            ("POST", re.compile(r"^/api/bridge$"), self.h_bridge_set),
         ]
 
     # ---------------------------------------------------------- lifecycle
@@ -167,6 +166,7 @@ class LabApp:
         except Exception:
             self.worker.stop()
             raise
+        self.recycler.thread.start()
         if background:
             self._serve_thread = threading.Thread(target=self.httpd.serve_forever,
                                                   kwargs={"poll_interval": 0.2},
@@ -179,6 +179,7 @@ class LabApp:
         self.httpd.serve_forever(poll_interval=0.5)
 
     def stop(self) -> None:
+        self.recycler.stop()
         if self.httpd is not None:
             if self._serve_thread is not None:
                 self.httpd.shutdown()
@@ -329,8 +330,37 @@ class LabApp:
 
     # -------------------------------------------------------------- chat
     def h_chat_history(self, q, body):
-        return {"messages": self.views.chat_history(_int(q, "limit", 200, 1, 300)),
-                "bridge": {"enabled": bool(self._bridge["enabled"]), "model": self._bridge["model"]}}
+        return {"messages": self.views.chat_history(_int(q, "limit", 200, 1, 300), self._thread(q))}
+
+    @staticmethod
+    def _thread(data):
+        key = _field(data, "thread", str, default="main", max_len=16)
+        if not re.fullmatch(r"main|[0-9a-f]{16}", key):
+            raise ApiError(400, "bad_thread")
+        return key
+
+    def h_chats(self, q, body):
+        return {"chats": self.views.chats()}
+
+    def h_chat_new(self, q, body):
+        return self._job_response(self._submit("chat", service.op_new_chat, label="new"))
+
+    def h_brain(self, q, body):
+        return {**self.views.brain(self.worker.atlas.route_policy), "recycler": self.recycler.status}
+
+    def h_profile(self, q, body):
+        changes = {}
+        options = {"voice": ("direct", "teacher", "playful", "grumpy"),
+                   "level": ("auto", "beginner", "expert"), "format": ("auto", "short", "steps")}
+        for key, allowed in options.items():
+            if key in body:
+                changes[key] = _field(body, key, str)
+                if changes[key] not in allowed:
+                    raise ApiError(400, "bad_profile")
+        if "interests" in body:
+            changes["interests"] = _field(body, "interests", str, max_len=300).strip()
+        reset = _field(body, "reset", bool, default=False)
+        return self._job_response(self._submit("chat", service.op_profile, changes, reset, label="profile"))
 
     def h_chat_skills(self, q, body):
         return self.views.skills()
@@ -341,43 +371,25 @@ class LabApp:
             raise ApiError(400, "empty_message", "the message is empty")
         lang = _field(body, "lang", str, default=None, max_len=8)
         job = self._submit("chat", service.op_chat, self.chat_host, message,
-                           lang if lang in ("pt-BR", "en") else None, label="message")
+                           lang if lang in ("pt-BR", "en") else None, self._thread(body), label="message")
         return self._job_response(job, wait=3.0)
 
     def h_chat_confirm(self, q, body):
         token = _field(body, "token", str, max_len=64)
         lang = _field(body, "lang", str, default="pt-BR", max_len=8)
         action = self.chat_host.take(token)
-        if action is None:
+        if action is None or action["kind"] == "research":
             raise ApiError(404, "expired", "this confirmation is no longer valid")
         out = self.chat_host.actions.execute(action, lang, confirmed=True)
         entry = {"role": "atlas", "lang": lang, "text": out.get("message") or "",
                  "intent": {"name": "command", "rule": "confirmação", "confidence": 1.0},
                  "actions": [dict(action, status=out["status"], confirm=False)]}
         audit = {"kind": action["kind"], "target": action["target"], "status": out["status"]}
-        job = self._submit("chat", service.op_chat_record, entry, audit, label="confirmation")
+        job = self._submit("chat", service.op_chat_record, entry, audit, action.get("thread", "main"), label="confirmation")
         return self._job_response(job)
 
     def h_chat_clear(self, q, body):
-        return self._job_response(self._submit("chat", service.op_chat_clear, label="clear"))
-
-    def h_chat_bridge(self, q, body):
-        message = _field(body, "message", str, max_len=4_000)
-        lang = _field(body, "lang", str, default="pt-BR", max_len=8)
-        with self._bridge_lock:
-            settings = dict(self._bridge)
-        if not settings["enabled"]:
-            raise ApiError(409, "bridge_off", "the language bridge is off")
-        history = [m for m in self.views.chat_history(12) if m.get("text")]
-        try:
-            text, model = bridge.chat(settings, message, lang, history[:-2])
-        except bridge.BridgeError as exc:
-            raise ApiError(502, "bridge_failed", str(exc)) from None
-        entry = {"role": "atlas", "lang": lang, "text": text, "source": "bridge", "model": model,
-                 "intent": {"name": "bridge", "rule": "ponte de linguagem (modelo local)",
-                            "confidence": None}}
-        job = self._submit("chat", service.op_chat_record, entry, None, label="bridge")
-        return self._job_response(job)
+        return self._job_response(self._submit("chat", service.op_chat_clear, self._thread(body), label="clear"))
 
     # ---------------------------------------------------------- research
     def _study(self, docs, request, trace):
@@ -414,7 +426,7 @@ class LabApp:
                  "intent": {"name": "research", "rule": "pesquisa recusada" if pt else "research declined",
                             "confidence": 1.0}}
         audit = {"kind": "research", "target": str(held.get("target"))[:200], "status": "declined"}
-        return self._job_response(self._submit("chat", service.op_chat_record, entry, audit, label="decline"))
+        return self._job_response(self._submit("chat", service.op_chat_record, entry, audit, held.get("thread", "main"), label="decline"))
 
     def h_research_get(self, q, body, rid):
         snap = self.research.snapshot(rid)
@@ -427,6 +439,8 @@ class LabApp:
 
     def h_research_settings_set(self, q, body):
         changes = {}
+        if "recycle" in body:
+            changes["recycle"] = _field(body, "recycle", bool)
         if "internet" in body:
             changes["internet"] = _field(body, "internet", str, max_len=8)
         if "max_pages" in body:
@@ -451,49 +465,13 @@ class LabApp:
     def h_knowledge(self, q, body):
         out = self.views.knowledge()
         out["settings"] = self.research.settings()
+        out["brain"] = self.h_brain(q, body)
         return out
 
     def h_bye(self, q, body):
         """A page is closing (or reloading). A host may stop if no page returns."""
         self.goodbye = time.monotonic()
         return {"ok": True}
-
-    # ------------------------------------------------------------ bridge
-    def _load_bridge(self) -> dict:
-        if self._bridge_file is None or not self._bridge_file.is_file():
-            return {}
-        try:
-            return json.loads(self._bridge_file.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            return {}
-
-    def h_bridge_get(self, q, body):
-        with self._bridge_lock:
-            out = dict(self._bridge)
-        if _str(q, "probe", "") == "1":
-            try:
-                out["models"] = bridge.models(out["url"])
-                out["reachable"] = True
-            except bridge.BridgeError as exc:
-                out["models"], out["reachable"], out["error"] = [], False, str(exc)
-        return out
-
-    def h_bridge_set(self, q, body):
-        enabled = _field(body, "enabled", bool, default=False)
-        url = _field(body, "url", str, default=bridge.DEFAULT["url"], max_len=200)
-        model = _field(body, "model", str, default="", max_len=120)
-        if model and not re.fullmatch(r"[A-Za-z0-9._:/-]{1,120}", model):
-            raise ApiError(400, "bad_model", "not a model name")
-        try:
-            url = bridge.loopback_url(url)
-        except bridge.BridgeError as exc:
-            raise ApiError(400, "bad_url", str(exc)) from None
-        settings = {"enabled": enabled, "url": url, "model": model}
-        with self._bridge_lock:
-            self._bridge = settings
-            if self._bridge_file is not None:
-                self._bridge_file.write_text(json.dumps(settings), encoding="utf-8")
-        return settings
 
 
 # ==================================================================== server
@@ -601,6 +579,13 @@ class LabHandler(BaseHTTPRequestHandler):
             length = int(self.headers.get("Content-Length", "0"))
         except ValueError:
             raise ApiError(400, "bad_length") from None
+        if MAX_BODY < length <= 2 * MAX_BODY:
+            # Drain small overflows so a TCP reset does not hide the 413 on Windows.
+            self.connection.settimeout(1.0)
+            try:
+                self.rfile.read(length)
+            except OSError:
+                pass
         if length < 0 or length > MAX_BODY:
             raise ApiError(413, "body_too_large", f"at most {MAX_BODY} bytes")
         raw = self.rfile.read(length) if length else b"{}"

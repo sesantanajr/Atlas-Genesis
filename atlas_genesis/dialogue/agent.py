@@ -41,6 +41,8 @@ from ..representation import types as T
 from ..representation.expr import operators_used, parse_sexpr, to_sexpr
 from ..representation.interpreter import run
 from . import arith, commands
+from ..knowledge.adaptive import Adaptive
+from .adaptive import express, local
 from .research import LESSON_INTENTS, ResearchMixin
 from .text import PLACEHOLDER, Literal, between, fold, scan_literals, skeleton, strip_quotes, tokens
 from .verbs import TABLE as VERBS
@@ -69,9 +71,9 @@ SENSITIVE = re.compile(r"\b(senha|password|passwd|pin|token|cartao de credito|cr
 # --------------------------------------------------------------- phrasebook
 P = {
     "greet": ("Olá! Eu sou o Atlas Genesis. Pergunte o que quiser: eu pesquiso em fontes públicas, "
-              "aprendo, guardo o que li e melhoro com as suas correções. Também aprendo tarefas pelos seus "
+              "aprendo rotas e melhoro com as suas correções. Também aprendo tarefas pelos seus "
               "exemplos, lembro o que você me contar e abro coisas no computador.",
-              "Hi! I'm Atlas Genesis. Ask me anything: I research public sources, learn, keep what I read "
+              "Hi! I'm Atlas Genesis. Ask me anything: I research public sources, learn search strategies "
               "and improve with your corrections. I also learn tasks from your examples, remember what you "
               "tell me and open things on your computer."),
     "greet_tip": ("Experimente: pesquise como criar uma política de conformidade no Intune",
@@ -81,12 +83,12 @@ P = {
     "thanks": ("De nada! Quando quiser, é só pedir.", "You're welcome! Just ask whenever you want."),
     "identity": ("Sou o Atlas Genesis: uma inteligência simbólica que roda no seu computador, sem modelo "
                  "de linguagem. Quando não sei algo, pesquiso em fontes públicas (com a sua permissão), "
-                 "guardo o que li, cito as fontes e aprendo com os erros que você me aponta. Também "
+                 "leio as páginas em memória, cito as fontes e aprendo com os erros que você me aponta. Também "
                  "raciocino escrevendo pequenos programas verificáveis. Não tenho consciência nem "
                  "sentimentos — mostro sempre como entendi cada pedido e de onde veio cada resposta.",
                  "I'm Atlas Genesis: a symbolic intelligence that runs on your computer, without a language "
-                 "model. When I don't know something, I research public sources (with your permission), keep "
-                 "what I read, cite my sources and learn from the mistakes you point out. I also reason by "
+                 "model. When I don't know something, I research public sources (with your permission), read pages "
+                 "in memory, cite my sources and learn from the mistakes you point out. I also reason by "
                  "writing small verifiable programs. I have no consciousness or feelings — I always show how "
                  "I understood each request and where each answer came from."),
     "solved": ("Entendi a regra.", "I found the rule."),
@@ -361,13 +363,19 @@ class Conversation(ResearchMixin):
     Actions are descriptors only: the caller (a host) executes them.
     """
 
-    def __init__(self, atlas, clock: Callable[[], float] = time.time):
+    def __init__(self, atlas, clock: Callable[[], float] = time.time, thread: str = "main"):
         self.atlas = atlas
         self.memory = atlas.memory
+        self.thread = thread
+        suffix = "" if thread == "main" else "." + thread
+        self.history_key, self.state_key = K_HISTORY + suffix, K_STATE + suffix
+        self.brain = Adaptive(self.memory, getattr(atlas, "route_policy", None), clock)
+        if not self.brain.db.execute("SELECT 1 FROM atlas_dialogues WHERE id=?", (thread,)).fetchone():
+            raise ValueError("unknown conversation")
         self.clock = clock
         self.memory.ucs.declare_predicate(FACT_PREDICATE, True)
         self.memory.ucs.declare_predicate(NOTE_PREDICATE, False)
-        self.state: dict = self.memory.get(K_STATE) or {}
+        self.state: dict = self.memory.get(self.state_key) or {}
         self.skills: Dict[str, dict] = self.memory.get(K_SKILLS) or {}
         self.aliases: Dict[str, dict] = self.memory.get(K_ALIASES) or {}
 
@@ -382,6 +390,10 @@ class Conversation(ResearchMixin):
         if lang not in ("pt-BR", "en"):
             lang = detect_lang(message) or self.state.get("lang") or "pt-BR"
         self.state["lang"] = lang
+        if SENSITIVE.search(fold(message)) and not message.strip().endswith("?"):
+            return dict(self._reply("sensitive", "privacidade", 1.,
+                        "Não guardo senhas nem dados sensíveis." if lang == "pt-BR" else
+                        "I do not store passwords or other secrets."), lang=lang, role="atlas")
         self._remember_turn({"role": "user", "text": message, "lang": lang})
         expanded, via = self._expand_alias(message)
         reply = self._dispatch(expanded, lang)
@@ -395,16 +407,18 @@ class Conversation(ResearchMixin):
             self.state["last_kind"] = "program"
         if act is not None and reply["actions"]:
             act(reply)
+        express(reply, self.brain)
         self._remember_turn(reply)
         self._save()
         return reply
 
     def history(self, limit: int = 100) -> List[dict]:
-        return (self.memory.get(K_HISTORY) or [])[-limit:]
+        return (self.memory.get(self.history_key) or [])[-limit:]
 
     def clear_history(self) -> None:
-        self.memory.put(K_HISTORY, [])
-        self.state.pop("pending", None)
+        self.memory.ucs.set_meta(self.history_key, [])
+        self.brain.db.execute("UPDATE atlas_dialogues SET title='' WHERE id=?", (self.thread,))
+        self.state.clear()
         self._save()
 
     def record(self, entry: dict) -> None:
@@ -422,7 +436,7 @@ class Conversation(ResearchMixin):
         folded = fold(text)
         handlers = (self._pending_answer, self._lesson_feedback, self._i_mean, self._define_alias, self._teach,
                     self._name_skill, self._forget, self._remember_fact, self._list_facts, self._list_skills,
-                    self._knowledge_cmds, self._invoke_skill, self._invoke_verb, self._apply_last, self._math,
+                    self._adaptive, self._knowledge_cmds, self._invoke_skill, self._invoke_verb, self._apply_last, self._math,
                     self._feedback, self._explain, self._consolidate, self._command,
                     self._clock, self._status, self._help, self._small_talk, self._recall, self._research)
         for handler in handlers:
@@ -433,6 +447,9 @@ class Conversation(ResearchMixin):
                 # A question is answered by the very next message, or dropped.
                 self.state["pending"] = None
         return self._unknown(text, lang)
+
+    def _adaptive(self, text, lits, sk, folded, lang):
+        return local(self, text, lits, sk, folded, lang)
 
     @staticmethod
     def _reply(name: str, rule: str, confidence: float, text: str, **extra) -> dict:
@@ -1061,9 +1078,19 @@ class Conversation(ResearchMixin):
 
     # ---------------------------------------------------------- storage
     def _remember_turn(self, entry: dict) -> None:
-        hist = self.memory.get(K_HISTORY) or []
+        hist = self.memory.get(self.history_key) or []
         entry = dict(entry)
         entry.setdefault("time", self.clock())
+        if entry.get("lesson") and entry["lesson"].get("origin") == "research":
+            # Reopening a chat must not rehydrate the pages that produced the answer.
+            cites = [s["domain"] for s in entry["lesson"].get("sources", [])]
+            msg = "Pesquisa concluída. Fontes" if entry.get("lang") == "pt-BR" else "Research complete. Sources"
+            entry = {"role": "atlas", "intent": entry["intent"], "time": entry["time"],
+                     "lang": entry["lang"], "text": msg + " · " + ", ".join(cites),
+                     "suggestions": [entry["lesson"]["question"]]}
+        if entry.get("actions"):
+            entry["actions"] = [{k: v for k, v in a.items() if k not in ("routes", "token")}
+                                for a in entry["actions"]]
         hist.append(entry)
         hist = hist[-MAX_HISTORY:]
         # Lessons carry their sources and how they were made; older ones keep only their text.
@@ -1071,10 +1098,13 @@ class Conversation(ResearchMixin):
             if "lesson" in old or (old.get("details") or {}).get("research"):
                 old.pop("lesson", None)
                 old.pop("details", None)
-        self.memory.ucs.set_meta(K_HISTORY, hist)
+        self.memory.ucs.set_meta(self.history_key, hist)
+        self.brain.db.execute("UPDATE atlas_dialogues SET updated=?,title=CASE WHEN title='' AND ?='user' "
+                              "THEN ? ELSE title END WHERE id=?",
+                              (self.clock(), entry.get("role"), entry.get("text", "")[:60], self.thread))
 
     def _save(self) -> None:
-        self.memory.ucs.set_meta(K_STATE, self.state)
+        self.memory.ucs.set_meta(self.state_key, self.state)
         self.memory.commit()
 
 

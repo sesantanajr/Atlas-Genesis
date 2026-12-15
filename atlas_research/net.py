@@ -23,7 +23,7 @@ import urllib.robotparser
 from typing import Callable, Dict, Optional, Tuple
 from urllib.parse import urlencode, urlsplit
 
-USER_AGENT = "AtlasGenesis/0.3 (research assistant; +https://github.com/sesantanajr/Atlas-Genesis)"
+USER_AGENT = "AtlasGenesis/0.4 (research assistant; +https://github.com/sesantanajr/Atlas-Genesis)"
 TEXT_TYPES = ("text/html", "application/xhtml+xml", "text/plain", "application/json")
 
 

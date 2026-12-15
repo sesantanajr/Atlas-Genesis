@@ -19,7 +19,7 @@
 into a learned predicate (concepts.formation) that then decides the same
 predicate for names it has not seen.
 
-Research harness: not wired into the dialogue agent or Atlas Lab.
+The dialogue agent uses the controlled subset only after an explicit logic prefix.
 """
 from __future__ import annotations
 

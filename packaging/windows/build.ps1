@@ -5,7 +5,7 @@
 .DESCRIPTION
   1. Downloads the official Python embeddable distribution (pinned version and SHA-256).
   2. Stages the application: runtime\ (Python), app\ (the three packages, precompiled).
-  3. Compiles the two launchers (AtlasGenesis.exe, bin\atlas.exe) with the C# compiler
+  3. Tests and compiles the Rust policy, then compiles the two launchers (AtlasGenesis.exe, bin\atlas.exe) with the C# compiler
      of the .NET Framework 4.x that ships with Windows.
   4. Builds one MSI per culture with WiX Toolset 5 (wix.exe must be on PATH, with the
      WixToolset.UI.wixext and WixToolset.Util.wixext extensions).
@@ -20,7 +20,8 @@ param(
     [string]$PythonVersion = '3.14.11',
     [string]$PythonSha256  = '52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964',
     [string[]]$Cultures    = @('pt-BR', 'en-US'),
-    [string]$OutDir        = ''
+    [string]$OutDir        = '',
+    [string]$PythonArchive = ''
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -29,7 +30,8 @@ $ProgressPreference = 'SilentlyContinue'
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Repo = (Resolve-Path (Join-Path $Here '..\..')).Path
 if (-not $OutDir) { $OutDir = Join-Path $Repo 'dist' }
-$Work  = Join-Path $Repo 'build\windows'
+$Work  = Join-Path $Repo ('build\windows-' + [Guid]::NewGuid().ToString('N').Substring(0,8))
+Write-Host "Staging in $Work"
 $Stage = Join-Path $Work 'stage'
 
 # ---------------------------------------------------------------- version
@@ -37,14 +39,17 @@ $Version = (Select-String -Path (Join-Path $Repo 'atlas_genesis\__init__.py') `
             -Pattern '^__version__ = "([0-9]+\.[0-9]+\.[0-9]+)"').Matches[0].Groups[1].Value
 Write-Host "Atlas Genesis $Version  (Python $PythonVersion)"
 
-if (Test-Path $Work) { Remove-Item -Recurse -Force $Work }
 New-Item -ItemType Directory -Force -Path $Stage, $OutDir | Out-Null
 
 # ---------------------------------------------------------------- python
 $Zip = Join-Path $Work "python-$PythonVersion-embed-amd64.zip"
 $Url = "https://www.python.org/ftp/python/$PythonVersion/python-$PythonVersion-embed-amd64.zip"
-Write-Host "Downloading $Url"
-Invoke-WebRequest -Uri $Url -OutFile $Zip -UseBasicParsing
+if ($PythonArchive) {
+    $Zip = (Resolve-Path -LiteralPath $PythonArchive).Path
+} else {
+    Write-Host "Downloading $Url"
+    Invoke-WebRequest -Uri $Url -OutFile $Zip -UseBasicParsing
+}
 $Actual = (Get-FileHash -Algorithm SHA256 $Zip).Hash.ToLowerInvariant()
 if ($Actual -ne $PythonSha256.ToLowerInvariant()) {
     throw "SHA-256 mismatch for the Python embeddable package: $Actual (expected $PythonSha256)"
@@ -63,8 +68,22 @@ foreach ($pkg in 'atlas_genesis', 'atlas_lab', 'atlas_desktop', 'atlas_research'
     Copy-Item -Recurse (Join-Path $Repo $pkg) (Join-Path $App $pkg)
 }
 Get-ChildItem $App -Recurse -Directory -Filter '__pycache__' | Remove-Item -Recurse -Force
+$Rust = Join-Path $Repo 'native\policy.rs'
+$Flags = @('--edition', '2021')
+if ((rustc -vV) -match '^host: x86_64-pc-windows-gnu') { $Flags += @('-C', 'link-self-contained=yes') }
+$TestExe = Join-Path $Work 'policy-tests.exe'
+& rustc @Flags --test $Rust -o $TestExe
+if ($LASTEXITCODE -ne 0) { throw 'Rust test build failed' }
+& $TestExe
+if ($LASTEXITCODE -ne 0) { throw 'policy tests failed' }
+$Native = Join-Path $Work 'atlas_policy.dll'
+& rustc @Flags -O --crate-type cdylib $Rust -o $Native
+if ($LASTEXITCODE -ne 0) { throw 'Rust policy build failed' }
+Copy-Item $Native (Join-Path $App 'atlas_research')
 $Py = Join-Path $Runtime 'python.exe'
-& $Py -I -m compileall -q -j 0 $App
+& $Py -I -c "from atlas_research.policy import load_policy; assert load_policy().engine == 'Rust'"
+if ($LASTEXITCODE -ne 0) { throw 'native policy did not load' }
+& $Py -I -m compileall -q -j 2 $App
 if ($LASTEXITCODE -ne 0) { throw 'compileall failed' }
 & $Py -I -c "import sys; sys.path.insert(0, r'$App'); import atlas_desktop.__main__, atlas_desktop.cli, atlas_lab.server, atlas_research.research, ssl; print('imports ok')"
 if ($LASTEXITCODE -ne 0) { throw 'the staged application does not import' }
@@ -106,12 +125,12 @@ foreach ($culture in $Cultures) {
         -bindpath "stage=$Stage\" `
         -d "Version=$Version" -d "IconFile=$Icon" -d "NoticeFile=$(Join-Path $Here 'notice.rtf')" `
         -d "LaunchText=$($t.Launch)" -d "DowngradeText=$($t.Downgrade)" -d "Comments=$($t.Comments)" `
-        -o $Msi
+        -pdbtype none -o $Msi
     if ($LASTEXITCODE -ne 0) { throw "wix build failed for $culture" }
     $hash = (Get-FileHash -Algorithm SHA256 $Msi).Hash.ToLowerInvariant()
     $Sums += "$hash  $(Split-Path -Leaf $Msi)"
     Write-Host "built $Msi"
 }
-Get-ChildItem $OutDir -Filter '*.wixpdb' | Remove-Item -Force   # debug symbols, not shipped
+
 Set-Content -Path (Join-Path $OutDir 'SHA256SUMS.txt') -Value $Sums -Encoding ascii
 Write-Host 'done'

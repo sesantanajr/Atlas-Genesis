@@ -40,9 +40,19 @@ class Views:
             m.close()
 
     # ----------------------------------------------------------------- chat
-    def chat_history(self, limit: int = 200) -> list:
+    def chat_history(self, limit: int = 200, thread="main") -> list:
         with self.memory() as m:
-            return (m.get("dialogue.history") or [])[-limit:]
+            return (m.get("dialogue.history" + ("" if thread == "main" else "." + thread)) or [])[-limit:]
+
+    def chats(self):
+        with self.memory() as m:
+            return [dict(r) for r in m.ucs.db.execute(
+                "SELECT * FROM atlas_dialogues WHERE title<>'' OR id='main' ORDER BY updated DESC")]
+
+    def brain(self, policy):
+        from atlas_genesis.knowledge.adaptive import Adaptive
+        with self.memory() as m:
+            return Adaptive(m, policy).summary()
 
     def skills(self) -> list:
         with self.memory() as m:
@@ -64,7 +74,7 @@ class Views:
             kb = KnowledgeBase(m)
             fixes = [dict(r) for r in db.execute(
                 "SELECT f.id, f.time, f.item, f.text, f.question, p.heading, d.title, d.url FROM kb_fixes f"
-                " JOIN kb_passages p ON p.id = f.passage_id JOIN kb_docs d ON d.id = p.doc_id"
+                " LEFT JOIN kb_passages p ON p.id = f.passage_id LEFT JOIN kb_docs d ON d.id = p.doc_id"
                 " WHERE f.active=1 ORDER BY f.id DESC LIMIT 30")]
             notes = [dict(r) for r in db.execute(
                 "SELECT d.id, d.title, d.fetched, (SELECT p.text FROM kb_passages p WHERE p.doc_id = d.id"

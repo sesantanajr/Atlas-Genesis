@@ -3,7 +3,7 @@
 // the corrections it was taught, the study queue, how its way of choosing
 // changed, and the internet switch (the only feature that goes online).
 import { get, post } from '../api.js';
-import { t, num, pct, when } from '../i18n.js';
+import { t, num, pct, when, lang } from '../i18n.js';
 import { h, icon, badge, mount, spinner, emptyState, errorText, dataTable, toast, meter, pulseChanged } from '../ui.js';
 
 const SAFE_URL = /^https?:\/\/[^\s]+$/i;
@@ -57,7 +57,13 @@ export function render(root, ctx, actions) {
       searxng_url: searx.value.trim(), max_pages: Number(pages.value) || 4, follow_links: Number(follow.value) || 0,
     }) }, icon('check'), h('span', { text: t('knowledge.save') }));
     return h('section', { class: 'card' }, cardHead('globe', t('knowledge.internet')),
-      h('p', { class: 'lead', text: t('knowledge.internetLead') }), seg,
+      h('p', { class: 'lead', text: t('knowledge.internetLead') }), h('div', { class: 'row' }, seg),
+      h('label', { class: 'switch' }, h('input', { type: 'checkbox', role: 'switch', checked: settings.recycle,
+        disabled: settings.internet !== 'allow', onchange: e => save({ recycle: e.target.checked }) }),
+        lang() === 'pt-BR' ? 'Revisar fontes durante a ociosidade' : 'Recheck sources while idle'),
+      h('p', { class: 'muted', text: lang() === 'pt-BR'
+        ? 'Requer permissão contínua. Verifica uma rota recorrente e vencida por vez, no máximo a cada 15 minutos, enquanto o aplicativo estiver aberto.'
+        : 'Requires continuous permission. Checks at most one expired, recurring route every 15 minutes while the app is open.' }),
       h('details', { class: 'chat-details' }, h('summary', { text: t('knowledge.advanced') }),
         h('div', { class: 'stack' },
           h('h3', { text: t('knowledge.engines') }), h('div', { class: 'row wrap' }, engines),
@@ -76,18 +82,44 @@ export function render(root, ctx, actions) {
     } catch (e) { toast(errorText(e), 'warning', 7000); }
   }
 
+  function brainCard(brain) {
+    const pt = lang() === 'pt-BR';
+    const c = brain.counts;
+    const labels = pt ? ['Conceitos iniciais','Rotas aprendidas','Relações ativas'] : ['Seed concepts','Learned routes','Active relations'];
+    const states = pt ? { positive:'reforçada',negative:'evitada',changed:'alterada',unchanged:'sem mudança',unavailable:'indisponível' } : {};
+    const predicates = pt ? { supports:'suporta',requires:'exige',renamed:'mudou de nome para' } : {};
+    return h('section', { class: 'card' }, cardHead('cpu', pt ? 'Memória adaptativa' : 'Adaptive memory',
+      badge('info', brain.engine + ' · SQLite')),
+      h('p', { class: 'lead', text: pt
+        ? 'O Atlas lê em memória. A repetição, seus interesses e suas avaliações indicam quais caminhos vale guardar.'
+        : 'Atlas reads in memory. Recurring topics, interests and feedback determine which routes to keep.' }),
+      h('div', { class: 'kpis' }, ['seed','routes','edges'].map((key,i) =>
+        metric(['book','globe','layers'][i], labels[i], num(c[key])))),
+      brain.routes.length ? dataTable([
+        { label: pt ? 'Tema' : 'Topic', render: r => r.topic },
+        { label: pt ? 'Fonte' : 'Source', render: r => extLink(r.url, r.domain) },
+        { label: pt ? 'Usos' : 'Uses', render: r => r.uses },
+        { label: pt ? 'Peso atual' : 'Weight', render: r => num(r.strength,2) },
+        { label: pt ? 'Estado' : 'Status', render: r => states[r.outcome] || r.outcome },
+        { label: pt ? 'Vencimento' : 'Due', render: r => when(r.due) }
+      ], brain.routes) : null,
+      brain.edges.length ? h('ul', { class:'learned-list' }, brain.edges.map(r =>
+        h('li', null, [r.subject, r.polarity < 0 ? (pt ? 'não' : 'not') : '', predicates[r.predicate] || r.predicate, r.object].join(' '),
+          ' · ', extLink(r.source, pt ? 'Fonte' : 'Source')))) : null);
+  }
+
   function draw(data) {
     const s = data.stats;
     const settings = data.settings || { internet: 'ask', engines: {} };
     if (!s) {
-      mount(body, internetCard(settings), h('section', { class: 'card' },
+      mount(body, brainCard(data.brain), internetCard(settings), h('section', { class: 'card' },
         emptyState('book', t('knowledge.emptyTitle'), t('knowledge.emptyText'),
           h('button', { class: 'btn primary', type: 'button', onclick: () => ctx.go('chat') }, icon('chat'), h('span', { text: t('knowledge.ask') })))));
       return;
     }
     const rate = s.helpful_rate_recent;
     const metrics = h('div', { class: 'kpis' },
-      metric('book', t('knowledge.m.documents'), num(s.documents), null, t('knowledge.m.domains', { n: num(s.domains) })),
+      s.documents ? metric('book', t('knowledge.m.documents'), num(s.documents), null, t('knowledge.m.domains', { n: num(s.domains) })) : null,
       metric('chat', t('knowledge.m.lessons'), num(s.lessons), null, t('knowledge.m.fromMemory', { n: num(s.from_memory) })),
       metric('check-circle', t('knowledge.m.rate'), rate == null ? '—' : pct(rate), t('knowledge.m.rateHelp'),
         s.helpful_rate_before == null ? t('knowledge.m.rated', { h: num(s.helpful), w: num(s.wrong) }) : t('knowledge.m.rateBefore', { p: pct(s.helpful_rate_before) })),
@@ -105,7 +137,7 @@ export function render(root, ctx, actions) {
 
     const corrections = [];
     for (const f of data.fixes) corrections.push(h('li', null, badge('good', t('knowledge.step', { n: f.item + 1 }), 'edit'), ' ',
-      h('span', { text: f.text }), h('div', { class: 'meta' }, extLink(f.url, f.title))));
+      h('span', { text: f.text }), h('div', { class: 'meta' }, f.url ? extLink(f.url, f.title) : f.question)));
     for (const n of data.notes) corrections.push(h('li', null, badge('good', t('knowledge.note'), 'user'), ' ',
       h('span', { text: n.text || n.title }), h('div', { class: 'meta', text: when(n.fetched) })));
     const correctionsCard = h('section', { class: 'card' }, cardHead('user', t('knowledge.corrections')),
@@ -151,8 +183,8 @@ export function render(root, ctx, actions) {
         { label: t('knowledge.col.weight'), num: true, render: (f) => num(r.weights[f], 2) },
       ], FEATURES.filter((f) => f in r.weights))) : null;
 
-    mount(body, metrics, h('div', { class: 'grid-2' }, errors, correctionsCard), internetCard(settings),
-      h('div', { class: 'grid-2' }, sources, queue), lessons, docs, ranker);
+    mount(body, brainCard(data.brain), internetCard(settings), metrics, h('div', { class: 'grid-2' }, errors, correctionsCard),
+      h('div', { class: 'grid-2' }, sources, queue), lessons, data.documents.length ? docs : null, ranker);
   }
 
   async function studyNow() {

@@ -1,7 +1,7 @@
 // Atlas Lab - application shell: navigation, worker status, theme, language.
-import { get } from './api.js';
+import { get, runJob } from './api.js';
 import { t, lang, setLang } from './i18n.js';
-import { h, icon, mount, clear, emptyState } from './ui.js';
+import { h, icon, mount, clear, emptyState, toast, errorText } from './ui.js';
 import * as chat from './pages/chat.js';
 import * as knowledge from './pages/knowledge.js';
 import * as lab from './pages/lab.js';
@@ -11,7 +11,6 @@ import * as memory from './pages/memory.js';
 import * as safety from './pages/safety.js';
 
 const PAGES = { chat, knowledge, lab, evolution, training, memory, safety };
-const ORDER = ['chat', 'knowledge', 'lab', 'evolution', 'training', 'memory', 'safety'];
 const THEME_KEY = 'atlas-lab-theme';
 
 const state = {
@@ -22,6 +21,8 @@ const state = {
 const ctx = {
   get status() { return state.status; },
   onStatus(fn) { state.listeners.add(fn); return () => state.listeners.delete(fn); },
+  get thread() { return location.hash.match(/^#\/chat\/([0-9a-f]{16})$/)?.[1] || 'main'; },
+  refreshChats,
   go(page) { location.hash = `#/${page}`; },
   poll: () => poll(),
 };
@@ -36,10 +37,67 @@ function setTheme(mode) {
 }
 
 // ------------------------------------------------------------------ chrome
+let navVersion = 0;
+const pt = () => lang() === 'pt-BR';
+const drawer = document.getElementById('drawer');
+const backdrop = document.getElementById('backdrop');
+function toggleDrawer(open) {
+  document.body.classList.toggle('open-nav', open);
+  drawer.setAttribute('aria-expanded', String(open));
+  backdrop.hidden = !open;
+}
+drawer.addEventListener('click', () => toggleDrawer(!document.body.classList.contains('open-nav')));
+backdrop.addEventListener('click', () => toggleDrawer(false));
+document.getElementById('side').addEventListener('click', (e) => {
+  if (e.target.closest('a')) toggleDrawer(false);
+});
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleDrawer(false); });
+
+async function refreshChats() {
+  const version = ++navVersion;
+  const wrap = document.getElementById('recent');
+  const label = pt() ? 'Conversas recentes' : 'Recent chats';
+  try {
+    const { chats } = await get('/api/chats');
+    if (version !== navVersion) return;
+    const filter = h('input', { type: 'search', placeholder: pt() ? 'Buscar conversas' : 'Find a chat',
+      'aria-label': label, autocomplete: 'off' });
+    const links = h('div', { class: 'thread-links' });
+    function draw() {
+      const q = filter.value.toLocaleLowerCase();
+      mount(links, chats.filter(c => c.title && c.title.toLocaleLowerCase().includes(q)).map(c =>
+        h('a', { href: c.id === 'main' ? '#/chat' : '#/chat/' + c.id, title: c.title,
+          'aria-current': state.page === 'chat' && c.id === ctx.thread ? 'page' : null },
+        icon('chat'), h('span', { class: 'truncate', text: c.title }))));
+      if (!links.childElementCount) links.append(h('small', { text: q ? (pt() ? 'Nenhum resultado' : 'No matches')
+        : (pt() ? 'Suas conversas aparecerão aqui.' : 'Your chats will appear here.') }));
+    }
+    filter.addEventListener('input', draw);
+    mount(wrap, h('div', { class: 'side-label', text: label }), h('label', { class: 'find-chat' }, icon('search'), filter), links);
+    draw();
+  } catch (e) { toast(errorText(e), 'warning'); }
+}
+
 function renderNav() {
-  mount(document.getElementById('nav'), ORDER.map((p) => h('a', {
-    href: `#/${p}`, 'aria-current': state.page === p ? 'page' : null,
-  }, icon(p), h('span', { text: t(`${p}.title`) }))));
+  drawer.setAttribute('aria-label', 'Menu');
+  const create = h('button', { class: 'create-chat', type: 'button', onclick: async () => {
+    create.disabled = true;
+    try {
+      const data = await runJob('/api/chats', {});
+      toggleDrawer(false);
+      ctx.go('chat/' + data.thread);
+    } catch (e) { toast(errorText(e), 'warning'); }
+    finally { create.disabled = false; }
+  } }, icon('edit'), pt() ? 'Nova conversa' : 'New chat');
+  mount(document.getElementById('new-chat'), create);
+  const link = p => h('a', {
+    href: '#/' + p, 'aria-current': state.page === p ? 'page' : null,
+  }, icon(p), h('span', { text: t(p + '.title') }));
+  mount(document.getElementById('nav'), link('knowledge'), link('memory'),
+    h('details', { open: ['lab','evolution','training','safety'].includes(state.page) },
+      h('summary', null, icon('layers'), pt() ? 'Laboratório' : 'Lab', h('span', { text: '⌄' })),
+      ['lab','evolution','training','safety'].map(link)));
+  refreshChats();
 }
 
 function renderPrefs() {
@@ -109,6 +167,8 @@ function route(focus) {
   }
   state.cleanup = null;
   state.page = page;
+  document.body.dataset.page = page;
+  toggleDrawer(false);
   renderNav();
   const actions = h('div', { class: 'row' });
   mount(document.getElementById('page-head'),
@@ -123,7 +183,7 @@ function route(focus) {
     mount(view, h('section', { class: 'card' }, emptyState('alert', t('err.renderTitle'), String(e && e.message))));
   }
   document.title = `${t(`${page}.title`)} · Atlas Genesis`;
-  if (focus) document.getElementById('page-title').focus();
+  if (focus && page !== 'chat') document.getElementById('page-title').focus();
 }
 
 function renderAll() {

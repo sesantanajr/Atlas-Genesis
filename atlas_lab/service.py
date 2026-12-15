@@ -186,9 +186,9 @@ class ChatHost:
         return item[1]
 
 
-def op_chat(atlas: AtlasGenesis, job, host: ChatHost, message: str, lang: Optional[str]) -> dict:
+def op_chat(atlas: AtlasGenesis, job, host: ChatHost, message: str, lang: Optional[str], thread="main") -> dict:
     research = host.research
-    conversation = Conversation(atlas)
+    conversation = Conversation(atlas, thread=thread)
     conversation.internet = research.mode() if research is not None else "deny"
 
     def act(reply: dict) -> None:
@@ -202,6 +202,7 @@ def op_chat(atlas: AtlasGenesis, job, host: ChatHost, message: str, lang: Option
                 a["status"] = "client"          # the page does these itself
                 continue
             if a.get("confirm"):
+                a["thread"] = thread
                 a["token"] = host.hold(a)
                 a["status"] = "pending"
                 continue
@@ -223,7 +224,7 @@ def _research(atlas: AtlasGenesis, host: ChatHost, actions: List[dict]) -> None:
             a["status"], a["research_id"] = "running", rid
     elif mode == "ask":
         token = host.hold({"kind": "research", "target": actions[0]["query"],
-                           "requests": [dict(a) for a in actions]})
+                           "thread": actions[0].get("thread", "main"), "requests": [dict(a) for a in actions]})
         for a in actions:
             a["status"], a["token"] = "consent", token
     else:
@@ -244,24 +245,42 @@ def op_study(atlas: AtlasGenesis, job, docs: List[dict], request: dict, trace: O
     job.progress = {"stage": "learn", "documents": len(docs)}
     atlas.memory.ucs.audit("research", "read", {"query": str(request.get("query"))[:200],
                                                 "pages": [d.get("url") for d in docs][:12]})
-    return Conversation(atlas).study(docs, request, trace)
+    return Conversation(atlas, thread=request.get("thread", "main")).study(docs, request, trace)
 
 
 def op_study_failed(atlas: AtlasGenesis, job, request: dict, error: str) -> dict:
     atlas.memory.ucs.audit("research", "failed", {"query": str(request.get("query"))[:200], "error": error[:300]})
-    return Conversation(atlas).research_failed(request, error)
+    return Conversation(atlas, thread=request.get("thread", "main")).research_failed(request, error)
 
 
-def op_chat_record(atlas: AtlasGenesis, job, entry: dict, audit: Optional[dict] = None) -> dict:
+def op_chat_record(atlas: AtlasGenesis, job, entry: dict, audit: Optional[dict] = None, thread="main") -> dict:
     if audit:
         atlas.memory.ucs.audit("desktop", audit["kind"], {"target": audit["target"],
                                                           "status": audit["status"]})
-    Conversation(atlas).record(entry)
+    Conversation(atlas, thread=thread).record(entry)
     return entry
 
 
-def op_chat_clear(atlas: AtlasGenesis, job) -> dict:
-    Conversation(atlas).clear_history()
+def op_profile(atlas, job, changes, reset):
+    from atlas_genesis.knowledge.adaptive import Adaptive
+    brain = Adaptive(atlas.memory, atlas.route_policy)
+    if reset:
+        atlas.memory.ucs.set_meta("atlas.preferences", {})
+        atlas.memory.ucs.set_meta("atlas.style_stats", {})
+    profile = {**brain.profile(), **changes}
+    atlas.memory.put("atlas.profile", profile)
+    return profile
+
+
+def op_new_chat(atlas, job):
+    thread = secrets.token_hex(8)
+    atlas.memory.ucs.db.execute("INSERT INTO atlas_dialogues VALUES(?,'',?)", (thread, time.time()))
+    atlas.memory.commit()
+    return {"thread": thread}
+
+
+def op_chat_clear(atlas: AtlasGenesis, job, thread="main") -> dict:
+    Conversation(atlas, thread=thread).clear_history()
     return {"cleared": True}
 
 

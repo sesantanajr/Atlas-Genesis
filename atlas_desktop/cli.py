@@ -71,6 +71,7 @@ class LocalSession:
         db.parent.mkdir(parents=True, exist_ok=True)
         self.atlas = AtlasGenesis(str(db), AtlasConfig(profile=profile))
         self.conv = Conversation(self.atlas)
+        self.conv.internet = "deny"
         self.host = HostActions()
 
     def send(self, message: str, lang: Optional[str]) -> dict:

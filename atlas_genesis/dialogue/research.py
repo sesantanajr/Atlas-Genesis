@@ -19,6 +19,8 @@ import re
 import time
 from typing import List, Optional
 
+from ..knowledge.working import evaluate
+from .adaptive import express, style
 from ..knowledge import KnowledgeBase, analyze, compose, lesson_text
 from ..knowledge.textproc import clip, content_words, fold
 
@@ -175,6 +177,7 @@ class ResearchMixin:
         reply["intent"]["rule"] = rule_text(reply["intent"]["rule"], reply["lang"])
         reply["role"] = "atlas"
         reply["time"] = self.clock()
+        express(reply, self.brain)
         self._remember_turn(reply)
         self._save()
         return reply
@@ -214,7 +217,7 @@ class ResearchMixin:
                 "question": analysis["question"], "query": analysis["query"], "keywords": analysis["keywords"],
                 "intent": analysis["intent"], "topic": analysis["topic"], "lang": lang, "fresh": bool(fresh),
                 "exclude_domains": list(exclude or []), "urls": list(urls or []), "reason": reason,
-                "confirm": False}
+                "confirm": False, "thread": self.thread, "routes": self.brain.routes(analysis["topic"])}
 
     def _start_research(self, analysis: dict, lang: str, *, prefix: str = "", **kw) -> dict:
         if self.internet == "deny":
@@ -264,6 +267,9 @@ class ResearchMixin:
             a = dict(analyze(learned, lang), question=a["question"])
             note = _rp("rephrase_used", lang, query=learned)
         refresh = bool(_REFRESH.search(folded))
+        last = self.state.get("stale_topic")
+        if last and last == a["topic"]:
+            refresh = True
         res = None if refresh else compose(self.kb, a, origin="memory")
         if res is not None and res["lesson"].get("stale"):
             refresh = True          # the user said it was out of date: research again, fresh
@@ -398,9 +404,14 @@ class ResearchMixin:
         return self._learn_error(lid, reason, "", {"id": lid, "question": question, "lang": lesson_lang}, lang)
 
     def _learn_error(self, lid: int, kind: str, detail: str, last: dict, lang: str) -> dict:
-        out = self.kb.report_error(lid, kind, detail)
+        try:
+            out = self.kb.report_error(lid, kind, detail)
+        except (ValueError, KeyError):
+            return self._reply("lesson_error", "passo errado", .5, _rp("ask_step", lang))
         head = _rp("learned", lang, learned=out["learned"], action=out["action"])
         a = analyze(last["question"], last.get("lang") or lang)
+        if kind == "outdated":
+            self.state["stale_topic"] = a["topic"]
         hint = out.get("research")
         if hint is not None:
             reply = self._start_research(a, last.get("lang") or lang, prefix=head, fresh=hint.get("fresh", False),
@@ -467,7 +478,16 @@ class ResearchMixin:
                      r"(?:learned|read|studied) about|tudo (?:o que leu )?sobre|everything about)\s+(.+)$", fold(name))
         if not m:
             return None
+        from ..knowledge.textproc import topic_key
+        from ..knowledge.adaptive import fingerprint
         n = self.kb.forget_topic(m.group(1))
+        terms = set(topic_key(m.group(1)).split())
+        for table in ("atlas_routes", "atlas_edges"):
+            topics = {r[0] for r in self.brain.db.execute(f"SELECT DISTINCT topic FROM {table}")}
+            for key in topics:
+                if terms.intersection(key.split()):
+                    n += self.brain.db.execute(f"DELETE FROM {table} WHERE topic=?", (key,)).rowcount
+                    self.brain.db.execute("DELETE FROM atlas_signals WHERE key=?", (fingerprint(key),))
         return self._reply("forget", "esqueça o que aprendeu sobre X", 0.85,
                            _rp("forget_knowledge", lang, n=n, q=m.group(1)))
 
@@ -475,17 +495,12 @@ class ResearchMixin:
     def study(self, docs: List[dict], request: dict, trace: Optional[dict] = None) -> dict:
         """The host read ``docs`` for ``request``: learn them and answer."""
         lang = request.get("lang") or self.state.get("lang") or "pt-BR"
-        added = []
-        for d in docs:
-            try:
-                added.append(self.kb.add_document(d, topic=request.get("topic") or ""))
-            except (ValueError, TypeError):
-                continue
         a = analyze(request.get("query") or request.get("question") or "", lang)
         a["question"] = request.get("question") or a["question"]
         if not a["core"] and docs:
             a = dict(analyze(docs[0].get("title") or "", lang), question=a["question"])
-        res = compose(self.kb, a, origin="research", exclude_domains=request.get("exclude_domains") or [])
+        res, routes, added, learned = evaluate(self.kb, self.brain, docs, a, trace,
+                                                request.get("exclude_domains") or [])
         if res is None:
             self.kb.enqueue(a["question"], lang, "no reliable answer")
             self.state["last_unknown"] = a["question"]
@@ -493,10 +508,20 @@ class ResearchMixin:
                                 _rp("research_none", lang, n=len(docs)),
                                 details={"research": trace or {}})
             return self._finish(reply, lang)
-        lesson_id = self.kb.record_lesson(a["question"], a["topic"], lang, "research", res["confidence"],
-                                          res["used"], res["lesson"])
+        meta = {"routes": routes, "style": style(self.brain, a["intent"])[2],
+                "step_count": len(res["lesson"].get("steps", []))}
+        lesson_id = self.kb.record_lesson(a["question"], a["topic"], lang, "web-ram", res["confidence"],
+                                          res["used"], meta)
+        if self.state.get("stale_topic") == a["topic"]:
+            self.state.pop("stale_topic")
         self.kb.queue_done(a["topic"])
-        reply = self._lesson_reply(res, lesson_id, a, lang, origin="research", trace=trace, added=added)
+        note = ""
+        if res["lesson"].get("conflicts"):
+            note = ("As fontes divergem. Não concluí nem guardei a relação." if lang == "pt-BR" else
+                    "The sources disagree. I withheld the conclusion and did not save the relation.")
+            note += "\n" + "\n".join(res["lesson"]["conflicts"])
+        reply = self._lesson_reply(res, lesson_id, a, lang, origin="research", trace=trace, note=note)
+        reply["details"]["working"] = {"read": len(added), "relations": learned}
         return self._finish(reply, lang)
 
     def research_failed(self, request: dict, error: str) -> dict:

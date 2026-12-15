@@ -209,11 +209,15 @@ def compose(kb: KnowledgeBase, analysis: dict, *, origin: str = "memory",
         para_cands.append(p)
     for c in para_cands:
         for k, s in enumerate(sentences(c["text"])[:6]):
-            if not (40 <= len(s) <= 420) or s.endswith(":"):
+            if not (15 <= len(s) <= 420) or s.endswith(":"):
                 continue
             st = set(terms(s))
             overlap = len(st & query_stems) / max(1, len(core_stems))
             fs = fold(s)
+            if len(s) < 40 and (not overlap or not _DEF_CUE.search(fs)):
+                continue
+            if intent == "what" and not overlap and not _DEF_CUE.search(fs):
+                continue
             score = (0.45 * min(1.0, overlap) + 0.2 * bool(_DEF_CUE.search(fs)) + 0.1 / (1 + k)
                      + 0.15 * (c["doc_id"] == primary["doc_id"]) + 0.1 * min(1.0, c.get("score") or 0))
             if intent == "what" and _DEF_CUE.search(fs) and overlap > 0:

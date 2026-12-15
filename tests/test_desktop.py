@@ -1,7 +1,7 @@
 """The desktop app (``atlas_desktop``) and the conversation API of the server.
 
 No window is opened and nothing is launched: actions go to a recording
-stand-in, and the language bridge is only checked for what it refuses.
+stand-in, and no generative endpoint is available.
 """
 import contextlib
 import http.client
@@ -14,7 +14,6 @@ import unittest
 
 from atlas_desktop import window
 from atlas_desktop.actions import HostActions, system_summary
-from atlas_lab import bridge
 from atlas_lab.server import LabApp
 
 
@@ -55,22 +54,6 @@ class HostActionTests(unittest.TestCase):
         out = system_summary("en")
         self.assertIn("Logical processors", out["text"])
         self.assertGreaterEqual(out["figures"]["cpus"], 1)
-
-
-class BridgeTests(unittest.TestCase):
-    def test_only_loopback(self):
-        self.assertEqual(bridge.loopback_url("http://127.0.0.1:11434"), "http://127.0.0.1:11434")
-        self.assertEqual(bridge.loopback_url("http://localhost"), "http://localhost:11434")
-        self.assertEqual(bridge.loopback_url("http://[::1]:9"), "http://[::1]:9")
-        for bad in ("http://192.168.0.5:11434", "https://127.0.0.1", "http://example.com",
-                    "http://user@127.0.0.1", "http://127.0.0.1/api/x", "ftp://127.0.0.1"):
-            with self.assertRaises(bridge.BridgeError, msg=bad):
-                bridge.loopback_url(bad)
-
-    def test_off_by_default(self):
-        self.assertFalse(bridge.settings_from(None)["enabled"])
-        with self.assertRaises(bridge.BridgeError):
-            bridge.chat(bridge.settings_from(None), "hi", "en", [])
 
 
 class WindowTests(unittest.TestCase):
@@ -130,7 +113,7 @@ class ChatApiTests(unittest.TestCase):
         self.assertIn("virar", [s["name"] for s in skills["skills"]])
         hist = self.api("GET", "/api/chat/history")
         self.assertGreaterEqual(len(hist["messages"]), 4)
-        self.assertFalse(hist["bridge"]["enabled"])
+        self.assertNotIn("bridge", hist)
 
     def test_actions_run_on_the_host_and_are_audited(self):
         self.opened.clear()
@@ -146,12 +129,10 @@ class ChatApiTests(unittest.TestCase):
         self.assertEqual(self.opened[-1], "https://example.org")
         self.api("POST", "/api/chat/confirm", {"token": a["token"]}, status=404)  # single use
 
-    def test_bridge_settings_are_validated(self):
-        self.api("POST", "/api/bridge", {"enabled": True, "url": "http://10.0.0.2:11434"}, status=400)
-        out = self.api("POST", "/api/bridge", {"enabled": False, "url": "http://localhost:11434",
-                                               "model": "llama3.2:3b"})
-        self.assertEqual(out["url"], "http://localhost:11434")
-        self.api("POST", "/api/chat/bridge", {"message": "oi"}, status=409)   # off
+    def test_generative_bridge_is_absent(self):
+        self.api("GET", "/api/bridge", status=404)
+        self.api("POST", "/api/bridge", {"enabled": True}, status=404)
+        self.api("POST", "/api/chat/bridge", {"message": "oi"}, status=404)
 
     def test_goodbye_is_recorded(self):
         self.api("POST", "/api/bye", {})

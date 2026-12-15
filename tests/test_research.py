@@ -303,8 +303,9 @@ class ConversationResearchTests(unittest.TestCase):
         self.assertEqual(len(out["lesson"]["steps"]), 6)
         self.assertEqual(self.conv().history()[-1]["intent"]["name"], "lesson")   # kept in the history
         again = self.conv("ask").handle("como criar uma política de acesso no painel exemplo?")
-        self.assertEqual(again["intent"]["name"], "lesson")                         # from memory, no research
-        self.assertEqual(again["lesson"]["origin"], "memory")
+        self.assertEqual(again["intent"]["name"], "research")
+        self.assertEqual(c.kb.stats()["passages"], 0)
+        self.assertNotIn("lesson", c.history()[-3])
 
     def test_learning_from_a_wrong_step(self):
         c = self.conv("ask")
@@ -316,8 +317,9 @@ class ConversationResearchTests(unittest.TestCase):
         self.assertIn("Um passo está errado", r["options"])
         self.assertIn("Qual passo", c.handle("Um passo está errado")["text"])
         r = c.handle("passo 2: Selecione Dispositivos > Políticas")
-        self.assertEqual(r["intent"]["name"], "lesson")
-        self.assertTrue(r["lesson"]["steps"][1]["fixed"])
+        self.assertIn("Passo 2 corrigido", r["text"])
+        again = c.study([page_doc()], action, {})
+        self.assertTrue(again["lesson"]["steps"][1]["fixed"])
         self.assertIn("Passo 2 corrigido", self.conv().handle("o que você aprendeu com os erros?")["text"])
 
     def test_outdated_triggers_fresh_research_and_helpful_is_remembered(self):
@@ -419,7 +421,7 @@ class ApiTests(unittest.TestCase):
         self.api("POST", "/api/research/start", {"token": action["token"]}, status=404)   # one use only
         self.assertEqual(self.chat("ajudou")["intent"]["name"], "lesson_feedback")
         k = self.api("GET", "/api/knowledge")
-        self.assertEqual((k["stats"]["documents"], k["stats"]["helpful"]), (1, 1))
+        self.assertEqual((k["stats"]["documents"], k["stats"]["helpful"]), (0, 1))
         self.assertEqual(k["sources"][0]["domain"], "docs.example.com")
         audit = json.dumps(self.api("GET", "/api/audit?limit=200"))
         self.assertIn("consent", audit)

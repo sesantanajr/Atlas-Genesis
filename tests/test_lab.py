@@ -220,7 +220,7 @@ class LabServerTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertTrue(resp.getheader("Content-Type").startswith("text/javascript"))
         for path, ctype in (("/sw.js", "text/javascript"), ("/manifest.webmanifest", "application/manifest+json"),
-                            ("/favicon.ico", "image/svg+xml"), ("/static/i18n.js", "text/javascript")):
+                            ("/favicon.ico", "image/png"), ("/static/i18n.js", "text/javascript")):
             status, _, resp = self.request("GET", path)
             self.assertEqual(status, 200, path)
             self.assertTrue(resp.getheader("Content-Type").startswith(ctype), path)

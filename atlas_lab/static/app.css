@@ -487,7 +487,6 @@ table.data td.truncate { max-width: 320px; }
 .msg.user { align-self: flex-end; justify-content: flex-end; max-width: 78%; }
 .msg .avatar { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
   background: linear-gradient(135deg, #0a0f1e, #1a66c7); color: #fff; }
-.msg.bridge .avatar { background: linear-gradient(135deg, #3b3b3b, #6b6b6b); }
 .msg .avatar svg { width: 18px; height: 18px; }
 .msg .bubble { background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px 14px 14px 14px;
   padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow-wrap: anywhere; }

@@ -13,6 +13,7 @@ reports progress, and hands the documents to the cognitive worker.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import secrets
@@ -40,7 +41,7 @@ TRACKING = re.compile(r"^(utm_\w+|fbclid|gclid|msclkid|ref|ocid)$", re.I)
 ACTION = re.compile(r"\b(criar|crie|configur\w*|adicion\w*|defin\w*|implant\w*|gerenc\w*|instal\w*|ativ\w*|"
                     r"habilit\w*|create|configur\w*|add|set up|setup|deploy\w*|manag\w*|install\w*|enabl\w*)\b")
 MODES = ("ask", "allow", "deny")
-DEFAULT_SETTINGS = {"internet": "ask", "max_pages": 4, "follow_links": 2, "searxng_url": "",
+DEFAULT_SETTINGS = {"internet": "ask", "recycle": False, "max_pages": 4, "follow_links": 2, "searxng_url": "",
                     "engines": {"duckduckgo": True, "mslearn": True, "wikipedia": True, "searxng": False}}
 COOLDOWN_SECONDS = 600.0
 _COOLDOWN: Dict[str, float] = {}       # engine -> monotonic time until which it is skipped
@@ -89,7 +90,11 @@ class Researcher:
             plan.append(("mslearn", keywords))
         if on("wikipedia") and (not ms or request.get("intent") in ("what", "overview", "why", "compare")):
             plan.append(("wikipedia", keywords))
-        return plan
+        # Order providers by topic experience. Do not silently enable a provider.
+        weights = {}
+        for r in request.get("routes", []):
+            weights.setdefault(r["engine"], r["score"])
+        return sorted(plan, key=lambda pair: -weights.get(pair[0], 0))
 
     def _rank(self, r: SearchResult, position: int, engine: str, site_only: bool, words: Sequence[str],
               ms: bool, intent: str) -> float:
@@ -121,6 +126,21 @@ class Researcher:
         trace = {"queries": [], "engines": [], "pages": [], "excluded": sorted(excluded)}
         candidates: List[Tuple[float, SearchResult]] = []
         urls = [u for u in (request.get("urls") or []) if isinstance(u, str)][:3]
+        routes = {r["url"]: r for r in request.get("routes", []) if r["domain"] not in excluded}
+        # A previously successful *exact* route can avoid a search engine call.
+        # Always re-read it. A failed shortcut must fall back to normal search.
+        if not urls and not request.get("fresh"):
+            fast = [r for r in routes.values() if r["score"] > 1.5 and r["exact"]
+                    and is_official(r["domain"]) and (enabled or {}).get(r["engine"], True)]
+            if fast:
+                r = fast[0]
+                first = self._read_all([SearchResult("", r["url"], "", r["engine"])],
+                                       trace, progress, deadline)
+                if first and first[0].get("digest") and first[0]["digest"] == r.get("digest"):
+                    trace.update(shortcut=True, elapsed=round(time.monotonic() - started, 2))
+                    return first, trace
+                if first:
+                    candidates.append((1., SearchResult("", r["url"], "", r["engine"])))
         if urls:
             candidates = [(10.0 - i, SearchResult("", u, "", "user")) for i, u in enumerate(urls)]
         else:
@@ -145,13 +165,25 @@ class Researcher:
                 trace["engines"].append({"name": name, "query": q, "results": len(results), "error": None})
                 site_only = q.startswith("site:")
                 for pos, r in enumerate(results):
-                    candidates.append((self._rank(r, pos, name, site_only, words, ms, request.get("intent") or ""), r))
+                    base = self._rank(r, pos, name, site_only, words, ms, request.get("intent") or "")
+                    if r.url in routes:
+                        adjustment = routes[r.url]["score"]
+                    else:
+                        adjustment = next((.25 * item["score"] for item in routes.values()
+                                           if item["domain"] == domain_of(r.url)), 0.)
+                    candidates.append((base + adjustment, r))
         chosen: List[SearchResult] = []
         seen = set()
         for score, r in sorted(candidates, key=lambda x: -x[0]):
             key = _normal_url(r.url)
             domain = domain_of(r.url)
             if key in seen or fold(domain) in excluded or _unreadable(domain) or SKIP_EXT.search(urlsplit(r.url).path):
+                continue
+            # Skip recent dead ends unless this is the only route or a URL the user supplied.
+            if not urls and routes.get(r.url, {}).get("score", 0) < -1.0 and any(
+                    other.url != r.url and routes.get(other.url, {}).get("score", 0) >= -1.0
+                    and domain_of(other.url) not in excluded and not _unreadable(domain_of(other.url))
+                    for _, other in candidates):
                 continue
             seen.add(key)
             chosen.append(r)
@@ -194,7 +226,7 @@ class Researcher:
                     except Blocked as exc:
                         trace["pages"].append({"url": r.url, "status": "blocked", "reason": str(exc)[:160]})
                     except Exception as exc:          # one bad page never stops the research
-                        trace["pages"].append({"url": r.url, "status": "failed",
+                        trace["pages"].append({"url": r.url, "engine": r.engine, "status": "failed",
                                                "reason": f"{type(exc).__name__}: {exc}"[:160]})
                     progress(stage, domain_of(r.url), done, len(chosen))
             except TimeoutError:
@@ -241,6 +273,7 @@ class Researcher:
                 raise FetchError(f"not a page ({resp.content_type})")
             doc = extract_html(resp.text(), resp.url)
             doc["engine"] = r.engine
+            doc["digest"] = hashlib.sha256(resp.body[:65536]).hexdigest()
         doc["domain"] = domain_of(doc["url"])
         size = sum(len(b.get("text", "")) + sum(len(i) for i in b.get("items", []) or []) for b in doc["blocks"])
         if size < 200:
@@ -273,6 +306,7 @@ class ResearchHost:
                 saved = json.loads(self.path.read_text(encoding="utf-8"))
                 if saved.get("internet") in MODES:
                     out["internet"] = saved["internet"]
+                out["recycle"] = saved.get("recycle") is True
                 if isinstance(saved.get("max_pages"), int):
                     out["max_pages"] = max(1, min(8, saved["max_pages"]))
                 if isinstance(saved.get("follow_links"), int):
@@ -295,6 +329,8 @@ class ResearchHost:
             if changes["internet"] not in MODES:
                 raise ValueError("internet must be ask, allow or deny")
             s["internet"] = changes["internet"]
+        if "recycle" in changes:
+            s["recycle"] = changes["recycle"] is True
         if "max_pages" in changes:
             s["max_pages"] = max(1, min(8, int(changes["max_pages"])))
         if "follow_links" in changes:
@@ -307,6 +343,8 @@ class ResearchHost:
         for k, v in (changes.get("engines") or {}).items():
             if k in s["engines"]:
                 s["engines"][k] = bool(v)
+        if s["internet"] != "allow":
+            s["recycle"] = False
         self._settings = s
         if self.path is not None:
             self.path.write_text(json.dumps(s), encoding="utf-8")
@@ -342,6 +380,10 @@ class ResearchHost:
         pairs = list(zip(ids, requests))
         threading.Thread(target=self._run_all, args=(pairs,), name="atlas-research", daemon=True).start()
         return ids
+
+    def active(self):
+        with self._lock:
+            return any(r["state"] in ("queued", "running") for r in self._records.values())
 
     def snapshot(self, rid: str) -> Optional[dict]:
         with self._lock:
@@ -391,6 +433,8 @@ class ResearchHost:
         if job is None:
             self._set(rid, state="done", stage="done")
             return
+        # The job owns the documents only until the working index has been closed.
+        docs = None
         job.wait(300)
         if getattr(job, "state", "done") == "done":
             self._set(rid, state="done", stage="done", result=job.result)

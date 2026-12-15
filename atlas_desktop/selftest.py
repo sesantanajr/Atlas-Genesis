@@ -132,8 +132,15 @@ def run_selftest() -> int:
             r = _chat(base, "ajudou")
             check("learning from feedback", r["intent"]["name"] == "lesson_feedback", r["text"].split("\n")[0])
             r = _chat(base, "como criar uma regra de teste?")
-            check("answering from what it learned", r["intent"]["name"] == "lesson"
-                  and (r.get("lesson") or {}).get("origin") == "memory", r["text"].split("\n")[0])
+            brain = _call(base, "api/brain")
+            check("remember route, discard raw text", r["intent"]["name"] == "research"
+                  and brain["counts"]["routes"] == 1 and _call(base, "api/knowledge")["stats"]["passages"] == 0,
+                  brain["engine"])
+            for sentence in ("srv-db1 é um servidor de produção.",
+                             "Todos os servidores de produção exigem backup diário.",
+                             "srv-db1 exige backup diário?"):
+                r = _chat(base, "lógica: " + sentence)
+            check("local inference", r["text"].startswith("Sim."), r["text"])
         except Exception as exc:  # noqa: BLE001 - reported as a failed check
             check("unexpected error", False, f"{type(exc).__name__}: {exc}")
         finally:

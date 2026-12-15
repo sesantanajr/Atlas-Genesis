@@ -449,20 +449,27 @@ class KnowledgeBase:
                         (domain, prior[0], prior[1], official, self.clock()))
 
     def trust(self, domain: str) -> float:
-        r = self.db.execute("SELECT alpha, beta FROM kb_sources WHERE domain=?", (domain,)).fetchone()
+        r = self.db.execute("SELECT alpha, beta, updated FROM kb_sources WHERE domain=?", (domain,)).fetchone()
         if r is None:
             a, b = (PRIOR_OFFICIAL if is_official(domain) else PRIOR_USER if domain == USER_DOMAIN
                     else PRIOR_DEFAULT)
         else:
-            a, b = r["alpha"], r["beta"]
+            base_a, base_b = self._prior(domain)
+            factor = 2 ** (-max(0., self.clock() - r["updated"]) / (90 * 86400))
+            a, b = base_a + (r["alpha"] - base_a) * factor, base_b + (r["beta"] - base_b) * factor
         return a / (a + b)
 
     def _adjust_source(self, domain: str, good: bool, weight: float = 1.0) -> Tuple[float, float]:
         self._ensure_source(domain)
         before = self.trust(domain)
-        col = "alpha" if good else "beta"
-        self.db.execute(f"UPDATE kb_sources SET {col} = {col} + ?, updated=? WHERE domain=?",
-                        (weight, self.clock(), domain))
+        prior_a, prior_b = self._prior(domain)
+        now = self.clock()
+        a, b, updated = self.db.execute("SELECT alpha,beta,updated FROM kb_sources WHERE domain=?",
+                                       (domain,)).fetchone()
+        factor = 2 ** (-max(0., now - updated) / (90 * 86400))
+        self.db.execute("UPDATE kb_sources SET alpha=?,beta=?,updated=? WHERE domain=?",
+                        (prior_a + (a-prior_a)*factor + (weight if good else 0),
+                         prior_b + (b-prior_b)*factor + (0 if good else weight), now, domain))
         return before, self.trust(domain)
 
     def sources(self, limit: int = 100) -> List[dict]:
@@ -470,7 +477,7 @@ class KnowledgeBase:
             "SELECT s.domain, s.alpha, s.beta, s.official, COUNT(d.id) AS docs FROM kb_sources s"
             " LEFT JOIN kb_docs d ON d.domain = s.domain AND d.status<>'removed'"
             " GROUP BY s.domain ORDER BY docs DESC, s.domain LIMIT ?", (limit,)).fetchall()
-        return [{"domain": r["domain"], "trust": round(r["alpha"] / (r["alpha"] + r["beta"]), 3),
+        return [{"domain": r["domain"], "trust": round(self.trust(r["domain"]), 3),
                  "official": bool(r["official"]), "docs": r["docs"],
                  "helpful": round(r["alpha"] - self._prior(r["domain"])[0], 1),
                  "wrong": round(r["beta"] - self._prior(r["domain"])[1], 1)} for r in rows]
@@ -536,6 +543,9 @@ class KnowledgeBase:
         verdict = "helpful" if helpful else "wrong"
         if row["verdict"] in ("helpful", "wrong"):
             return {"repeated": True, "verdict": row["verdict"], "trust": {}, "ranker": {}}
+        if row["origin"] == "web-ram":
+            from .adaptive import Adaptive
+            Adaptive(self.memory, clock=self.clock).feedback(row, helpful)
         used = row["used"]
         primary = [u for u in used if u.get("role") in ("steps", "summary", "definition")] or used
         col = "helpful" if helpful else "wrong"
@@ -612,6 +622,8 @@ class KnowledgeBase:
                 raise ValueError("step correction needs 'N: text'")
             index, text = int(m.group(1)), clip(m.group(2), 600)
             steps_use = next((u for u in used if u.get("role") == "steps"), None)
+            if not 1 <= index <= row["lesson"].get("step_count", 99):
+                raise ValueError("step out of range")
             if steps_use is None:
                 raise ValueError("the lesson has no steps")
             self.db.execute("INSERT INTO kb_fixes(time, passage_id, item, text, question) VALUES(?,?,?,?,?)",

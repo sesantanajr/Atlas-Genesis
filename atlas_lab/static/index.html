@@ -7,20 +7,25 @@
   <meta name="theme-color" content="#0a0f1e">
   <meta name="description" content="Atlas Genesis: talk to a symbolic, cumulative intelligence and watch it learn (Atlas Lab)">
   <title>Atlas Genesis</title>
-  <link rel="icon" href="/static/icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/static/icons/atlas.png" type="image/png">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/genesis.css">
   <script type="module" src="/static/app.js"></script>
 </head>
 <body>
   <a class="skip" href="#view" id="skip">Skip to content</a>
   <div class="shell">
-    <aside class="sidebar">
+    <button id="drawer" aria-controls="side" aria-expanded="false" type="button">☰</button>
+    <button id="backdrop" aria-label="Close" hidden></button>
+    <aside class="sidebar" id="side">
       <a class="brand" href="#/chat">
-        <img src="/static/icons/icon.svg" alt="" width="38" height="38">
+        <img src="/static/icons/atlas.png" alt="" width="38" height="38">
         <span><strong>Atlas Genesis</strong><small id="brand-sub">Atlas Lab</small></span>
       </a>
+      <div id="new-chat"></div>
       <nav class="nav" id="nav" aria-label="Atlas Genesis"></nav>
+      <div id="recent"></div>
       <div class="sidebar-foot">
         <div class="worker" id="worker" role="status" aria-live="polite"></div>
         <div class="prefs" id="prefs"></div>
