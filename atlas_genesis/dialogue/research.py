@@ -178,6 +178,9 @@ class ResearchMixin:
         reply["intent"]["rule"] = rule_text(reply["intent"]["rule"], reply["lang"])
         reply["role"] = "atlas"
         reply["time"] = self.clock()
+        reply.update(getattr(self, "_delivery", {}))
+        if reply.get("delayed"):
+            self.state = self._delivery_state
         express(reply, self.brain)
         self._remember_turn(reply)
         self._save()
@@ -191,7 +194,9 @@ class ResearchMixin:
         if note:
             text = note + "\n" + text
         rule = "pesquisei e montei uma lição" if origin == "research" else "respondi pelo que já estudei"
-        reply = self._reply("lesson", rule, res["confidence"], text, lesson=lesson)
+        reply = self._reply("lesson", rule, 1. if origin == "research" else .8, text, lesson=lesson)
+        reply["evidence_status"] = ("contested" if lesson.get("conflicts") else
+                                    "limited" if lesson.get("weak") else "reported")
         if note:
             reply["note"] = note
         details = {"choice": [{"role": u["role"], "domain": u["domain"], "score": u.get("score"),
@@ -503,7 +508,24 @@ class ResearchMixin:
                            _rp("forget_knowledge", lang, n=n, q=m.group(1)))
 
     # ------------------------------------------------------ host entry points
-    def study(self, docs: List[dict], request: dict, trace: Optional[dict] = None) -> dict:
+    def _deliver(self, fn, request, *args):
+        turn = request.get("turn")
+        delayed = turn is not None and turn != self.state.get("turn")
+        import copy
+        self._delivery_state = copy.deepcopy(self.state) if delayed else None
+        self._delivery = {"in_reply_to": turn, "delayed": delayed}
+        try:
+            return fn(*args)
+        finally:
+            if delayed:
+                self.state = self._delivery_state
+            self._delivery_state = None
+            self._delivery = {}
+
+    def study(self, docs, request, trace=None):
+        return self._deliver(self._study_result, request, docs, request, trace)
+
+    def _study_result(self, docs: List[dict], request: dict, trace: Optional[dict] = None) -> dict:
         """The host read ``docs`` for ``request``: learn them and answer."""
         lang = request.get("lang") or self.state.get("lang") or "pt-BR"
         if request.get("check") in workshop.CHECKS:
@@ -541,7 +563,10 @@ class ResearchMixin:
         workshop.attach_study(reply, request, lang)
         return self._finish(reply, lang)
 
-    def research_failed(self, request: dict, error: str) -> dict:
+    def research_failed(self, request, error):
+        return self._deliver(self._failure, request, request, error)
+
+    def _failure(self, request: dict, error: str) -> dict:
         """The host could not research (offline, blocked): answer from memory if possible."""
         lang = request.get("lang") or self.state.get("lang") or "pt-BR"
         if request.get("check") in workshop.CHECKS:

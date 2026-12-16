@@ -33,8 +33,8 @@ def features(size: int, n_examples: int, behaviours: int, uses_abstraction: bool
         1.0 if behaviours > 1 else 0.0,
         math.log2(max(1, behaviours)),
         1.0 if uses_abstraction else 0.0,
-        1.0 if strategy == "recall" else 0.0,
-        1.0 if strategy == "reuse" else 0.0,
+        # Retain the two slots for old weight vectors. Retrieval is not evidence.
+        0.0, 0.0,
     ]
 
 

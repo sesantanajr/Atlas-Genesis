@@ -8,6 +8,12 @@ Atlas Genesis is a personal symbolic assistant. Look up a subject offline, teach
 
 [![Tests](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/tests.yml/badge.svg)](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/tests.yml) [![Windows MSI](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/windows-msi.yml/badge.svg)](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/windows-msi.yml)
 
+## Local monitoring experiment
+
+From this checkout run `python -m examples.monitor_lab --port 0`, then open the printed loopback URL. The lab uses a disposable SQLite file, a simulated clock and synthetic inventory. Create a read-only goal, restart the service and inspect the alert and recovery in a second browser. The experiment runs offline. Published 0.7.4 installers predate this work.
+
+[Demo and dialogue guide in Portuguese](docs/guia-evolucao.md) · [Architecture](docs/architecture.md) · [Security](docs/security.md) · [Measurements](experiments/evolution-local/REPORT.md)
+
 ## Download the offline edition
 
 [![Download Atlas Genesis 0.7.4 for Windows x64 in English](docs/assets/download-msi-en.svg)](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.4/AtlasGenesis-0.7.4-x64-en-US.msi)
@@ -56,7 +62,7 @@ The **Library** contains **1,111,309 article introductions** from the [November 
 - **Research.** Atlas asks before going online by default. New web pages are indexed in RAM; with explicit opt-in, short selected public excerpts can be retained in SQLite for up to 30 days. Ratings, route weights, selected relations and corrections remain supported. Background checks require continuous internet permission and a separate opt-in. They revisit eligible sources while Atlas is running. The bundled edition changes with the software release.
 - **Multi-source search.** Microsoft Learn, DuckDuckGo, Wikipedia, Stack Overflow, Server Fault, Super User and GitHub Issues; optional SearXNG. Learn more in the [research guide](docs/research.md).
 
-Notes, facts and skills are shared. Each chat owns its history and logic notebook. Clearing a chat and deleting a personal note are separate operations. Personal data is stored locally without application-level encryption. Avoid entering secrets. The grammar is limited and an answer can be unknown or contradictory. See [conversation](docs/conversation.md), [memory](docs/offline-library.md), [research](docs/research.md) and [security](docs/security.md).
+In this checkout each chat owns its history, personal facts, aliases, named skills and logic notebook. Library notes, profile and commitments belong to the operator's local project. Clearing a chat and deleting a personal note are separate operations. Personal data is stored locally without application-level encryption. Avoid entering secrets. The grammar is limited and an answer can be unknown or contradictory. See [conversation](docs/conversation.md), [memory](docs/offline-library.md), [research](docs/research.md) and [security](docs/security.md).
 
 ## Run from source
 

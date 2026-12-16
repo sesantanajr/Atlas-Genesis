@@ -1,0 +1,91 @@
+{
+  "seed": 2071,
+  "per_domain": 60,
+  "train": {
+    "elapsed": 12,
+    "peers": 16
+  },
+  "check_budget": 4,
+  "wall_budget_s": 5.0,
+  "methods": {
+    "fixed": {
+      "meta": {},
+      "outcomes": {
+        "backup": {
+          "correct": 60,
+          "correct_unknown": 9,
+          "unsupported_conclusion": 0,
+          "abstained": 9,
+          "check_units": 121,
+          "fallbacks": 12
+        },
+        "report": {
+          "correct": 60,
+          "correct_unknown": 9,
+          "unsupported_conclusion": 0,
+          "abstained": 9,
+          "check_units": 121,
+          "fallbacks": 12
+        }
+      },
+      "total_wall_s": 0.005660600028932095
+    },
+    "nearest": {
+      "meta": {},
+      "outcomes": {
+        "backup": {
+          "correct": 19,
+          "correct_unknown": 9,
+          "unsupported_conclusion": 0,
+          "abstained": 10,
+          "check_units": 145,
+          "fallbacks": 15
+        },
+        "report": {
+          "correct": 25,
+          "correct_unknown": 9,
+          "unsupported_conclusion": 0,
+          "abstained": 10,
+          "check_units": 145,
+          "fallbacks": 15
+        }
+      },
+      "total_wall_s": 0.007884000020567328
+    },
+    "procedure": {
+      "meta": {
+        "elapsed": {
+          "program": "(lt (last x0) (head x0))",
+          "candidates": 13600,
+          "cpu_s": 0.140625,
+          "behaviours": 2
+        },
+        "peers": {
+          "program": "(lt (last x0) (double (head x0)))",
+          "candidates": 56928,
+          "cpu_s": 0.734375,
+          "behaviours": 1
+        }
+      },
+      "outcomes": {
+        "backup": {
+          "correct": 60,
+          "correct_unknown": 9,
+          "unsupported_conclusion": 0,
+          "abstained": 9,
+          "check_units": 121,
+          "fallbacks": 12
+        },
+        "report": {
+          "correct": 60,
+          "correct_unknown": 9,
+          "unsupported_conclusion": 0,
+          "abstained": 9,
+          "check_units": 121,
+          "fallbacks": 12
+        }
+      },
+      "total_wall_s": 0.9141460999962874
+    }
+  }
+}

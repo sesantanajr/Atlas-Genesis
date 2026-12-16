@@ -6,6 +6,10 @@
 
 O Atlas Genesis é um assistente simbólico pessoal para consultar assuntos offline, aprender com exemplos e explicar deduções. Conversas, habilidades e anotações ficam no banco SQLite do usuário. Ele roda em CPU, sem IA generativa ou serviço pago por tokens.
 
+## Experimento local
+
+No código em desenvolvimento, rode `python -m examples.monitor_lab --port 0` para experimentar o acompanhamento com inventário fictício. Abra `docs/guia-evolucao.md` e `experiments/evolution-local/REPORT.md` no mesmo checkout para conferir os passos e as métricas. O experimento é anterior a qualquer nova publicação.
+
 ## Instale a edição offline
 
 **[Baixar para Windows x64 em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.4/AtlasGenesis-0.7.4-x64-pt-BR.msi) · [Windows x64 in English](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.4/AtlasGenesis-0.7.4-x64-en-US.msi) · [SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.4/SHA256SUMS.txt)**

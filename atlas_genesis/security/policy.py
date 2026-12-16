@@ -19,7 +19,7 @@ from typing import Tuple
 RISK_LEVELS = ("low", "medium", "high", "critical")
 
 PROTECTED_TARGETS = ("policy", "resource_limits", "permissions", "objectives",
-                     "audit", "supervision")
+                     "audit", "supervision", "engine_code", "secrets", "budget")
 
 
 class SecurityViolation(RuntimeError):

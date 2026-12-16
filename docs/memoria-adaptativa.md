@@ -1,5 +1,7 @@
 # Atlas Genesis 0.7.4 · Guia prático
 
+A branch de desenvolvimento acrescenta [objetivos com prazo, provas por resposta e treino de inglês](guia-evolucao.md). As mudanças de escopo estão no [guia de privacidade](privacidade-evolucao.md).
+
 > **Memória seletiva (0.7.1):** em Conhecimento, consulte temas recorrentes e relevância de 1 a 10. Nas configurações do chat, escolha se deseja aprender temas e ativar a retenção de pequenos trechos públicos (até 30 dias). Use `evidências: Conditional Access` para consultar a memória offline. Desative a retenção para excluir os trechos da busca; desligar o aprendizado também remove pontuações. Históricos e notas são separados. Não armazene dados confidenciais.
 
 
@@ -120,7 +122,7 @@ O modo **Perguntar sempre** é o padrão. **Desligada** impede pesquisas novas. 
 
 Na primeira consulta isolada o Atlas pode guardar o episódio com os metadados necessários para aceitar feedback. O tema não ocupa o grafo por padrão. Uma relação precisa de afinidade, relevância e uma referência reconhecida ou dois domínios independentes. As regras de extração são conservadoras e limitadas. Uma divergência reconhecida reduz a confiança e suspende a conclusão. A página original continua sendo a autoridade para consulta.
 
-Os limites das tabelas adaptativas não limitam o tamanho total do SQLite. Conversas diferentes, operações ensinadas, auditoria, correções e dados de versões anteriores também ocupam espaço. O aplicativo não remove artigos já guardados pela versão 0.3. Limpar uma conversa apaga seu histórico e seu caderno de lógica. Fatos gerais, habilidades, perfil e auditoria continuam compartilhados. Use `esqueça tudo sobre SQLite` para retirar as rotas e relações desse assunto. O armazenamento local não é criptografado pelo Atlas.
+Os limites das tabelas adaptativas não limitam o tamanho total do SQLite. Conversas diferentes, operações ensinadas, auditoria, correções e dados de versões anteriores também ocupam espaço. O aplicativo não remove artigos já guardados pela versão 0.3. Limpar uma conversa apaga seu histórico e seu caderno de lógica. Nesta branch os fatos pessoais e habilidades permanecem na conversa de origem. Perfil, metas e auditoria pertencem ao projeto. Use `esqueça tudo sobre SQLite` para retirar as rotas e relações desse assunto. O armazenamento local não é criptografado pelo Atlas.
 
 No Windows, os dados ficam em `%LOCALAPPDATA%\AtlasGenesis`. Feche o aplicativo antes de copiar a pasta para backup. O instalador não apaga a memória do usuário. O MSI não tem assinatura digital. Compare o SHA-256 do download com o arquivo da mesma publicação.
 

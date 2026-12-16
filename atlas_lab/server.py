@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import json
 import re
+import secrets
 import socket
 import sys
 import threading
@@ -34,6 +35,7 @@ from typing import Callable, Dict, List, Optional, Tuple
 from urllib.parse import parse_qs
 
 from atlas_genesis import __version__
+from atlas_genesis.commitments import Scope, zone
 
 from atlas_research import ResearchHost
 
@@ -99,22 +101,25 @@ class LabApp:
     """The worker, the read-only views and the HTTP server, wired together."""
 
     def __init__(self, db_path: str, profile: str = "medium-8gb", *, autopilot: bool = True,
-                 idle_seconds: float = 20.0, verbose: bool = False, host_actions=None, researcher=None, updater=None):
+                 idle_seconds: float = 20.0, verbose: bool = False, host_actions=None, researcher=None, updater=None,
+                 clock=time.time, catalogue=None, scope=Scope()):
         self.updater = updater
+        self.ui_session = secrets.token_hex(12)
         self.pending_installer = None
         self._install_lock = threading.Lock()
         self.db_path = str(db_path)
         self.research = ResearchHost(None if self.db_path == ":memory:"
                                      else Path(self.db_path).with_name("research.json"),
                                      researcher, study=self._study, failed=self._study_failed)
-        self.chat_host = service.ChatHost(host_actions, self.research)
+        self.chat_host = service.ChatHost(host_actions, self.research, scope)
         self.last_request = 0.0          # monotonic time of the last API request (0: none yet)
         self.goodbye = 0.0               # when a page said it was closing (0: none)
         self.profile = profile
         self.verbose = verbose
         self.worker = CognitiveWorker(self.db_path, profile, autopilot=autopilot,
                                       idle_seconds=idle_seconds,
-                                      consolidation_job=service.job_consolidate)
+                                      consolidation_job=service.job_consolidate,
+                                      clock=clock, catalogue=catalogue, scope=scope)
         self.recycler = Recycler(self.worker, self.research)
         self.views = Views(self.db_path, profile, self.worker.config.consolidate_min_new)
         self.static = static_table()
@@ -149,6 +154,8 @@ class LabApp:
             ("GET", re.compile(r"^/api/chat/history$"), self.h_chat_history),
             ("GET", re.compile(r"^/api/chat/skills$"), self.h_chat_skills),
             ("POST", re.compile(r"^/api/chat$"), self.h_chat),
+            ("POST", re.compile(r"^/api/goals$"), self.h_goals),
+            ("GET", re.compile(r"^/api/notifications$"), self.h_notifications),
             ("POST", re.compile(r"^/api/chat/confirm$"), self.h_chat_confirm),
             ("POST", re.compile(r"^/api/chat/clear$"), self.h_chat_clear),
             ("GET", re.compile(r"^/api/chats$"), self.h_chats),
@@ -333,7 +340,9 @@ class LabApp:
     def h_feedback(self, q, body):
         eid = _field(body, "episode_id", int)
         correct = _field(body, "correct", bool)
-        return self._job_response(self._submit("feedback", service.op_feedback, eid, correct))
+        event_key = _field(body, "event_id", str, default=None, max_len=100)
+        return self._job_response(self._submit("feedback", service.op_feedback, eid, correct, event_key,
+                                                self._thread(body)))
 
     def h_consolidate(self, q, body):
         job = self._submit("consolidate", service.job_consolidate, "user", background=True,
@@ -381,7 +390,7 @@ class LabApp:
 
     # -------------------------------------------------------------- chat
     def h_chat_history(self, q, body):
-        return {"messages": self.views.chat_history(_int(q, "limit", 200, 1, 300), self._thread(q))}
+        return {"ui_session": self.ui_session, "messages": self.views.chat_history(_int(q, "limit", 200, 1, 300), self._thread(q))}
 
     @staticmethod
     def _thread(data):
@@ -424,13 +433,33 @@ class LabApp:
 
     def h_profile(self, q, body):
         changes = {}
-        options = {"voice": ("direct", "teacher", "playful", "grumpy"),
+        options = {"formality": ("neutral", "formal", "informal"), "channel": ("lab", "silent"),
+                   "interruptions": ("changes", "alerts", "none"),
+                   "voice": ("direct", "teacher", "playful", "grumpy"),
                    "level": ("auto", "beginner", "expert"), "format": ("auto", "short", "steps")}
         for key, allowed in options.items():
             if key in body:
                 changes[key] = _field(body, key, str)
                 if changes[key] not in allowed:
                     raise ApiError(400, "bad_profile")
+        if "name" in body:
+            name = _field(body, "name", str, max_len=40).strip()
+            if name and not re.fullmatch(r"[^\W\d_][^\W\d_ .'-]*(?:[ .'-][^\W\d_]+)*", name):
+                raise ApiError(400, "bad_profile")
+            changes["name"] = name
+        if "zone" in body:
+            name = _field(body, "zone", str, max_len=64)
+            try:
+                zone(name)
+            except (ValueError, KeyError):
+                raise ApiError(400, "bad_profile") from None
+            changes["zone"] = name
+        if "quiet" in body:
+            quiet = _field(body, "quiet", str, max_len=11)
+            hm = r"(?:[01]\d|2[0-3]):[0-5]\d"
+            if quiet and not re.fullmatch(hm + "-" + hm, quiet):
+                raise ApiError(400, "bad_profile")
+            changes["quiet"] = quiet
         if "interests" in body:
             changes["interests"] = _field(body, "interests", str, max_len=300).strip()
         for key in ("topic_learning", "evidence_cache"):
@@ -440,9 +469,39 @@ class LabApp:
         return self._job_response(self._submit("chat", service.op_profile, changes, reset, label="profile"))
 
     def h_chat_skills(self, q, body):
-        return self.views.skills()
+        return self.views.skills(self._thread(q))
+
+    def h_notifications(self, q, body):
+        from atlas_genesis.commitments import Commitments
+        from atlas_genesis.memory.store import Memory
+        memory = Memory(self.db_path, readonly=True)
+        try:
+            book = Commitments(memory, self.worker.scope)
+            return dict(book.notifications(_int(q, "after", 0, 0, 2**53), self.worker.clock()),
+                        ui_session=self.ui_session)
+        finally:
+            memory.close()
+
+    def h_goals(self, q, body):
+        action = _field(body, "action", str, default="list", max_len=12)
+        if action not in ("list", "pause", "resume", "cancel", "edit"):
+            raise ApiError(400, "bad_request")
+        args = {}
+        if action != "list":
+            args = {"id": _field(body, "id", int), "revision": _field(body, "revision", int),
+                    "deadline": "", "seconds": None}
+            if action == "edit":
+                args.update(deadline=_field(body, "deadline", str, default="", max_len=60),
+                            seconds=_field(body, "seconds", int, default=None))
+        lang = _field(body, "lang", str, default="pt-BR", max_len=8)
+        return self._job_response(self._submit("chat", service.op_goals, action, args, lang, label="goals"))
 
     def h_chat(self, q, body):
+        if "answer_id" in body:
+            answer_id = _field(body, "answer_id", int)
+            lang = _field(body, "lang", str, default="pt-BR", max_len=8)
+            return self._job_response(self._submit("chat", service.op_proof, self._thread(body),
+                                                   answer_id, lang, label="proof"))
         message = _field(body, "message", str, max_len=4_000).strip()
         if not message:
             raise ApiError(400, "empty_message", "the message is empty")
@@ -454,8 +513,8 @@ class LabApp:
     def h_chat_confirm(self, q, body):
         token = _field(body, "token", str, max_len=64)
         lang = _field(body, "lang", str, default="pt-BR", max_len=8)
-        action = self.chat_host.take(token)
-        if action is None or action["kind"] == "research":
+        action = self.chat_host.take(token, self._thread(body))
+        if action is None or action["kind"] not in ("open_url", "open_app", "open_folder"):
             raise ApiError(404, "expired", "this confirmation is no longer valid")
         out = self.chat_host.actions.execute(action, lang, confirmed=True)
         entry = {"role": "atlas", "lang": lang, "text": out.get("message") or "",
@@ -478,7 +537,7 @@ class LabApp:
     def h_research_start(self, q, body):
         token = _field(body, "token", str, max_len=64)
         always = _field(body, "always", bool, default=False)
-        held = self.chat_host.take(token)
+        held = self.chat_host.take(token, self._thread(body))
         if held is None or held.get("kind") != "research":
             raise ApiError(404, "expired", "this research request is no longer valid")
         if always:
@@ -493,7 +552,7 @@ class LabApp:
     def h_research_decline(self, q, body):
         token = _field(body, "token", str, max_len=64)
         lang = _field(body, "lang", str, default="pt-BR", max_len=8)
-        held = self.chat_host.take(token)
+        held = self.chat_host.take(token, self._thread(body))
         if held is None or held.get("kind") != "research":
             raise ApiError(404, "expired", "this research request is no longer valid")
         pt = lang != "en"
@@ -506,7 +565,7 @@ class LabApp:
         return self._job_response(self._submit("chat", service.op_chat_record, entry, audit, held.get("thread", "main"), label="decline"))
 
     def h_research_get(self, q, body, rid):
-        snap = self.research.snapshot(rid)
+        snap = self.research.snapshot(rid, thread=self._thread(q))
         if snap is None:
             raise ApiError(404, "not_found", "no such research")
         return snap

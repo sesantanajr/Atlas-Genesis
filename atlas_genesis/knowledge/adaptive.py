@@ -12,7 +12,9 @@ from .notebook import Notebook, NOTEBOOK_SCHEMA
 from .textproc import fold, topic_key
 
 DAY = 86400
-DEFAULTS = {"voice": "direct", "level": "auto", "format": "auto", "interests": "", "topic_learning": True, "evidence_cache": False}
+DEFAULTS = {"name": "", "formality": "neutral", "channel": "lab", "quiet": "",
+            "interruptions": "changes", "zone": "America/Sao_Paulo", "voice": "direct", "level": "auto", "format": "auto",
+            "interests": "", "topic_learning": True, "evidence_cache": False}
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS atlas_routes (
  topic TEXT, url TEXT, domain TEXT, engine TEXT, uses INTEGER, evidence REAL, learned REAL,

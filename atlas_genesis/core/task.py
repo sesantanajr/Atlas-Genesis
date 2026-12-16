@@ -59,6 +59,7 @@ class Task:
     input_types: Optional[Tuple] = None
     output_type: Any = None
     meta: dict = field(default_factory=dict)
+    context: str = "local"
 
     def __post_init__(self):
         if not self.examples:
@@ -66,15 +67,15 @@ class Task:
         n_in = len(self.examples[0][0])
         if any(len(ins) != n_in for ins, _ in self.examples):
             raise ValueError("all examples must have the same number of inputs")
-        everything = list(self.examples) + list(self.hidden)
+        visible = self.examples
         if self.input_types is None:
             self.input_types = tuple(
-                _default_vars(T.unify_value_types([ins[i] for ins, _ in everything]))
+                _default_vars(T.unify_value_types([ins[i] for ins, _ in visible]))
                 for i in range(n_in)
             )
         if self.output_type is None:
             self.output_type = _default_vars(
-                T.unify_value_types([out for _, out in everything]))
+                T.unify_value_types([out for _, out in visible]))
         self.input_types = tuple(self.input_types)
 
     @property
@@ -89,6 +90,11 @@ class Task:
         for ins, out in sorted(self.examples, key=repr):
             h.update(repr((ins, out)).encode())
         return h.hexdigest()[:20]
+
+    def evaluation_signature(self) -> str:
+        """Exact evaluation inputs. Only the gate consumes this identifier."""
+        payload = (self.domain, self.type_signature(), self.examples, self.hidden)
+        return hashlib.sha256(repr(payload).encode()).hexdigest()
 
     def type_signature(self) -> str:
         ins = ", ".join(T.show(t) for t in self.input_types)

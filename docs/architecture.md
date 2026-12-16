@@ -1,4 +1,16 @@
-# Atlas Genesis — Architecture (v0.1)
+# Atlas Genesis — Architecture
+
+## Local evolution branch
+
+The local command path is **Lab → cognitive worker → Conversation → typed CIR request → evidence or commitments → SQLite**. The worker is the only application writer. The pure reader records the actor scope, thread, intent, arguments, constraints and alternatives. Grounding checks the authorised host inventory and resolves times against the injected clock. A goal accepted by the controlled CIR session also becomes a durable commitment. Proof snapshots are keyed by answer ID within the thread.
+
+The planner records a read-only condition, its source, UTC deadline, local zone, due time and revision. A worker pass checks at most 16 due goals every 15 seconds. A complete observation schedules a check in five minutes. Unavailable data schedules bounded backoff, and permission denial blocks the goal. Every change checks its revision and records an event. Repeated sample IDs have no second effect. A fresh sync is required to close an incident. The final record includes the latest valid sample, gaps and unresolved alerts.
+
+Procedural memory keeps one episode per attempt and one assessment per effective decision. It groups duplicates logically, retains competing programs and filters refuted versions during search. The gate solves visible inputs before consulting its separate validation identity. Cached CIR retractions recompute the affected predicates when safe. Time-dependent or incomplete closures retain the full path.
+
+Adapters remain outside the core. The optional companion reads a scoped SQLite snapshot through an explicit goal allowlist. The Windows, Graph and OCR adapters are opt-in experiments. No deployment is included. See [ADR 0017](adr/0017-evidence-and-commitments.md), [ADR 0018](adr/0018-isolated-adapters.md), [ADR 0019](adr/0019-incremental-retraction.md) and the [measured results](../experiments/evolution-local/REPORT.md).
+
+## Historical architecture (v0.1)
 
 For the current application, see [Atlas Lab](lab.md), [storage and retention](offline-library.md), [controlled dialogue](conversation.md), [web research](research.md) and the [Windows host](windows-app.md). The architecture below is the original procedural baseline.
 

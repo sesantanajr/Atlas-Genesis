@@ -1,4 +1,10 @@
-# Metacognition (v0.1): measurable self-assessment
+# Metacognition and measurable self-assessment
+
+## Development checkout
+
+The last two feature positions remain for compatibility with stored calibrators. Both are set to zero when scoring. A retrieval strategy cannot raise the estimate by itself. Repeated copies use the persisted committee and distinct visible examples. Explicit judgments are idempotent by event ID. The chat distinguishes intent, fit and confirmation, and omits the raw confidence percentage. [The new measurements](../experiments/evolution-local/REPORT.md) show substantial calibration error on held-out outcomes.
+
+## Historical v0.1 design
 
 > **What this is, and what it is not.** In Atlas Genesis, "metacognition"
 > means a small set of *statistical self-assessment mechanisms*:

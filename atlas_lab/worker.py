@@ -31,6 +31,7 @@ import traceback
 from collections import deque
 from typing import Any, Callable, Deque, Dict, List, Optional
 
+from atlas_genesis.commitments import Inventory, Scope, tick
 from atlas_genesis.core.atlas import AtlasConfig, AtlasGenesis
 
 ACTIVE = ("queued", "running")
@@ -69,7 +70,10 @@ class Job:
 
 class CognitiveWorker:
     def __init__(self, db_path: str, profile: str, *, autopilot: bool = True,
-                 idle_seconds: float = 20.0, consolidation_job: Optional[Callable] = None):
+                 idle_seconds: float = 20.0, consolidation_job: Optional[Callable] = None,
+                 clock=time.time, catalogue=None, scope=Scope()):
+        self.clock, self.catalogue, self.scope = clock, catalogue, scope
+        self._next_tick = 0.
         self.db_path = db_path
         self.profile = profile
         self.config = AtlasConfig(profile=profile)
@@ -226,7 +230,8 @@ class CognitiveWorker:
 
     def _main(self) -> None:
         try:
-            self.atlas = AtlasGenesis(self.db_path, self.config)
+            self.atlas = AtlasGenesis(self.db_path, self.config, scope=self.scope)
+            self.atlas.clock = self.clock
             from atlas_genesis.knowledge.adaptive import Adaptive
             from atlas_research.policy import load_policy
             self.atlas.route_policy = load_policy()
@@ -250,8 +255,28 @@ class CognitiveWorker:
             except Exception:  # noqa: BLE001
                 traceback.print_exc()
 
+    def check_goals(self):
+        """Read only an in-process snapshot. Never perform network I/O here."""
+        now = self.clock()
+        try:
+            inventory = self.catalogue(now) if self.catalogue else Inventory(self.scope)
+            if not isinstance(inventory, Inventory) or inventory.scope != self.scope:
+                raise ValueError("catalogue scope")
+        except (OSError, ValueError) as exc:
+            inventory = Inventory(self.scope, unavailable=isinstance(exc, OSError)
+                                  and not isinstance(exc, PermissionError))
+        self.atlas.inventory = inventory
+        return tick(self.atlas.commitments, inventory, now)
+
     def _loop(self) -> None:
         while True:
+            if time.monotonic() >= self._next_tick:
+                self._next_tick = time.monotonic() + 15
+                try:
+                    self.check_goals()
+                except Exception:
+                    self.atlas.memory.ucs.db.rollback()
+                    traceback.print_exc()
             start_bg = False
             with self._lock:
                 while (not self._stopping and not self._interactive and self._bg is None
@@ -260,6 +285,8 @@ class CognitiveWorker:
                         self._schedule_autopilot_locked()
                         break
                     self._wake.wait(timeout=0.5)
+                    if time.monotonic() >= self._next_tick:
+                        break
                 if self._stopping:
                     return
                 job = self._interactive.popleft() if self._interactive else None

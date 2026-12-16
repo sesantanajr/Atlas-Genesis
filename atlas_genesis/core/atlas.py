@@ -15,6 +15,7 @@ import json
 from dataclasses import asdict, dataclass
 from typing import List, Optional, Sequence
 
+from ..commitments import Commitments, Inventory, Scope
 from ..compiler.abstraction import propose_abstractions
 from ..compiler.library import Library, make_abstraction
 from ..compute.profiles import get_profile
@@ -53,11 +54,25 @@ class AtlasConfig:
 
 class AtlasGenesis:
     def __init__(self, db: str = ":memory:", config: Optional[AtlasConfig] = None,
-                 policy: Optional[Policy] = None):
+                 policy: Optional[Policy] = None, scope: Scope = Scope()):
         self.config = config or AtlasConfig()
         self.profile = get_profile(self.config.profile)
         self.guard = PolicyGuard(policy or Policy())
         self.memory = Memory(db)
+        self.scope = scope
+        bound = self.memory.get("workspace.scope")
+        if (bound is not None and bound != asdict(scope)) or (
+                bound is None and scope != Scope() and
+                self.memory.ucs.db.execute(
+                    """SELECT 1 FROM meta WHERE key!='evidence_schema' UNION ALL SELECT 1 FROM audit
+                       UNION ALL SELECT 1 FROM facts UNION ALL SELECT 1 FROM episodes
+                       UNION ALL SELECT 1 FROM nodes LIMIT 1""").fetchone()):
+            self.memory.close()
+            raise PermissionError("use a separate database for this workspace")
+        if bound is None:
+            self.memory.put("workspace.scope", asdict(scope))
+        self.commitments = Commitments(self.memory, scope)
+        self.inventory = Inventory(scope)
         lib = self.memory.active_library()
         if lib is None:
             lib = Library()
@@ -95,29 +110,30 @@ class AtlasGenesis:
             self.memory.put("strategy_monitor", self.monitor.to_dict())
         return result
 
-    def feedback(self, result: SolveResult, correct: bool) -> None:
-        """External feedback on a solution (user, teacher or held-out test)."""
+    def feedback(self, result: SolveResult, correct: bool, event_key=None) -> None:
         eid = getattr(result, "episode_id", None)
         if eid is not None:
-            self.memory.set_feedback(eid, correct)
-        self._calibrate(result.solved, result.features, correct)
-
-    def feedback_episode(self, episode_id: int, correct: bool) -> None:
-        """Feedback on a stored episode, for example from a user interface.
-
-        A solution marked wrong is no longer recalled, reused or compiled into
-        abstractions; one marked right can serve as a validation task.
-        """
-        row = self.memory.episode(episode_id)
-        if row is None:
-            raise KeyError(f"unknown episode {episode_id}")
-        self.memory.set_feedback(episode_id, correct)
-        self._calibrate(bool(row["solved"]), json.loads(row["features"] or "[]"), correct)
-
-    def _calibrate(self, solved: bool, features: Sequence[float], correct: bool) -> None:
-        if self.config.learn_calibration and solved and features:
-            self.calibrator.update(features, correct)
+            self.feedback_episode(eid, correct, event_key, origin="evaluation")
+        elif self.config.learn_calibration and result.solved and result.features:
+            self.calibrator.update(result.features, correct)
             self.memory.put("calibrator", self.calibrator.to_dict())
+
+    def feedback_episode(self, episode_id: int, correct: bool, event_key=None,
+                         origin="operator") -> bool:
+        """One atomic decision, including its audit entry and calibration update."""
+        with self.memory.ucs.db:
+            changed = self.memory.set_feedback(episode_id, correct, event_key, origin, commit=False)
+            if not changed:
+                return False
+            row = self.memory.episode(episode_id)
+            features = json.loads(row["features"] or "[]")
+            if not self.config.learn_calibration or not row["solved"] or not features:
+                return True
+            updated = Calibrator.from_dict(self.calibrator.to_dict())
+            updated.update(features, correct)
+            self.memory.ucs.set_meta("calibrator", updated.to_dict())
+        self.calibrator = updated
+        return True
 
     def record_operator_action(self, action: str, detail: dict) -> None:
         """Append an action taken by a human operator to the audit log."""

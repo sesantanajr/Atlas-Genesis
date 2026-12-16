@@ -15,7 +15,9 @@ Try `Build a dark HTML portfolio`, then `Change the color to green`. Drafts appe
 - `offline: fotossíntese` searches the [bundled collection](https://github.com/sesantanajr/Atlas-Genesis/wiki/Offline-Library).
 - `teach: project database = SQLite` pins a shared answer. Ask `project database?` in a new conversation. Use the Library to resolve a conflicting value.
 - In one conversation, send `logic: Every production server is critical.`, then `logic: web-02 is a production server.` and `logic: Is web-02 critical?`. Ask `Why?` to inspect the proof.
-- A rule can support a claim, oppose it, do both or leave it open. Clearing the chat clears that notebook. Personal notes and skills are shared across chats.
+- A rule can support a claim, oppose it, do both or leave it open. Clearing the chat clears that notebook. In the development checkout Library notes are project-wide. Personal facts, aliases and named skills stay in their own chat.
+- In the synthetic lab, use “Monitor Piloto until 4 pm. Alert after two hours without syncing.” and choose the intended group. Inspect **Goals** from a second browser. The terminal controls the simulator.
+- Practice an explicitly taught card with `English: ontem = yesterday`, `practice English` and `answer: yesterday`. Cards persist in this conversation until forgotten.
 - [Online research](https://github.com/sesantanajr/Atlas-Genesis/wiki/Research-and-Knowledge) asks permission by default. The internet can be disabled under Knowledge.
 
 ## Teach it, name it, use it

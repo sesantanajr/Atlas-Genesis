@@ -105,6 +105,22 @@ class AdaptiveTests(unittest.TestCase):
         self.assertEqual(out["lesson"]["summary"], [])
         self.assertEqual(self.brain.summary()["counts"]["edges"], 0)
 
+    def test_duplicated_document_and_delayed_source(self):
+        self.atlas.memory.put("atlas.profile", {"interests": "nebula"})
+        self.conv.handle("Quanto é 8+3?", "pt-BR")
+        out = self.study([page("https://www.example.com/article"),
+                          page("https://notes.example.org/mirror")])
+        self.assertEqual(out["details"]["working"]["read"], 1)
+        self.assertEqual(self.brain.summary()["counts"]["edges"], 0)
+        self.assertEqual(out["in_reply_to"], self.request["turn"])
+        self.assertTrue(out["delayed"])
+        source = out["lesson"]["sources"][0]
+        self.assertEqual(len(source["version"]), 12)
+        self.assertTrue(source["read"] and source["valid_until"])
+        self.assertEqual(source["status"], "reported")
+        self.reopen()
+        self.assertIn("11", self.conv.handle("Por quê?", "pt-BR")["text"])
+
     def test_inconsistent_renames(self):
         items = [page(URL, "Nebula passou a se chamar Azul."), page(OTHER, "Nebula foi renomeada para Verde.")]
         self.assertEqual(len(claims(items, topic_key("Nebula"))[1]), 2)

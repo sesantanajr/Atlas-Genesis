@@ -4,9 +4,10 @@
 // and lessons that cite their sources; "helped" / "wrong" teach it.
 // Text from the server always goes in as textContent; links only if http(s).
 import { get, post, runJob } from '../api.js';
-import { t, lang, num, pct, secs } from '../i18n.js';
+import { t, lang, num, secs } from '../i18n.js';
 import { h, icon, badge, mount, codeBlock, copyText, toast, errorText, spinner, openDialog, confirmDialog } from '../ui.js';
 
+const noticesBySession = new Map();
 const VOICE_KEY = 'atlas-chat-voice';
 const SAFE_URL = /^https?:\/\/[^\s]+$/i;
 const STAGE_SHARE = { queued: 0.02, search: 0.05, read: 0.35, follow: 0.8, learn: 0.92, done: 1 };
@@ -39,7 +40,9 @@ function speak(text) {
   u.lang = lang() === 'pt-BR' ? 'pt-BR' : 'en-US';
   const local = speechSynthesis.getVoices().filter((v) => v.localService && v.lang.startsWith(u.lang.slice(0, 2)));
   if (!local.length) return;
-  u.voice = local[0];
+  let selected = '';
+  try { selected = localStorage.getItem('atlas-local-voice-id') || ''; } catch (_) { /* optional */ }
+  u.voice = local.find(v => v.voiceURI === selected) || local.find(v => v.lang === u.lang) || local[0];
   speechSynthesis.cancel();
   speechSynthesis.speak(u);
 }
@@ -49,8 +52,65 @@ export function render(root, ctx, actions) {
   let busy = false;
   const pt = lang() === 'pt-BR';
   const thread = ctx.thread;
-  const DRAFT_KEY = 'atlas-chat-draft-' + thread;
+  let session = '';
+  let draftKey = '';
   const sent = [];
+  let listening = null;
+  const stopAudio = () => {
+    if (listening) listening.abort();
+    listening = null;
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+  };
+  const voiceLabel = pt ? 'Ditar localmente' : 'Local dictation';
+  const voice = h('button', { type: 'button', class: 'mode voice-mode', title: voiceLabel,
+    'aria-label': voiceLabel, text: pt ? 'Voz' : 'Voice' });
+  const stop = h('button', { type: 'button', class: 'mode voice-mode',
+    title: pt ? 'Parar áudio' : 'Stop audio', 'aria-label': pt ? 'Parar áudio' : 'Stop audio',
+    onclick: stopAudio }, icon('stop'));
+  voice.onclick = async () => {
+    if (listening) { stopAudio(); return; }
+    stopAudio();
+    const Engine = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const code = pt ? 'pt-BR' : 'en-US';
+    const unavailable = () => toast(pt ? 'Ditado local indisponível. Digite sua mensagem.' :
+      'Local dictation unavailable. Type your message.', 'info');
+    if (!Engine || !('processLocally' in Engine.prototype) || !Engine.available) { unavailable(); return; }
+    voice.disabled = true;
+    try {
+      const status = await Engine.available({ langs: [code], processLocally: true });
+      if (!alive || status !== 'available') { unavailable(); return; }
+      const rec = new Engine();
+      rec.lang = code;
+      rec.processLocally = true;
+      rec.continuous = false;
+      rec.interimResults = false;
+      if (!rec.processLocally) { unavailable(); return; }
+      listening = rec;
+      const timeout = setTimeout(() => rec.abort(), 12000);
+      rec.onend = () => {
+        clearTimeout(timeout);
+        if (listening === rec) listening = null;
+        voice.textContent = pt ? 'Voz' : 'Voice';
+        voice.setAttribute('aria-label', voiceLabel);
+      };
+      rec.onerror = e => { if (e.error !== 'aborted') unavailable(); };
+      rec.onresult = async e => {
+        if (!alive || listening !== rec) return;
+        const draft = h('textarea', { rows: 4, maxlength: 4000, value: e.results[0][0].transcript,
+          'aria-label': pt ? 'Transcrição' : 'Transcript' });
+        const ok = await openDialog({ title: pt ? 'Revise o ditado' : 'Review dictation',
+          body: h('div', { class: 'stack' }, draft,
+            pt ? 'Confira nomes, números, prazos e negações antes de enviar.' :
+              'Check names, numbers, deadlines and negations before sending.'),
+          actions: [{ label: t('common.cancel'), value: '' }, { label: pt ? 'Inserir' : 'Insert', value: 'insert', primary: true }] });
+        if (alive && ok === 'insert') { input.setRangeText(draft.value); input.focus(); autosize(); }
+      };
+      voice.textContent = pt ? 'Parar' : 'Stop';
+      voice.setAttribute('aria-label', voice.textContent);
+      rec.start();
+    } catch (_) { if (listening) listening.onend(); unavailable(); }
+    finally { voice.disabled = false; }
+  };
   let recall = -1;
 
   const list = h('div', { class: 'chat-log', role: 'log', 'aria-live': 'polite', 'aria-label': t('chat.log') });
@@ -58,7 +118,6 @@ export function render(root, ctx, actions) {
     id: 'chat-input', rows: 1, spellcheck: 'true', autocomplete: 'off', maxlength: 4000,
     placeholder: t('chat.placeholder'), 'aria-label': t('chat.placeholder'),
   });
-  try { input.value = sessionStorage.getItem(DRAFT_KEY) || ''; } catch (_) { /* storage off */ }
   const sendBtn = h('button', { class: 'btn primary', type: 'button', title: t('chat.send'), 'aria-label': t('chat.send'),
     onclick: () => send(input.value) }, icon('arrow'));
   const starters = h('div', { class: 'welcome' });
@@ -66,7 +125,7 @@ export function render(root, ctx, actions) {
   const mark = size => h('img', { src: '/static/icons/atlas.png', width: size, height: size, alt: '' });
 
   input.addEventListener('input', () => {
-    try { sessionStorage.setItem(DRAFT_KEY, input.value); } catch (_) { /* storage off */ }
+    try { if (draftKey) sessionStorage.setItem(draftKey, input.value); } catch (_) { /* storage off */ }
     autosize();
   });
   input.addEventListener('keydown', (e) => {
@@ -102,7 +161,6 @@ export function render(root, ctx, actions) {
 
     const parts = [t(`chat.intent.${it.name}`) !== `chat.intent.${it.name}` ? t(`chat.intent.${it.name}`) : it.name];
     if (it.rule && it.rule !== parts[0]) parts.push(it.rule);
-    if (!['draft', 'evidence', 'clarify', 'lesson'].includes(it.name) && typeof it.confidence === 'number') parts.push(t('chat.sure', { p: pct(it.confidence) }));
     if (it.via_alias) parts.push(t('chat.viaAlias', { a: it.via_alias }));
     if (it.learned_phrase) parts.push(t('chat.learnedPhrase'));
     return h('div', { class: 'chat-meta', title: t('chat.understoodHelp') }, icon('target'),
@@ -114,7 +172,7 @@ export function render(root, ctx, actions) {
     if (!d || d.rows || d.stats || m.lesson || (d.strategy === undefined && d.candidates === undefined)) return null;
     const rows = [
       [t('chat.d.strategy'), d.strategy], [t('chat.d.candidates'), num(d.candidates)],
-      [t('chat.d.cpu'), secs(d.cpu_s)], [t('chat.d.confidence'), pct(d.confidence)],
+      [t('chat.d.cpu'), secs(d.cpu_s)], [pt ? 'Evidência' : 'Evidence', d.evidence === 'confirmed' ? (pt ? 'Confirmada' : 'Confirmed') : (pt ? 'Hipótese' : 'Hypothesis')],
       [t('chat.d.type'), d.type], [t('chat.d.size'), d.size], [t('chat.d.library'), d.library_version],
     ].filter(([, v]) => v !== undefined && v !== null && v !== '');
     if (d.abstractions_used && d.abstractions_used.length) rows.push([t('chat.d.abstractions'), d.abstractions_used.join(', ')]);
@@ -131,7 +189,7 @@ export function render(root, ctx, actions) {
       btn.addEventListener('click', async () => {
         btn.disabled = true;
         try {
-          const r = await runJob('/api/chat/confirm', { token: a.token, lang: lang() });
+          const r = await runJob('/api/chat/confirm', { token: a.token, lang: lang(), thread });
           add(r);
         } catch (e) { toast(errorText(e), 'warning'); btn.disabled = false; }
       });
@@ -170,7 +228,7 @@ export function render(root, ctx, actions) {
     if (r && typeof r.elapsed === 'number') parts.push(h('p', { class: 'meta', text: `${t('chat.l.elapsed')}: ${secs(r.elapsed)}` }));
     if (d.choice && d.choice.length) {
       parts.push(h('h5', { text: t('chat.l.choice') }), h('ul', null, d.choice.map((c) => h('li', {
-        text: `${t(`chat.l.role.${c.role}`)} · ${c.domain}${typeof c.score === 'number' ? ` · ${pct(c.score)}` : ''}`,
+        text: `${t(`chat.l.role.${c.role}`)} · ${c.domain}`,
       }))));
     }
     if (!parts.length) return null;
@@ -194,12 +252,15 @@ export function render(root, ctx, actions) {
   function lessonCard(m) {
     const L = m.lesson;
     const memory = L.origin === 'memory';
+    const status = L.conflicts?.length ? (pt ? 'Fontes divergentes' : 'Conflicting sources')
+      : L.weak ? (pt ? 'Evidência limitada' : 'Limited evidence')
+      : L.sources?.length ? (pt ? 'Relatado nas fontes' : 'Reported in sources')
+      : (pt ? 'Informado por você' : 'User provided');
     const parts = [h('div', { class: 'lesson-head' },
       h('h3', { class: 'lesson-title', text: L.title }),
       h('div', { class: 'row lesson-badges' },
         badge(memory ? 'neutral' : 'info', memory ? t('chat.l.fromMemory', { d: day(L.studied) }) : t('chat.l.fromResearch'), memory ? 'memory' : 'globe'),
-        h('span', { class: ['badge', L.confidence >= 0.75 ? 'good' : L.confidence >= 0.5 ? 'neutral' : 'warning'], title: t('chat.l.confidenceHelp') },
-          icon('target'), h('span', { text: t('chat.l.confidence', { p: pct(L.confidence) }) }))))];
+        badge(L.weak || L.conflicts?.length ? 'warning' : 'neutral', status, 'target')))];
     if (L.taught && L.taught.length) {
       parts.push(section(t('chat.l.taught'), 'user', h('ul', null, L.taught.map((x) => h('li', { text: x.text })))));
     }
@@ -223,7 +284,8 @@ export function render(root, ctx, actions) {
       parts.push(section(t('chat.l.sources'), 'link', h('ol', { class: 'lesson-sources' }, L.sources.map((x) => h('li', { value: x.n },
         extLink(x.url, x.title),
         h('div', { class: 'meta', text: [x.domain, x.date ? t('chat.l.updated', { d: day(x.date) }) : null,
-          typeof x.trust === 'number' ? t('chat.l.trust', { p: pct(x.trust) }) : null].filter(Boolean).join(' · ') }))))));
+          x.version ? 'v' + x.version : null, x.valid_until ? (pt ? 'Rever em ' : 'Review by ') + day(x.valid_until) : null,
+          x.read ? (pt ? 'Consulta em ' : 'Read on ') + day(x.read) : null].filter(Boolean).join(' · ') }))))));
     }
     if (L.related && L.related.length) {
       parts.push(section(t('chat.l.also'), 'layers', h('ul', { class: 'lesson-related' }, L.related.map((x) => h('li', null,
@@ -268,11 +330,11 @@ export function render(root, ctx, actions) {
     const tick = async () => {
       if (!alive) return;
       let snap;
-      try { snap = await get(`/api/research/${id}`); } catch (_) { el.remove(); following.delete(id); return; }
+      try { snap = await get(`/api/research/${id}?thread=${thread}`); } catch (_) { el.remove(); following.delete(id); return; }
       if (snap.state === 'done') {
         el.remove();
         following.delete(id);
-        if (!quiet && snap.result) { add(snap.result); speak(snap.result.text); }
+        if (!quiet && snap.result) { add(snap.result); if (!snap.result.delayed) speak(snap.result.text); }
         if (quiet && shown && snap.result) add(snap.result);
         ctx.poll();
         return;
@@ -305,7 +367,7 @@ export function render(root, ctx, actions) {
     const go = async (always) => {
       lock(true);
       try {
-        const r = await post('/api/research/start', { token: a.token, always });
+        const r = await post('/api/research/start', { token: a.token, always, thread });
         card.remove();
         if (always) toast(t('chat.r.allowed'), 'good', 7000);
         for (const item of r.research || []) follow(item.id, item.query);
@@ -317,7 +379,7 @@ export function render(root, ctx, actions) {
     };
     const no = async () => {
       lock(true);
-      try { const r = await runJob('/api/research/decline', { token: a.token, lang: lang() }); card.remove(); add(r); } catch (e) {
+      try { const r = await runJob('/api/research/decline', { token: a.token, lang: lang(), thread }); card.remove(); add(r); } catch (e) {
         card.remove();
         if (!(e && e.status === 404)) toast(errorText(e), 'warning');
       }
@@ -402,14 +464,29 @@ export function render(root, ctx, actions) {
           text: ref.matched ? '✓ ' + ref.terms : (pt ? 'Não confirmado' : 'Unconfirmed') }) : null)));
   }
 
+  async function feedback(m, correct, event) {
+    const button = event.currentTarget;
+    const row = button.closest('.chat-feedback');
+    button.disabled = true;
+    try {
+      const body = { episode_id: m.details.episode_id, correct, thread };
+      if (window.crypto?.randomUUID) body.event_id = crypto.randomUUID();
+      await runJob('/api/feedback', body);
+      row.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+      toast(pt ? 'Avaliação registrada.' : 'Feedback recorded.', 'good');
+    } catch (e) { toast(errorText(e), 'warning'); }
+    finally { button.disabled = false; }
+  }
+
   function bubble(m, live) {
     const mine = m.role === 'user';
     if (mine) {
       return h('div', { class: 'msg user' }, h('div', { class: 'bubble' }, h('p', { text: m.text })));
     }
     const lines = m.lesson ? String(m.note || '').split('\n').filter(Boolean) : String(m.text || '').split('\n');
-    const body = h('div', { class: ['bubble', m.lesson && 'has-lesson', m.files?.length && 'with-files'] },
+    const body = h('div', { class: ['bubble', m.goal && 'goal-summary', m.lesson && 'has-lesson', m.files?.length && 'with-files'] },
       lines.map((line) => h('p', { class: line.startsWith('• ') ? 'li' : null, text: line })),
+      m.delayed ? h('small', { text: (pt ? 'Pesquisa do pedido ' : 'Research for request ') + m.in_reply_to }) : null,
       m.lesson ? lessonCard(m) : null,
       m.files?.length ? fileGroup(m.files) : null,
       m.guides?.length ? guideList(m.guides) : null,
@@ -422,16 +499,22 @@ export function render(root, ctx, actions) {
       m.vote_query && m.references?.length ? offlineVote(m) : null,
       researchRow(m, live),
       m.lesson ? howLearned(m) : null,
-      m.lesson ? lessonFeedback() : null,
+      m.lesson && !m.delayed ? lessonFeedback() : null,
       m.program ? codeBlock(m.program) : null,
       m.explanation ? h('p', { class: 'chat-expl', text: m.explanation }) : null,
       chips(m.options, m.intent && m.intent.name === 'lesson_error' ? 'chat-reasons' : 'chat-options', (s) => send(s)),
       actionRow(m),
-      m.feedback ? h('div', { class: 'row chat-feedback' },
-        h('button', { class: 'btn small', type: 'button', onclick: () => send(lang() === 'pt-BR' ? 'certo' : 'right') }, icon('check'), t('chat.right')),
-        h('button', { class: 'btn small', type: 'button', onclick: () => send(lang() === 'pt-BR' ? 'errado' : 'wrong') }, icon('x'), t('chat.wrong'))) : null,
+      m.feedback && m.details?.episode_id ? h('div', { class: 'row chat-feedback' },
+        h('button', { class: 'btn small', type: 'button', onclick: e => feedback(m, true, e) }, icon('check'), t('chat.right')),
+        h('button', { class: 'btn small', type: 'button', onclick: e => feedback(m, false, e) }, icon('x'), t('chat.wrong'))) : null,
       chips(m.suggestions, 'chat-suggestions', (s) => { input.value = s; input.focus(); autosize(); }),
-      m.has_answer ? chips([pt ? 'Por quê?' : 'Why?'], 'chat-options', s => send(s)) : null,
+      m.has_answer && m.answer_id ? chips([pt ? 'Por quê?' : 'Why?'], 'chat-options', async () => {
+        try {
+          const r = await runJob('/api/chat', { answer_id: m.answer_id, thread, lang: lang() });
+          if (alive) await openDialog({ title: pt ? 'Prova' : 'Proof', body: h('div', { class: 'chat-expl', text: r.text }),
+            actions: [{ label: t('common.close'), value: '' }] });
+        } catch (e) { toast(errorText(e), 'warning'); }
+      }) : null,
       details(m),
       h('div', { class: 'message-tools' },
         h('button', { class: 'tool-copy', type: 'button', title: pt ? 'Copiar resposta' : 'Copy answer',
@@ -444,7 +527,7 @@ export function render(root, ctx, actions) {
 
   function add(m) {
     if (!alive) return;
-    if (m.lesson) list.querySelectorAll('.lesson-feedback').forEach((el) => el.remove());
+    if (m.lesson && !m.delayed) list.querySelectorAll('.lesson-feedback').forEach((el) => el.remove());
     list.append(bubble(m, true));
     starters.hidden = true;
     root.classList.remove('is-empty');
@@ -479,7 +562,7 @@ export function render(root, ctx, actions) {
     busy = true;
     sendBtn.disabled = true;
     input.value = '';
-    try { sessionStorage.removeItem(DRAFT_KEY); } catch (_) { /* storage off */ }
+    try { if (draftKey) sessionStorage.removeItem(draftKey); } catch (_) { /* storage off */ }
     autosize();
     sent.push(text);
     recall = -1;
@@ -506,7 +589,7 @@ export function render(root, ctx, actions) {
   // -------------------------------------------------------------- dialogs
   async function showSkills() {
     let data;
-    try { data = await get('/api/chat/skills'); } catch (e) { toast(errorText(e), 'warning'); return; }
+    try { data = await get('/api/chat/skills?thread=' + thread); } catch (e) { toast(errorText(e), 'warning'); return; }
     const skills = data.skills || [];
     const aliases = data.aliases || [];
     const body = h('div', { class: 'stack' },
@@ -522,11 +605,90 @@ export function render(root, ctx, actions) {
     await openDialog({ title: t('chat.skillsButton'), body, actions: [{ label: t('common.close'), value: '' }] });
   }
 
+  async function showGoals() {
+    const title = pt ? 'Objetivos' : 'Goals';
+    const body = h('div', { class: 'stack goal-list', 'aria-live': 'polite' });
+    const create = h('button', { class: 'btn primary', type: 'button', onclick: async () => {
+      const target = h('input', { type: 'text', maxlength: 100, required: true });
+      const deadline = h('input', { type: 'time', required: true });
+      const minutes = h('input', { type: 'number', min: 1, max: 9999, value: 120 });
+      const result = await openDialog({ title: pt ? 'Novo objetivo' : 'New goal',
+        body: h('div', { class: 'stack' },
+          h('label', { class: 'profile-field' }, pt ? 'Grupo de equipamentos' : 'Device group', target),
+          h('label', { class: 'profile-field' }, pt ? 'Prazo de hoje' : 'Deadline today', deadline),
+          h('label', { class: 'profile-field' }, pt ? 'Minutos sem sincronizar' : 'Minutes without sync', minutes),
+          h('p', { class: 'muted', text: pt ? 'Somente leitura. É preciso ter uma fonte autorizada.' :
+            'Read only. An authorised source is required.' })),
+        actions: [{ label: t('common.cancel'), value: '' }, { label: t('chat.save'), value: 'save', primary: true }] });
+      if (result !== 'save') return;
+      const group = target.value.trim();
+      if (!group || !deadline.value || !minutes.value || !minutes.checkValidity() || /[?!.,;]/.test(group)) {
+        toast(pt ? 'Revise o grupo, o prazo e a duração.' : 'Check the group, deadline and duration.', 'warning');
+        return;
+      }
+      body.closest('dialog').close();
+      await send(pt ? 'Acompanhe o grupo ' + group + ' até ' + deadline.value +
+        '. Avise após ' + minutes.value + ' minutos sem sincronizar. Somente leitura.' :
+        'Monitor group ' + group + ' until ' + deadline.value + '. Alert after ' +
+        minutes.value + ' minutes without syncing. Read only.');
+    } }, icon('target'), pt ? 'Novo objetivo' : 'New goal');
+    const loadGoals = async (params = {}) => {
+      try {
+        const data = await runJob('/api/goals', { ...params, lang: lang() });
+        const cards = data.goals.map((g) => {
+          const button = (label, action) => h('button', { class: 'btn small', type: 'button',
+            onclick: async (event) => {
+              const args = { action, id: g.id, revision: g.revision };
+              if (action === 'cancel' && !await confirmDialog({ title, text: pt ?
+                'Cancelar o acompanhamento?' : 'Cancel monitoring?', confirm: pt ? 'Cancelar meta' : 'Cancel goal', danger: true })) return;
+              if (action === 'edit') {
+                const deadline = h('input', { type: 'text', placeholder: '18:30', maxlength: 60 });
+                const duration = h('input', { type: 'number', min: 1, max: 525600 });
+                const edited = await openDialog({ title: label, body: h('div', { class: 'stack' },
+                  h('label', { class: 'profile-field' }, (pt ? 'Prazo em ' : 'Deadline in ') + g.zone, deadline),
+                  h('label', { class: 'profile-field' }, pt ? 'Limite em minutos' : 'Threshold in minutes', duration)),
+                  actions: [{ label: t('common.cancel'), value: '' }, { label: t('chat.save'), value: 'ok', primary: true }] });
+                if (!edited) return;
+                args.deadline = deadline.value.trim();
+                if (duration.value) args.seconds = Number(duration.value) * 60;
+              }
+              event.target.disabled = true;
+              await loadGoals(args);
+            } }, label);
+          const closed = ['completed', 'expired', 'cancelled'].includes(g.state);
+          const [headline, ...lines] = g.description.split('\n');
+          return h('article', { class: 'goal-entry' },
+            h('h3', null, icon('target'), headline),
+            h('p', { text: lines.join('\n') }),
+            h('div', { class: 'row' },
+              g.state === 'active' ? button(pt ? 'Pausar' : 'Pause', 'pause') : null,
+              ['blocked', 'paused', 'failed'].includes(g.state) ? button(pt ? 'Retomar' : 'Resume', 'resume') : null,
+              !closed ? button(pt ? 'Editar' : 'Edit', 'edit') : null,
+              !closed ? button(pt ? 'Cancelar meta' : 'Cancel goal', 'cancel') : null));
+        });
+        mount(body, create, ...(cards.length ? cards : [h('p', { text: pt ?
+          'Informe o grupo, o prazo e quanto tempo sem sincronização deve gerar um alerta.' :
+          'Specify the group, deadline and sync delay that should trigger an alert.' })]));
+      } catch (e) {
+        toast(errorText(e), 'warning');
+        if (params.action) await loadGoals();
+      }
+    };
+    await loadGoals();
+    if (alive) await openDialog({ title, body, actions: [{ label: t('common.close'), value: '' }] });
+  }
+
   async function showSettings() {
     let cfg;
     try { cfg = (await get('/api/brain')).profile; } catch (e) { toast(errorText(e), 'warning'); return; }
     const select = (id, values) => h('select', { id, value: cfg[id] },
       values.map(([key, a, b]) => h('option', { value: key, text: pt ? a : b })));
+    const name = h('input', { value: cfg.name || '', maxlength: 40 });
+    const formality = select('formality', [['neutral','Neutro','Neutral'],['formal','Formal','Formal'],['informal','Informal','Informal']]);
+    const channel = select('channel', [['lab','Atlas Lab','Atlas Lab'],['silent','Silencioso','Silent']]);
+    const interruptions = select('interruptions', [['changes','Mudanças','Changes'],['alerts','Só alertas','Alerts only'],['none','Nenhuma','None']]);
+    const quiet = h('input', { value: cfg.quiet || '', placeholder: '22:00-07:00', maxlength: 11 });
+    const zone = h('input', { value: cfg.zone || 'America/Sao_Paulo', maxlength: 64 });
     const tone = select('voice', [['direct','Direto','Direct'],['teacher','Didático','Teacher'],
       ['playful','Bem-humorado','Playful'],['grumpy','Ranzinza','Grumpy']]);
     const level = select('level', [['auto','Automático','Auto'],['beginner','Iniciante','Beginner'],['expert','Especialista','Expert']]);
@@ -534,6 +696,13 @@ export function render(root, ctx, actions) {
     const interests = h('input', { type: 'text', value: cfg.interests, id: 'interests', maxlength: 300,
       placeholder: pt ? 'Ex. infraestrutura, automação' : 'e.g. infrastructure, automation' });
     const speech = h('input', { type: 'checkbox', role: 'switch', checked: voiceOn() });
+    const voices = 'speechSynthesis' in window ? speechSynthesis.getVoices()
+      .filter(v => v.localService && v.lang.startsWith(pt ? 'pt' : 'en')) : [];
+    let currentVoice = '';
+    try { currentVoice = localStorage.getItem('atlas-local-voice-id') || ''; } catch (_) { /* optional */ }
+    const speaker = h('select', { value: currentVoice },
+      h('option', { value: '', text: pt ? 'Automática no dispositivo' : 'Automatic on device' }),
+      voices.map(v => h('option', { value: v.voiceURI, text: v.name + ' · ' + v.lang })));
     const reset = h('input', { type: 'checkbox' });
     const topics = h('input', { type: 'checkbox', role: 'switch', checked: cfg.topic_learning !== false });
     const evidence = h('input', { type: 'checkbox', role: 'switch', checked: !!cfg.evidence_cache, disabled: !topics.checked });
@@ -543,6 +712,15 @@ export function render(root, ctx, actions) {
       h('div', { class: 'grid-2' }, field(tone, pt ? 'Personalidade' : 'Personality'),
         field(level, pt ? 'Nível técnico' : 'Technical level')),
       field(format, pt ? 'Formato da resposta' : 'Response format'),
+      h('div', { class: 'grid-2' }, field(name, pt ? 'Nome preferido' : 'Preferred name'),
+        field(formality, pt ? 'Formalidade' : 'Formality'), field(channel, pt ? 'Canal' : 'Channel'),
+        field(interruptions, pt ? 'Interrupções' : 'Interruptions'),
+        field(quiet, pt ? 'Horário de silêncio' : 'Quiet hours'), field(zone, pt ? 'Fuso dos novos objetivos' : 'New goal time zone')),
+      h('button', { class: 'btn small', type: 'button', onclick: () => {
+        const url = URL.createObjectURL(new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' }));
+        h('a', { href: url, download: 'atlas-preferences.json' }).click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } }, pt ? 'Exportar preferências salvas' : 'Export saved preferences'),
       field(interests, pt ? 'Interesses separados por vírgula' : 'Interests separated by commas'),
       h('p', { class: 'muted', text: pt
         ? 'O Atlas prioriza esses temas. No modo automático, diga “sou iniciante” ou “prefiro respostas curtas” para ajustar o estilo.'
@@ -551,14 +729,18 @@ export function render(root, ctx, actions) {
       h('label', { class: 'switch' }, evidence, pt ? 'Guardar trechos de fontes públicas relevantes (30 dias)' : 'Keep relevant public source excerpts (30 days)'),
       h('p', { class: 'muted', text: pt ? 'Desligar a memória seletiva apaga os trechos guardados. Não inclua dados confidenciais. Desligar temas também apaga as pontuações.' : 'Disabling selective memory deletes saved excerpts. Do not include confidential data. Disabling topic learning also clears scores.' }),
       h('label', { class: 'switch' }, speech, t('chat.voiceLabel')),
+      field(speaker, pt ? 'Voz local' : 'Local voice'),
+      !voices.length ? h('p', { class: 'muted', text: pt ? 'Sem voz local disponível. O texto continua ativo.' : 'No local voice available. Text remains available.' }) : null,
       h('label', { class: 'switch' }, reset, pt ? 'Esquecer preferências aprendidas' : 'Reset learned preferences'));
     const value = await openDialog({ title: t('chat.settings'), body, actions: [
       { label: t('common.cancel'), value: 'cancel' }, { label: t('chat.save'), value: 'save', primary: true }] });
     if (value !== 'save') return;
     try {
       await runJob('/api/profile', { voice: tone.value, level: level.value, format: format.value,
-        interests: interests.value, topic_learning: topics.checked, evidence_cache: evidence.checked, reset: reset.checked });
-      try { localStorage.setItem(VOICE_KEY, speech.checked ? '1' : '0'); } catch (_) { /* optional */ }
+        name: name.value, formality: formality.value, channel: channel.value, quiet: quiet.value,
+        zone: zone.value, interruptions: interruptions.value, interests: interests.value, topic_learning: topics.checked, evidence_cache: evidence.checked, reset: reset.checked });
+      if (!speech.checked) stopAudio();
+      try { localStorage.setItem('atlas-local-voice-id', speaker.value); localStorage.setItem(VOICE_KEY, speech.checked ? '1' : '0'); } catch (_) { /* optional */ }
       toast(t('chat.saved'), 'good');
     } catch (e) { toast(errorText(e), 'warning', 7000); }
   }
@@ -569,7 +751,7 @@ export function render(root, ctx, actions) {
       await runJob('/api/chat/clear', { thread });
       sent.length = 0;
       input.value = '';
-      try { sessionStorage.removeItem(DRAFT_KEY); } catch (_) { /* storage off */ }
+      try { if (draftKey) sessionStorage.removeItem(draftKey); } catch (_) { /* storage off */ }
       root.classList.add('is-empty');
       ctx.refreshChats();
       mount(list);
@@ -580,7 +762,7 @@ export function render(root, ctx, actions) {
   // --------------------------------------------------------------- layout
   const action = (i, label, onClick, full = false) => h('button', { class: 'action-link', type: 'button',
     onclick: onClick, title: label, 'aria-label': label }, icon(i), full && h('span', { text: label }));
-  mount(actions, action('layers', t('chat.skillsButton'), showSkills),
+  mount(actions, action('target', pt ? 'Objetivos' : 'Goals', showGoals, true), action('layers', t('chat.skillsButton'), showSkills),
     action('archive', t('chat.clear'), clearChat), action('user', t('chat.settings'), showSettings, true));
   const picks = pt ? [
     ['layers', 'Criar scripts', 'Detecção e remediação no Intune', 'Crie um script de manutenção do Windows 11 para remediação no Intune.'],
@@ -608,7 +790,7 @@ export function render(root, ctx, actions) {
   const mode = (i, label, prefix) => h('button', { class: 'mode', type: 'button', onclick: () =>
     insert(prefix + input.value.replace(/^(?:offline: |pesquise |research |lógica: |logic: )/i, '')) }, icon(i), label);
   mount(inputModes, mode('book', 'Offline', 'offline: '), mode('globe', pt ? 'Pesquisar' : 'Research', pt ? 'Pesquise ' : 'Research '),
-    mode('cpu', pt ? 'Lógica' : 'Logic', pt ? 'lógica: ' : 'logic: '));
+    mode('cpu', pt ? 'Lógica' : 'Logic', pt ? 'lógica: ' : 'logic: '), voice, stop);
   root.classList.add('is-empty');
   mount(root, h('section', { class: 'card chat' }, list, starters,
     h('div', { class: 'composer-area' },
@@ -619,6 +801,12 @@ export function render(root, ctx, actions) {
     try {
       const data = await get('/api/chat/history?limit=300&thread=' + thread);
       if (!alive) return;
+      session = data.ui_session;
+      if (session) {
+        draftKey = 'atlas-chat-draft-' + session + '-' + thread;
+        try { if (!input.value) input.value = sessionStorage.getItem(draftKey) || ''; } catch (_) { /* optional */ }
+        autosize();
+      }
       const msgs = data.messages || [];
       const lastLesson = msgs.map((m) => !!m.lesson).lastIndexOf(true);
       msgs.forEach((m, i) => {
@@ -638,5 +826,26 @@ export function render(root, ctx, actions) {
   autosize();
   input.focus();
 
-  return () => { alive = false; root.classList.remove('is-empty'); };
+  let checking = false;
+  const notices = async () => {
+    if (!alive || !session || checking || document.hidden) return;
+    checking = true;
+    try {
+      const events = await get('/api/notifications?after=' + (noticesBySession.get(session) || 0));
+      if (!alive || events.ui_session !== session) return;
+      if (events.items.length) {
+        const latest = events.items[events.items.length - 1];
+        const label = { alert: 'Alerta', recovery: 'Recuperação', completed: 'Concluído', expired: 'Expirado',
+          denied: 'Acesso negado', unavailable: 'Coleta indisponível', conflict: 'Dados contraditórios' };
+        const count = events.items.length;
+        const prefix = count > 1 ? count + (pt ? ' mudanças · ' : ' changes · ') : '';
+        toast(prefix + '#' + latest.goal + ' · ' + (pt ? label[latest.kind] : latest.kind) +
+          ' ' + (latest.device || '') + (pt ? ' · Ver Objetivos' : ' · See Goals'), 'info');
+      }
+      noticesBySession.set(session, events.cursor);
+    } catch (_) { /* local service temporarily unavailable */ }
+    finally { checking = false; }
+  };
+  const timer = setInterval(notices, 30000);
+  return () => { alive = false; stopAudio(); clearInterval(timer); root.classList.remove('is-empty'); };
 }

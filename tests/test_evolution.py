@@ -41,7 +41,8 @@ class GateTests(unittest.TestCase):
         self.assertEqual(rep.decision, "rejected")
 
     def test_protected_targets_are_forbidden(self):
-        for target in ("policy", "resource_limits", "permissions", "objectives", "audit"):
+        for target in ("policy", "resource_limits", "permissions", "objectives", "audit", "supervision",
+                       "engine_code", "secrets", "budget"):
             rep = self.gate.evaluate(Proposal("modify", target, "low", "x"),
                                      self.lib, self.lib, desc_tasks())
             self.assertEqual(rep.decision, "forbidden")

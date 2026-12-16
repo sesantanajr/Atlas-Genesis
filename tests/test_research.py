@@ -414,7 +414,9 @@ class ApiTests(unittest.TestCase):
         action = r["actions"][0]
         self.assertEqual((action["kind"], action["status"]), ("research", "consent"))
         started = self.api("POST", "/api/research/start", {"token": action["token"]})
-        snap = self.follow(started["research"][0]["id"])
+        rid = started["research"][0]["id"]
+        self.api("GET", f"/api/research/{rid}?thread=1111111111111111", status=404)
+        snap = self.follow(rid)
         self.assertEqual(snap["state"], "done", snap.get("error"))
         lesson = snap["result"]
         self.assertEqual(lesson["intent"]["name"], "lesson")
@@ -443,6 +445,14 @@ class ApiTests(unittest.TestCase):
         self.follow(r["actions"][0]["research_id"])
         self.api("POST", "/api/research/settings", {"internet": "ask"})
         self.api("GET", "/api/research/0123456789ab", status=404)
+
+
+    def test_3_consent_is_bound_to_its_chat(self):
+        for path in ("start", "decline"):
+            token = self.chat("pesquise o que é um cache de disco?")["actions"][0]["token"]
+            self.api("POST", f"/api/research/{path}", {"token": token, "thread": "aaaaaaaaaaaaaaaa"},
+                     status=404)
+            self.api("POST", f"/api/research/{path}", {"token": token}, status=404)
 
 
 if __name__ == "__main__":

@@ -57,6 +57,8 @@ RELATIONS: Dict[str, List[Tuple[str, Tuple[str, ...], Tuple[str, ...]]]] = {
         ("requires", ("exige", "exigem"), ()),
         ("has", ("tem",), ()),
         ("uses", ("usa", "usam"), ()),
+        ("protects", ("protege", "protegem"), ()),
+        ("monitors", ("monitora", "monitoram"), ()),
         ("runs_on", ("roda", "rodam"), ("em", "no", "na", "nos", "nas")),
         ("manages", ("gerencia", "gerenciam"), ()),
         ("contains", ("contem",), ()),
@@ -69,6 +71,8 @@ RELATIONS: Dict[str, List[Tuple[str, Tuple[str, ...], Tuple[str, ...]]]] = {
         ("requires", ("requires", "require"), ()),
         ("has", ("has", "have"), ()),
         ("uses", ("uses", "use"), ()),
+        ("protects", ("protects", "protect"), ()),
+        ("monitors", ("monitors", "monitor"), ()),
         ("runs_on", ("runs", "run"), ("on",)),
         ("manages", ("manages", "manage"), ()),
         ("contains", ("contains", "contain"), ()),
@@ -92,7 +96,7 @@ _LEX = {
         "indefinite": {"um", "uma"},
         "conj": {"e"},                     # matched on the lower-case form: "é" is the copula
         "rel": {"que"},
-        "quantifiers": {"todo", "toda", "todos", "todas", "nenhum", "nenhuma"},
+        "quantifiers": {"todo", "toda", "todos", "todas", "qualquer", "cada", "nenhum", "nenhuma"},
         "wh": {"quais", "qual", "quem", "porque"},
         "blocked": {"por", "pelo", "pela", "pelos", "pelas", "para", "pra", "em", "no", "na",
                     "nos", "nas", "num", "numa", "com", "sem", "sobre", "entre", "contra", "ate",
@@ -105,7 +109,7 @@ _LEX = {
         "indefinite": {"a", "an"},
         "conj": {"and"},
         "rel": {"that"},
-        "quantifiers": {"every", "all", "no"},
+        "quantifiers": {"every", "each", "any", "all", "no"},
         "wh": {"which", "who", "what", "why"},
         "blocked": {"by", "to", "on", "from", "with", "for", "of", "in", "at", "into", "onto",
                     "over", "under", "about", "than", "without", "via", "per", "through",
@@ -370,6 +374,10 @@ class _Parser:
         if goal is not None:
             return [goal]
         toks, forced = self._truth_prefix(self.toks)
+        # Imperative prefixes introduce a wh-query, never an assertion.
+        lead = [t.fold for t in toks[:3]]
+        if lead in (["me", "diga", "quais"], ["tell", "me", "which"]):
+            toks, forced = toks[2:], True
         self._guards(toks)
         question = self.question or forced
         for path in (self._wh, self._property, self._universal):
@@ -389,6 +397,8 @@ class _Parser:
             raise _Abstain("one sentence at a time, please")
         for n, t in enumerate(toks):
             if t.quoted or t.punct:
+                continue
+            if n == 0 and t.fold in (("cada", "qualquer") if self.pt else ("each", "any")):
                 continue
             for reason, words in GUARDS[self.lang]:
                 if t.fold in words:
@@ -497,6 +507,24 @@ class _Parser:
                 return k
         return None
 
+    def _complement(self, toks, plural, neg):
+        """A passive with an explicit agent reverses the argument order."""
+        if len(toks) >= 3 and not toks[0].quoted and not toks[1].quoted:
+            word = toks[0].fold
+            if self.pt:
+                passive = {"usad": "uses", "protegid": "protects", "gerenciad": "manages",
+                           "monitorad": "monitors"}
+                if toks[1].fold in ("por", "pelo", "pela", "pelos", "pelas"):
+                    m = re.fullmatch(r"(.+)[oa](s?)", word)
+                    if m and m[1] in passive and bool(m[2]) == plural:
+                        return "inverse:" + passive[m[1]], self._object(toks[2:]), neg
+            elif toks[1].fold == "by":
+                passive = {"used": "uses", "protected": "protects", "managed": "manages",
+                           "monitored": "monitors"}
+                if word in passive:
+                    return "inverse:" + passive[word], self._object(toks[2:]), neg
+        return self._class_pred(toks, plural), None, neg
+
     def _vp(self, toks: Sequence[Tok], plural: bool) -> Tuple[str, Optional[str], bool]:
         """(predicate, object constant or None, negated) for a whole verb phrase."""
         if not toks:
@@ -508,7 +536,7 @@ class _Parser:
             if i < len(toks) and toks[i].low in ("é", "são", "sao"):
                 if (toks[i].low != "é") != plural:
                     raise _Abstain("the verb does not agree with the subject")
-                return self._class_pred(toks[i + 1:], plural), None, neg
+                return self._complement(toks[i + 1:], plural, neg)
         else:
             if toks[0].fold in ("is", "are"):
                 if (toks[0].fold == "are") != plural:
@@ -516,7 +544,7 @@ class _Parser:
                 i = 1
                 if i < len(toks) and toks[i].fold == "not":
                     neg, i = True, 2
-                return self._class_pred(toks[i:], plural), None, neg
+                return self._complement(toks[i:], plural, neg)
             if toks[0].fold in ("does", "do"):
                 if len(toks) < 2 or toks[1].fold != "not":
                     raise _Abstain("'do'/'does' is only understood in questions and in 'does not'")
@@ -584,6 +612,8 @@ class _Parser:
 
     @staticmethod
     def _atom(pred: str, subj: str, obj: Optional[str], neg: bool) -> Atom:
+        if pred.startswith("inverse:") and obj is not None:
+            return Atom(pred[8:], (obj, subj), not neg)
         return Atom(pred, (subj,) if obj is None else (subj, obj), not neg)
 
     # ----------------------------------------------------------- clauses
@@ -809,7 +839,7 @@ class _Parser:
     def _universal(self, toks: List[Tok], question: bool) -> Optional[List[Statement]]:
         f = [t.fold for t in toks]
         if self.pt:
-            if f[0] in ("todo", "toda"):
+            if f[0] in ("todo", "toda", "qualquer", "cada"):
                 plural, negative, start = False, False, 1
             elif f[:2] in (["todos", "os"], ["todas", "as"]):
                 plural, negative, start = True, False, 2
@@ -818,7 +848,7 @@ class _Parser:
             else:
                 return None
         else:
-            if f[0] == "every":
+            if f[0] in ("every", "any", "each"):
                 plural, negative, start = False, False, 1
             elif f[0] == "all":
                 plural, negative, start = True, False, 1

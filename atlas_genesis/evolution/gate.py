@@ -20,7 +20,7 @@ never changed.
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from typing import Dict, List, Optional, Sequence
 
 from ..compute.profiles import get_profile
@@ -45,6 +45,7 @@ class GateReport:
     current_correct: int = 0
     candidate_correct: int = 0
     n_tasks: int = 0
+    without_holdout: List[str] = field(default_factory=list)
     regressions: List[str] = field(default_factory=list)
     improvements: List[str] = field(default_factory=list)
     current_candidates: int = 0
@@ -77,31 +78,47 @@ class EvolutionGate:
                                config=EngineConfig(use_recall=False, use_reuse=False,
                                                    ambiguity_check=False))
         out = {}
-        for t in tasks:
-            key = (lib.version, t.name, t.signature())
+        library = (lib.version, tuple((op.name, op.params, op.ret, op.fn) for op in lib.base))
+        config = (self.profile, self.guard.policy.fingerprint(), repr(engine.config))
+        for i, t in enumerate(tasks):
+            key = (library, config, t.evaluation_signature())
             if key not in self._cache:
-                r = engine.solve(t)
+                r = engine.solve(replace(t, hidden=[]))
                 ok = r.solved and (generalizes(r.program, t, lib) is not False)
                 self._cache[key] = (ok, r.candidates, r.cpu_s)
                 self.spent_candidates += r.candidates
                 self.spent_cpu_s += r.cpu_s
-            out[t.name] = self._cache[key]
+            label = t.name
+            while label in out:
+                label += f"#{i + 1}"
+            out[label] = self._cache[key]
         return out
 
     def evaluate(self, proposal: Proposal, current_lib, candidate_lib,
                  tasks: Sequence) -> GateReport:
-        auth = self.guard.authorize(proposal.target, proposal.risk)
+        risk = proposal.risk
+        if current_lib.base != candidate_lib.base:
+            return GateReport(False, "forbidden", "cannot change primitives")
+        review = any(op.meta.get("needs_review") and not current_lib.has(op.name)
+                     for op in candidate_lib.abstractions)
+        if risk == "low" and (review or proposal.target != "library" or proposal.kind not in
+                              ("add_abstraction", "archive_abstraction")):
+            risk = "medium"
+        auth = self.guard.authorize(proposal.target, risk)
         if auth == "forbidden":
             return GateReport(False, "forbidden",
                               f"target '{proposal.target}' / risk '{proposal.risk}' is "
                               "outside what self-modification may touch")
         if not self.enabled:
+            if auth == "human":
+                return GateReport(False, "pending_approval", "human review required")
             return GateReport(True, "promoted", "gate disabled (ablation)")
         self.guard.check()
         cur = self._evaluate(current_lib, tasks)
         cand = self._evaluate(candidate_lib, tasks)
         self.guard.check()
         rep = GateReport(False, "rejected", "", n_tasks=len(tasks))
+        rep.without_holdout = [name for name, t in zip(cur, tasks) if not t.hidden]
         both = []
         for name in cur:
             c_ok, c_n, c_t = cur[name]

@@ -282,3 +282,32 @@
 }
 @media(max-height:660px) { .welcome-hero {min-height:132px;padding:14px 20px} .welcome-hero img {width:34px;height:34px;margin-bottom:5px} }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after {scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important} }
+
+.goal-list { gap:16px }
+.goal-entry { border:1px solid var(--accent-line); background:var(--surface); padding:18px; border-radius:16px; overflow-wrap:anywhere }
+.goal-entry h3 { display:flex; align-items:center; gap:10px; color:var(--accent); margin:0; font-size:16px }
+.goal-entry h3 svg { width:21px; height:21px; flex:none }
+.goal-entry p, .dialog-body .chat-expl { white-space:pre-line; line-height:1.6; font-size:14px; overflow-wrap:anywhere }
+.goal-entry .row { flex-wrap:wrap; gap:8px }
+@media (max-width:480px) {
+  [data-page="chat"] .page-head { padding-right:10px }
+  [data-page="chat"] .action-link { padding:7px; margin:0 }
+  [data-page="chat"] .action-link:last-child { padding:7px; margin-left:0 }
+  .goal-entry { padding:13px }
+}
+
+.msg.atlas .goal-summary { border-left:3px solid var(--accent-line); padding-left:15px }
+.msg.atlas .goal-summary p { margin:0 0 5px; line-height:1.5 }
+.msg.atlas .goal-summary p:first-child { font-weight:600; color:var(--accent) }
+.msg.atlas .goal-summary .li { background:var(--accent-soft); border-radius:9px; padding:7px 10px }
+.companion { margin:0 auto; padding:28px 16px; max-width:640px; height:100dvh; overflow:auto; color:var(--ink) }
+.companion [hidden] { display:none }
+.companion .goal-entry { margin-block:18px }
+.input-modes { flex-wrap:wrap }
+.voice-mode { color:var(--accent) }
+@media (max-width:490px) {
+  .mode:not(.voice-mode) svg { display:none }
+  .mode { font-size:12px; padding:8px 6px }
+  .input-modes { gap:3px }
+  .compose-bottom { gap:4px }
+}

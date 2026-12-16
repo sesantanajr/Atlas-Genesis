@@ -5,7 +5,7 @@ Atlas understands a controlled set of phrases in Portuguese and English. Use **C
 - Search the installed [collection](offline-library.md) with `offline: fotossíntese`. Its source and edition date accompany the answer.
 - Send `teach: project database = SQLite`, then `project database?`. The personal notebook survives a restart. A conflicting value requires a decision in Library.
 - [Public web research](research.md) asks permission by default. In **Knowledge → Internet**, choose **Off** for local use. New pages are indexed temporarily. Questions, ratings, corrections and selected relations can persist.
-- Start a new chat for a fresh history and logic context. Notes, skills, preferences and general facts remain shared. Personal data is stored locally without application-level encryption.
+- Start a new chat for a fresh history and logic context. The local project's Library notes, preferences and goals remain available. Personal data is stored locally without application-level encryption.
 
 ## Files in chat
 
@@ -114,15 +114,19 @@ refusal is written to the audit log. Every executed action is audited too.
 
 Send `logic: Every production server is critical.`, then `logic: web-02 is a production server.`,
 then `logic: Is web-02 critical?` and `Why?`. The equivalent Portuguese prefix is
-`lógica:`. Each chat owns its proof context. Explicit skills and general facts
-are shared. A new chat does not erase the shared memory.
+`lógica:`. Each chat owns its proof context, explicit skills and personal facts.
+A proof button resolves its original answer ID within the same thread.
+
+## Commitments in the local experiment
+
+Start `python -m examples.monitor_lab --port 0`. Try “Monitor Piloto until 4 pm. Alert after two hours without syncing.” Select “Piloto móvel”. Use “Show goal 1”, “Pause goal 1”, “Resume goal 1” or “Cancel goal 1”. The terminal accepts `restart`, a blank line for each simulated collection and `quit` to close the temporary database. See the [complete demonstration](guia-evolucao.md).
 [Guia prático em português](memoria-adaptativa.md).
 
 ## Voice
 
-*Read answers aloud* uses the speech synthesis of the browser window, which on
-Windows uses the voices installed locally. Speech recognition is not offered:
-in Edge and Chrome it sends audio to an online service.
+*Read answers aloud* selects a local browser voice. Dictation starts only on a button press with on-device recognition available. Check and edit the transcript before inserting it, then send it separately. When local support is missing, type your message. No audio is saved by Atlas.
+
+When the host asks for research consent, the operation token is bound to the requesting chat. Supply the same `thread` on research start, decline and status lookup. A delayed result retains the original request ID. The local project administrator still controls shared source preferences and can inspect operational logs.
 
 ## API
 
@@ -132,7 +136,10 @@ request guards as the rest of [Atlas Lab](lab.md)):
 | Method | Path | Purpose |
 |---|---|---|
 | POST | `/api/chat` | `{message, lang?, thread?}` → job whose result is the reply |
-| POST | `/api/chat/confirm` | `{token, lang}` → carries out a confirmed action |
+| POST | `/api/chat/confirm` | `{token, lang, thread?}` consumes a one-time local confirmation |
+| POST | `/api/chat` | `{answer_id, thread?, lang?}` opens a stored proof |
+| POST | `/api/goals` | list, inspect or change state by ID and revision. Create through chat |
+| GET | `/api/notifications?after=0` | bounded, filtered event batch and cursor |
 | GET | `/api/chat/history` | saved history for this chat, up to 300 messages |
 | GET | `/api/chat/skills` | skills, shortcuts and learned phrases |
 | POST | `/api/chat/clear` | clears this chat's history and logic context. Shared memory remains |

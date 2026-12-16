@@ -13,6 +13,7 @@ each round, and full-cost accounting of the evolution gate.
 """
 from __future__ import annotations
 
+import copy
 import math
 import secrets
 import threading
@@ -76,7 +77,7 @@ def input_types_of(signature: str) -> tuple:
 
 # ============================================================ interactive
 def op_solve(atlas: AtlasGenesis, job, task: Task, learn: bool) -> dict:
-    res = atlas.solve(task, learn=learn)
+    res = atlas.solve(task, learn=learn, verify_reuse=True)
     return result_dict(atlas, task, res)
 
 
@@ -97,6 +98,7 @@ def result_dict(atlas: AtlasGenesis, task: Task, res) -> dict:
         "abstractions_used": list(res.abstractions_used),
         "library_version": res.library_version,
         "behaviours": res.behaviours,
+        "hypotheses": res.hypotheses, "evidence": res.evidence, "checked": res.checked,
         "alternatives": res.alternatives,
         "query": (", ".join(format_value(v) for v in res.query)
                   if res.query is not None else None),
@@ -135,8 +137,13 @@ def op_run(atlas: AtlasGenesis, job, program_text: str, inputs_text: str,
     return {"program": program_text.strip(), "rows": rows}
 
 
-def op_feedback(atlas: AtlasGenesis, job, episode_id: int, correct: bool) -> dict:
-    atlas.feedback_episode(episode_id, correct)
+def op_feedback(atlas: AtlasGenesis, job, episode_id: int, correct: bool, event_key=None,
+                thread="main") -> dict:
+    expected = "local" if thread == "main" else "chat." + thread
+    episode = atlas.memory.episode(episode_id)
+    if not episode or episode["context"] != expected:
+        raise KeyError("unknown episode")
+    atlas.feedback_episode(episode_id, correct, event_key)
     return {"episode_id": episode_id, "correct": bool(correct),
             "calibrator_updates": atlas.calibrator.n_updates}
 
@@ -161,7 +168,8 @@ class ChatHost:
 
     TTL = 600.0
 
-    def __init__(self, actions=None, research=None):
+    def __init__(self, actions=None, research=None, scope=None, device="local-desktop"):
+        self.scope, self.device = scope, device
         if actions is None:
             from atlas_desktop.actions import HostActions
             actions = HostActions()
@@ -175,20 +183,41 @@ class ChatHost:
         now = time.monotonic()
         with self._lock:
             self._held = {k: v for k, v in self._held.items() if now - v[0] < self.TTL}
-            self._held[token] = (now, dict(action))
+            self._held[token] = (now, copy.deepcopy(action), self.scope, self.device)
         return token
 
-    def take(self, token: str) -> Optional[dict]:
+    def take(self, token: str, thread=None) -> Optional[dict]:
         with self._lock:
             item = self._held.pop(token, None)
         if item is None or time.monotonic() - item[0] >= self.TTL:
             return None
+        if item[2:] != (self.scope, self.device):
+            return None
+        if thread is not None and item[1].get("thread", "main") != thread:
+            return None
         return item[1]
+
+
+def op_proof(atlas, job, thread, answer_id, lang):
+    return Conversation(atlas, thread=thread).explain_answer(answer_id, lang)
+
+
+def op_goals(atlas, job, action, args, lang):
+    from atlas_genesis.dialogue.goals import describe
+    book = atlas.commitments
+    if action != "list":
+        book.change(args["id"], args["revision"], action, atlas.clock(),
+                    source=atlas.inventory.source, deadline=args["deadline"], seconds=args["seconds"])
+    result = []
+    for g in book.list():
+        events = book.events(g["id"])
+        result.append(dict(g, events=events, description=describe(g, events, lang == "pt-BR")))
+    return {"goals": result}
 
 
 def op_chat(atlas: AtlasGenesis, job, host: ChatHost, message: str, lang: Optional[str], thread="main") -> dict:
     research = host.research
-    conversation = Conversation(atlas, thread=thread)
+    conversation = Conversation(atlas, clock=getattr(atlas, "clock", time.time), thread=thread)
     conversation.internet = research.mode() if research is not None else "deny"
 
     def act(reply: dict) -> None:
@@ -201,6 +230,12 @@ def op_chat(atlas: AtlasGenesis, job, host: ChatHost, message: str, lang: Option
             if a["kind"] in ("consolidate", "navigate"):
                 a["status"] = "client"          # the page does these itself
                 continue
+            # Effects determine confirmation. The payload cannot lower the risk.
+            if a["kind"] not in ("open_url", "open_app", "open_folder", "sysinfo"):
+                a["status"] = "denied"
+                continue
+            if a["kind"] == "open_url":
+                a["confirm"] = True
             if a.get("confirm"):
                 a["thread"] = thread
                 a["token"] = host.hold(a)

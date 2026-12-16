@@ -101,7 +101,8 @@ class Enumerator:
 
     def __init__(self, library, task, max_cost: int = 14,
                  max_entries: int = 1_500_000, operator_order=None,
-                 observational_equivalence: bool = True):
+                 observational_equivalence: bool = True, excluded=frozenset()):
+        self.excluded = excluded
         self.lib = library
         self.task = task
         self.E = len(task.examples)
@@ -187,7 +188,7 @@ class Enumerator:
     def _add(self, expr, typ, vals, cost) -> None:
         """Insert a candidate (OE check, solution check, partial tracking)."""
         is_target = typ == self.target_type
-        if is_target and vals == self.target:
+        if is_target and vals == self.target and expr not in self.excluded:
             self.solutions.append((expr, cost))
             if self._stop_at_solution:
                 self._pause = True
@@ -203,7 +204,7 @@ class Enumerator:
         self.bank.setdefault(cost, {}).setdefault(typ, []).append(
             Entry(expr, typ, vals, cost))
         self.n_entries += 1
-        if is_target and not self.solutions:
+        if is_target and not self.solutions and expr not in self.excluded:
             m = 0
             for v, t in zip(vals, self.target):
                 if v == t:

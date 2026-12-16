@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from datetime import datetime, timezone
 import re
 
 from ..memory.store import Memory
@@ -48,6 +49,13 @@ def claims(docs, topic):
     return groups, conflicts
 
 
+def _primary_candidate(url):
+    """Domain prior for sorting only. Community pages may still be useful citations."""
+    domain = domain_of(url)
+    return is_official(domain) and not (domain.endswith("wikipedia.org") or
+                                        domain.endswith("techcommunity.microsoft.com"))
+
+
 def _distill(brain, topic, groups, conflicts, eligible):
     db = brain.db
     now = brain.clock()
@@ -61,7 +69,7 @@ def _distill(brain, topic, groups, conflicts, eligible):
         approved = [url for url in sorted(urls) if public_route(url)]
         if not approved:
             continue
-        official = [url for url in approved if is_official(domain_of(url))]
+        official = [url for url in approved if _primary_candidate(url)]
         if not official and len({domain_of(u) for u in approved}) < 2:
             continue
         url = (official or approved)[0]
@@ -92,6 +100,23 @@ def evaluate(kb, brain, docs, analysis, trace, excluded):
     topic = analysis["topic"]
     eligible = brain.visit(topic)
     groups, conflicts = claims(docs, topic)
+    # Compare the actual passages, not the digest asserted by a provider.
+    versions, unique, seen = {}, [], set()
+    for doc in sorted(docs, key=lambda d: not _primary_candidate(d.get("url", ""))):
+        body = " ".join(b.get("text", "")[:3000] for b in doc.get("blocks", ())[:200])
+        digest = fingerprint(fold(body))
+        url = doc.get("url", "")
+        canonical = url.split("#")[0].split("?")[0].rstrip("/")
+        if body and (digest in seen or canonical in seen):
+            continue
+        if body:
+            seen.update((digest, canonical))
+        versions[url] = digest
+        unique.append(doc)
+    for sides in groups.values():
+        for urls in sides.values():
+            urls.intersection_update(versions)
+    docs = unique
     work = Memory(":memory:")
     try:
         work.ucs.db.execute("PRAGMA temp_store=MEMORY")
@@ -126,6 +151,10 @@ def evaluate(kb, brain, docs, analysis, trace, excluded):
         if result:
             for source in result["lesson"].get("sources", []):
                 used.add(source["doc_id"])
+                source["version"] = versions.get(source["url"], "")[:12]
+                source["valid_until"] = datetime.fromtimestamp(
+                    brain.clock() + 30 * DAY, timezone.utc).date().isoformat()
+                source["status"] = "contested" if conflicts else "reported"
             for u in result["used"]:
                 used.add(u["doc_id"])
                 u["pid"] = index[u["pid"]]

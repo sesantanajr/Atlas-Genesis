@@ -36,6 +36,7 @@ import re
 import time
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
+from ..cir.requests import Scope, interpret
 from ..language.controlled import format_value, parse_examples, parse_inputs
 from ..representation import types as T
 from ..representation.expr import operators_used, parse_sexpr, to_sexpr
@@ -43,7 +44,8 @@ from ..representation.interpreter import run
 from . import arith, commands
 from ..knowledge.adaptive import Adaptive
 from .adaptive import express, local
-from . import offline, workshop
+from . import goals, offline, workshop
+from .practice import practice
 from ..knowledge.notebook import private
 from .research import LESSON_INTENTS, ResearchMixin
 from .text import PLACEHOLDER, Literal, between, fold, scan_literals, skeleton, strip_quotes, tokens
@@ -93,13 +95,13 @@ P = {
                  "in memory, cite my sources and learn from the mistakes you point out. I also reason by "
                  "writing small verifiable programs. I have no consciousness or feelings — I always show how "
                  "I understood each request and where each answer came from."),
-    "solved": ("Entendi a regra.", "I found the rule."),
+    "solved": ("Encontrei uma regra compatível com os exemplos.", "I found the rule shown below by fitting the examples."),
     "solved_recall": ("Já conhecia esta tarefa: reconheci da memória.",
                       "I already knew this task: recalled from memory."),
     "solved_reuse": ("Reaproveitei um programa que já tinha aprendido.",
                      "I reused a program I had already learned."),
-    "effort": ("Confiança {conf} · {cand} candidatos avaliados · estratégia: {strategy}",
-               "Confidence {conf} · {cand} candidates evaluated · strategy: {strategy}"),
+    "effort": ("{cand} candidatos avaliados · estratégia: {strategy}",
+               "{cand} candidates evaluated · strategy: {strategy}"),
     "name_tip": ("Para guardar como comando, diga: chame isso de <nome>.",
                  "To keep it as a command, say: call it <name>."),
     "ambiguous": ("Mais de uma regra explica seus exemplos. Para a entrada {q}, qual deveria ser a saída?",
@@ -374,12 +376,16 @@ class Conversation(ResearchMixin):
         self.brain = Adaptive(self.memory, getattr(atlas, "route_policy", None), clock)
         if not self.brain.db.execute("SELECT 1 FROM atlas_dialogues WHERE id=?", (thread,)).fetchone():
             raise ValueError("unknown conversation")
+        self.scope = getattr(atlas, "scope", Scope())
         self.clock = clock
-        self.memory.ucs.declare_predicate(FACT_PREDICATE, True)
-        self.memory.ucs.declare_predicate(NOTE_PREDICATE, False)
+        self.fact_predicate = FACT_PREDICATE + suffix
+        self.note_predicate = NOTE_PREDICATE + suffix
+        self.skills_key, self.aliases_key = K_SKILLS + suffix, K_ALIASES + suffix
+        self.memory.ucs.declare_predicate(self.fact_predicate, True)
+        self.memory.ucs.declare_predicate(self.note_predicate, False)
         self.state: dict = self.memory.get(self.state_key) or {}
-        self.skills: Dict[str, dict] = self.memory.get(K_SKILLS) or {}
-        self.aliases: Dict[str, dict] = self.memory.get(K_ALIASES) or {}
+        self.skills: Dict[str, dict] = self.memory.get(self.skills_key) or {}
+        self.aliases: Dict[str, dict] = self.memory.get(self.aliases_key) or {}
 
     # ------------------------------------------------------------ public
     def handle(self, message: str, lang: Optional[str] = None,
@@ -396,7 +402,10 @@ class Conversation(ResearchMixin):
             return dict(self._reply("sensitive", "privacidade", 1.,
                         "Não guardo senhas nem dados sensíveis." if lang == "pt-BR" else
                         "I do not store passwords or other secrets."), lang=lang, role="atlas")
-        self._remember_turn({"role": "user", "text": message, "lang": lang})
+        turn = self.memory.get(self.state_key + ".seq", 0) + 1
+        self.memory.ucs.set_meta(self.state_key + ".seq", turn)
+        self.state["turn"] = turn
+        self._remember_turn({"role": "user", "text": message, "lang": lang, "turn": turn})
         expanded, via = self._expand_alias(message)
         reply = self._dispatch(expanded, lang)
         if via:
@@ -404,6 +413,11 @@ class Conversation(ResearchMixin):
         reply.setdefault("lang", lang)
         reply["intent"]["rule"] = rule_text(reply["intent"]["rule"], reply["lang"])
         reply["role"] = "atlas"
+        reply["answer_id"] = turn
+        for action in reply.get("actions", []):
+            if action["kind"] == "research":
+                action["turn"] = turn
+        self.state["focus"] = {"intent": reply["intent"]["name"], "answer_id": turn}
         reply["time"] = self.clock()
         if reply.get("program") and reply["intent"]["name"] not in LESSON_INTENTS:
             self.state["last_kind"] = "program"
@@ -437,6 +451,45 @@ class Conversation(ResearchMixin):
     # ----------------------------------------------------------- routing
     def _dispatch(self, text: str, lang: str) -> dict:
         folded = fold(text)
+        exercise = practice(self, text, lang)
+        if exercise:
+            self.state["pending"] = None
+            return exercise
+        self.state.pop("exercise", None)
+        focus = self.state.get("focus", {})
+        request = interpret(text, folded, lang, self.scope, self.thread,
+                            self.state.get("subject_id", ""), tuple(self.state.get("choices", ())))
+        if folded.strip(" .?!") in ("esqueca minhas preferencias", "forget my preferences"):
+            from .adaptive import preferences
+            return preferences(self, folded, lang)
+        if request and request.intent == "why":
+            if focus.get("intent") in ("math", "logic"):
+                self.state["pending"] = None
+                return self.explain_answer(focus["answer_id"], lang)
+        if request and request.intent == "attribute":
+            reply = self._attribute(request, lang)
+            if reply:
+                self.state["pending"] = None
+                return reply
+        if request and request.intent == "resume" and not request.entity:
+            self.state["pending"] = None
+            last = next((r for r in reversed(self.history()) if r["role"] == "atlas"
+                         and (r.get("intent") or {}).get("name") not in ("resume", "sensitive")), None)
+            prompt = "Qual assunto quer retomar?" if lang == "pt-BR" else "Which topic should we resume?"
+            if last:
+                prompt += "\n" + last["text"][:240]
+            return self._reply("resume", "local", 1., prompt)
+        if request and request.intent not in ("attribute", "why"):
+            self.state["pending"] = None
+            if request.intent == "goal":
+                from .adaptive import logic
+                context = logic(self, text.split(":", 1)[1].strip(), lang)
+                answer = goals.respond(self, request, lang)
+                answer["details"] = context.get("details")
+                return answer
+            return goals.respond(self, request, lang)
+        self.state.pop("choices", None)
+        self.state.pop("inventory_choices", None)
         cached = re.match(r"^(?:evidencias|evidence):\s*(.+)$", folded)
         if cached:
             rows = self.brain.themes.search(cached.group(1))
@@ -461,6 +514,43 @@ class Conversation(ResearchMixin):
                 # A question is answered by the very next message, or dropped.
                 self.state["pending"] = None
         return self._unknown(text, lang)
+
+    def explain_answer(self, answer_id: int, lang: str) -> dict:
+        """Only a snapshot from this conversation can answer an old button."""
+        pt = lang == "pt-BR"
+        item = next((r for r in self.history(MAX_HISTORY) if r.get("answer_id") == answer_id), {})
+        explanation = "\n".join(item.get("proof", ())) or item.get("calculation")
+        if not explanation:
+            explanation = "Prova indisponível nesta conversa." if pt else "No proof in this conversation."
+        return self._reply("explain", "local", 1., explanation, explains=answer_id)
+
+    def _attribute(self, request, lang):
+        words = set(tokens(request.entity))
+        candidates = [f for f in self._facts() if f["predicate"] == self.fact_predicate
+                      and set(tokens(f["subject"])).issubset(words)]
+        if not candidates:
+            return None
+        pt = lang == "pt-BR"
+        if len({f["subject"] for f in candidates}) > 1:
+            return self._reply("clarify", "local", .5,
+                               "A qual item se refere?" if pt else "Which item do you mean?")
+        record = candidates[-1]
+        fact = fold(record["object"])
+        if request.attribute == "cancelled_by" and not re.search(r"\b(cancel\w*|desmarc\w*)\b", fact):
+            return self._reply("recall", "local", 1.,
+                               "Não há registro de cancelamento nem de responsável." if pt else
+                               "There is no record of a cancellation or who was responsible.")
+        if request.attribute == "time" and re.search(
+                r"\b(?:\d{1,2}(?:h|:\d{2}| am| pm)|hoje|amanha|today|tomorrow|segunda|sexta)\b", fact):
+            return self._reply("recall", "local", 1., _say("recall", lang, fact=record["object"]))
+        if request.attribute == "place" and re.search(r"\b(em|na|no|sala|at|in|room)\b", fact):
+            return self._reply("recall", "local", .9, _say("recall", lang, fact=record["object"]))
+        if request.attribute == "person" and re.search(r"\b(responsavel|organizador|owner|organizer)\b", fact):
+            return self._reply("recall", "local", .9, _say("recall", lang, fact=record["object"]))
+        if request.attribute in ("time", "cancelled_by", "person", "place"):
+            return self._reply("recall", "local", .5, "Esse detalhe não está registrado." if pt
+                               else "I have no record of that detail.")
+        return None
 
     def _personal(self, text, lits, sk, folded, lang):
         return offline.recall(self, folded, lang)
@@ -532,7 +622,7 @@ class Conversation(ResearchMixin):
         if key not in self.aliases and len(self.aliases) >= MAX_ALIASES:
             return self._reply("define_alias", "limit", 0.9, _say("too_many", lang, n=MAX_ALIASES))
         self.aliases[key] = {"phrase": phrase, "command": command, "created": self.clock()}
-        self.memory.put(K_ALIASES, self.aliases)
+        self.memory.put(self.aliases_key, self.aliases)
         self.memory.ucs.audit("dialogue", "define_alias", {"phrase": phrase, "command": command})
         return self._reply("define_alias", "quando eu disser X, faça Y", 0.9,
                            _say("alias_set", lang, phrase=phrase, command=command),
@@ -586,10 +676,13 @@ class Conversation(ResearchMixin):
         except (ValueError, SyntaxError, TypeError, RecursionError) as exc:
             return self._reply("teach", rule, confidence, _say("bad_examples", lang, err=str(exc)))
         task.name = "chat-" + task.signature()[:12]
-        res = self.atlas.solve(task, learn=True)
+        task.context = "local" if self.thread == "main" else "chat." + self.thread
+        res = self.atlas.solve(task, learn=True, verify_reuse=True)
         details = {"strategy": res.strategy, "candidates": int(res.candidates),
                    "cpu_s": round(float(res.cpu_s), 4), "confidence": round(float(res.confidence), 4),
                    "tier": res.tier, "size": res.size, "type": task.type_signature(),
+                   "evidence": res.evidence, "hypotheses": res.hypotheses,
+                   "behaviours": res.behaviours, "checked": res.checked,
                    "abstractions_used": list(res.abstractions_used),
                    "library_version": res.library_version,
                    "episode_id": getattr(res, "episode_id", None), "examples": len(task.examples)}
@@ -603,13 +696,17 @@ class Conversation(ResearchMixin):
                                suggestions=HELP[lang][:1])
         explanation = self.atlas.explain(res)
         self.state["last"] = {"program": res.program_text, "signature": task.type_signature(),
-                              "examples": lines, "episode_id": details["episode_id"],
+                              "examples": lines, "episode_id": details["episode_id"], "answer_id": self.state["turn"],
                               "explanation": explanation, "details": details, "source": "search",
                               "skill": None}
         lead = {"recall": "solved_recall", "reuse": "solved_reuse"}.get(res.strategy, "solved")
         text = _say(lead, lang) + "\n" + _say("effort", lang, conf=_pct(res.confidence),
                                                cand=f"{int(res.candidates):,}".replace(",", "." if lang == "pt-BR" else ","),
                                                strategy=_strategy(res.strategy, lang))
+        if res.evidence == "confirmed":
+            text += "\n" + ("Confirmada por avaliação." if lang == "pt-BR" else "Confirmed by feedback.")
+        else:
+            text += "\n" + ("Hipótese ainda sem confirmação." if lang == "pt-BR" else "Unconfirmed hypothesis.")
         options: List[str] = []
         if res.query is not None:
             q = ", ".join(format_value(v) for v in res.query)
@@ -650,6 +747,19 @@ class Conversation(ResearchMixin):
         return self._solve_examples(lines, lang, rule="resposta à pergunta de ambiguidade", confidence=0.9)
 
     # ------------------------------------------------------------- skills
+    def _rejected(self, record):
+        eid = record.get("origin_episode") or (record.get("details") or {}).get("episode_id")
+        if eid:
+            return (self.memory.episode(eid) or {}).get("correct") == 0
+        if record.get("examples") and record.get("program"):
+            try:
+                task = parse_examples(record["examples"], name="legacy", domain="general")
+                task.context = "local" if self.thread == "main" else "chat." + self.thread
+                return parse_sexpr(record["program"]) in self.memory.refutations(task, self.atlas.library.version)
+            except (ValueError, SyntaxError, TypeError):
+                return True
+        return False
+
     def _name_skill(self, text, lits, sk, folded, lang):
         m = re.match(rf"^{POLITE}(?:chame (?:isso|isto|essa regra|esse programa)?\s*de|nomeie (?:isso |isto )?(?:de|como)|"
                      r"salve (?:isso |isto |a regra |o programa )?como|guarde (?:isso |isto )?como|"
@@ -658,7 +768,7 @@ class Conversation(ResearchMixin):
         if not m:
             return None
         last = self.state.get("last")
-        if not last:
+        if not last or self._rejected(last):
             return self._reply("name_skill", "chame isso de X", 0.9, _say("no_program", lang))
         name = strip_quotes(original_tail(text, m.group(1), window=120))
         key = fold(name)
@@ -669,10 +779,12 @@ class Conversation(ResearchMixin):
         existed = key in self.skills
         first_input = last["examples"].splitlines()[0].split(" -> ")[0]
         self.skills[key] = {"name": name, "key": key, "program": last["program"],
+                            "origin_episode": last.get("origin_episode") or
+                            (last.get("details") or {}).get("episode_id"),
                             "signature": last["signature"], "examples": last["examples"],
                             "explanation": last.get("explanation"), "created": self.clock(),
                             "uses": self.skills.get(key, {}).get("uses", 0)}
-        self.memory.put(K_SKILLS, self.skills)
+        self.memory.put(self.skills_key, self.skills)
         self.memory.ucs.audit("dialogue", "define_skill", {"name": name, "program": last["program"],
                                                            "signature": last["signature"]})
         say = _say("renamed", lang, name=name) if existed else _say("named", lang, name=name,
@@ -735,15 +847,20 @@ class Conversation(ResearchMixin):
         skill = self.skills.get(head)
         if skill is None:
             return None
+        if self._rejected(skill):
+            return self._reply("use_skill", "feedback", 1.,
+                               "Regra rejeitada. Envie novos exemplos." if lang == "pt-BR"
+                               else "Rejected rule. Please send new examples.")
         try:
             rows = self._run_program(skill["program"], skill["signature"], lits)
         except ValueError as exc:
             return self._reply("use_skill", skill["name"], 0.9,
                                _say("apply_error", lang, i=", ".join(_src(x) for x in lits), err=str(exc)))
         skill["uses"] = skill.get("uses", 0) + 1
-        self.memory.put(K_SKILLS, self.skills)
+        self.memory.put(self.skills_key, self.skills)
         self.state["last"] = {"program": skill["program"], "signature": skill["signature"],
                               "examples": skill["examples"], "episode_id": None,
+                              "origin_episode": skill.get("origin_episode"),
                               "explanation": skill.get("explanation"), "details": None,
                               "source": "skill", "skill": skill["name"]}
         return self._rows_reply("use_skill", f"comando aprendido: {skill['name']}", 0.95, lang,
@@ -789,7 +906,7 @@ class Conversation(ResearchMixin):
         if not (bare or cue):
             return None
         last = self.state.get("last")
-        if not last or not last.get("program"):
+        if not last or not last.get("program") or self._rejected(last):
             return self._reply("apply", "aplicar a última regra", 0.6, _say("no_program", lang),
                                suggestions=HELP[lang][:1])
         try:
@@ -813,12 +930,12 @@ class Conversation(ResearchMixin):
         subject, value = self._split_fact(fact)
         now = self.clock()
         if subject:
-            before = [f for f in self.memory.query(subject, FACT_PREDICATE)]
-            self.memory.assert_fact(subject, FACT_PREDICATE, fact, status="reported", source="user",
+            before = [f for f in self.memory.query(subject, self.fact_predicate)]
+            self.memory.assert_fact(subject, self.fact_predicate, fact, status="reported", source="user",
                                     confidence=0.9, valid_from=now)
             key = "remembered_update" if before else "remembered"
         else:
-            self.memory.assert_fact(fold(fact)[:80], NOTE_PREDICATE, fact, status="reported",
+            self.memory.assert_fact(fold(fact)[:80], self.note_predicate, fact, status="reported",
                                     source="user", confidence=0.9, valid_from=now)
             key = "remembered"
         return self._reply("remember", "lembre que …", 0.95, _say(key, lang, fact=fact))
@@ -834,7 +951,7 @@ class Conversation(ResearchMixin):
 
     def _facts(self) -> List[dict]:
         rows = []
-        for pred in (FACT_PREDICATE, NOTE_PREDICATE):
+        for pred in (self.fact_predicate, self.note_predicate):
             for f in self.memory.ucs.facts(None, pred):
                 if f["status"] != "obsolete" and f["valid_to"] is None:
                     rows.append(dict(f))
@@ -859,7 +976,7 @@ class Conversation(ResearchMixin):
         best, best_score = None, 0.0
         for f in self._facts():
             subj = [t for t in tokens(f["subject"]) if t not in STOPWORDS]
-            if f["predicate"] == FACT_PREDICATE and subj:
+            if f["predicate"] == self.fact_predicate and subj:
                 score = sum(t in words for t in subj) / len(subj)
             else:
                 body = [t for t in tokens(fold(f["object"])) if t not in STOPWORDS]
@@ -883,7 +1000,7 @@ class Conversation(ResearchMixin):
             return kb_reply
         if key in self.skills:
             del self.skills[key]
-            self.memory.put(K_SKILLS, self.skills)
+            self.memory.put(self.skills_key, self.skills)
             self.memory.ucs.audit("dialogue", "forget_skill", {"name": name})
             return self._reply("forget", "esqueça X", 0.9, _say("forgot_skill", lang, name=name))
         alias_key = key.strip(" .!?")
@@ -892,7 +1009,7 @@ class Conversation(ResearchMixin):
                               if fold(a["phrase"]).strip(" .!?") == alias_key), alias_key)
         if alias_key in self.aliases:
             del self.aliases[alias_key]
-            self.memory.put(K_ALIASES, self.aliases)
+            self.memory.put(self.aliases_key, self.aliases)
             self.memory.ucs.audit("dialogue", "forget_alias", {"phrase": name})
             return self._reply("forget", "esqueça X", 0.9, _say("forgot_alias", lang, name=name))
         words = [t for t in tokens(key) if t not in STOPWORDS]
@@ -922,8 +1039,15 @@ class Conversation(ResearchMixin):
         except arith.NotArithmetic:
             return None
         shown = expr.strip(" ?=!")
-        return self._reply("math", "conta", 0.95, _say("math", lang, expr=shown,
-                           value=arith.format_number(value, lang == "pt-BR")))
+        answer = _say("math", lang, expr=shown, value=arith.format_number(value, lang == "pt-BR"))
+        plus = re.fullmatch(r"(\d+)\s*\+\s*(\d+)", shown)
+        if plus:
+            step = (f"Parti de {plus[1]} e somei {plus[2]}." if lang == "pt-BR" else
+                    f"I started from {plus[1]} and added {plus[2]}.")
+        else:
+            step = ("Calculei a expressão respeitando parênteses e precedência dos operadores."
+                    if lang == "pt-BR" else "I evaluated parentheses first, then applied operator precedence.")
+        return self._reply("math", "conta", 0.95, answer, calculation=step + " " + answer)
 
     def _feedback(self, text, lits, sk, folded, lang):
         good = re.fullmatch(r"(?:(?:isso|esta|ta|that'?s|it'?s)\s+)?(?:certo|correto|perfeito|exato|isso mesmo|"
@@ -934,7 +1058,8 @@ class Conversation(ResearchMixin):
             return None
         last = self.state.get("last") or {}
         eid = last.get("episode_id")
-        if eid is None:
+        focus = self.state.get("focus", {})
+        if eid is None or focus.get("intent") != "teach" or last.get("answer_id") != focus.get("answer_id"):
             return self._reply("feedback", "certo / errado", 0.8, _say("feedback_none", lang))
         try:
             self.atlas.feedback_episode(int(eid), bool(good))
@@ -1075,7 +1200,7 @@ class Conversation(ResearchMixin):
         if key not in self.aliases and len(self.aliases) >= MAX_ALIASES:
             return self._reply("learn_phrase", "quero dizer …", 0.9, _say("too_many", lang, n=MAX_ALIASES))
         self.aliases[key] = entry
-        self.memory.put(K_ALIASES, self.aliases)
+        self.memory.put(self.aliases_key, self.aliases)
         self.memory.ucs.audit("dialogue", "learn_phrase", {"phrase": missed, "command": command})
         reply = self._dispatch(command, lang)
         shown = tpl[0].replace(PLACEHOLDER, "…") if tpl is not None else missed
@@ -1108,6 +1233,7 @@ class Conversation(ResearchMixin):
             cites = [s["domain"] for s in entry["lesson"].get("sources", [])]
             msg = "Pesquisa concluída. Fontes" if entry.get("lang") == "pt-BR" else "Research complete. Sources"
             entry = {"role": "atlas", "intent": entry["intent"], "time": entry["time"],
+                     "in_reply_to": entry.get("in_reply_to"), "delayed": entry.get("delayed"),
                      "lang": entry["lang"], "text": msg + " · " + ", ".join(cites),
                      "suggestions": [entry["lesson"]["question"]]}
         if entry.get("actions"):

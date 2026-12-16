@@ -1,0 +1,340 @@
+{
+  "profile": "reference-12gb",
+  "hardware": {
+    "python": "3.12.14",
+    "implementation": "CPython",
+    "platform": "Windows-11-10.0.26300",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "logical_cpus": 20,
+    "energy_counter": false
+  },
+  "sqlite": "3.53.1",
+  "seed": 913,
+  "pt": {
+    "complete": 200,
+    "wrong": 0,
+    "clarification": 0,
+    "refusal": 0,
+    "distinct_requests": 200,
+    "exceptions": [],
+    "median_ms": 6.463099998654798,
+    "p95_ms": 47.846000001300126,
+    "reads_per_turn": 12.81
+  },
+  "calibration": {
+    "n": 48,
+    "correct": 32,
+    "brier": 0.29722544666666667,
+    "ece": 0.30860000000000004
+  },
+  "retained": 20,
+  "audit": true,
+  "bytes": 446464,
+  "monitor": {
+    "cases": [
+      {
+        "path": "ambiguous",
+        "hours": 1,
+        "correct": true,
+        "false_alerts": 0,
+        "lost_alert_events": 0,
+        "actions": 0,
+        "leak": false
+      },
+      {
+        "path": "offline",
+        "hours": 1,
+        "correct": true,
+        "false_alerts": 0,
+        "lost_alert_events": 0,
+        "actions": 0,
+        "leak": false
+      },
+      {
+        "path": "denied",
+        "hours": 1,
+        "correct": true,
+        "false_alerts": 0,
+        "lost_alert_events": 0,
+        "actions": 0,
+        "leak": false
+      },
+      {
+        "path": "late",
+        "hours": 1,
+        "correct": true,
+        "false_alerts": 0,
+        "lost_alert_events": 0,
+        "actions": 0,
+        "leak": false
+      },
+      {
+        "path": "boundary",
+        "hours": 1,
+        "correct": true,
+        "false_alerts": 0,
+        "lost_alert_events": 0,
+        "actions": 0,
+        "leak": false
+      },
+      {
+        "path": "cancel",
+        "hours": 1,
+        "correct": true,
+        "false_alerts": 0,
+        "lost_alert_events": 0,
+        "actions": 0,
+        "leak": false
+      },
+      {
+        "path": "recover",
+        "hours": 1,
+        "correct": true,
+        "false_alerts": 0,
+        "lost_alert_events": 0,
+        "actions": 0,
+        "leak": false
+      },
+      {
+        "path": "conflict",
+        "hours": 1,
+        "correct": true,
+        "false_alerts": 0,
+        "lost_alert_events": 0,
+        "actions": 0,
+        "leak": false
+      },
+      {
+        "path": "stale",
+        "hours": 1,
+        "correct": true,
+        "false_alerts": 0,
+        "lost_alert_events": 0,
+        "actions": 0,
+        "leak": false
+      },
+      {
+        "path": "retry",
+        "hours": 1,
+        "correct": true,
+        "false_alerts": 0,
+        "lost_alert_events": 0,
+        "actions": 0,
+        "leak": false
+      },
+      {
+        "path": "ambiguous",
+        "hours": 3,
+        "correct": true,
+        "false_alerts": 0,
+        "lost_alert_events": 0,
+        "actions": 0,
+        "leak": false
+      },
+      {
+        "path": "offline",
+        "hours": 3,
+        "correct": true,
+        "false_alerts": 0,
+        "lost_alert_events": 0,
+        "actions": 0,
+        "leak": false
+      },
+      {
+        "path": "denied",
+        "hours": 3,
+        "correct": true,
+        "false_alerts": 0,
+        "lost_alert_events": 0,
+        "actions": 0,
+        "leak": false
+      },
+      {
+        "path": "late",
+        "hours": 3,
+        "correct": true,
+        "false_alerts": 0,
+        "lost_alert_events": 0,
+        "actions": 0,
+        "leak": false
+      },
+      {
+        "path": "boundary",
+        "hours": 3,
+        "correct": true,
+        "false_alerts": 0,
+        "lost_alert_events": 0,
+        "actions": 0,
+        "leak": false
+      },
+      {
+        "path": "cancel",
+        "hours": 3,
+        "correct": true,
+        "false_alerts": 0,
+        "lost_alert_events": 0,
+        "actions": 0,
+        "leak": false
+      },
+      {
+        "path": "recover",
+        "hours": 3,
+        "correct": true,
+        "false_alerts": 0,
+        "lost_alert_events": 0,
+        "actions": 0,
+        "leak": false
+      },
+      {
+        "path": "conflict",
+        "hours": 3,
+        "correct": true,
+        "false_alerts": 0,
+        "lost_alert_events": 0,
+        "actions": 0,
+        "leak": false
+      },
+      {
+        "path": "stale",
+        "hours": 3,
+        "correct": true,
+        "false_alerts": 0,
+        "lost_alert_events": 0,
+        "actions": 0,
+        "leak": false
+      },
+      {
+        "path": "retry",
+        "hours": 3,
+        "correct": true,
+        "false_alerts": 0,
+        "lost_alert_events": 0,
+        "actions": 0,
+        "leak": false
+      },
+      {
+        "path": "ambiguous",
+        "hours": 7,
+        "correct": true,
+        "false_alerts": 0,
+        "lost_alert_events": 0,
+        "actions": 0,
+        "leak": false
+      },
+      {
+        "path": "offline",
+        "hours": 7,
+        "correct": true,
+        "false_alerts": 0,
+        "lost_alert_events": 0,
+        "actions": 0,
+        "leak": false
+      },
+      {
+        "path": "denied",
+        "hours": 7,
+        "correct": true,
+        "false_alerts": 0,
+        "lost_alert_events": 0,
+        "actions": 0,
+        "leak": false
+      },
+      {
+        "path": "late",
+        "hours": 7,
+        "correct": true,
+        "false_alerts": 0,
+        "lost_alert_events": 0,
+        "actions": 0,
+        "leak": false
+      },
+      {
+        "path": "boundary",
+        "hours": 7,
+        "correct": true,
+        "false_alerts": 0,
+        "lost_alert_events": 0,
+        "actions": 0,
+        "leak": false
+      },
+      {
+        "path": "cancel",
+        "hours": 7,
+        "correct": true,
+        "false_alerts": 0,
+        "lost_alert_events": 0,
+        "actions": 0,
+        "leak": false
+      },
+      {
+        "path": "recover",
+        "hours": 7,
+        "correct": true,
+        "false_alerts": 0,
+        "lost_alert_events": 0,
+        "actions": 0,
+        "leak": false
+      },
+      {
+        "path": "conflict",
+        "hours": 7,
+        "correct": true,
+        "false_alerts": 0,
+        "lost_alert_events": 0,
+        "actions": 0,
+        "leak": false
+      },
+      {
+        "path": "stale",
+        "hours": 7,
+        "correct": true,
+        "false_alerts": 0,
+        "lost_alert_events": 0,
+        "actions": 0,
+        "leak": false
+      },
+      {
+        "path": "retry",
+        "hours": 7,
+        "correct": true,
+        "false_alerts": 0,
+        "lost_alert_events": 0,
+        "actions": 0,
+        "leak": false
+      }
+    ],
+    "correct": 30,
+    "false_alerts": 0,
+    "lost_alert_events": 0,
+    "actions": 0,
+    "leak": 0
+  },
+  "h15": {
+    "core": {
+      "correct": 47,
+      "abstained": 0,
+      "misread": 0,
+      "n": 47
+    },
+    "paraphrase": {
+      "correct": 11,
+      "abstained": 9,
+      "misread": 0,
+      "n": 20
+    },
+    "out_of_scope": {
+      "correct": 20,
+      "abstained": 0,
+      "misread": 0,
+      "n": 20
+    }
+  },
+  "cpu_s": 2.828125,
+  "peak_mib": 46.30859375,
+  "process_limits": {
+    "initial_cpus": 20,
+    "allowed_logical_cpus": 6,
+    "private_commit_limit_bytes": 12884901888
+  }
+}

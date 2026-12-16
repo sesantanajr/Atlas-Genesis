@@ -21,6 +21,7 @@ unverified answer as if it were a solution.
 """
 from __future__ import annotations
 
+import json
 import time
 from dataclasses import asdict, dataclass, field
 from itertools import islice, product
@@ -29,7 +30,7 @@ from typing import Any, List, Optional
 from ..compute.meter import Meter
 from ..compute.profiles import ResourceProfile, get_profile
 from ..metacognition.calibration import Calibrator, StrategyMonitor, features
-from ..representation.expr import operators_used, size, to_sexpr
+from ..representation.expr import operators_used, parse_sexpr, size, to_sexpr
 from ..representation.interpreter import compile_program
 from ..security.policy import Policy, PolicyGuard
 from .enumerator import ERR, Enumerator, probe_values
@@ -66,6 +67,9 @@ class SolveResult:
     confidence: float = 0.0
     alternatives: int = 0
     behaviours: int = 0
+    hypotheses: List[str] = field(default_factory=list)
+    checked: bool = False
+    evidence: str = "none"
     query: Optional[tuple] = None
     query_options: List[Any] = field(default_factory=list)
     partial: Optional[dict] = None
@@ -143,7 +147,12 @@ class ElasticEngine:
         if res.solved:
             res.abstractions_used = sorted({n for n in operators_used(res.program)
                                             if n.startswith("abs_")})
-            res.features = features(res.size, len(task.examples), max(1, res.behaviours),
+            version = self.lib.version if res.abstractions_used else "acr1"
+            verdict = self.memory.verdict(task, res.program_text, version) if self.memory else None
+            res.evidence = "confirmed" if verdict == 1 else "fits_examples"
+            if not res.hypotheses:
+                res.hypotheses = [res.program_text]
+            res.features = features(res.size, len(set(map(repr, task.examples))), max(1, res.behaviours),
                                     bool(res.abstractions_used), res.strategy)
             res.confidence = round(self.calibrator.predict(res.features), 4)
         return res
@@ -151,28 +160,44 @@ class ElasticEngine:
     def _solve(self, task) -> SolveResult:
         res = SolveResult(task=task.name, domain=task.domain, solved=False)
         cfg = self.config
-        # 1. recall --------------------------------------------------------
+        excluded = self.memory.refutations(task, self.lib.version) if self.memory else set()
         if cfg.use_recall and self.memory is not None:
-            prog = self.memory.recall(task.signature())
+            row = self.memory.recalled_episode(task.signature(), task.domain, task.context, self.lib.version)
             res.candidates += 1
-            if prog is not None and fits(prog, task, self.lib):
-                res.solved, res.program, res.strategy, res.behaviours = True, prog, "recall", 1
-                return self._finish(task, res)
-        # 2. reuse ---------------------------------------------------------
+            if row:
+                prog = parse_sexpr(row["program"])
+                if prog not in excluded and fits(prog, task, self.lib):
+                    res.solved, res.program, res.strategy = True, prog, "recall"
+                    saved = json.loads(row["analysis"] or "{}")
+                    if saved.get("checked") and row["library_version"] == self.lib.version:
+                        programs = [parse_sexpr(s) for s in saved["programs"]]
+                        self._compare(task, res, [p for p in programs if p not in excluded])
+                    elif cfg.ambiguity_check:
+                        self._verify_reuse(task, prog, res, excluded)
+                    else:
+                        res.behaviours = max(1, saved.get("behaviours", 1))
+                    return self._finish(task, res)
         if cfg.use_reuse and self.memory is not None:
-            for prog in self.memory.procedures_for(task.type_signature(), cfg.reuse_limit):
+            for prog in self.memory.procedures_for(task.type_signature(), cfg.reuse_limit, task.context):
                 res.candidates += 1
-                if fits(prog, task, self.lib):
+                if prog not in excluded and fits(prog, task, self.lib):
                     res.solved, res.program, res.strategy = True, prog, "reuse"
                     res.behaviours = 1
-                    if cfg.verify_reuse and cfg.ambiguity_check:
-                        self._verify_reuse(task, prog, res)
+                    prior = self.memory.recalled_episode(task.signature(), task.domain,
+                                                         task.context, self.lib.version)
+                    saved = json.loads(prior["analysis"] or "{}") if prior else {}
+                    if saved.get("checked") and prior["library_version"] == self.lib.version:
+                        committee = [parse_sexpr(s) for s in saved["programs"]]
+                        self._compare(task, res, [prog] + [p for p in committee if p not in excluded])
+                    elif cfg.verify_reuse and cfg.ambiguity_check:
+                        self._verify_reuse(task, prog, res, excluded)
                     return self._finish(task, res)
         # 3. search in elastic tiers --------------------------------------
         prof = self.profile
         policy = self.guard.policy
         en = Enumerator(self.lib, task, max_cost=prof.max_cost,
-                        max_entries=prof.max_entries, operator_order=self.operator_order())
+                        max_entries=prof.max_entries, operator_order=self.operator_order(),
+                        excluded=excluded)
         deadline = time.process_time() + min(prof.cpu_seconds_per_task,
                                              policy.max_cpu_seconds_per_task)
         base = res.candidates
@@ -206,8 +231,7 @@ class ElasticEngine:
                 extra = min(prof.alt_budget_cap, max(2_000, en.candidates // 4))
                 en.run(extra, stop_at_solution=False)
                 programs = [s for s, _ in en.solutions]
-                res.alternatives = len(programs) - 1
-                res.behaviours, res.query, res.query_options = self._ambiguity(task, programs)
+                self._compare(task, res, programs)
             else:
                 res.behaviours = 1
             res.candidates = base + en.candidates
@@ -227,17 +251,24 @@ class ElasticEngine:
         return self._finish(task, res)
 
     # ------------------------------------------------------------ ambiguity
-    def _verify_reuse(self, task, prog, res: SolveResult) -> None:
+    def _verify_reuse(self, task, prog, res: SolveResult, excluded) -> None:
         """Search a small budget for other programs that fit the examples and
         compare their behaviour with the reused one."""
         prof = self.profile
         en = Enumerator(self.lib, task, max_cost=prof.max_cost,
-                        max_entries=prof.max_entries, operator_order=self.operator_order())
+                        max_entries=prof.max_entries, operator_order=self.operator_order(),
+                        excluded=excluded)
         en.run(min(prof.alt_budget_cap, 2_000), stop_at_solution=False)
         res.candidates += en.candidates
         others = [s for s, _ in en.solutions if s != prog]
-        res.alternatives = len(others)
-        res.behaviours, res.query, res.query_options = self._ambiguity(task, [prog] + others)
+        self._compare(task, res, [prog] + others)
+
+    def _compare(self, task, res, programs):
+        programs = list(dict.fromkeys(programs))[:12]
+        res.hypotheses = [to_sexpr(p) for p in programs]
+        res.alternatives = len(programs) - 1
+        res.checked = True
+        res.behaviours, res.query, res.query_options = self._ambiguity(task, programs)
 
     def _ambiguity(self, task, programs, limit: int = 12, max_options: int = 6):
         """How many distinct behaviours the fitting programs have on probe
@@ -264,7 +295,12 @@ class ElasticEngine:
         distinct = len(set(rows))
         query, options = None, []
         if distinct > 1:
-            j = max(range(len(probe_inputs)), key=lambda k: len({r[k] for r in rows}))
+            # Prefer probes with multiple usable answers. An exception is not an answer.
+            def gain(k):
+                return len({r[k] for r in rows if r[k] != ERR})
+            j = max(range(len(probe_inputs)), key=gain)
+            if gain(j) < 2:
+                return distinct, None, []
             query = probe_inputs[j]
             for r in rows:
                 if r[j] is not ERR and r[j] not in options:

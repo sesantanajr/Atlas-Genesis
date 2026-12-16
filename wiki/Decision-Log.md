@@ -24,6 +24,9 @@ Architectural decisions are recorded as Architecture Decision Records (ADRs) in 
 | [0014](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/adr/0014-v5-programme-amendment.md) | Take v5.0 as a research programme: hypotheses first, Python kept, one package | Subsystems of the v5.0 proposal enter only with pre-registered, measured hypotheses; ADR-0001's port rule stays, so a full engine port waits for a measured trigger. The numeric policy already uses Rust. **The owner decides.** | Proposed, 2026-12-15 |
 | [0015](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/adr/0015-cir-and-deduction.md) | A cognitive intermediate representation with four-valued deduction, read by a controlled compiler that abstains | Statements and rules with provenance, semi-naive deduction in an open world with Belnap's four values and budgets, and a pt-BR/English grammar that abstains instead of guessing. | Proposed, 2026-12-15 |
 | [0016](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/adr/0016-concepts-as-synthesized-predicates.md) | Concepts as synthesised predicates promoted through the gate; hypervectors as an auxiliary representation | Concepts are smallest consistent ACR predicates, validated on held-out values and promoted through the evolution gate; hypervector similarity is never taken as meaning. | Proposed, 2026-12-15 |
+| 0017 | Evidence and commitments | Keep feedback across copies and goals across restarts. | Proposed, 2026-12-16 |
+| 0018 | Isolated adapters | Restrict the optional companion to explicitly granted read capabilities. | Proposed, 2026-12-16 |
+| 0019 | Incremental retraction | Recompute dependent predicates where safe and compare with full closure. | Proposed, 2026-12-16 |
 
 The repository's [ADR index](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/adr/README.md) explains how the decisions fit together.
 

@@ -70,10 +70,11 @@ class Views:
         with self.memory() as m:
             return Adaptive(m, policy).summary()
 
-    def skills(self) -> list:
+    def skills(self, thread='main') -> dict:
+        suffix = '' if thread == 'main' else '.' + thread
         with self.memory() as m:
-            skills = m.get("dialogue.skills") or {}
-            aliases = m.get("dialogue.aliases") or {}
+            skills = m.get("dialogue.skills" + suffix) or {}
+            aliases = m.get("dialogue.aliases" + suffix) or {}
         return {"skills": sorted(skills.values(), key=lambda s: s.get("name", "")),
                 "aliases": sorted(aliases.values(), key=lambda a: a.get("phrase", ""))}
 

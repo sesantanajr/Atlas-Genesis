@@ -7,6 +7,14 @@ and the project intends to follow [Semantic Versioning](https://semver.org/spec/
 
 ## [Unreleased]
 
+### Local experiment
+
+- Preserve competing hypotheses on recall and reuse. Record feedback once, keep episode references across consolidation and isolate hidden validation cases from search.
+- Interpret typed requests and controlled passive sentences. Keep old proofs addressable after a topic change. Separate personal facts, named skills and aliases by chat.
+- Persist read-only commitments with revision checks, bounded retries, event history and a Lab panel. Add a temporary two-client simulation and local English practice.
+- Add an opt-in read-only companion, reviewable on-device dictation and experimental read adapters. The gateway and OCR have optional dependencies. See [security](docs/security.md) before use.
+- Add reproducible [synthetic evaluations](experiments/evolution-local/REPORT.md) and incremental retraction checks. Back up disposable test data before trying the [schema changes](docs/privacidade-evolucao.md).
+
 ## [0.7.4] — 2026-12-15
 
 ### Stability and maintenance

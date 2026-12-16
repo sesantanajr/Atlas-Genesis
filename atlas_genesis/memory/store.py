@@ -45,17 +45,22 @@ class Memory:
     # ============================================================== episodic
     def record_episode(self, task, result, features: Optional[List[float]] = None) -> int:
         program = result.program_text if result.solved else None
+        version = result.library_version if result.abstractions_used else "acr1"
+        assessment = self.verdict(task, program, version)
+        analysis = json.dumps({"behaviours": result.behaviours, "alternatives": result.alternatives,
+                               "programs": result.hypotheses, "query": result.query,
+                               "options": result.query_options, "checked": result.checked})
         cur = self.ucs.db.execute(
             """INSERT INTO episodes(task, domain, signature, type_sig, examples, solved,
                  program, strategy, candidates, cpu_s, confidence, correct,
-                 library_version, features, created_at)
-               VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                 library_version, features, created_at, context, hypothesis, analysis)
+               VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (task.name, task.domain, task.signature(), task.type_signature(),
              json.dumps([list(map(_jsonable, ins)) + [_jsonable(out)]
                          for ins, out in task.examples]),
              int(result.solved), program, result.strategy, result.candidates,
-             result.cpu_s, result.confidence, None, result.library_version,
-             json.dumps(features or []), time.time()))
+             result.cpu_s, result.confidence, assessment, result.library_version,
+             json.dumps(features or []), time.time(), task.context, version, analysis))
         eid = int(cur.lastrowid)
         tnode = "task:" + task.signature()
         self.ucs.upsert_node(tnode, "task", label=task.name, type_=task.type_signature(),
@@ -64,7 +69,7 @@ class Memory:
         if result.solved:
             pid = "prog:" + concept_id(result.program)
             self.ucs.upsert_node(pid, "program", acr=program, type_=task.type_signature(),
-                                 status="verified", confidence=result.confidence,
+                                 status="hypothesis", confidence=result.confidence,
                                  provenance={"episode": eid})
             self.ucs.link(tnode, "solved_by", pid)
             for name in set(operators_used(result.program)):
@@ -74,10 +79,52 @@ class Memory:
         self.ucs.commit()
         return eid
 
-    def set_feedback(self, episode_id: int, correct: bool) -> None:
-        self.ucs.db.execute("UPDATE episodes SET correct=? WHERE id=?",
-                            (int(bool(correct)), episode_id))
-        self.ucs.commit()
+    def verdict(self, task, program: str, version: str) -> Optional[int]:
+        r = self.ucs.db.execute(
+            """SELECT correct FROM episodes WHERE context=? AND domain=? AND signature=?
+               AND program=? AND hypothesis=? AND correct IS NOT NULL LIMIT 1""",
+            (task.context, task.domain, task.signature(), program, version)).fetchone()
+        return r[0] if r else None
+
+    def refutations(self, task, version: str) -> set:
+        rows = self.ucs.db.execute(
+            """SELECT DISTINCT program FROM episodes WHERE context=? AND domain=?
+               AND signature=? AND hypothesis IN ('acr1',?) AND correct=0 AND solved=1""",
+            (task.context, task.domain, task.signature(), version))
+        return {parse_sexpr(r[0]) for r in rows}
+
+    def set_feedback(self, episode_id: int, correct: bool, event_key=None,
+                     origin="operator", commit=True) -> bool:
+        """Apply one explicit decision to all copies, retaining the event history."""
+        db = self.ucs.db
+        r = self.episode(episode_id)
+        if r is None:
+            raise KeyError(f"unknown episode {episode_id}")
+        value = int(bool(correct))
+        if event_key:
+            seen = db.execute("SELECT episode,correct FROM feedback_events WHERE event_key=?",
+                              (event_key,)).fetchone()
+            if seen:
+                if tuple(seen) != (episode_id, value):
+                    raise ValueError("feedback id reused for another decision")
+                return False
+        changed = value != r["correct"]
+        if changed or event_key:
+            db.execute("""INSERT INTO feedback_events(event_key,episode,correct,origin,created_at)
+                          VALUES(?,?,?,?,?)""", (event_key or None, episode_id, value, origin, time.time()))
+        if changed:
+            if r["solved"]:
+                db.execute("""UPDATE episodes SET correct=? WHERE context=? AND domain=?
+                              AND signature=? AND program=? AND hypothesis=?""",
+                           (value, r["context"], r["domain"], r["signature"],
+                            r["program"], r["hypothesis"]))
+            else:
+                db.execute("UPDATE episodes SET correct=? WHERE id=?", (value, episode_id))
+            self.ucs.audit(origin, "feedback", {"episode": episode_id, "previous": r["correct"],
+                                                 "correct": value, "version": r["hypothesis"]})
+        if commit:
+            db.commit()
+        return changed
 
     def episodes(self, solved: Optional[bool] = None, limit: int = 10_000) -> List[dict]:
         q = "SELECT * FROM episodes"
@@ -103,52 +150,52 @@ class Memory:
         return [dict(r) for r in reversed(rows)]
 
     def confirmed_tasks(self, limit: int = 12) -> list:
-        """Tasks whose stored solution was confirmed correct by feedback,
-        newest first, one per task signature."""
         rows = self.ucs.db.execute(
-            """SELECT task, domain, signature, type_sig, examples, MAX(id) AS id
+            """SELECT task,domain,signature,type_sig,examples,context,MAX(id) AS id
                FROM episodes WHERE solved=1 AND correct=1
-               GROUP BY signature ORDER BY id DESC LIMIT ?""", (limit,)).fetchall()
+               GROUP BY context,domain,signature ORDER BY id DESC LIMIT ?""", (limit,))
         return [self.task_from_row(dict(r)) for r in rows]
 
-    def recall(self, signature: str) -> Optional[tuple]:
-        """Exact episodic recall of a solution for an identical task."""
-        r = self.ucs.db.execute(
-            """SELECT program FROM episodes WHERE signature=? AND solved=1
-               AND (correct IS NULL OR correct=1) ORDER BY id DESC LIMIT 1""",
-            (signature,)).fetchone()
-        return parse_sexpr(r[0]) if r else None
+    def recalled_episode(self, signature: str, domain: str, context: str, version: str):
+        return self.ucs.db.execute(
+            """SELECT * FROM episodes WHERE context=? AND domain=? AND signature=? AND solved=1
+               AND hypothesis IN ('acr1',?) AND correct IS NOT 0
+               ORDER BY correct DESC, id DESC LIMIT 1""", (context, domain, signature, version)).fetchone()
 
-    def procedures_for(self, type_sig: str, limit: int = 200) -> List[tuple]:
-        """Known procedures for tasks of the same type, most reused first."""
+    def recall(self, signature: str, domain="general", context="local", version="base"):
+        row = self.recalled_episode(signature, domain, context, version)
+        return parse_sexpr(row["program"]) if row else None
+
+    def procedures_for(self, type_sig: str, limit: int = 200, context="local") -> List[tuple]:
         rows = self.ucs.db.execute(
-            """SELECT program, COUNT(*) AS n FROM episodes
-               WHERE type_sig=? AND solved=1 AND (correct IS NULL OR correct=1)
+            """SELECT program, COUNT(DISTINCT signature) AS n FROM episodes
+               WHERE context=? AND type_sig=? AND solved=1 AND correct IS NOT 0
                GROUP BY program ORDER BY n DESC, MIN(id) LIMIT ?""",
-            (type_sig, limit)).fetchall()
+            (context, type_sig, limit))
         return [parse_sexpr(r[0]) for r in rows]
 
     def corpus(self, limit: int = 400) -> List[CorpusItem]:
-        """Latest validated solution per task, used for consolidation."""
+        """One viable search trace per distinct task, never one per display name."""
         rows = self.ucs.db.execute(
-            """SELECT task, domain, program, type_sig, MAX(id) AS id FROM episodes
-               WHERE solved=1 AND strategy='search' AND (correct IS NULL OR correct=1)
-               GROUP BY task ORDER BY id DESC LIMIT ?""", (limit,)).fetchall()
+            """SELECT task,domain,program,type_sig,signature,context,MAX(id) AS id FROM episodes
+               WHERE solved=1 AND strategy='search' AND correct IS NOT 0
+               GROUP BY context,domain,signature ORDER BY id DESC LIMIT ?""", (limit,))
         items = []
         for r in rows:
             ins = r["type_sig"].split(" -> ", 1)[0].strip()[1:-1]
             input_types = tuple(T.parse(s) for s in _split_types(ins))
-            items.append(CorpusItem(r["task"], parse_sexpr(r["program"]), input_types,
-                                    r["domain"]))
+            key = json.dumps([r["context"], r["domain"], r["signature"]])
+            items.append(CorpusItem(key, parse_sexpr(r["program"]), input_types, r["domain"]))
         return items
 
     def unsolved_tasks(self, limit: int = 10) -> List[dict]:
         """Tasks attempted but never solved (candidates for revisiting)."""
         rows = self.ucs.db.execute(
-            """SELECT task, domain, signature, type_sig, examples, MAX(id) AS id
+            """SELECT task, domain, signature, type_sig, examples, context, MAX(id) AS id
                FROM episodes e WHERE solved=0 AND NOT EXISTS (
-                   SELECT 1 FROM episodes e2 WHERE e2.signature=e.signature AND e2.solved=1)
-               GROUP BY signature ORDER BY id DESC LIMIT ?""", (limit,)).fetchall()
+                   SELECT 1 FROM episodes e2 WHERE e2.signature=e.signature AND e2.solved=1
+                   AND e2.domain=e.domain AND e2.context=e.context AND e2.correct IS NOT 0)
+               GROUP BY context,domain,signature ORDER BY id DESC LIMIT ?""", (limit,)).fetchall()
         return [dict(r) for r in rows]
 
     def solved_since(self, episode_id: int) -> int:
@@ -172,17 +219,23 @@ class Memory:
             examples.append((tuple(_restore(v, t) for v, t in zip(ins, input_types)),
                              _restore(out, output_type)))
         return Task(row["task"], examples, domain=row["domain"], input_types=input_types,
-                    output_type=output_type)
+                    output_type=output_type, context=row.get("context", "local"))
 
     def deduplicate_episodes(self) -> int:
-        """Merge exact duplicate episodes (same task signature and program)."""
+        """Coalesce evidence logically. Episode IDs remain valid for UI and provenance."""
         db = self.ucs.db
-        before = db.execute("SELECT COUNT(*) FROM episodes").fetchone()[0]
-        db.execute(
-            """DELETE FROM episodes WHERE id NOT IN (
-                 SELECT MAX(id) FROM episodes GROUP BY signature, program, solved)""")
+        cur = db.execute(
+            """WITH roots AS (
+                 SELECT context,domain,signature,program,hypothesis,MIN(id) AS root
+                 FROM episodes GROUP BY context,domain,signature,program,hypothesis
+               )
+               UPDATE episodes AS e SET duplicate_of=(
+                 SELECT root FROM roots r WHERE r.context=e.context AND r.domain=e.domain
+                 AND r.signature=e.signature AND r.program IS e.program AND r.hypothesis=e.hypothesis)
+               WHERE duplicate_of IS NULL AND id NOT IN (SELECT root FROM roots)""")
+        changed = cur.execute("SELECT changes()").fetchone()[0]
         self.ucs.commit()
-        return before - db.execute("SELECT COUNT(*) FROM episodes").fetchone()[0]
+        return changed
 
     # ============================================================ procedural
     def save_library(self, lib: Library, parent: Optional[str], change: dict,

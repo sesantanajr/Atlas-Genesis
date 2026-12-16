@@ -415,7 +415,7 @@ class ResearchHost:
         with self._lock:
             for req in requests:
                 rid = secrets.token_hex(6)
-                self._records[rid] = {"id": rid, "state": "queued", "stage": "queued", "detail": "", "done": 0,
+                self._records[rid] = {"id": rid, "thread": req.get("thread", "main"), "state": "queued", "stage": "queued", "detail": "", "done": 0,
                                       "total": 0, "query": req.get("query") or req.get("question"),
                                       "started": time.time(), "result": None, "error": None, "log": []}
                 ids.append(rid)
@@ -429,10 +429,12 @@ class ResearchHost:
         with self._lock:
             return any(r["state"] in ("queued", "running") for r in self._records.values())
 
-    def snapshot(self, rid: str) -> Optional[dict]:
+    def snapshot(self, rid: str, thread: Optional[str] = None) -> Optional[dict]:
         with self._lock:
             rec = self._records.get(rid)
-            return json.loads(json.dumps(rec, default=str)) if rec else None
+            if not rec or (thread is not None and rec["thread"] != thread):
+                return None
+            return json.loads(json.dumps(rec, default=str))
 
     def _set(self, rid: str, **fields) -> None:
         with self._lock:

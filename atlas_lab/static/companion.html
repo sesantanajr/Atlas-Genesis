@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas Genesis · Objetivos</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/static/app.css"><link rel="stylesheet" href="/static/genesis.css">
+<main class="companion stack">
+  <img src="/static/icons/atlas.png" width="52" height="52" alt="">
+  <h1>Atlas Genesis</h1>
+  <p id="status" role="status">Objetivos · Somente leitura</p>
+  <form id="access" class="stack">
+    <label class="profile-field">Dispositivo / Device<input name="device" required autocomplete="off"></label>
+    <label class="profile-field">Código único / Pairing code<input name="code" type="password" required autocomplete="off"></label>
+    <button class="btn primary">Conectar / Connect</button>
+  </form>
+  <section id="view" hidden>
+    <form id="lookup" class="stack"><label class="profile-field">Consulta / Query<input name="text" maxlength="350"></label>
+      <button class="btn primary">Consultar / Refresh</button></form>
+    <p id="notice" role="status"></p>
+    <div class="stack" id="goals" aria-live="polite"></div>
+    <button class="btn" id="exit">Sair / Log out</button>
+  </section>
+</main>
+<script type="module" src="/companion.js"></script>
+</html>

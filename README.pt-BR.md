@@ -8,6 +8,12 @@ O Atlas Genesis é um assistente simbólico pessoal. Você pode consultar assunt
 
 [![Tests](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/tests.yml/badge.svg)](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/tests.yml) [![Windows MSI](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/windows-msi.yml/badge.svg)](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/windows-msi.yml)
 
+## Experimento local de acompanhamento
+
+Na raiz desta branch, execute `python -m examples.monitor_lab --port 0` e abra o endereço exibido. O Lab usa um banco temporário, relógio simulado e inventário fictício. Experimente uma meta com prazo, reinicie o serviço e confira o alerta e a recuperação em outro navegador. O teste funciona offline. Os instaladores publicados continuam na versão 0.7.4 e não incluem este experimento.
+
+[Guia e diálogos](docs/guia-evolucao.md) · [Privacidade e limites](docs/privacidade-evolucao.md) · [Resultados medidos](experiments/evolution-local/REPORT.md) · [Progresso](docs/evolution-progress.md)
+
 ## Baixe a edição offline
 
 [![Baixar Atlas Genesis 0.7.4 para Windows x64 em português](docs/assets/download-msi-pt-BR.svg)](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.4/AtlasGenesis-0.7.4-x64-pt-BR.msi)
@@ -56,7 +62,7 @@ A **Biblioteca** contém **1.111.309 introduções de verbetes** da [coleção d
 - **Pesquisas.** O padrão é pedir autorização antes de usar a internet. O Atlas lê páginas novas na RAM e preserva avaliações, rotas de busca, relações selecionadas e correções. A revisão em segundo plano requer permissão contínua e uma opção separada. Ela revisita fontes elegíveis enquanto o Atlas estiver aberto. A coleção instalada muda com a edição do software.
 - **Busca em múltiplas fontes.** Microsoft Learn, DuckDuckGo, Wikipédia, Stack Overflow, Server Fault, Super User e GitHub Issues, com SearXNG opcional. Consulte o [guia de pesquisa](docs/research.md).
 
-As conversas compartilham notas, fatos pessoais e habilidades. Cada uma tem seu histórico e caderno de lógica. Excluir uma nota e limpar uma conversa são ações independentes. O Atlas não criptografa os dados pessoais. Evite registrar segredos. A linguagem aceita tem limites e uma conclusão pode ficar em aberto ou ser contraditória. [Guia de uso e memória](docs/memoria-adaptativa.md) · [Segurança](docs/security.md)
+Nesta branch, cada conversa mantém histórico, fatos pessoais, atalhos, habilidades nomeadas e caderno de lógica. Notas da Biblioteca, perfil e metas ficam no projeto local do operador. Excluir uma nota e limpar uma conversa são ações independentes. O Atlas não criptografa os dados pessoais. Evite registrar segredos. A linguagem aceita tem limites e uma conclusão pode ficar em aberto ou ser contraditória. [Guia de uso e memória](docs/memoria-adaptativa.md) · [Segurança](docs/security.md)
 
 ## Execute pelo código-fonte
 

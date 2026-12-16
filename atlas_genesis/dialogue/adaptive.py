@@ -32,6 +32,12 @@ def express(reply, brain):
     lesson = reply.get("lesson") or {}
     voice, level, form = style(brain, lesson.get("intent"))
     intro = []
+    profile = brain.profile()
+    if kind == "greet" and profile["name"]:
+        if profile["formality"] == "formal":
+            intro.append(("Olá, " if pt else "Hello, ") + profile["name"] + ".")
+        else:
+            intro.append(("Oi, " if pt else "Hi, ") + profile["name"] + "!")
     if voice == "playful":
         intro.append("Sem bola de cristal, vamos aos dados." if pt else "No crystal ball. Let's look at the data.")
     elif voice == "grumpy":
@@ -60,6 +66,20 @@ def express(reply, brain):
 
 
 def preferences(conv, folded, lang):
+    name = re.fullmatch(r"(?:me chame de|pode me chamar de|call me) ([^\W\d_][^\d_!?]{0,39})[.!]?", folded)
+    if name:
+        conv.memory.put("atlas.profile", dict(conv.brain.profile(), name=name[1].strip(".").title()))
+        return conv._reply("preference", "local", 1.,
+                           "Nome preferido salvo." if lang == "pt-BR" else "Preferred name saved.")
+    if folded.strip(" ?.!") in ("minhas preferencias", "my preferences", "esqueca minhas preferencias",
+                                 "forget my preferences"):
+        if folded.startswith(("esqueca", "forget")):
+            for key in ("atlas.preferences", "atlas.profile", "atlas.style_stats"):
+                conv.memory.put(key, {})
+            return conv._reply("preference", "local", 1.,
+                               "Preferências removidas." if lang == "pt-BR" else "Preferences removed.")
+        data = {**conv.brain.profile(), **(conv.memory.get("atlas.preferences") or {})}
+        return conv._reply("preference", "local", 1., "\n".join(f"{k} · {v}" for k, v in data.items()))
     values = {"prefiro respostas curtas": ("format", "short"), "i prefer short answers": ("format", "short"),
               "prefiro passo a passo": ("format", "steps"), "i prefer steps": ("format", "steps"),
               "sou iniciante": ("level", "beginner"), "i am a beginner": ("level", "beginner"),
@@ -94,8 +114,10 @@ def logic(conv, text, lang):
     if changes and [text, code] not in data:
         data.append([text, code])
         conv.memory.ucs.audit("logic", "taught", {"thread": conv.thread, "count": len(data)})
+    proof_snapshot = []
     if result["answers"]:
         conv.state["logic_question"] = [text, code]
+        proof_snapshot = session.say("Por quê?" if code == "pt" else "Why?", code)["replies"]
     lines = result["replies"] + result["notes"]
     if code == "pt" and result["explanations"]:
         proof = []
@@ -119,8 +141,9 @@ def logic(conv, text, lang):
     elif code == "en" and text.startswith("Every production server is critical"):
         hints = ["logic: Is srv-db1 critical?"]
     return conv._reply("logic", "CIR", 1. if reading.ok else 0., "\n".join(lines),
-                       has_answer=bool(result["answers"]), suggestions=hints, details={"readings": result["readings"],
-                       "answers": result["answers"], "conflicts": result["contradictions"]})
+                       has_answer=bool(result["answers"]), proof=proof_snapshot, suggestions=hints, details={"readings": result["readings"],
+                       "answers": result["answers"], "conflicts": result["contradictions"],
+                       "unknown": session.goals[-1]["unknown"] if session.goals else []})
 
 
 def local(conv, text, lits, sk, folded, lang):
@@ -132,8 +155,6 @@ def local(conv, text, lits, sk, folded, lang):
             return conv._reply("logic", "limite", 0., "Use até 350 caracteres por enunciado." if pt
                                else "Use at most 350 characters per statement.")
         return logic(conv, statement, lang)
-    if clean in ("por que", "why") and conv.state.get("logic_question"):
-        return logic(conv, "Por quê?" if pt else "Why?", lang)
     pref = preferences(conv, folded, lang)
     if pref:
         return pref

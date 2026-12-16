@@ -26,6 +26,9 @@ what evidence would justify revisiting it.
 | [0014](0014-v5-programme-amendment.md) | Take v5.0 as a research programme: hypotheses first, Python kept, one package | Proposed | 2026-12-15 |
 | [0015](0015-cir-and-deduction.md) | A cognitive intermediate representation with four-valued deduction, read by a controlled compiler that abstains | Proposed | 2026-12-15 |
 | [0016](0016-concepts-as-synthesized-predicates.md) | Concepts as synthesised predicates promoted through the gate; hypervectors as an auxiliary representation | Proposed | 2026-12-15 |
+| [0017](0017-evidence-and-commitments.md) | Evidência, intenção e compromissos duráveis | Proposed | 2026-12-16 |
+| [0018](0018-isolated-adapters.md) | Adaptadores opcionais e acesso privado | Proposed | 2026-12-16 |
+| [0019](0019-incremental-retraction.md) | Retração incremental na CIR | Proposed | 2026-12-16 |
 
 ## How the decisions fit together
 

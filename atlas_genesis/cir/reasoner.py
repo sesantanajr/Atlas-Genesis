@@ -158,7 +158,41 @@ class KnowledgeBase:
         if record is None:
             raise KeyError(f"unknown fact or rule {item!r}")
         record["retracted_at"] = self.clock() if at is None else at
+        before = self._cached
         self._cached = None
+        if before and before.complete and not self._timed and not self.attachments:
+            predicate = record["atom"].predicate if "atom" in record else record["rule"].head.predicate
+            self._rederive(before, predicate)
+
+    def _rederive(self, before: Closure, predicate: str) -> None:
+        """Invalidate the downstream predicate set, including cycles and alternate proofs."""
+        start = time.process_time()
+        rules = [r["rule"] for r in self.rules.values() if self._live_rule(r, None)]
+        affected = {predicate}
+        while True:
+            new = {r.head.predicate for r in rules if any(b.predicate in affected for b in r.body)}
+            if new <= affected:
+                break
+            affected.update(new)
+        selected = [r for r in rules if r.head.predicate in affected]
+        lits = {}
+        constants = {}
+        for fid, fact in self.facts.items():
+            if fact["retracted_at"] is None:
+                atom = fact["atom"]
+                lits.setdefault(atom.key, Support("asserted", fact_id=fid))
+                constants.update(dict.fromkeys(atom.args))
+        for rule in rules:
+            constants.update(dict.fromkeys(c for c in rule.head.args if not c.startswith("?")))
+        preserved = {k: s for k, s in before.literals.items()
+                     if k[1] not in affected and s.kind == "derived"}
+        lits.update(preserved)
+        idx = _Index()
+        for key in lits:
+            idx.add(key)
+        result = self._derive(selected, lits, idx, list(lits), constants, start, len(preserved))
+        if result.complete:
+            self._cached = result
 
     def attach(self, predicate: str, fn: Callable[[str], Optional[bool]], detail) -> None:
         """Let ``fn`` decide the unary ``predicate`` for constants.
@@ -244,7 +278,13 @@ class KnowledgeBase:
                 if add(key, Support("computed", detail=detail)):
                     delta.append(key)
 
-        derived, rounds, complete = 0, 0, True
+        result = self._derive(rules, lits, idx, delta, constants, c0)
+        if current and not self._timed:
+            self._cached = result
+        return result
+
+    def _derive(self, rules, lits, idx, delta, constants, c0, derived=0):
+        rounds, complete = 0, True
         while delta:
             if rounds >= self.max_rounds:
                 complete = False
@@ -257,16 +297,14 @@ class KnowledgeBase:
             complete = self._fire(rules, fresh, lits, idx, pending,
                                   self.max_derived - derived)
             for k, sup in pending.items():
-                add(k, sup)
+                lits[k] = sup
+                idx.add(k)
             derived += len(pending)
             if not complete:
                 break
             delta = list(pending)
-        result = Closure(lits, complete, rounds, derived, time.process_time() - c0,
-                         list(constants), idx)
-        if current and not self._timed:
-            self._cached = result
-        return result
+        return Closure(lits, complete, rounds, derived, time.process_time() - c0,
+                       list(constants), idx)
 
     def _fire(self, rules: Sequence[Rule], fresh, lits: Dict[Key, Support], idx: _Index,
               pending: Dict[Key, Support], room: int) -> bool:

@@ -118,8 +118,45 @@ class Substrate:
         if path != ":memory:":
             self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA synchronous=NORMAL")
-        self.db.executescript(SCHEMA)
-        self.db.commit()
+        try:
+            self.db.executescript(SCHEMA)
+            self._upgrade_evidence()
+        except BaseException:
+            self.db.close()
+            raise
+
+    def _upgrade_evidence(self) -> None:
+        """Transactional, additive upgrade. Never run on reader connections."""
+        if self.get_meta("evidence_schema") == 1:
+            return
+        with self.db as db:
+            db.execute("BEGIN IMMEDIATE")
+            if self.get_meta("evidence_schema") == 1:
+                return
+            db.execute("ALTER TABLE episodes ADD COLUMN context TEXT NOT NULL DEFAULT 'local'")
+            db.execute("ALTER TABLE episodes ADD COLUMN hypothesis TEXT NOT NULL DEFAULT 'acr1'")
+            db.execute("ALTER TABLE episodes ADD COLUMN analysis TEXT")
+            db.execute("ALTER TABLE episodes ADD COLUMN duplicate_of INTEGER REFERENCES episodes(id)")
+            db.execute("""UPDATE episodes SET hypothesis=library_version
+                          WHERE instr(program, '(abs_') > 0 AND library_version IS NOT NULL""")
+            db.execute("""CREATE INDEX episodes_identity ON episodes
+                          (context,domain,signature,program,hypothesis)""")
+            db.execute("""CREATE TABLE feedback_events(
+                          id INTEGER PRIMARY KEY, event_key TEXT UNIQUE,
+                          episode INTEGER NOT NULL REFERENCES episodes(id),
+                          correct INTEGER NOT NULL, origin TEXT NOT NULL, created_at REAL)""")
+            db.execute("""INSERT INTO feedback_events(episode,correct,origin,created_at)
+                          SELECT id,correct,'legacy',created_at FROM episodes
+                          WHERE correct IS NOT NULL ORDER BY id""")
+            # An old file has no order of judgements. A conflict needs explicit revision.
+            db.execute("""UPDATE episodes AS e SET correct=(
+                          SELECT MIN(c.correct) FROM episodes c
+                          WHERE c.context=e.context AND c.domain=e.domain
+                          AND c.signature=e.signature AND c.program=e.program
+                          AND c.hypothesis=e.hypothesis) WHERE solved=1""")
+            self.set_meta("evidence_schema", 1)
+            if db.execute("SELECT 1 FROM episodes LIMIT 1").fetchone():
+                self.audit("atlas", "migrate_evidence", {"schema": 1})
 
     def close(self) -> None:
         if not self.readonly:

@@ -325,6 +325,7 @@ class ConceptLearner:
         correct = n - len(errors) - len(undefined)
         if errors or (undefined and concept.program is not None):
             concept.status = CONTRADICTED
+            concept.evidence["ever_contradicted"] = True
         elif concept.program is not None and n >= min_examples:
             concept.status = VALIDATED
         report = {"n": n, "correct": correct, "accuracy": correct / n if n else None,
@@ -418,12 +419,14 @@ class ConceptLearner:
             name = f"{name}_r{concept.revision}"
         body = replace_inputs_with_holes(concept.program)
         meta = {"kind": "concept", "concept": concept.name, "concept_id": concept.id,
-                "revision": concept.revision}
+                "revision": concept.revision,
+                "needs_review": bool(concept.evidence.get("ever_contradicted")) or
+                any(item.get("reason") == "counterexample" for item in concept.history)}
         op = make_abstraction(body, [concept.input_type], T.BOOL, lib, name=name, meta=meta)
         payload = {"name": name, "body": to_sexpr(body), "concept": concept.name,
                    "signature": f"{T.show(concept.input_type)} -> bool",
                    "meaning": describe(concept.program, lib)}
-        proposal = Proposal("add_abstraction", "library", "low",
+        proposal = Proposal("add_abstraction", "library", "medium" if meta["needs_review"] else "low",
                             f"add concept {concept.name} := {to_sexpr(body)}", payload=payload)
         report = self.atlas.adopt(proposal, lib.with_abstraction(op), validation_tasks)
         concept.evidence["promotion"] = {"decision": report.decision, "reason": report.reason,
