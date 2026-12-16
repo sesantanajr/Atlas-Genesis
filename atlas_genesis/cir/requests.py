@@ -19,7 +19,7 @@ class Scope:
 @dataclass(frozen=True)
 class Request:
     intent: Literal["watch", "inventory", "filter", "resume", "list", "pause", "cancel",
-                    "inspect", "edit", "why", "attribute", "cause", "goal", "clarify"]
+                    "inspect", "edit", "why", "attribute", "cause", "goal", "clarify", "confirm_intent"]
     scope: Scope
     thread: str
     entity: str = ""
@@ -38,10 +38,13 @@ class Request:
 
 NUM = {"um": 1, "uma": 1, "one": 1, "dois": 2, "duas": 2, "two": 2,
        "tres": 3, "three": 3, "quatro": 4, "four": 4, "seis": 6, "six": 6,
-       "doze": 12, "twelve": 12, "vinte e quatro": 24}
+       "cinco": 5, "five": 5, "sete": 7, "seven": 7, "oito": 8, "eight": 8, "nove": 9, "nine": 9,
+       "dez": 10, "ten": 10, "doze": 12, "twelve": 12, "quinze": 15, "fifteen": 15,
+       "vinte e quatro": 24, "trinta": 30, "thirty": 30}
 DURATION = re.compile(r"\b(\d{1,4}|" + "|".join(NUM) +
                       r")\s*(minutos?|minutes?|min|horas?|hours?|h|dias?|days?|d)\b")
-TIME = re.compile(r"\b(?:ate|until|by)\s+(?:(?:as|a|o dia)\s+)?([^.!?,;]+)")
+TIME = re.compile(r"\b(?:ate|until|by)\s+(?:(?:as|a|o dia)\s+)?([^.!?,;]+?)"
+                  r"(?=$|[.!?,;]|\s+(?:(?:e |and )?(?:avise|alerte|alert|notify|if|se)\b))")
 ITEM = r"(?:equipamentos?|computadores?|dispositivos?|notebooks?|devices?|computers?|laptops?)"
 ARTICLE = r"(?:(?:o|a|os|as|do|da|dos|das|de|the|of|in|grupo|group|meta|objetivo|goal)\s+)*"
 ACTIONS = {"pause": "pause", "pausar": "pause", "suspenda": "pause", "retome": "resume",
@@ -92,6 +95,9 @@ def interpret(text: str, normalized: str, lang: str, scope: Scope, thread: str,
                      "person" if s.startswith(("quem", "who")) else
                      "place" if s.startswith(("onde", "where")) else "time")
         return read("attribute", entity=s, attribute=attribute)
+    change = re.fullmatch(r"(?:mudanca em|change at) (.+)", s)
+    if change:
+        return read("cause", entity=change[1], attribute="change_time")
     if re.match(r"^(?:foi |a causa |was it |is it |what caused |o que causou |por que )", s) and previous:
         return read("cause", entity=s, attribute="causality")
     when = TIME.search(s)
@@ -100,7 +106,12 @@ def interpret(text: str, normalized: str, lang: str, scope: Scope, thread: str,
                       r"no sync\w*|nao sincroniz\w*|offline)\b", s)
     seconds = duration(TIME.sub("", s)) if lapse else None
     watch = re.match(r"^(?:acompanhe|acompanhar|monitore|monitorar|monitor|watch|track)\s+" + ARTICLE, s)
+    ambiguous = (len(TIME.findall(s)) > 1 or len(DURATION.findall(TIME.sub("", s))) > 1
+                 or bool(re.search(r"\b(?:ou|or|talvez|maybe)\b", s)))
     if watch:
+        if "?" in text or ambiguous or re.search(
+                r"\b(?:nao (?:acompanhe|monitore|avise)|do not (?:watch|monitor|alert)|ou melhor)\b", s):
+            return read("confirm_intent")
         target = re.split(r"[,.;!?]|\s+(?:ate|until|by|e avise|avise|alert|se|if|sem|nao)\b",
                           s[watch.end():], maxsplit=1)[0].strip()
         return read("watch", entity=target, attribute="last_sync" if lapse else "",
@@ -116,7 +127,21 @@ def interpret(text: str, normalized: str, lang: str, scope: Scope, thread: str,
         target = re.split(r"[.?!,]|\s+(?:ate|until|by)\b", m[2])[0].strip()
         if m[1] in ("mostre", "show", "altere") and not re.search(r"\b(meta|goal|objetivo)\b", s):
             return None
-        return read(ACTIONS[m[1]], entity=target, seconds=seconds, deadline=deadline)
+        action = ACTIONS[m[1]]
+        # A complete imperative may precede a separate request for a report.
+        # A question mark on the imperative itself is never an instruction.
+        report = (action == "resume" and bool(re.fullmatch(
+            r"[^.!?;,]+[.!]\s*(?:o que (?:mudou|aconteceu)|como (?:esta|andam?)(?: as coisas)?|"
+            r"what (?:has )?(?:changed|happened)|how is it going)", s)))
+        if action != "inspect":
+            if ambiguous or re.search(r"\b(?:nao|not|never|nunca)\b", s):
+                return read("confirm_intent")
+            if "?" in text and not report:
+                return read("confirm_intent")
+            if action in ("cancel", "pause", "resume") and not report and re.search(r"[,.;!?]\s*\w", s):
+                return read("confirm_intent")
+        return read(action, entity=target, seconds=seconds, deadline=deadline,
+                    attribute="status" if report else "")
     if choices == ("time",) and re.fullmatch(
             r"(?:(?:hoje|today|amanha|tomorrow|\d{4}-\d{2}-\d{2}) )?(?:as |at )?"
             r"\d\d?(?:h(?:\d\d)?|:\d\d|\s*(?:am|pm))", s):

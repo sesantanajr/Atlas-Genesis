@@ -33,7 +33,7 @@ class SimulatedFleet:
         samples = []
         for group in self.groups:
             devices = tuple(Device(f"{group.key}-{i}", f"PC-{i:02d}",
-                                   now - (7800 if self.step == 2 and i == 1 else 30))
+                                   self.start - 7200 if self.step <= 2 and i == 1 else now - 30)
                             for i in range(1, group.count + 1))
             samples.append(Snapshot(f"sim-{self.step}-{self._extra}", group.key, now, devices,
                                     "unavailable" if self.step == 1 else ""))

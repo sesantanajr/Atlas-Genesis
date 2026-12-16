@@ -21,7 +21,11 @@ FEATURES = ("bias", "size", "examples", "ambiguous", "behaviours", "abstraction"
 
 # Hand-set prior (documented in docs/metacognition.md): small programs, many
 # examples and no observed ambiguity suggest a correct generalisation.
-PRIOR_WEIGHTS = (1.2, -1.0, 1.0, -1.5, -0.4, 0.2, 1.5, 0.6)
+PRIOR_WEIGHTS = (1.2, -1.0, 1.0, -1.5, -0.4, 0.2, 0., 0.)
+# Selected on synthetic integer sequences, see benchmarks/confidence_review.py.
+# Do not apply this prior to unchecked programs, abstract operators or other input types.
+SEQUENCE = "int_sequence_v1"
+SEQUENCE_PRIOR = (4.297766, -0.053449, 1.805673, -4.678900, 0., .2, 0., 0.)
 
 
 def features(size: int, n_examples: int, behaviours: int, uses_abstraction: bool,
@@ -49,18 +53,23 @@ class Calibrator:
     def __init__(self, weights: Optional[Sequence[float]] = None, lr: float = 0.05,
                  l2: float = 1e-3):
         self.w = list(weights) if weights is not None else list(PRIOR_WEIGHTS)
+        self.sequence = list(SEQUENCE_PRIOR)
         self.lr = lr
         self.l2 = l2
         self.n_updates = 0
 
-    def predict(self, x: Sequence[float]) -> float:
-        return _sigmoid(sum(wi * xi for wi, xi in zip(self.w, x)))
+    def predict(self, x: Sequence[float], stratum: str = "general") -> float:
+        weights = self.sequence if stratum == SEQUENCE else self.w
+        # Drop obsolete retrieval indicators even on a legacy feedback event.
+        raw = _sigmoid(sum(wi * xi for wi, xi in zip(weights[:6], x[:6])))
+        return min(.95, raw) if stratum == SEQUENCE else raw
 
-    def update(self, x: Sequence[float], y: bool) -> None:
-        p = self.predict(x)
+    def update(self, x: Sequence[float], y: bool, stratum: str = "general") -> None:
+        weights = self.sequence if stratum == SEQUENCE else self.w
+        p = self.predict(x, stratum)
         g = p - (1.0 if y else 0.0)
-        for i, xi in enumerate(x):
-            self.w[i] -= self.lr * (g * xi + self.l2 * self.w[i])
+        for i, xi in enumerate(x[:6]):
+            weights[i] -= self.lr * (g * xi + self.l2 * weights[i])
         self.n_updates += 1
 
     def fit(self, X: Sequence[Sequence[float]], Y: Sequence[bool], epochs: int = 200) -> None:
@@ -69,11 +78,13 @@ class Calibrator:
                 self.update(x, y)
 
     def to_dict(self) -> dict:
-        return {"w": self.w, "n_updates": self.n_updates}
+        return {"w": list(self.w), "n_updates": self.n_updates, SEQUENCE: list(self.sequence)}
 
     @classmethod
     def from_dict(cls, d: Optional[dict]) -> "Calibrator":
         c = cls(d["w"] if d else None)
+        if d and SEQUENCE in d:
+            c.sequence = list(d[SEQUENCE])
         c.n_updates = d.get("n_updates", 0) if d else 0
         return c
 

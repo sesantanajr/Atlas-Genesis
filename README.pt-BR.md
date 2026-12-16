@@ -8,11 +8,13 @@ O Atlas Genesis é um assistente simbólico pessoal. Você pode consultar assunt
 
 [![Tests](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/tests.yml/badge.svg)](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/tests.yml) [![Windows MSI](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/windows-msi.yml/badge.svg)](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/windows-msi.yml)
 
-## Experimento local de acompanhamento
+## Acompanhamento e aprendizagem em laboratório
 
 Na raiz desta branch, execute `python -m examples.monitor_lab --port 0` e abra o endereço exibido. O Lab usa um banco temporário, relógio simulado e inventário fictício. Experimente uma meta com prazo, reinicie o serviço e confira o alerta e a recuperação em outro navegador. O teste funciona offline. Os instaladores publicados continuam na versão 0.7.4 e não incluem este experimento.
 
-[Guia e diálogos](docs/guia-evolucao.md) · [Privacidade e limites](docs/privacidade-evolucao.md) · [Resultados medidos](experiments/evolution-local/REPORT.md) · [Progresso](docs/evolution-progress.md)
+No Windows você também pode abrir `Iniciar-Atlas-Demo.cmd` com Python instalado. Escolha **Acompanhar grupo**. A linha do tempo separa falha de coleta, alerta e recuperação. Informe quando uma mudança entrou em vigor para conferir se ela poderia explicar o início do atraso. A conversa mantém hipóteses alternativas ao rever exemplos e sugere perguntas a partir das regras ensinadas.
+
+[Guia e diálogos](docs/guia-evolucao.md) · [Privacidade e limites](docs/privacidade-evolucao.md) · [Resultados e telas](experiments/continuity-review/REPORT.md) · [Progresso](docs/evolution-progress.md)
 
 ## Baixe a edição offline
 

@@ -47,7 +47,7 @@ class Memory:
         program = result.program_text if result.solved else None
         version = result.library_version if result.abstractions_used else "acr1"
         assessment = self.verdict(task, program, version)
-        analysis = json.dumps({"behaviours": result.behaviours, "alternatives": result.alternatives,
+        analysis = json.dumps({"calibration": result.calibration, "behaviours": result.behaviours, "alternatives": result.alternatives,
                                "programs": result.hypotheses, "query": result.query,
                                "options": result.query_options, "checked": result.checked})
         cur = self.ucs.db.execute(

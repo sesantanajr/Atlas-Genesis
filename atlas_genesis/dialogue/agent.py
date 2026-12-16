@@ -405,9 +405,14 @@ class Conversation(ResearchMixin):
         turn = self.memory.get(self.state_key + ".seq", 0) + 1
         self.memory.ucs.set_meta(self.state_key + ".seq", turn)
         self.state["turn"] = turn
-        self._remember_turn({"role": "user", "text": message, "lang": lang, "turn": turn})
-        expanded, via = self._expand_alias(message)
-        reply = self._dispatch(expanded, lang)
+        user = {"role": "user", "text": message, "lang": lang, "turn": turn, "time": self.clock()}
+        choice = re.fullmatch(r"(?:grupo|group) #(\d{1,6}) (?:da resposta|from answer) #(\d{1,16})", fold(message))
+        if choice:
+            via = None
+            reply = goals.select(self, int(choice[1]), int(choice[2]), lang)
+        else:
+            expanded, via = self._expand_alias(message)
+            reply = self._dispatch(expanded, lang)
         if via:
             reply["intent"]["via_alias"] = via
         reply.setdefault("lang", lang)
@@ -417,7 +422,8 @@ class Conversation(ResearchMixin):
         for action in reply.get("actions", []):
             if action["kind"] == "research":
                 action["turn"] = turn
-        self.state["focus"] = {"intent": reply["intent"]["name"], "answer_id": turn}
+        self.state["focus"] = {"intent": reply["intent"]["name"], "answer_id": turn,
+                               "catalogue": len(reply.get("catalogue", ()))}
         reply["time"] = self.clock()
         if reply.get("program") and reply["intent"]["name"] not in LESSON_INTENTS:
             self.state["last_kind"] = "program"
@@ -427,7 +433,7 @@ class Conversation(ResearchMixin):
         if act is not None and reply["actions"]:
             act(reply)
         express(reply, self.brain)
-        self._remember_turn(reply)
+        self._remember_turn(reply, user)
         self._save()
         return reply
 
@@ -459,6 +465,11 @@ class Conversation(ResearchMixin):
         focus = self.state.get("focus", {})
         request = interpret(text, folded, lang, self.scope, self.thread,
                             self.state.get("subject_id", ""), tuple(self.state.get("choices", ())))
+        if request and request.attribute == "change_time" and focus.get("intent") != "investigate":
+            return self._reply("clarify", "local", .5, "Retome a investigação de uma meta primeiro."
+                               if lang == "pt-BR" else "Return to a goal investigation first.")
+        if request and request.intent == "cause" and focus.get("intent") not in ("goal", "investigate"):
+            request = None
         if folded.strip(" .?!") in ("esqueca minhas preferencias", "forget my preferences"):
             from .adaptive import preferences
             return preferences(self, folded, lang)
@@ -681,7 +692,7 @@ class Conversation(ResearchMixin):
         details = {"strategy": res.strategy, "candidates": int(res.candidates),
                    "cpu_s": round(float(res.cpu_s), 4), "confidence": round(float(res.confidence), 4),
                    "tier": res.tier, "size": res.size, "type": task.type_signature(),
-                   "evidence": res.evidence, "hypotheses": res.hypotheses,
+                   "evidence": res.evidence, "calibration": res.calibration, "hypotheses": res.hypotheses,
                    "behaviours": res.behaviours, "checked": res.checked,
                    "abstractions_used": list(res.abstractions_used),
                    "library_version": res.library_version,
@@ -1222,9 +1233,16 @@ class Conversation(ResearchMixin):
                            suggestions=suggestions)
 
     # ---------------------------------------------------------- storage
-    def _remember_turn(self, entry: dict) -> None:
+    def _remember_turn(self, entry: dict, user=None) -> None:
+        # One history rewrite per pair, including the title. The authoritative
+        # device list and alert state already have a home in commitments.
         hist = self.memory.get(self.history_key) or []
+        if user:
+            hist.append(user)
         entry = dict(entry)
+        if entry.get("card") and entry.get("goal"):
+            entry["goal"] = {k: entry["goal"][k] for k in ("id", "state", "revision")}
+        entry.pop("goals", None)
         entry.setdefault("time", self.clock())
         if (entry.get("intent") or {}).get("name") == "evidence_cache":
             entry = dict(entry, text=("Consulta à memória seletiva." if entry.get("lang")=="pt-BR" else "Selective memory lookup."))
@@ -1248,9 +1266,10 @@ class Conversation(ResearchMixin):
                 old.pop("lesson", None)
                 old.pop("details", None)
         self.memory.ucs.set_meta(self.history_key, hist)
+        title_entry = user or entry
         self.brain.db.execute("UPDATE atlas_dialogues SET updated=?,title=CASE WHEN title='' AND ?='user' "
                               "THEN ? ELSE title END WHERE id=?",
-                              (self.clock(), entry.get("role"), entry.get("text", "")[:60], self.thread))
+                              (self.clock(), title_entry.get("role"), title_entry.get("text", "")[:60], self.thread))
 
     def _save(self) -> None:
         self.memory.ucs.set_meta(self.state_key, self.state)

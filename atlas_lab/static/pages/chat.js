@@ -3,6 +3,7 @@
 // actions are buttons. Questions become research (with the user's consent)
 // and lessons that cite their sources; "helped" / "wrong" teach it.
 // Text from the server always goes in as textContent; links only if http(s).
+import { goalView, localTime, term } from '../goal-view.js';
 import { get, post, runJob } from '../api.js';
 import { t, lang, num, secs } from '../i18n.js';
 import { h, icon, badge, mount, codeBlock, copyText, toast, errorText, spinner, openDialog, confirmDialog } from '../ui.js';
@@ -151,8 +152,8 @@ export function render(root, ctx, actions) {
 
   function chips(items, cls, onPick) {
     if (!items || !items.length) return null;
-    return h('div', { class: ['chips', cls] }, items.map((s) => h('button', {
-      class: 'chip', type: 'button', title: s, onclick: () => onPick(s),
+    return h('div', { class: ['chips', cls] }, items.map((s, i) => h('button', {
+      class: 'chip', type: 'button', title: s, onclick: () => onPick(s, i),
     }, s)));
   }
 
@@ -478,6 +479,21 @@ export function render(root, ctx, actions) {
     finally { button.disabled = false; }
   }
 
+  function compareTime(m) {
+    const e = m.evidence;
+    const field = h('input', { type: 'datetime-local', required: true, step: 60,
+      'aria-label': pt ? 'Horário da mudança' : 'Change time' });
+    const form = h('form', { class: 'watch-compare', onsubmit: ev => {
+      ev.preventDefault();
+      if (!busy && field.value && field.checkValidity()) {
+        send((pt ? 'Mudança em ' : 'Change at ') + field.value.replace('T', ' '), true);
+      }
+    } }, h('label', { class: 'profile-field' },
+      (pt ? 'Quando a mudança entrou em vigor?' : 'When did the change take effect?') + ' · ' + e.zone, field),
+      h('button', { type: 'submit', class: 'btn small', text: pt ? 'Comparar horários' : 'Compare times' }));
+    return form;
+  }
+
   function bubble(m, live) {
     const mine = m.role === 'user';
     if (mine) {
@@ -485,7 +501,12 @@ export function render(root, ctx, actions) {
     }
     const lines = m.lesson ? String(m.note || '').split('\n').filter(Boolean) : String(m.text || '').split('\n');
     const body = h('div', { class: ['bubble', m.goal && 'goal-summary', m.lesson && 'has-lesson', m.files?.length && 'with-files'] },
-      lines.map((line) => h('p', { class: line.startsWith('• ') ? 'li' : null, text: line })),
+      m.saved && m.card ? h('p', { text: pt ? 'Objetivo salvo.' : 'Goal saved.' }) : null,
+      m.card ? goalView(m.card, pt, true) : lines.map((line) => h('p', { class: line.startsWith('• ') ? 'li' : null, text: line })),
+      live && m.evidence?.limit_at && !m.evidence.reported ? compareTime(m) : null,
+      m.more_changes ? h('button', { type: 'button', class: 'btn small',
+        onclick: () => send((pt ? 'Mostre a meta ' : 'Show goal ') + m.goal.id),
+        text: pt ? 'Carregar mais mudanças' : 'Load more changes' }) : null,
       m.delayed ? h('small', { text: (pt ? 'Pesquisa do pedido ' : 'Research for request ') + m.in_reply_to }) : null,
       m.lesson ? lessonCard(m) : null,
       m.files?.length ? fileGroup(m.files) : null,
@@ -502,7 +523,10 @@ export function render(root, ctx, actions) {
       m.lesson && !m.delayed ? lessonFeedback() : null,
       m.program ? codeBlock(m.program) : null,
       m.explanation ? h('p', { class: 'chat-expl', text: m.explanation }) : null,
-      chips(m.options, m.intent && m.intent.name === 'lesson_error' ? 'chat-reasons' : 'chat-options', (s) => send(s)),
+      m.catalogue?.length ? chips(m.catalogue, 'chat-options', (_, i) =>
+        send((pt ? 'Grupo #' : 'Group #') + (i + 1) + (pt ? ' da resposta #' : ' from answer #') + m.answer_id)) :
+        chips(m.options, m.intent && m.intent.name === 'lesson_error' ? 'chat-reasons' : 'chat-options',
+          s => m.goal || m.intent?.name === 'clarify' ? insert(s) : send(s)),
       actionRow(m),
       m.feedback && m.details?.episode_id ? h('div', { class: 'row chat-feedback' },
         h('button', { class: 'btn small', type: 'button', onclick: e => feedback(m, true, e) }, icon('check'), t('chat.right')),
@@ -528,6 +552,7 @@ export function render(root, ctx, actions) {
   function add(m) {
     if (!alive) return;
     if (m.lesson && !m.delayed) list.querySelectorAll('.lesson-feedback').forEach((el) => el.remove());
+    list.querySelectorAll('.watch-compare').forEach(el => el.remove());
     list.append(bubble(m, true));
     starters.hidden = true;
     root.classList.remove('is-empty');
@@ -545,7 +570,7 @@ export function render(root, ctx, actions) {
   // ----------------------------------------------------------- handling
   async function clientActions(reply) {
     for (const a of reply.actions || []) {
-      if (a.kind === 'navigate') setTimeout(() => ctx.go(a.target), 700);
+      if (a.kind === 'navigate') setTimeout(() => { if (alive) ctx.go(a.target); }, 700);
       if (a.kind === 'consolidate') {
         try {
           await post('/api/consolidate', {});
@@ -556,14 +581,16 @@ export function render(root, ctx, actions) {
     }
   }
 
-  async function send(text) {
+  async function send(text, keepDraft = false) {
     text = String(text || '').trim();
-    if (!text || busy) return;
+    if (!text || busy || !alive) return;
     busy = true;
     sendBtn.disabled = true;
-    input.value = '';
-    try { if (draftKey) sessionStorage.removeItem(draftKey); } catch (_) { /* storage off */ }
-    autosize();
+    if (!keepDraft) {
+      input.value = '';
+      try { if (draftKey) sessionStorage.removeItem(draftKey); } catch (_) { /* storage off */ }
+      autosize();
+    }
     sent.push(text);
     recall = -1;
     add({ role: 'user', text });
@@ -571,7 +598,9 @@ export function render(root, ctx, actions) {
     try {
       const reply = await runJob('/api/chat', { message: text, lang: lang(), thread });
       wait.remove();
+      if (!alive) return;
       add(reply);
+      if (reply.goal || reply.goals) notices();
       speak(reply.text);
       await clientActions(reply);
       ctx.refreshChats();
@@ -605,7 +634,7 @@ export function render(root, ctx, actions) {
     await openDialog({ title: t('chat.skillsButton'), body, actions: [{ label: t('common.close'), value: '' }] });
   }
 
-  async function showGoals() {
+  async function showGoals(startNew = false) {
     const title = pt ? 'Objetivos' : 'Goals';
     const body = h('div', { class: 'stack goal-list', 'aria-live': 'polite' });
     const create = h('button', { class: 'btn primary', type: 'button', onclick: async () => {
@@ -632,12 +661,22 @@ export function render(root, ctx, actions) {
         'Monitor group ' + group + ' until ' + deadline.value + '. Alert after ' +
         minutes.value + ' minutes without syncing. Read only.');
     } }, icon('target'), pt ? 'Novo objetivo' : 'New goal');
+    let filter = 'all';
+    const area = h('div', { class: 'stack goal-results' });
+    const query = h('input', { type: 'search', 'aria-label': pt ? 'Filtrar objetivos' : 'Filter goals',
+      placeholder: pt ? 'Buscar por grupo ou número' : 'Find group or number' });
+    const bar = h('div', { class: 'goal-tools' }, query, create);
+    const tabs = h('div', { class: 'watch-tabs', role: 'group', 'aria-label': pt ? 'Exibição' : 'View' });
+    mount(body, bar, tabs, area);
     const loadGoals = async (params = {}) => {
       try {
         const data = await runJob('/api/goals', { ...params, lang: lang() });
+        if (!alive) return;
+        notices();
         const cards = data.goals.map((g) => {
           const button = (label, action) => h('button', { class: 'btn small', type: 'button',
             onclick: async (event) => {
+              const control = event.currentTarget;
               const args = { action, id: g.id, revision: g.revision };
               if (action === 'cancel' && !await confirmDialog({ title, text: pt ?
                 'Cancelar o acompanhamento?' : 'Cancel monitoring?', confirm: pt ? 'Cancelar meta' : 'Cancel goal', danger: true })) return;
@@ -652,30 +691,47 @@ export function render(root, ctx, actions) {
                 args.deadline = deadline.value.trim();
                 if (duration.value) args.seconds = Number(duration.value) * 60;
               }
-              event.target.disabled = true;
+              control.disabled = true;
               await loadGoals(args);
+              if (control?.isConnected) control.disabled = false;
             } }, label);
           const closed = ['completed', 'expired', 'cancelled'].includes(g.state);
-          const [headline, ...lines] = g.description.split('\n');
-          return h('article', { class: 'goal-entry' },
-            h('h3', null, icon('target'), headline),
-            h('p', { text: lines.join('\n') }),
-            h('div', { class: 'row' },
+          const card = h('article', { class: 'goal-entry' },
+            goalView(g.card, pt),
+            !closed && h('div', { class: 'row watch-actions' },
               g.state === 'active' ? button(pt ? 'Pausar' : 'Pause', 'pause') : null,
               ['blocked', 'paused', 'failed'].includes(g.state) ? button(pt ? 'Retomar' : 'Resume', 'resume') : null,
               !closed ? button(pt ? 'Editar' : 'Edit', 'edit') : null,
-              !closed ? button(pt ? 'Cancelar meta' : 'Cancel goal', 'cancel') : null));
+              button(pt ? 'Cancelar meta' : 'Cancel goal', 'cancel')));
+          return { card, closed, name: '#' + g.id + ' ' + g.card.target + ' ' + term(g.state, pt) };
         });
-        mount(body, create, ...(cards.length ? cards : [h('p', { text: pt ?
-          'Informe o grupo, o prazo e quanto tempo sem sincronização deve gerar um alerta.' :
-          'Specify the group, deadline and sync delay that should trigger an alert.' })]));
+        const fold = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const apply = () => {
+          const q = fold(query.value.trim());
+          const visible = cards.filter(c => (filter === 'all' || c.closed === (filter === 'past')) && fold(c.name).includes(q));
+          for (const tab of tabs.children) tab.setAttribute('aria-pressed', String(tab.value === filter));
+          const none = cards.length ? (pt ? 'Nenhum resultado.' : 'No matches.') :
+            (pt ? 'Crie um objetivo para acompanhar um grupo. Informe o prazo e o tempo sem sincronizar que deve gerar um alerta.' :
+              'Create a goal to track a group. Enter a deadline and the sync delay that should trigger an alert.');
+          mount(area, visible.length ? visible.map(c => c.card) : h('p', { class: 'muted watch-empty', text: none }));
+        };
+        const tab = (key, label) => h('button', { type: 'button', value: key, text: label,
+          onclick: () => { filter = key; apply(); } });
+        query.oninput = apply;
+        query.hidden = tabs.hidden = !cards.length;
+        mount(tabs, tab('all', pt ? 'Todos' : 'All'), tab('open', pt ? 'Em aberto' : 'Open'),
+          tab('past', pt ? 'Encerrados' : 'Closed'));
+        apply();
       } catch (e) {
         toast(errorText(e), 'warning');
         if (params.action) await loadGoals();
       }
     };
     await loadGoals();
-    if (alive) await openDialog({ title, body, actions: [{ label: t('common.close'), value: '' }] });
+    if (!alive) return;
+    const dialog = openDialog({ title, body, actions: [{ label: t('common.close'), value: '' }] });
+    if (startNew === true) create.click();
+    await dialog;
   }
 
   async function showSettings() {
@@ -765,11 +821,15 @@ export function render(root, ctx, actions) {
   mount(actions, action('target', pt ? 'Objetivos' : 'Goals', showGoals, true), action('layers', t('chat.skillsButton'), showSkills),
     action('archive', t('chat.clear'), clearChat), action('user', t('chat.settings'), showSettings, true));
   const picks = pt ? [
+    ['target', 'Acompanhar grupo', 'Definir prazo e alertas de sincronização', null],
+    ['spark', 'Ensinar uma regra', 'Investigar fatos e ver a prova', 'lógica: Todo projeto exige uma licença.'],
     ['layers', 'Criar scripts', 'Detecção e remediação no Intune', 'Crie um script de manutenção do Windows 11 para remediação no Intune.'],
     ['globe', 'Montar uma página', 'HTML e CSS em um arquivo', 'Crie um portfólio em HTML com o título "Meus projetos", tema escuro e contato.'],
     ['book', 'Estudar offline', 'Revisão com perguntas e respostas', 'Faça um plano de estudos sobre fotossíntese em 3 dias offline.'],
     ['cpu', 'Programar em Python', 'Converter uma tabela CSV em JSON', 'Crie um script em Python para converter CSV em JSON sem linhas duplicadas.']
   ] : [
+    ['target', 'Monitor a group', 'Set a deadline and sync alerts', null],
+    ['spark', 'Teach a rule', 'Explore facts and see the proof', 'logic: Every project requires a licence.'],
     ['layers', 'Create scripts', 'Intune detection and remediation', 'Create a Windows 11 maintenance script for Intune remediation.'],
     ['globe', 'Build a web page', 'HTML and CSS in one file', 'Build an HTML portfolio titled "My work" with a dark theme and contact.'],
     ['book', 'Study offline', 'Review with practice questions', 'Make an offline study plan about fotossíntese in 3 days.'],
@@ -782,17 +842,18 @@ export function render(root, ctx, actions) {
   };
   mount(starters, h('div', { class: 'welcome-hero' },
     mark(60),
-    h('h2', { text: pt ? 'O que vamos explorar?' : 'What shall we explore?' }),
-    h('p', { text: pt ? 'Peça um arquivo, estude com fontes ou ensine por exemplos.' : 'Ask for a file, study with sources or teach by example.' })),
+    h('h2', { text: pt ? 'O que vamos acompanhar?' : 'What shall we track?' }),
+    h('p', { text: pt ? 'Monitore um grupo, investigue uma mudança ou ensine o Atlas com exemplos.' : 'Track a group, investigate a change or teach Atlas with examples.' })),
     h('div', { class: 'picks' }, picks.map(([i,title,desc,example]) =>
-      h('button', { type: 'button', class: 'pick', onclick: () => insert(example) },
+      h('button', { type: 'button', class: 'pick', onclick: () => example ? insert(example) : showGoals(true) },
         h('span', { class: 'pick-icon' }, icon(i)), h('span', null, h('strong', { text: title }), h('small', { text: desc }))))));
   const mode = (i, label, prefix) => h('button', { class: 'mode', type: 'button', onclick: () =>
     insert(prefix + input.value.replace(/^(?:offline: |pesquise |research |lógica: |logic: )/i, '')) }, icon(i), label);
   mount(inputModes, mode('book', 'Offline', 'offline: '), mode('globe', pt ? 'Pesquisar' : 'Research', pt ? 'Pesquise ' : 'Research '),
     mode('cpu', pt ? 'Lógica' : 'Logic', pt ? 'lógica: ' : 'logic: '), voice, stop);
   root.classList.add('is-empty');
-  mount(root, h('section', { class: 'card chat' }, list, starters,
+  const pulse = h('button', { class: 'watch-pulse', type: 'button', hidden: true, onclick: showGoals });
+  mount(root, h('section', { class: 'card chat' }, pulse, list, starters,
     h('div', { class: 'composer-area' },
       h('div', { class: 'composer' }, input, h('div', { class: 'compose-bottom' }, inputModes, sendBtn)),
       h('p', { class: 'chat-foot', text: pt ? 'Memória local  ·  Enter envia  ·  Shift + Enter quebra a linha' :
@@ -802,6 +863,7 @@ export function render(root, ctx, actions) {
       const data = await get('/api/chat/history?limit=300&thread=' + thread);
       if (!alive) return;
       session = data.ui_session;
+      notices();
       if (session) {
         draftKey = 'atlas-chat-draft-' + session + '-' + thread;
         try { if (!input.value) input.value = sessionStorage.getItem(draftKey) || ''; } catch (_) { /* optional */ }
@@ -826,26 +888,44 @@ export function render(root, ctx, actions) {
   autosize();
   input.focus();
 
-  let checking = false;
+  let checking = false, refreshAgain = false;
   const notices = async () => {
-    if (!alive || !session || checking || document.hidden) return;
+    if (!alive || !session || document.hidden) return;
+    if (checking) { refreshAgain = true; return; }
     checking = true;
     try {
-      const events = await get('/api/notifications?after=' + (noticesBySession.get(session) || 0));
+      const query = noticesBySession.has(session) ? 'after=' + noticesBySession.get(session) : 'boot=1';
+      const events = await get('/api/notifications?' + query);
       if (!alive || events.ui_session !== session) return;
-      if (events.items.length) {
+      const s = events.overview;
+      if (s) {
+        pulse.hidden = !(s.active || s.pending || s.paused);
+        const parts = [];
+        if (s.active) parts.push((pt ? 'Ativos ' : 'Active ') + s.active);
+        if (s.paused) parts.push((pt ? 'Em pausa ' : 'Paused ') + s.paused);
+        if (s.pending) parts.push((pt ? 'Atenção ' : 'Check ') + s.pending);
+        if (s.alerts) parts.push((pt ? 'Alertas ' : 'Alerts ') + s.alerts);
+        mount(pulse, icon(s.alerts || s.pending ? 'alert' : 'target'), h('strong', { text: parts.join('  ·  ') }),
+          s.next ? h('span', { text: (pt ? 'Próxima coleta ' : 'Next check ') + localTime(s.next, s.zone, pt) }) : null,
+          icon('chevron'));
+      }
+      if (events.items.length && noticesBySession.has(session)) {
         const latest = events.items[events.items.length - 1];
-        const label = { alert: 'Alerta', recovery: 'Recuperação', completed: 'Concluído', expired: 'Expirado',
-          denied: 'Acesso negado', unavailable: 'Coleta indisponível', conflict: 'Dados contraditórios' };
+        const label = { alert: 'Alerta', recovery: 'Recuperação', completed: 'Concluído', expired: 'Expirado' };
         const count = events.items.length;
         const prefix = count > 1 ? count + (pt ? ' mudanças · ' : ' changes · ') : '';
-        toast(prefix + '#' + latest.goal + ' · ' + (pt ? label[latest.kind] : latest.kind) +
+        toast(prefix + '#' + latest.goal + ' · ' + (pt && label[latest.kind] || term(latest.kind, pt)) +
           ' ' + (latest.device || '') + (pt ? ' · Ver Objetivos' : ' · See Goals'), 'info');
       }
       noticesBySession.set(session, events.cursor);
-    } catch (_) { /* local service temporarily unavailable */ }
-    finally { checking = false; }
+    } catch (_) {
+      if (alive && !pulse.hidden) mount(pulse, icon('alert'), pt ? 'Sem atualização. Ver objetivos' : 'Update unavailable. View goals');
+    } finally {
+      checking = false;
+      if (refreshAgain) { refreshAgain = false; notices(); }
+    }
   };
+  document.addEventListener('visibilitychange', notices);
   const timer = setInterval(notices, 30000);
-  return () => { alive = false; stopAudio(); clearInterval(timer); root.classList.remove('is-empty'); };
+  return () => { alive = false; stopAudio(); clearInterval(timer); document.removeEventListener('visibilitychange', notices); root.classList.remove('is-empty'); };
 }

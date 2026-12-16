@@ -55,6 +55,7 @@ RELATIONS: Dict[str, List[Tuple[str, Tuple[str, ...], Tuple[str, ...]]]] = {
     "pt": [
         ("depends_on", ("depende", "dependem"), ("de", "do", "da", "dos", "das")),
         ("requires", ("exige", "exigem"), ()),
+        ("requires", ("precisa", "precisam"), ("de", "do", "da", "dos", "das")),
         ("has", ("tem",), ()),
         ("uses", ("usa", "usam"), ()),
         ("protects", ("protege", "protegem"), ()),
@@ -68,7 +69,7 @@ RELATIONS: Dict[str, List[Tuple[str, Tuple[str, ...], Tuple[str, ...]]]] = {
     ],
     "en": [
         ("depends_on", ("depends", "depend"), ("on",)),
-        ("requires", ("requires", "require"), ()),
+        ("requires", ("requires", "require", "needs", "need"), ()),
         ("has", ("has", "have"), ()),
         ("uses", ("uses", "use"), ()),
         ("protects", ("protects", "protect"), ()),
@@ -378,8 +379,19 @@ class _Parser:
         lead = [t.fold for t in toks[:3]]
         if lead in (["me", "diga", "quais"], ["tell", "me", "which"]):
             toks, forced = toks[2:], True
-        self._guards(toks)
         question = self.question or forced
+        # Only the narrow quantifier constructions below can consume words
+        # otherwise guarded as temporal or existential. Keep every other guard.
+        if question:
+            existential = self._witness_query(toks)
+            if existential is not None:
+                return existential
+        else:
+            toks = self._generic_always(toks)
+        self._guards(toks)
+        inverse = self._object_question(toks)
+        if inverse is not None:
+            return inverse
         for path in (self._wh, self._property, self._universal):
             out = path(toks, question)
             if out is not None:
@@ -390,6 +402,74 @@ class _Parser:
         if question:
             return [Statement("query", query=tuple(atoms))]
         return [Statement("fact", atom=a) for a in atoms]
+
+    def _generic_always(self, toks: List[Tok]) -> List[Tok]:
+        """Read a generic class with an explicit invariant. Never quantify a name."""
+        marker = "sempre" if self.pt else "always"
+        indices = [i for i, t in enumerate(toks) if t.fold == marker and not t.quoted]
+        if len(indices) != 1:
+            return toks
+        k = indices[0] - 1
+        if k < 1 or k + 2 >= len(toks) or toks[k].quoted:
+            return toks
+        copula = toks[k].low
+        noun = toks[:k]
+        if noun[0].fold in self.indefinite and copula == ("é" if self.pt else "is"):
+            noun = noun[1:]
+            quantifier = ["todo"] if self.pt else ["every"]
+        elif copula in (("são", "sao") if self.pt else ("are",)):
+            head = noun[0] if self.pt else noun[-1]
+            if not head.fold.endswith("s"):
+                return toks
+            quantifier = ["todos", "os"] if self.pt else ["all"]
+        else:
+            return toks
+        if not noun or any(self._namey(t) or t.fold in self.function_words for t in noun):
+            return toks
+        return [Tok(q, q, q) for q in quantifier] + noun + [toks[k]] + toks[k + 2:]
+
+    def _witness_query(self, toks: List[Tok]) -> Optional[List[Statement]]:
+        """Ask for matching witnesses. No witness is not evidence of non-existence."""
+        words = [t.fold for t in toks]
+        if self.pt and words[:2] in (["existe", "algum"], ["existe", "alguma"], ["ha", "algum"],
+                                      ["ha", "alguma"]):
+            body = toks[2:]
+        elif not self.pt and words[:3] in (["is", "there", "a"], ["is", "there", "an"]):
+            body = toks[3:]
+        else:
+            return None
+        if len(body) not in (1, 2) or any(t.quoted or t.punct for t in toks):
+            raise _Abstain("expected one class with at most one property")
+        self._guards(body)
+        # Require an adjective in the two-word form to avoid splitting compound nouns.
+        if len(body) == 2:
+            attr = body[-1] if self.pt else body[0]
+            if attr.fold not in {"ativo", "ativa", "inativo", "inativa", "critico", "critica", "livre",
+                                 "disponivel", "indisponivel", "conforme", "seguro", "segura", "pendente",
+                                 "active", "inactive", "critical", "available", "unavailable", "safe", "free"}:
+                raise _Abstain("uncertain adjective or compound class")
+        return [Statement("query", query=tuple(Atom(self._class_pred([t], False, article=False), ("?x",))
+                                               for t in body))]
+
+    def _object_question(self, toks: List[Tok]) -> Optional[List[Statement]]:
+        """Bind the unknown object of an existing binary relation."""
+        if len(toks) < 4 or toks[0].quoted or toks[1].quoted:
+            return None
+        if self.pt and toks[1].fold == "que" and toks[0].fold in ("de", "do", "da", "em", "a", "com"):
+            subject = toks[2:-1]
+            verb = [toks[-1], toks[0]]
+        elif not self.pt and toks[0].fold == "what" and toks[1].fold == "does":
+            first = 3 if toks[2].fold in self.definite and not toks[2].quoted else 2
+            subject, verb = toks[2:first + 1], toks[first + 1:]
+        else:
+            return None
+        if not subject or not verb:
+            raise _Abstain("incomplete relation question")
+        names, end = self._subjects(subject)
+        relation = self._match_verb(verb, 0)
+        if (len(names) != 1 or end != len(subject) or relation is None or relation[1] != len(verb)):
+            raise _Abstain("unclear subject or object")
+        return [Statement("query", query=(Atom(relation[0], (names[0], "?x")),))]
 
     # ------------------------------------------------------------ guards
     def _guards(self, toks: Sequence[Tok]) -> None:
@@ -566,6 +646,10 @@ class _Parser:
             toks = toks[1:]
         if not toks:
             raise _Abstain("missing class or property")
+        # Controlled deployment environments used as noun modifiers.
+        if (not self.pt and len(toks) == 3 and toks[1].fold == "for" and not toks[1].quoted
+                and toks[2].fold in {"production", "test", "staging", "development"}):
+            toks = [toks[2], toks[0]]
         words = []
         for n, t in enumerate(toks):
             if t.quoted or t.punct:

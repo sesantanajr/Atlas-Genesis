@@ -7,6 +7,12 @@ and the project intends to follow [Semantic Versioning](https://semver.org/spec/
 
 ## [Unreleased]
 
+### Continuity review
+
+- Compare the reported time of a change with the original alert threshold. Keep the comparison separate from verified observations. Use the current conversation to generate and reparse logic suggestions.
+- Retain pause and access restrictions on edits, reject stale or contradictory readings, page through changes and surface missing evidence at the deadline. The Lab and restricted mobile client now share a bilingual timeline. The Windows demo launcher uses temporary data.
+- Separate confidence updates for checked integer sequences. Batch conversation history writes and minimise research audit payloads. [Results, limitations and screenshots](experiments/continuity-review/REPORT.md).
+
 ### Local experiment
 
 - Preserve competing hypotheses on recall and reuse. Record feedback once, keep episode references across consolidation and isolate hidden validation cases from search.

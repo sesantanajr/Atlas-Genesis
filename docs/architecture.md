@@ -1,14 +1,18 @@
 # Atlas Genesis — Architecture
 
-## Local evolution branch
+## Evolution branch
 
 The local command path is **Lab → cognitive worker → Conversation → typed CIR request → evidence or commitments → SQLite**. The worker is the only application writer. The pure reader records the actor scope, thread, intent, arguments, constraints and alternatives. Grounding checks the authorised host inventory and resolves times against the injected clock. A goal accepted by the controlled CIR session also becomes a durable commitment. Proof snapshots are keyed by answer ID within the thread.
 
 The planner records a read-only condition, its source, UTC deadline, local zone, due time and revision. A worker pass checks at most 16 due goals every 15 seconds. A complete observation schedules a check in five minutes. Unavailable data schedules bounded backoff, and permission denial blocks the goal. Every change checks its revision and records an event. Repeated sample IDs have no second effect. A fresh sync is required to close an incident. The final record includes the latest valid sample, gaps and unresolved alerts.
 
+An alert stores the observation time and the original time limit. Editing a goal keeps the incident's time reference intact. A separate SQLite baseline detects cohort replacement or a device clock going backwards. A configuration change can invalidate earlier samples. Routine successful readings stay in the audit trail and have no place in the change cursor. The Lab uses a scope-wide cursor and aggregates from a single read transaction. The companion uses its own goal allowlist. Both clients render the same restricted display fields with a standalone DOM module.
+
+Conversation history stores one user and reply pair per rewrite. A goal reply retains its display snapshot and reference. Authoritative device state stays in the planner. A catalogue choice binds to the current thread, answer ID, original inventory and goal revision. Logic suggestions compile back to the actual inferred claim before being offered.
+
 Procedural memory keeps one episode per attempt and one assessment per effective decision. It groups duplicates logically, retains competing programs and filters refuted versions during search. The gate solves visible inputs before consulting its separate validation identity. Cached CIR retractions recompute the affected predicates when safe. Time-dependent or incomplete closures retain the full path.
 
-Adapters remain outside the core. The optional companion reads a scoped SQLite snapshot through an explicit goal allowlist. The Windows, Graph and OCR adapters are opt-in experiments. No deployment is included. See [ADR 0017](adr/0017-evidence-and-commitments.md), [ADR 0018](adr/0018-isolated-adapters.md), [ADR 0019](adr/0019-incremental-retraction.md) and the [measured results](../experiments/evolution-local/REPORT.md).
+Adapters remain outside the core. The optional companion reads a scoped SQLite snapshot through an explicit goal allowlist. The Windows, Graph and OCR adapters are opt-in experiments. No deployment is included. See [ADR 0017](adr/0017-evidence-and-commitments.md), [ADR 0018](adr/0018-isolated-adapters.md), [ADR 0019](adr/0019-incremental-retraction.md), [ADR 0020](adr/0020-calibration-and-time.md) and the [measured results](../experiments/continuity-review/REPORT.md).
 
 ## Historical architecture (v0.1)
 

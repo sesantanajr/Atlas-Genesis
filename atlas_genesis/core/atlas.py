@@ -115,7 +115,7 @@ class AtlasGenesis:
         if eid is not None:
             self.feedback_episode(eid, correct, event_key, origin="evaluation")
         elif self.config.learn_calibration and result.solved and result.features:
-            self.calibrator.update(result.features, correct)
+            self.calibrator.update(result.features, correct, result.calibration)
             self.memory.put("calibrator", self.calibrator.to_dict())
 
     def feedback_episode(self, episode_id: int, correct: bool, event_key=None,
@@ -130,7 +130,8 @@ class AtlasGenesis:
             if not self.config.learn_calibration or not row["solved"] or not features:
                 return True
             updated = Calibrator.from_dict(self.calibrator.to_dict())
-            updated.update(features, correct)
+            stratum = json.loads(row["analysis"] or "{}").get("calibration", "general")
+            updated.update(features, correct, stratum)
             self.memory.ucs.set_meta("calibrator", updated.to_dict())
         self.calibrator = updated
         return True

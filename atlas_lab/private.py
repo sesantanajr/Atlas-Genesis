@@ -20,12 +20,13 @@ from wsgiref.simple_server import make_server
 
 from atlas_genesis.cir.requests import Scope, interpret
 from atlas_genesis.commitments import Commitments
-from atlas_genesis.dialogue.goals import describe
+from atlas_genesis.dialogue.goals import card, describe
 from atlas_genesis.dialogue.text import fold
 from atlas_genesis.memory.store import Memory
 from atlas_genesis.world_model.investigation import investigate
 
 ASSETS = {"/": ("companion.html", "text/html"),
+          "/goal-view.js": ("goal-view.js", "text/javascript"),
           "/companion.js": ("companion.js", "text/javascript"),
           "/static/app.css": ("app.css", "text/css"),
           "/static/genesis.css": ("genesis.css", "text/css"),
@@ -85,10 +86,10 @@ class Companion:
             raise PermissionError
         m = Memory(self.path, readonly=True)
         try:
+            m.ucs.db.execute("BEGIN")
             if m.get("workspace.scope") != asdict(self.scope):
                 raise PermissionError
             book = Commitments(m, self.scope)
-            m.ucs.db.execute("BEGIN")
             if op == "notifications":
                 after = data.get("after", 0)
                 if type(after) is not int or not 0 <= after <= 2**53:
@@ -117,8 +118,12 @@ class Companion:
                                                                  fold((g["group"] or {}).get("name", "")))]
                 if len(goals) != 1 and frame.intent != "list":
                     return {"clarify": True, "goals": []}
-            return {"goals": [dict(id=g["id"], revision=g["revision"], state=g["state"],
-                                   text=describe(g, book.events(g["id"]), pt)) for g in goals]}
+            result = []
+            for g in goals:
+                events = book.changes(g["id"])
+                result.append(dict(id=g["id"], revision=g["revision"], state=g["state"],
+                                   text=describe(g, events, pt), card=card(g, events)))
+            return {"goals": result}
         finally:
             m.close()
 

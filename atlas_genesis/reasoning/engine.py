@@ -29,7 +29,8 @@ from typing import Any, List, Optional
 
 from ..compute.meter import Meter
 from ..compute.profiles import ResourceProfile, get_profile
-from ..metacognition.calibration import Calibrator, StrategyMonitor, features
+from ..metacognition.calibration import SEQUENCE, Calibrator, StrategyMonitor, features
+from ..representation import types as T
 from ..representation.expr import operators_used, parse_sexpr, size, to_sexpr
 from ..representation.interpreter import compile_program
 from ..security.policy import Policy, PolicyGuard
@@ -70,6 +71,7 @@ class SolveResult:
     hypotheses: List[str] = field(default_factory=list)
     checked: bool = False
     evidence: str = "none"
+    calibration: str = "general"
     query: Optional[tuple] = None
     query_options: List[Any] = field(default_factory=list)
     partial: Optional[dict] = None
@@ -154,7 +156,10 @@ class ElasticEngine:
                 res.hypotheses = [res.program_text]
             res.features = features(res.size, len(set(map(repr, task.examples))), max(1, res.behaviours),
                                     bool(res.abstractions_used), res.strategy)
-            res.confidence = round(self.calibrator.predict(res.features), 4)
+            if (task.input_types == (T.tlist(T.INT),) and task.output_type in (T.INT, T.tlist(T.INT))
+                    and res.checked and not res.abstractions_used):
+                res.calibration = SEQUENCE
+            res.confidence = round(self.calibrator.predict(res.features, res.calibration), 4)
         return res
 
     def _solve(self, task) -> SolveResult:

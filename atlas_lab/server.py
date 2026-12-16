@@ -477,8 +477,11 @@ class LabApp:
         memory = Memory(self.db_path, readonly=True)
         try:
             book = Commitments(memory, self.worker.scope)
-            return dict(book.notifications(_int(q, "after", 0, 0, 2**53), self.worker.clock()),
-                        ui_session=self.ui_session)
+            memory.ucs.db.execute("BEGIN")
+            start = _int(q, "boot", 0, 0, 1)
+            batch = ({"items": [], "cursor": book.notification_cursor()} if start else
+                     book.notifications(_int(q, "after", 0, 0, 2**53), self.worker.clock()))
+            return dict(batch, ui_session=self.ui_session, overview=book.overview())
         finally:
             memory.close()
 

@@ -311,3 +311,100 @@
   .input-modes { gap:3px }
   .compose-bottom { gap:4px }
 }
+
+/* Live snapshot and the read-only projection shared with the mobile client. */
+.watch-pulse, .watch-panel, .watch-tabs, .watch-line, .watch-stats { font-variant-numeric:tabular-nums }
+.watch-pulse { flex:none; display:flex; align-items:center; gap:11px; cursor:pointer; margin:10px auto 0;
+  color:var(--accent); font:inherit; font-size:13px; background:var(--accent-soft);
+  width:min(calc(100% - 32px),780px); border:1px solid var(--accent-line); border-radius:13px; padding:10px 14px }
+.watch-pulse[hidden], .watch-tabs[hidden], .goal-tools [hidden] { display:none }
+.watch-pulse svg { width:18px; height:18px; flex:none }
+.watch-pulse span { color:var(--ink-2); margin-left:auto }
+.watch-pulse strong { margin-right:auto }
+.watch-pulse:hover, .watch-pulse:focus-visible { border-color:var(--accent) }
+.goal-tools,.watch-tabs,.watch-head,.watch-actions { display:flex; align-items:center; justify-content:space-between; gap:10px }
+.goal-tools input { flex:1; min-width:0; font-size:14px }
+.watch-tabs { align-self:flex-start; border-radius:12px; background:var(--surface-2); border:1px solid var(--line); padding:4px; gap:2px }
+.watch-tabs button { font:inherit; font-size:13px; line-height:1.4; cursor:pointer; min-height:35px;
+  color:var(--ink-2); background:transparent; border:1px solid transparent; border-radius:8px; padding:6px 13px }
+.watch-tabs button[aria-pressed="true"] { background:var(--surface); color:var(--accent); font-weight:650;
+  border-color:var(--accent-line); box-shadow:0 2px 5px #1614080b }
+.watch-tabs button:hover { color:var(--accent) }
+.watch-empty { padding:30px 6px; text-align:center }
+.watch-actions { margin-top:16px; padding-top:12px; border-top:1px solid var(--line); justify-content:flex-start }
+.watch-actions button:last-child { margin-left:auto }
+.goal-results { gap:12px }
+.goal-entry { padding:18px; border-color:var(--line-2); box-shadow:0 3px 10px #110b0108 }
+.watch-panel { font-size:14px; text-align:left; line-height:1.45; display:grid; grid-template-columns:minmax(0,1fr);
+  gap:10px; min-width:0; overflow-wrap:anywhere; color:var(--ink) }
+.watch-head { gap:8px; flex-wrap:wrap; }
+.watch-head h3 { margin:0; display:flex; align-items:center; color:var(--ink); gap:8px; font-size:17px; letter-spacing:-.3px }
+.watch-id { color:var(--accent); font-weight:550; font-size:13px }
+.watch-state { display:inline-flex; gap:6px; align-items:center; border-radius:20px; padding:4px 10px;
+  background:var(--accent-soft); color:var(--accent); font-size:12px; font-weight:600 }
+.watch-state::before { content:""; width:7px; height:7px; background:currentColor; border-radius:50% }
+.state-active::before,.state-completed::before,.watch-line .event-recovery::before { background:#279778 }
+.state-blocked::before,.state-failed::before,.watch-line .event-alert::before { background:#cc6435 }
+.watch-meta { color:var(--ink-2); font-size:12.5px; line-height:1.55 }
+.watch-head + .watch-meta { margin-top:-5px }
+.watch-rule { font-size:13px; font-weight:550 }
+.watch-note { background:var(--accent-soft); border-left:3px solid var(--accent); color:var(--accent); padding:8px 10px; border-radius:4px 9px 9px 4px }
+.watch-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding:12px 0; background:var(--surface-2); border-radius:12px; margin:0 }
+.watch-stat { display:flex; flex-direction:column-reverse; text-align:center; justify-content:flex-end; gap:3px; font-size:12px; color:var(--ink-2) }
+.watch-stat + .watch-stat { border-left:1px solid var(--line-2) }
+.watch-stat dd { font-size:21px; color:var(--ink); line-height:1.15; font-weight:600; margin:0 }
+.watch-line { padding:0; list-style:none; margin:2px 0; display:grid; gap:0 }
+.watch-line li { display:grid; align-items:baseline; grid-template-columns:48px minmax(0,1fr);
+  gap:4px; padding:5px 0 5px 18px; position:relative; font-size:13px; line-height:1.55 }
+.watch-line li::before { content:""; position:absolute; background:var(--accent); width:8px; height:8px; border-radius:50%; left:1px; top:11px }
+.watch-line li:not(:last-child)::after { position:absolute; content:""; top:20px; left:4px; bottom:-10px; width:2px; background:var(--accent-line) }
+.watch-line time { color:var(--ink-2); font-size:12px }
+.watch-line strong { color:var(--accent); font-weight:600 }
+.watch-line .event-completed span,.watch-line .event-expired span { font-weight:600 }
+.watch-line span::first-letter { text-transform:uppercase }
+.watch-older summary { cursor:pointer; color:var(--accent); font-size:13px }
+.watch-foot { border-top:1px solid var(--line); padding-top:9px }
+.msg.atlas .goal-summary:has(.watch-panel) { padding:0; border:none; width:min(540px,100%); min-width:0 }
+.msg.atlas .watch-panel { border-radius:16px; border:1px solid var(--accent-line); padding:16px; background:var(--surface) }
+.companion { padding:22px 16px; gap:16px }
+.companion .goal-entry { margin:0; border-color:var(--accent-line) }
+.companion #view:not([hidden]) { display:grid; gap:14px }
+.companion #notice:empty { display:none }
+.companion-brand { display:flex; gap:12px; align-items:center; color:#f6e8cd; padding:16px;
+  background:radial-gradient(ellipse at top right,#4b3926,transparent 60%),#101923; border-radius:16px; border:1px solid #564932 }
+.companion-brand h1 { font-size:20px; margin:0; letter-spacing:-.45px }
+.companion-brand p { font-size:13px; margin:3px 0 0; color:#dbc196 }
+.companion #lookup { display:grid; gap:9px; grid-template-columns:minmax(0,1fr) auto; align-items:end }
+.companion #lookup input { width:100%; min-width:0 }
+.companion #lookup .btn { min-height:40px }
+.companion #access { padding:20px; border-radius:16px; background:var(--surface); border:1px solid var(--line) }
+@media(min-width:820px) {
+  .picks { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .pick { align-items:flex-start }
+  .pick small { font-size:12px }
+}
+@media(max-width:590px) {
+  .goal-list { gap:11px }
+  .goal-entry,.msg.atlas .watch-panel { padding:12px }
+  .watch-pulse { width:calc(100% - 24px); padding:9px 10px; font-size:12px; gap:7px }
+  .watch-pulse span { display:none }
+  .watch-panel { gap:9px }
+  .watch-head h3 { font-size:15px }
+  .watch-stat { font-size:11.5px }
+  .watch-tabs { width:100%; justify-content:stretch }
+  .watch-tabs button { flex:auto; font-size:12px; padding:7px 5px }
+  .goal-tools { flex-direction:column-reverse; align-items:stretch }
+  .goal-tools input { width:100% }
+  .watch-actions .btn { font-size:12px; padding:8px }
+  .watch-stat dd { font-size:19px }
+  dialog:has(.goal-list) .dialog-body { padding:12px; max-height:calc(100dvh - 188px) }
+  .companion { padding:12px; gap:12px }
+  .companion .profile-field { min-width:0 }
+  .watch-line li { font-size:12.5px; grid-template-columns:41px minmax(0,1fr) }
+}
+
+.watch-compare { display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px; padding:14px; min-width:0;
+  border:1px solid var(--accent-line); border-radius:14px; background:var(--surface) }
+.watch-compare .profile-field { flex:1 1 230px; min-width:0; font-size:13px }
+.watch-compare input { min-width:0; width:100%; color:var(--ink); font-size:14px }
+.watch-compare .btn { min-height:40px; color:var(--accent) }

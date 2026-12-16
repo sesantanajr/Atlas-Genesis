@@ -4,8 +4,26 @@ from __future__ import annotations
 import re
 from dataclasses import asdict
 
-from ..commitments import DEFAULT_ZONE, Group, OPEN, display, inspect_sample
+from ..commitments import DEFAULT_ZONE, Group, OPEN, deadline_at, display, inspect_sample
+from ..cir.requests import Request
 from .text import fold
+
+
+def select(c, pick, turn, lang):
+    """Select an offered index, never send a catalogue string to the command parser."""
+    focus = c.state.get("focus", {})
+    if turn != focus.get("answer_id") or not 1 <= pick <= focus.get("catalogue", 0):
+        return c._reply("clarify", "local", .5, "Consulte novamente para escolher o grupo." if lang == "pt-BR"
+                        else "Check again before choosing a group.")
+    request = Request("clarify", c.scope, c.thread, previous=c.state.get("subject_id", ""))
+    return respond(c, request, lang, pick=pick)
+
+
+def _choose(offered, available, query, pick):
+    if pick:
+        offered = offered[pick - 1:pick]
+    eligible = [g for g in available if asdict(g) in offered]
+    return eligible if pick else matches(eligible, query)
 
 
 def matches(groups, query):
@@ -19,6 +37,21 @@ def matches(groups, query):
 
 def label(group):
     return f"{group['name']} · {group['count']} · {group['platform']}"
+
+
+def card(g, events, since=0):
+    """Display fields only. No raw requests, internal keys, or other threads."""
+    group = g.get("group")
+    changes = []
+    for e in events:
+        if e["seq"] <= since or e["kind"] == "observed" or e.get("repeated"):
+            continue
+        changes.append({k: e[k] for k in ("kind", "at", "sync", "observed", "device") if k in e})
+    fields = ("id", "state", "zone", "seconds", "source", "deadline", "valid", "due", "reason",
+              "checked", "opened", "recovered", "gaps", "issue")
+    return dict({k: g.get(k) for k in fields}, target=group["name"] if group else g["target"],
+                count=group["count"] if group else None, platform=group["platform"] if group else "",
+                open=len(g["alerts"]), coverage=(g["final"] or {}).get("coverage"), changes=changes)
 
 
 def describe(g, events, pt, since=0):
@@ -82,15 +115,22 @@ def describe(g, events, pt, since=0):
                                               else tr("recuperações", "recoveries")) +
                      f" · {g['gaps']} " + (tr("coleta sem dados válidos", "invalid collection")
                                           if g["gaps"] == 1 else tr("coletas sem dados válidos", "invalid collections")))
+    if g["final"] and g["state"] in ("expired", "completed"):
+        if g["final"].get("coverage") == "incomplete":
+            lines.append(tr("Sem leitura válida perto do prazo. O estado final é desconhecido.",
+                            "No valid reading near the deadline. Final status is unknown."))
+        if g["alerts"]:
+            lines.append(tr("Alertas sem recuperação observada", "Alerts without observed recovery")
+                         + f" · {len(g['alerts'])}")
     return "\n".join(lines)
 
 
-def _inventory(c, r, pt):
+def _inventory(c, r, pt, pick=0):
     inv = c.atlas.inventory
     tr = lambda a, b: a if pt else b
     if r.intent == "clarify":
         offered = c.state.pop("inventory_choices")
-        groups = matches([g for g in inv.groups if [inv.source, asdict(g)] in offered], r.entity)
+        groups = _choose([g for source, g in offered if source == inv.source], inv.groups, r.entity, pick)
     elif r.intent == "filter":
         groups = [g for g in inv.groups if [inv.source, g.key] == c.state.get("inventory_group")]
         if not r.seconds:
@@ -106,7 +146,8 @@ def _inventory(c, r, pt):
             c.state["inventory_choices"] = [[inv.source, asdict(g)] for g in groups]
         if not inv.source:
             prompt = tr("Sem conector autorizado.", "No authorised connector.")
-        return c._reply("clarify", "local", .5, prompt, options=[g.name for g in groups])
+        return c._reply("clarify", "local", .5, prompt, options=[g.name for g in groups],
+                        catalogue=[label(asdict(g)) for g in groups])
     group = groups[0]
     c.state["inventory_group"] = [inv.source, group.key]
     sample = next((s for s in inv.samples if s.group == group.key), None)
@@ -118,15 +159,19 @@ def _inventory(c, r, pt):
     return c._reply("inventory", "local", 1., content, devices=devices[:100], observed=sample.observed)
 
 
-def respond(c, r, lang):
+def respond(c, r, lang, pick=0):
     pt = lang == "pt-BR"
     tr = lambda a, b: a if pt else b
     book, inv, now = c.atlas.commitments, c.atlas.inventory, c.clock()
+    if r.intent == "confirm_intent":
+        return c._reply("clarify", "local", .4, tr(
+            "Nenhuma meta foi alterada. Informe uma ação direta e um único objetivo.",
+            "No goal changed. Specify one goal and a direct instruction."))
     if inv.scope != r.scope:
         raise PermissionError("invalid catalogue scope")
     if r.intent == "clarify" and c.state.get("inventory_choices"):
         c.state.pop("choices", None)
-        return _inventory(c, r, pt)
+        return _inventory(c, r, pt, pick)
     c.state.pop("inventory_choices", None)
     if r.intent in ("inventory", "filter"):
         c.state.pop("choices", None)
@@ -147,30 +192,55 @@ def respond(c, r, lang):
         goals = book.list()
         if r.entity and r.intent not in ("cause", "clarify"):
             needle = re.sub(r"^(?:acompanhamento |monitoramento )?(?:do |da )?#?", "", r.entity)
-            goals = [g for g in goals if needle == str(g["id"]) or needle == g["target"]
-                     or needle == fold((g["group"] or {}).get("name", ""))]
+            if re.fullmatch(r"[0-9]{1,18}", needle):
+                try:
+                    goals = [book.get(int(needle))]
+                except KeyError:
+                    goals = []
+            else:
+                goals = [g for g in goals if needle == g["target"]
+                         or needle == fold((g["group"] or {}).get("name", ""))]
         elif r.previous:
-            goals = [g for g in goals if str(g["id"]) == r.previous]
+            try:
+                goals = [book.get(int(r.previous))]
+            except (KeyError, ValueError):
+                goals = []
         if len(goals) != 1:
             return c._reply("clarify", "local", .4, tr("Qual meta? Informe o número.", "Which goal number?"),
                             suggestions=[("Mostre a meta " if pt else "Show goal ") + str(g["id"]) for g in goals])
         g = goals[0]
         if r.intent == "cause":
             from ..world_model.investigation import investigate
-            message, evidence = investigate(g, pt)
+            reported = None
+            if r.attribute == "change_time":
+                if c.state.get("investigation") != [g["id"], g["revision"]]:
+                    return c._reply("clarify", "local", .5, tr(
+                        "A meta mudou. Confira a leitura atual antes de comparar.",
+                        "The goal changed. Check the current reading before comparing."))
+                if re.fullmatch(r"\d{4}-\d{2}-\d{2} \d\d:\d\d", r.entity):
+                    reported = deadline_at(r.entity, 0, g["zone"])
+                if not reported or reported > now:
+                    return c._reply("investigate", "local", .5, tr(
+                        "Revise o horário. Use Mudança em AAAA-MM-DD HH:MM, sem data futura.",
+                        "Check the time. Use Change at YYYY-MM-DD HH:MM, with no future date."))
+            message, evidence = investigate(g, pt, reported=reported)
+            c.state["investigation"] = [g["id"], g["revision"]]
             return c._reply("investigate", "local", .8, message, evidence=evidence)
         if r.intent == "clarify" and (g["state"] != "clarifying" or
                 g["revision"] != c.state.get("choice_revision")):
             return c._reply("clarify", "local", .5, tr("A meta mudou. Consulte-a de novo.",
                                                       "The goal changed. Check it again."))
-        if r.intent != "inspect" and not (r.intent == "resume" and g["state"] not in ("paused", "blocked", "failed")):
+        resume_states = ("paused",) if r.attribute == "status" else ("paused", "blocked", "failed")
+        if r.intent != "inspect" and not (r.intent == "resume" and g["state"] not in resume_states):
             group = None
             if r.intent == "clarify" and g["reason"] == "target":
                 choices = [x for x in inv.groups if not g["choices"] or asdict(x) in g["choices"]]
-                found = matches(choices, r.entity)
+                found = (_choose(g["choices"], choices, r.entity, pick) if g["choices"]
+                         else matches(choices, r.entity))
                 if len(found) != 1:
                     return c._reply("clarify", "local", .5, tr("Qual grupo?", "Which group?"),
-                                    options=[x.name for x in choices])
+                                    options=[x["name"] for x in g["choices"]],
+                                    catalogue=[label(x) for x in g["choices"]])
                 group = found[0]
             try:
                 g = book.change(g["id"], g["revision"], r.intent, now, inv.source,
@@ -182,13 +252,19 @@ def respond(c, r, lang):
     c.state["choice_revision"] = g["revision"]
     c.state["choices"] = ([fold(x["name"]) for x in g["choices"]] or [g["reason"]]) if (
         g["state"] == "clarifying") else []
-    events = book.events(g["id"])
     seen = c.state.setdefault("goal_cursor", {})
     cursor = seen.get(str(g["id"]), 0)
+    events = book.changes(g["id"], cursor, limit=51)
+    more = len(events) > 50
+    events = events[:50]
     if events:
         seen[str(g["id"])] = events[-1]["seq"]
     text = describe(g, events, pt, cursor)
-    if r.intent in ("watch", "goal", "clarify") and g["state"] != "clarifying":
+    if more:
+        text += "\n" + tr("Consulte esta meta novamente para ver mais mudanças.",
+                          "Check this goal again for more changes.")
+    saved = r.intent in ("watch", "goal", "clarify") and g["state"] != "clarifying"
+    if saved:
         text = tr("Objetivo salvo.", "Goal saved.") + "\n" + text
-    return c._reply("goal", "local", 1., text, goal=g,
-                    options=[x["name"] for x in g["choices"]])
+    return c._reply("goal", "local", 1., text, goal=g, card=card(g, events, cursor), saved=saved, more_changes=more,
+                    options=[x["name"] for x in g["choices"]], catalogue=[label(x) for x in g["choices"]])

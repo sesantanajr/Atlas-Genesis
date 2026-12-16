@@ -28,8 +28,9 @@ def rank_checks(hypotheses, checks, budget):
     return sorted(ranked, key=lambda pair: (-pair[0], pair[1]))
 
 
-def investigate(goal, pt, budget=3):
+def investigate(goal, pt, budget=3, *, reported=None):
     """A missing sample triggers verification before comparative diagnosis."""
+    from ..commitments import display
     tr = lambda a, b: a if pt else b
     evidence = {"source": goal["source"], "last_valid": goal["valid"],
                 "open": len(goal["alerts"]), "gaps": goal["gaps"], "cause_proven": False}
@@ -37,7 +38,39 @@ def investigate(goal, pt, budget=3):
     checks = [Check("comparison", ("cohort", "network", "one", "all"), 2),
               Check("client_log", ("change", "timeout", "client", "timeout"), 3),
               Check("sequence", ("after", "either", "either", "either"), 1)]
-    if goal["issue"] or not goal["opened"]:
+    chronology = ""
+    active = goal.get("state") == "active"
+    if active and not goal["issue"] and goal["alerts"]:
+        incident = min(goal["alerts"].values(), key=lambda a: a["since"])
+        threshold = incident.get("limit_at")
+        if threshold is not None:
+            # User-provided times have minute precision. Never infer ordering
+            # within one minute. Preserve the threshold used at alert creation.
+            evidence.update(limit_at=threshold, observed=incident["since"], zone=goal["zone"],
+                            device=incident["label"], reported=reported)
+            stamp = display(threshold, goal["zone"])
+            chronology = (tr("Primeiro alerta em aberto", "First open alert") + f" · {incident['label']}. "
+                          + tr("O limite foi atingido em ", "The threshold was reached at ") + stamp + ". ")
+            if reported is not None:
+                evidence["time_source"] = "user"
+                if reported > threshold:
+                    evidence["order"] = "after"
+                    hypotheses = hypotheses[1:]
+                    checks = [Check(c.key, c.predicted[1:], c.cost, c.risk) for c in checks if c.key != "sequence"]
+                    chronology += tr("Pelo horário informado, a mudança veio depois do limite. "
+                                     "Ela não explica o atraso inicial. ",
+                                     "At the reported time the change came after the threshold. "
+                                     "It cannot explain the initial delay. ")
+                elif reported + 60 <= threshold:
+                    evidence["order"] = "before"
+                    chronology += tr("O horário informado é anterior ao limite. Ainda falta verificar a relação. ",
+                                     "The time you supplied precedes the threshold. The link is unverified. ")
+                else:
+                    evidence["order"] = "indeterminate"
+                    chronology += tr("A precisão em minutos não permite ordenar os eventos. ",
+                                     "Minute precision cannot establish the order of events. ")
+                checks = [c for c in checks if c.key != "sequence"]
+    if goal["issue"] or not goal["opened"] or not active:
         next_step = tr("Verifique primeiro uma coleta atual e completa.",
                        "First obtain a fresh and complete observation.")
         ranking = []
@@ -58,7 +91,7 @@ def investigate(goal, pt, budget=3):
                  "That is a hypothesis. A sync gap does not establish a cause. ")
     if goal["valid"]:
         message += tr("Alertas em aberto", "Open alerts") + f" · {evidence['open']} ({goal['source']}). "
-    return message + next_step, evidence
+    return message + chronology + next_step, evidence
 
 
 def simulate_checks(hypotheses, checks, *, dependencies, budget, observe):

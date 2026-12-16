@@ -1,3 +1,5 @@
+import { goalView } from './goal-view.js';
+
 const byId = (id) => document.getElementById(id);
 const form = byId('access');
 const view = byId('view');
@@ -10,6 +12,14 @@ let timer;
 let sessionId = 0;
 const lang = navigator.language.startsWith('pt') ? 'pt-BR' : 'en';
 const pt = lang === 'pt-BR';
+document.documentElement.lang = lang;
+if (!pt) {
+  document.title = 'Atlas Genesis · Goals';
+  for (const [id, value] of Object.entries({ 'device-name': 'Device', pairing: 'Pairing code', connect: 'Connect',
+    query: 'Query', refresh: 'Refresh', exit: 'Log out' })) byId(id).textContent = value;
+}
+byId('lookup').elements.text.placeholder = pt ? 'Mostre as metas' : 'Show goals';
+let requestId = 0;
 function reset() {
   sessionId++;
   clearInterval(timer);
@@ -33,8 +43,9 @@ async function call(operation, args = {}) {
 }
 async function refresh(text) {
   const id = sessionId;
+  const request = ++requestId;
   const data = await call(text ? 'query' : 'goals', { text, previous });
-  if (id !== sessionId) return;
+  if (id !== sessionId || request !== requestId) return;
   if (data.investigation) {
     byId('notice').textContent = data.investigation;
     return;
@@ -46,9 +57,7 @@ async function refresh(text) {
   list.replaceChildren(...data.goals.map(g => {
     const card = document.createElement('article');
     card.className = 'goal-entry';
-    const item = document.createElement('p');
-    item.textContent = g.text;
-    card.append(item);
+    card.append(goalView(g.card, pt));
     return card;
   }));
 }
@@ -71,23 +80,39 @@ function denied() {
 }
 form.onsubmit = async (e) => {
   e.preventDefault();
+  const id = ++sessionId;
+  byId('connect').disabled = true;
   device = form.elements.device.value.trim();
   try {
-    csrf = (await call('pair', { code: form.elements.code.value })).csrf;
+    const grant = await call('pair', { code: form.elements.code.value });
+    if (id !== sessionId) return;
+    csrf = grant.csrf;
     form.reset();
     form.hidden = true;
     view.hidden = false;
     await refresh('');
-    timer = setInterval(notices, 30000);
-  } catch (_) { denied(); }
+    if (id === sessionId) timer = setInterval(notices, 30000);
+  } catch (_) { if (id === sessionId) denied(); }
+  finally { byId('connect').disabled = false; }
 };
 byId('lookup').onsubmit = async (e) => {
   e.preventDefault();
+  const id = sessionId;
+  byId('refresh').disabled = true;
   try { await refresh(e.target.elements.text.value.trim()); }
-  catch (_) { list.replaceChildren(); byId('status').textContent = pt ? 'Consulta negada.' : 'Request denied.'; }
+  catch (_) {
+    if (id === sessionId) {
+      list.replaceChildren();
+      previous = null;
+      byId('notice').textContent = '';
+      byId('status').textContent = pt ? 'Consulta negada.' : 'Request denied.';
+    }
+  } finally { byId('refresh').disabled = false; }
 };
 byId('exit').onclick = async () => {
-  try { await call('logout'); } catch (_) { /* local copy still cleared */ } finally { reset(); }
+  const logout = call('logout');
+  reset();
+  try { await logout; } catch (_) { /* local copy already cleared */ }
 };
 reset();
 window.addEventListener('pagehide', reset);

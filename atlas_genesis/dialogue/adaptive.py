@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 
 from ..cir.session import CIRSession
+from ..cir.semantic import RELATIONS
 from ..knowledge.adaptive import ALIASES
 from ..knowledge.textproc import fold, topic_key
 
@@ -95,6 +96,46 @@ def preferences(conv, folded, lang):
                        "Saved your preference for automatic mode.")
 
 
+def _next_questions(session, reading, lang):
+    """Only show follow-ups which compile back to a supported, grounded claim."""
+    kb = session.kb
+    facts = {st.atom for st in reading.statements if st.kind == "fact"}
+    rules = {st.rule.id for st in reading.statements if st.kind == "rule"}
+    closure = kb.closure()
+    hints = []
+    pt = lang == "pt"
+    # A new fact can complete an older rule, or vice versa. Limit rendering
+    # attempts independently of the inference budget, even for dense graphs.
+    attempts = 0
+    for key, support in reversed(closure.literals.items()):
+        positive, pred, args = key
+        if not positive or support.kind != "derived" or not (
+                support.rule_id in rules or any(a.key in support.premises for a in facts)):
+            continue
+        if attempts == 12 or len(hints) == 2:
+            break
+        attempts += 1
+        subject = kb.names.get(args[0], args[0])
+        if len(args) == 1:
+            phrase = pred.replace("_", " ")
+            question = f"{subject} é {phrase}?" if pt else f"Is {subject} {phrase}?"
+        elif len(args) == 2:
+            verb = next((v[0] + (" " + p[0] if p else "") for rel, v, p in RELATIONS[lang] if rel == pred), None)
+            if not verb:
+                continue
+            obj = kb.names.get(args[1], args[1]).replace("_", " ")
+            question = f"{subject} {verb} {obj}?"
+        else:
+            continue
+        if len(question) > 350:
+            continue
+        check = session.compiler.read(question, lang)
+        if (check.ok and len(check.statements) == 1 and check.statements[0].kind == "query"
+                and [a.key for a in check.statements[0].query] == [key]):
+            hints.append(("lógica: " if pt else "logic: ") + question)
+    return hints
+
+
 def logic(conv, text, lang):
     """Replay a bounded, thread-specific notebook, never web content."""
     code = "pt" if lang == "pt-BR" else "en"
@@ -131,15 +172,7 @@ def logic(conv, text, lang):
                     continue
             proof.append(line)
         lines = proof
-    hints = []
-    if code == "pt" and text.startswith("srv-db1 é um servidor de produção"):
-        hints = ["lógica: Todos os servidores de produção exigem backup diário."]
-    elif code == "pt" and text.startswith("Todos os servidores de produção exigem backup diário"):
-        hints = ["lógica: srv-db1 exige backup diário?"]
-    elif code == "en" and text.startswith("srv-db1 is a production server"):
-        hints = ["logic: Every production server is critical."]
-    elif code == "en" and text.startswith("Every production server is critical"):
-        hints = ["logic: Is srv-db1 critical?"]
+    hints = _next_questions(session, reading, code) if changes else []
     return conv._reply("logic", "CIR", 1. if reading.ok else 0., "\n".join(lines),
                        has_answer=bool(result["answers"]), proof=proof_snapshot, suggestions=hints, details={"readings": result["readings"],
                        "answers": result["answers"], "conflicts": result["contradictions"],

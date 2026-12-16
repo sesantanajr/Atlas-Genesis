@@ -5,7 +5,7 @@ const CACHE_PREFIX = 'atlas-genesis-v';
 const CACHE = CACHE_PREFIX + '0.7.4';
 const SHELL = [
   '/', '/static/app.css', '/static/app.js', '/static/api.js', '/static/i18n.js', '/static/ui.js',
-  '/static/charts.js', '/static/pages/chat.js', '/static/pages/library.js', '/static/pages/knowledge.js', '/static/pages/lab.js', '/static/pages/evolution.js', '/static/pages/training.js',
+  '/static/goal-view.js', '/static/charts.js', '/static/pages/chat.js', '/static/pages/library.js', '/static/pages/knowledge.js', '/static/pages/lab.js', '/static/pages/evolution.js', '/static/pages/training.js',
   '/static/pages/memory.js', '/static/pages/safety.js', '/static/icons/atlas.png', '/static/icons/atlas-hero.jpg', '/static/genesis.css', '/manifest.webmanifest',
 ];
 

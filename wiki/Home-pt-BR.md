@@ -8,7 +8,7 @@ O Atlas Genesis é um assistente simbólico pessoal para consultar assuntos offl
 
 ## Experimento local
 
-No código em desenvolvimento, rode `python -m examples.monitor_lab --port 0` para experimentar o acompanhamento com inventário fictício. Abra `docs/guia-evolucao.md` e `experiments/evolution-local/REPORT.md` no mesmo checkout para conferir os passos e as métricas. O experimento é anterior a qualquer nova publicação.
+No código em desenvolvimento, rode `python -m examples.monitor_lab --port 0` para experimentar o acompanhamento com inventário fictício. Veja a linha do tempo e compare o horário de uma mudança com o limite original do alerta. Abra `docs/guia-evolucao.md` e `experiments/continuity-review/REPORT.md` para conferir os passos e as métricas da branch de evolução. O instalador 0.7.4 permanece separado.
 
 ## Instale a edição offline
 

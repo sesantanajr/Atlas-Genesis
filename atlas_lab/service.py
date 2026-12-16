@@ -203,7 +203,7 @@ def op_proof(atlas, job, thread, answer_id, lang):
 
 
 def op_goals(atlas, job, action, args, lang):
-    from atlas_genesis.dialogue.goals import describe
+    from atlas_genesis.dialogue.goals import card, describe
     book = atlas.commitments
     if action != "list":
         book.change(args["id"], args["revision"], action, atlas.clock(),
@@ -211,7 +211,8 @@ def op_goals(atlas, job, action, args, lang):
     result = []
     for g in book.list():
         events = book.events(g["id"])
-        result.append(dict(g, events=events, description=describe(g, events, lang == "pt-BR")))
+        changes = book.changes(g["id"]) if len(events) == 50 else events
+        result.append(dict(g, events=events, card=card(g, changes), description=describe(g, changes, lang == "pt-BR")))
     return {"goals": result}
 
 
@@ -243,7 +244,7 @@ def op_chat(atlas: AtlasGenesis, job, host: ChatHost, message: str, lang: Option
                 continue
             out = host.actions.execute(a, reply["lang"])
             a["status"] = out["status"]
-            atlas.memory.ucs.audit("desktop", a["kind"], {"target": a["target"], "status": out["status"]})
+            atlas.memory.ucs.audit("desktop", a["kind"], {"status": out["status"]})
             if out.get("message"):
                 reply["text"] += "\n" + out["message"]
     return conversation.handle(message, lang, act=act)
@@ -265,12 +266,12 @@ def _research(atlas: AtlasGenesis, host: ChatHost, actions: List[dict]) -> None:
     else:
         for a in actions:
             a["status"] = "denied"
-    atlas.memory.ucs.audit("research", "request", {"queries": [str(a.get("query"))[:200] for a in actions],
+    atlas.memory.ucs.audit("research", "request", {"count": len(actions),
                                                    "status": actions[0]["status"]})
 
 
 def op_research_consent(atlas: AtlasGenesis, job, queries: List[str], always: bool, granted: bool) -> dict:
-    atlas.memory.ucs.audit("research", "consent", {"queries": [q[:200] for q in queries], "granted": granted,
+    atlas.memory.ucs.audit("research", "consent", {"count": len(queries), "granted": granted,
                                                    "always": bool(always)})
     return {"granted": granted}
 
@@ -278,20 +279,18 @@ def op_research_consent(atlas: AtlasGenesis, job, queries: List[str], always: bo
 def op_study(atlas: AtlasGenesis, job, docs: List[dict], request: dict, trace: Optional[dict]) -> dict:
     """Learn what the research read, and answer the question with a lesson."""
     job.progress = {"stage": "learn", "documents": len(docs)}
-    atlas.memory.ucs.audit("research", "read", {"query": str(request.get("query"))[:200],
-                                                "pages": [d.get("url") for d in docs][:12]})
+    atlas.memory.ucs.audit("research", "read", {"pages": len(docs)})
     return Conversation(atlas, thread=request.get("thread", "main")).study(docs, request, trace)
 
 
 def op_study_failed(atlas: AtlasGenesis, job, request: dict, error: str) -> dict:
-    atlas.memory.ucs.audit("research", "failed", {"query": str(request.get("query"))[:200], "error": error[:300]})
+    atlas.memory.ucs.audit("research", "failed", {"status": "failed"})
     return Conversation(atlas, thread=request.get("thread", "main")).research_failed(request, error)
 
 
 def op_chat_record(atlas: AtlasGenesis, job, entry: dict, audit: Optional[dict] = None, thread="main") -> dict:
     if audit:
-        atlas.memory.ucs.audit("desktop", audit["kind"], {"target": audit["target"],
-                                                          "status": audit["status"]})
+        atlas.memory.ucs.audit("desktop", audit["kind"], {"status": audit["status"]})
     Conversation(atlas, thread=thread).record(entry)
     return entry
 

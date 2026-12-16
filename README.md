@@ -8,11 +8,13 @@ Atlas Genesis is a personal symbolic assistant. Look up a subject offline, teach
 
 [![Tests](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/tests.yml/badge.svg)](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/tests.yml) [![Windows MSI](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/windows-msi.yml/badge.svg)](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/windows-msi.yml)
 
-## Local monitoring experiment
+## Monitoring and learning in the lab
 
 From this checkout run `python -m examples.monitor_lab --port 0`, then open the printed loopback URL. The lab uses a disposable SQLite file, a simulated clock and synthetic inventory. Create a read-only goal, restart the service and inspect the alert and recovery in a second browser. The experiment runs offline. Published 0.7.4 installers predate this work.
 
-[Demo and dialogue guide in Portuguese](docs/guia-evolucao.md) · [Architecture](docs/architecture.md) · [Security](docs/security.md) · [Measurements](experiments/evolution-local/REPORT.md)
+On Windows you can also run `Iniciar-Atlas-Demo.cmd` with Python installed. Choose **Monitor a group**. The timeline distinguishes missing readings, alerts and recovery. Enter the effective time of a reported change to check its chronology. The chat keeps alternative programs on repeated examples and can suggest questions grounded in the rules you teach it.
+
+[Demo and dialogue guide in Portuguese](docs/guia-evolucao.md) · [Architecture](docs/architecture.md) · [Security](docs/security.md) · [Measurements and screenshots](experiments/continuity-review/REPORT.md)
 
 ## Download the offline edition
 

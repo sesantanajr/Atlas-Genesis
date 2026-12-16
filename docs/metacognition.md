@@ -2,7 +2,11 @@
 
 ## Development checkout
 
-The last two feature positions remain for compatibility with stored calibrators. Both are set to zero when scoring. A retrieval strategy cannot raise the estimate by itself. Repeated copies use the persisted committee and distinct visible examples. Explicit judgments are idempotent by event ID. The chat distinguishes intent, fit and confirmation, and omits the raw confidence percentage. [The new measurements](../experiments/evolution-local/REPORT.md) show substantial calibration error on held-out outcomes.
+The last two feature positions remain for compatibility with stored calibrators. Both are set to zero when scoring. A retrieval strategy cannot raise the estimate by itself. Repeated copies use the persisted committee and distinct visible examples. Explicit judgments are idempotent by event ID. The chat distinguishes intent, fit and confirmation, and omits the raw confidence percentage. [The first measurements](../experiments/evolution-local/REPORT.md) showed substantial calibration error on held-out outcomes.
+
+The `int_sequence_v1` prior applies only after a bounded ambiguity search for a single integer list input with an integer or integer list output and no learned operators. A search that finds only one hypothesis still has a finite budget. The calibrated score is capped at 0.95 for this stratum. Other programs retain the general prior. Feedback follows the stored episode population even across restarts. Legacy episodes default to the general weights. The calibration does not promote programs, change their rank, certify the user's intent or authorize an action.
+
+The [reproduction report](../experiments/continuity-review/REPORT.md) describes the synthetic training, selection and test distributions. On new data, report the hit rate alongside Brier score and ten-bin expected calibration error. Re-evaluate under a new generator before applying this model to other domains.
 
 ## Historical v0.1 design
 

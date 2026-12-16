@@ -8,7 +8,7 @@ Atlas Genesis is a personal symbolic assistant for offline reference, learning f
 
 ## From the development checkout
 
-Run `python -m examples.monitor_lab --port 0` for the temporary offline monitoring demo. Use the terminal to restart or advance the simulated clock. See `docs/guia-evolucao.md` and `experiments/evolution-local/REPORT.md` in the same checkout. This is an unpublished source experiment.
+Run `python -m examples.monitor_lab --port 0` for the temporary offline monitoring demo. Use the terminal to restart or advance the simulated clock. Check the event timeline and compare a reported change with the original alert threshold. See `docs/guia-evolucao.md` and `experiments/continuity-review/REPORT.md` in the same checkout. This source experiment is separate from the 0.7.4 installer.
 
 ## Get the offline edition
 

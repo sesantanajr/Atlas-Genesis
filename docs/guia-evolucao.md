@@ -4,7 +4,7 @@ A demonstração usa o Lab, o trabalhador cognitivo e o SQLite do projeto. O inv
 
 ## Comece em um banco descartável
 
-Na raiz do checkout, com Python 3.9 ou superior, execute o comando abaixo. No Windows, o atalho local `Iniciar-Atlas-Demo.cmd` ao lado do checkout também inicia este modo.
+Na raiz do checkout, com Python 3.9 ou superior, execute o comando abaixo. No Windows, abra `Iniciar-Atlas-Demo.cmd` na raiz do repositório. Ele procura o Python no ambiente virtual do projeto, no inicializador do Windows ou no PATH.
 
 ```sh
 python -m examples.monitor_lab --port 0
@@ -24,17 +24,22 @@ Cada linha de diálogo abaixo corresponde a **uma mensagem**. Os comandos de rel
 | Terminal | Digite `restart` e pressione Enter. Depois pressione Enter duas vezes, uma por linha vazia. | O serviço reabre o mesmo banco. A coleta das 14h05 falha. Às 14h10 uma leitura válida observa atraso de 130 minutos no PC-01. |
 | Segundo navegador | Abra a mesma URL e diga “Retome o piloto. O que mudou?” | A lacuna e a ultrapassagem aparecem separadas. |
 | Segundo navegador | Foi a política nova, certo? | O Atlas informa que a causa continua em aberto e indica uma comparação entre grupos e redes. |
+| Segundo navegador, opcional | Em **Horário da mudança**, escolha 09/11/2026 às 14h08 e clique em **Comparar horários**. Outra opção é enviar `Mudança em 2026-11-09 14:08`. | O limite foi atingido às 14h. Se o horário informado estiver correto, essa mudança não explica o atraso inicial. O relato não vira uma observação do conector. |
 | Terminal | Pressione Enter uma vez. | Às 14h15 o monitor observa a sincronização das 14h14min30s. A tela mostra o horário em minutos. |
 | Segundo navegador | Retome o piloto | Uma recuperação com fonte e horário aparece. A meta continua ativa. |
 | Terminal | Pressione Enter duas vezes. | O primeiro avanço chega às 14h20. O último percorre os intervalos de cinco minutos até 16h. |
 | Segundo navegador | Abra **Objetivos** no cabeçalho de Conversa. | 1 alerta, 1 recuperação e 1 coleta sem dados válidos. A última observação válida é das 15h55. Nenhuma alteração de configuração. |
 | Terminal | Digite `quit` e pressione Enter. | O processo encerra e limpa o banco temporário. |
 
-O painel mostra até 100 objetivos recentes e os últimos 50 eventos de cada um. Use **Novo objetivo** ou envie uma mensagem. Com uma meta ativa, experimente `Pause a meta 1`, `Edite a meta 1 até 18h`, `Retome a meta 1` e `Cancele a meta 1`. Ajuste o número conforme a tela. Um prazo que já passou exige data e horário, por exemplo `amanhã às 17h`. Em caso de edição concorrente, abra o painel de novo para obter a revisão atual.
+A faixa no topo da conversa mostra atividades, alertas e pendências. Abra **Objetivos** e filtre por nome, número ou estado. O painel mostra até 100 metas, com as abertas primeiro, e as últimas 50 mudanças de cada uma. As coletas válidas rotineiras continuam registradas. A conversa recupera as mudanças restantes em páginas de 50 por meta. Para consultar uma meta mais antiga, diga `Mostre a meta 17` com o número correspondente.
+
+Use **Acompanhar grupo** na tela inicial, **Novo objetivo** no painel ou envie uma mensagem. Com uma meta ativa, experimente `Pause a meta 1`, `Edite a meta 1 até 18h`, `Retome a meta 1` e `Cancele a meta 1`. Ajuste o número conforme a tela. Um prazo que já passou exige data e horário, por exemplo `amanhã às 17h`. Em caso de edição concorrente, abra o painel de novo para obter a revisão atual.
+
+Uma pergunta como `Cancele a meta 1?` pede esclarecimento. A instrução `Retome a meta 1. O que mudou?` retoma uma pausa no Lab e mostra os eventos. Para só consultar, use `Mostre a meta 1`. Uma edição mantém bloqueios e pausas. No cliente restrito, a consulta preserva o estado da meta.
 
 O estado *ativo* comprova que a regra foi registrada com fonte habilitada e avaliação agendada. O campo *Última observação válida* comprova o que foi lido. Sem fonte, a meta fica bloqueada. Uma data imprecisa ou uma escolha em aberto exige esclarecimento. Sincronização recente por si só não prova conformidade.
 
-[PC](../experiments/evolution-local/01-desktop.png) · [Janela móvel](../experiments/evolution-local/02-mobile.png) · [Resumo](../experiments/evolution-local/03-summary.png) · [Cliente restrito](../experiments/evolution-local/04-companion.png)
+[Início](../experiments/continuity-review/00-start.png) · [PC](../experiments/continuity-review/01-desktop.png) · [Janela móvel](../experiments/continuity-review/02-mobile.png) · [Resumo](../experiments/continuity-review/03-summary.png) · [Cliente restrito](../experiments/continuity-review/04-companion.png) · [Investigação](../experiments/continuity-review/07-investigation.png)
 
 ## Experimentos curtos
 
@@ -83,4 +88,4 @@ O Atlas retoma “ontem” e mostra por que o escolheu. Para zerar os cartões d
 
 ## Validação
 
-O [relatório com comandos](../experiments/evolution-local/REPORT.md) cobre os dois clientes, as regressões e os custos. O [guia de privacidade](privacidade-evolucao.md) explica a migração, o acesso opcional e os limites de cada adaptador. O [registro de progresso](evolution-progress.md) separa os resultados de pesquisa das funções já exercitadas.
+O [relatório com comandos](../experiments/continuity-review/REPORT.md) cobre os dois clientes, as regressões e os custos. O [guia de privacidade](privacidade-evolucao.md) explica a migração, o acesso opcional e os limites de cada adaptador. O [registro de progresso](evolution-progress.md) separa os resultados de pesquisa das funções já exercitadas.

@@ -1,0 +1,53 @@
+{
+  "seed": 1853,
+  "budget_wall_s": 2,
+  "train": 12,
+  "per_domain": 60,
+  "methods": {
+    "fixed": {
+      "correct": {
+        "backup": 60,
+        "report": 60
+      },
+      "abstained": 0,
+      "total_wall_s": 0.003086599987000227
+    },
+    "nearest": {
+      "correct": {
+        "backup": 30,
+        "report": 21
+      },
+      "abstained": 0,
+      "total_wall_s": 0.004024500027298927
+    },
+    "procedure": {
+      "program": "(lt (last x0) (head x0))",
+      "candidates": 13600,
+      "learning_cpu_s": 0.140625,
+      "competing": 2,
+      "correct": {
+        "backup": 60,
+        "report": 60
+      },
+      "abstained": 0,
+      "total_wall_s": 0.14323619997594506
+    }
+  },
+  "retrieval": {
+    "hdc": {
+      "correct": 5,
+      "total": 8,
+      "wall_s": 0.0011823999811895192
+    },
+    "trigrams": {
+      "correct": 5,
+      "total": 8,
+      "wall_s": 0.0002636999706737697
+    },
+    "lexicon": {
+      "correct": 7,
+      "total": 8,
+      "wall_s": 0.00015160004841163754
+    }
+  }
+}
