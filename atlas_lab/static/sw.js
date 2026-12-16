@@ -2,7 +2,7 @@
 // window. Network first for the app's own files, so an update is picked up on
 // the next load; the cache is only a fallback. The API is never cached.
 const CACHE_PREFIX = 'atlas-genesis-v';
-const CACHE = CACHE_PREFIX + '0.7.4';
+const CACHE = CACHE_PREFIX + '0.8.0';
 const SHELL = [
   '/', '/static/app.css', '/static/app.js', '/static/api.js', '/static/i18n.js', '/static/ui.js',
   '/static/goal-view.js', '/static/charts.js', '/static/pages/chat.js', '/static/pages/library.js', '/static/pages/knowledge.js', '/static/pages/lab.js', '/static/pages/evolution.js', '/static/pages/training.js',

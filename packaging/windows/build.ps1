@@ -127,6 +127,7 @@ $ZipName = (Get-ChildItem $Runtime -Filter 'python*.zip' | Select-Object -First 
 Set-Content -Path $Pth.FullName -Encoding ascii -Value @($ZipName, '.', '..\app')
 
 # ------------------------------------------------------------------- app
+Copy-Item -LiteralPath (Join-Path $Repo 'Iniciar-Atlas-Demo.cmd') -Destination $Stage
 $App = Join-Path $Stage 'app'
 New-Item -ItemType Directory -Force -Path $App | Out-Null
 foreach ($pkg in 'atlas_genesis', 'atlas_lab', 'atlas_desktop', 'atlas_research') {
@@ -191,6 +192,9 @@ Invoke-AtlasSigning (Join-Path $App 'atlas_research\atlas_policy.dll')
 if ($LASTEXITCODE -ne 0) { throw 'atlas.exe --version failed' }
 & $Py -I -c "import sys; sys.path.insert(0, r'$App'); from atlas_desktop.selftest import run_selftest; sys.exit(run_selftest())"
 if ($LASTEXITCODE -ne 0) { throw 'self-test of the staged application failed' }
+# Exercise the packaged, disposable lab with the isolated runtime and no system Python.
+'quit' | & $Py -I -X utf8 -m atlas_lab.monitor_demo --port 0
+if ($LASTEXITCODE -ne 0) { throw 'the packaged monitoring demo failed' }
 Get-ChildItem $App -Recurse -Directory -Filter '__pycache__' | Out-Null   # kept: precompiled
 
 # -------------------------------------------------------------------- msi

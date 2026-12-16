@@ -2,6 +2,12 @@
 
 > Source: [`world_model/model.py`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/atlas_genesis/world_model/model.py) · Demo: [`examples/world_model_demo.py`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/examples/world_model_demo.py)
 
+## Incident chronology in 0.8.0
+
+The [read-only planner](https://github.com/sesantanajr/Atlas-Genesis/wiki/Monitoring-and-Continuity) keeps the calculated threshold separate from the observation time. A reported change after the threshold cannot explain the initial delay if the report is accurate. An earlier change leaves several explanations possible. Missing readings leave an incident unresolved.
+
+## Experimental world model
+
 The v0.1 world model learns **how actions change the state of an environment**, then uses that knowledge to predict, simulate, plan and answer counterfactual questions. It is deliberately built from the same machinery as everything else: the effect of each action is induced as an **ACR program** mapping a state to the next state, by the same reasoning engine, stored in the same memory and helped by the same library of abstractions. There is no separate world-model network.
 
 ## Learning from interventions

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "atlas-genesis"
-version = "0.7.4"
+version = "0.8.0"
 description = "Atlas Genesis - Personal symbolic assistant with local SQLite memory, offline search, cited research and reviewable drafts."
 readme = "README.md"
 requires-python = ">=3.9"

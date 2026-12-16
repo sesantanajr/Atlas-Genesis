@@ -1,36 +1,32 @@
 ![Atlas Genesis](docs/assets/atlas-genesis-cover.jpg)
 
-# Atlas Genesis 0.7.4
+# Atlas Genesis 0.8.0
 
-**[Português do Brasil](README.pt-BR.md) · [Baixar para Windows em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.4/AtlasGenesis-0.7.4-x64-pt-BR.msi) · [Wiki em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR)**
+**[Português do Brasil](README.pt-BR.md) · [Baixar para Windows em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.8.0/AtlasGenesis-0.8.0-x64-pt-BR.msi) · [Wiki em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR)**
 
 Atlas Genesis is a personal symbolic assistant. Look up a subject offline, teach it a procedure by example or ask it to explain a deduction. It runs on your CPU and keeps your personal memory in SQLite. No generative model, GPU, paid API or inference service is required.
 
 [![Tests](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/tests.yml/badge.svg)](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/tests.yml) [![Windows MSI](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/windows-msi.yml/badge.svg)](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/windows-msi.yml)
 
-## Monitoring and learning in the lab
-
-From this checkout run `python -m examples.monitor_lab --port 0`, then open the printed loopback URL. The lab uses a disposable SQLite file, a simulated clock and synthetic inventory. Create a read-only goal, restart the service and inspect the alert and recovery in a second browser. The experiment runs offline. Published 0.7.4 installers predate this work.
-
-On Windows you can also run `Iniciar-Atlas-Demo.cmd` with Python installed. Choose **Monitor a group**. The timeline distinguishes missing readings, alerts and recovery. Enter the effective time of a reported change to check its chronology. The chat keeps alternative programs on repeated examples and can suggest questions grounded in the rules you teach it.
-
-[Demo and dialogue guide in Portuguese](docs/guia-evolucao.md) · [Architecture](docs/architecture.md) · [Security](docs/security.md) · [Measurements and screenshots](experiments/continuity-review/REPORT.md)
-
 ## Download the offline edition
 
-[![Download Atlas Genesis 0.7.4 for Windows x64 in English](docs/assets/download-msi-en.svg)](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.4/AtlasGenesis-0.7.4-x64-en-US.msi)
+[![Download Atlas Genesis 0.8.0 for Windows x64 in English](docs/assets/download-msi-en.svg)](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.8.0/AtlasGenesis-0.8.0-x64-en-US.msi)
 
-[Portuguese installer](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.4/AtlasGenesis-0.7.4-x64-pt-BR.msi) · [SHA-256 checksums](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.4/SHA256SUMS.txt) · [Release notes](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.7.4) · [Windows guide](docs/windows-app.md) · [Wiki](https://github.com/sesantanajr/Atlas-Genesis/wiki)
+[Portuguese installer](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.8.0/AtlasGenesis-0.8.0-x64-pt-BR.msi) · [SHA-256 checksums](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.8.0/SHA256SUMS.txt) · [Release notes](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.8.0) · [Windows guide](docs/windows-app.md) · [Wiki](https://github.com/sesantanajr/Atlas-Genesis/wiki)
 
 Both Windows 10/11 x64 installers are about **732 MB**. They ship the same **Portuguese** reference collection and a bilingual interface. The installed files take about **950 MB**. Allow extra space for the download, temporary files and personal data. Installation requires administrator privileges. The MSI is unsigned. Close Atlas and back up `%LOCALAPPDATA%\AtlasGenesis` before upgrading.
 
-![Atlas Genesis 0.7.3 conversation screen](docs/assets/atlas-073-chat.jpg)
+![Atlas Genesis 0.8.0 conversation](docs/assets/atlas-080-chat.png)
 
-## What's new in 0.7.4
+## What's new in 0.8.0
 
-0.7.4 hardens update concurrency, removes the previously staged installer when checking again in the same session, limits offline caching to bundled UI files, and gates release publication on the full test matrix and both MSI installations.
+Open **Conversation → Goals** to see deadlines, pauses, missed readings and recoveries on a timeline. Compare the time of a reported change with the start of a delay. Atlas keeps competing explanations when examples repeat and lets you inspect the proof of an earlier answer.
 
-0.7.1 introduced selective adaptive memory within the existing SQLite database. Recurring topics and interest scores appear under Knowledge. Enable public evidence retention in Chat settings to keep short, relevant cited excerpts for up to 30 days; use `evidence: Conditional Access` to retrieve them offline. Signing support from 0.7.0 is preserved; installers built without a trusted identity remain unsigned. 0.7.2 added in-app update checks, verified MSI downloads and an explicit installation prompt. 0.7.3 introduced the celestial bronze identity, new desktop icon and redesigned local chat. See the [signing guide](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/windows-signing.md) and the [release roadmap](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/roadmap-0.7.0.md).
+### Try it in a temporary database
+
+On Windows, open `%ProgramFiles%\Atlas Genesis\Iniciar-Atlas-Demo.cmd`. From source, run `python -m atlas_lab.monitor_demo --port 0`. Open the address printed in the terminal. The demo uses fictional devices, blocks system actions and starts with web research off. Real fleet monitoring needs an authorised source.
+
+[Monitoring guide](https://github.com/sesantanajr/Atlas-Genesis/wiki/Monitoring-and-Continuity) · [Security](docs/security.md) · [Results and screenshots](experiments/continuity-review/REPORT.md) · [Previous release 0.7.4](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.7.4)
 
 ### Features carried over from 0.6.0
 
@@ -92,7 +88,7 @@ On Windows, select **Check for updates** in the sidebar, then **Download update*
 
 ## Research and release history
 
-**0.7.4** is the application release. **v5.0 Phase 0** names an experimental research programme. Its results and the original synthesis benchmarks cover specific tasks and hardware. They do not measure general conversational accuracy.
+**0.8.0** is the application release. **v5.0 Phase 0** names an experimental research programme. Its results and the original synthesis benchmarks cover specific tasks and hardware. They do not measure general conversational accuracy.
 
 [Release history](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Core results and original goals](docs/core-results.md) · [Phase 0 report](experiments/phase0-v5/REPORT.md) · [Whitepaper](docs/whitepaper.md) · [Decision log](docs/adr/)
 

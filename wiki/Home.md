@@ -1,28 +1,28 @@
 ![Atlas Genesis](https://raw.githubusercontent.com/sesantanajr/Atlas-Genesis/main/docs/assets/atlas-genesis-cover.jpg)
 
-# Atlas Genesis 0.7.4
+# Atlas Genesis 0.8.0
 
-**[Leia em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR)** · [User guide](https://github.com/sesantanajr/Atlas-Genesis/wiki/Getting-Started) · [Source code](https://github.com/sesantanajr/Atlas-Genesis) · [Release notes](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.7.4)
+**[Leia em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR)** · [User guide](https://github.com/sesantanajr/Atlas-Genesis/wiki/Getting-Started) · [Source code](https://github.com/sesantanajr/Atlas-Genesis) · [Release notes](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.8.0)
 
 Atlas Genesis is a personal symbolic assistant for offline reference, learning from examples and controlled deduction. Your conversations, taught skills and personal notes stay in your local SQLite database. The application runs on CPU with no generative model or API subscription.
 
-## From the development checkout
-
-Run `python -m examples.monitor_lab --port 0` for the temporary offline monitoring demo. Use the terminal to restart or advance the simulated clock. Check the event timeline and compare a reported change with the original alert threshold. See `docs/guia-evolucao.md` and `experiments/continuity-review/REPORT.md` in the same checkout. This source experiment is separate from the 0.7.4 installer.
-
 ## Get the offline edition
 
-**[Baixar para Windows x64 em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.4/AtlasGenesis-0.7.4-x64-pt-BR.msi) · [Windows x64 in English](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.4/AtlasGenesis-0.7.4-x64-en-US.msi) · [SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.4/SHA256SUMS.txt)**
+**[Baixar para Windows x64 em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.8.0/AtlasGenesis-0.8.0-x64-pt-BR.msi) · [Windows x64 in English](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.8.0/AtlasGenesis-0.8.0-x64-en-US.msi) · [SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.8.0/SHA256SUMS.txt)**
 
 The **732 MB** Windows 10/11 installers include the bilingual interface and the same Portuguese reference collection. Allow about **950 MB** for installed files plus working space. The MSI is unsigned. See [Windows installation and upgrades](https://github.com/sesantanajr/Atlas-Genesis/wiki/Windows-App).
 
-![Atlas Genesis conversation](https://raw.githubusercontent.com/sesantanajr/Atlas-Genesis/main/docs/assets/atlas-073-chat.jpg)
+![Atlas Genesis 0.8.0 conversation](https://raw.githubusercontent.com/sesantanajr/Atlas-Genesis/main/docs/assets/atlas-080-chat.png)
 
-## What's new in 0.7.4
+## What's new in 0.8.0
 
-0.7.4 hardens update concurrency, removes the previously staged installer when checking again in the same session, limits offline caching to bundled UI files, and gates release publication on the full test matrix and both MSI installations.
+Open **Conversation → Goals** to see deadlines, pauses, missed readings and recoveries on a timeline. Compare the time of a reported change with the start of a delay. Atlas keeps competing explanations when examples repeat and lets you inspect the proof of an earlier answer.
 
-0.7.1 introduced selective adaptive memory within the existing SQLite database. Recurring topics and interest scores appear under Knowledge. Enable public evidence retention in Chat settings to keep short, relevant cited excerpts for up to 30 days; use `evidence: Conditional Access` to retrieve them offline. Signing support from 0.7.0 is preserved; installers built without a trusted identity remain unsigned. 0.7.2 added in-app update checks, verified MSI downloads and an explicit installation prompt. 0.7.3 introduced the celestial bronze identity, new desktop icon and redesigned local chat. See the [signing guide](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/windows-signing.md) and the [release roadmap](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/roadmap-0.7.0.md).
+### Try it in a temporary database
+
+On Windows, open `%ProgramFiles%\Atlas Genesis\Iniciar-Atlas-Demo.cmd`. From source, run `python -m atlas_lab.monitor_demo --port 0`. Open the address printed in the terminal. The demo uses fictional devices, blocks system actions and starts with web research off. Real fleet monitoring needs an authorised source.
+
+[Monitoring guide](https://github.com/sesantanajr/Atlas-Genesis/wiki/Monitoring-and-Continuity) · [Security](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/security.md) · [Results and screenshots](https://github.com/sesantanajr/Atlas-Genesis/blob/main/experiments/continuity-review/REPORT.md) · [Previous release 0.7.4](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.7.4)
 
 ### Features carried over from 0.6.0
 
@@ -50,4 +50,4 @@ Try `Create a Python CSV to JSON converter`, `Build an HTML portfolio with a dar
 - [What Atlas can and cannot do](https://github.com/sesantanajr/Atlas-Genesis/wiki/FAQ) · [Glossary](https://github.com/sesantanajr/Atlas-Genesis/wiki/Glossary) · [Roadmap](https://github.com/sesantanajr/Atlas-Genesis/wiki/Roadmap)
 - [Original synthesis benchmarks](https://github.com/sesantanajr/Atlas-Genesis/wiki/Benchmarks-and-Results) · [Research foundations](https://github.com/sesantanajr/Atlas-Genesis/wiki/Research-Foundations) · [Scientific hypotheses](https://github.com/sesantanajr/Atlas-Genesis/wiki/Scientific-Hypotheses)
 
-**Version 0.7.4** is the application you can download. [v5.0 Phase 0](https://github.com/sesantanajr/Atlas-Genesis/wiki/v5-Phase-0) is the name of a research programme. Measurements from the early prototype are preserved in the [research archive](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/core-results.md) with their protocols and limitations.
+**Version 0.8.0** is the application you can download. [v5.0 Phase 0](https://github.com/sesantanajr/Atlas-Genesis/wiki/v5-Phase-0) is the name of a research programme. Measurements from the early prototype are preserved in the [research archive](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/core-results.md) with their protocols and limitations.

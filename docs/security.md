@@ -1,6 +1,6 @@
 # Security guide and threat model
 
-## Development checkout
+## Application 0.8.0
 
 Keep the unauthenticated local Lab on loopback. The optional companion is a separate read-only process, bound to 127.0.0.1 on port 18766. Never forward the Lab, its admin panel or the simulation port. Private HTTPS is an operator configuration still awaiting network and physical-device validation. Pairing grants one device label access to explicitly selected goal IDs. Revocation, expiry, CSRF checks and the application allowlist operate independently of network identity headers. The optional backup covers a full small database. The live file remains unencrypted.
 

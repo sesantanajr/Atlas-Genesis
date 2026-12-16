@@ -4,6 +4,8 @@
 
 | Version | Available to users |
 | --- | --- |
+| [0.8.0](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.8.0) | [Read-only goals](https://github.com/sesantanajr/Atlas-Genesis/wiki/Monitoring-and-Continuity), incident chronology, evidence-preserving feedback and [domain calibration](docs/metacognition.md). |
+| [0.7.4](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.7.4) | Verified update flow, offline cache isolation and release checks. |
 | [0.6.0](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.6.0) | [Code and study files](docs/conversation.md#files-in-chat), source checks and relevance filtering. |
 | [0.5.0](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.5.0) | [Offline Portuguese edition](docs/offline-library.md), rated search results, personal notes with retention and conflict handling, dependency chains and text import. |
 | 0.4.0 | [Controlled deduction in chat](docs/conversation.md), adaptive route scoring with a [Rust policy](native/policy.rs) and a Python fallback, temporary web indexing and optional idle review. |

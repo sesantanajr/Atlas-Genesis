@@ -2,7 +2,7 @@
 
 ## Onde cada dado fica
 
-Este checkout é experimental e destina-se a um operador por ambiente. Use só dados sintéticos. Mantenha bancos, pastas de configuração, perfis de navegador e serviços separados por proprietário, tenant, área e projeto. Não misture o banco profissional com o pessoal nem o envie a uma VPS pessoal.
+A versão 0.8.0 destina-se a um operador por ambiente. Use dados sintéticos nos experimentos e nos adaptadores opcionais. Mantenha bancos, pastas de configuração, perfis de navegador e serviços separados por proprietário, tenant, área e projeto. Não misture o banco profissional com o pessoal nem o envie a uma VPS pessoal.
 
 | Objeto | Escopo e retenção |
 |---|---|
@@ -29,7 +29,7 @@ O adaptador opcional `atlas_lab.private.encrypted_backup` usa [Fernet](https://c
 
 ## Cliente restrito opcional
 
-**Para testar sem rede**, execute a [jornada automatizada](../experiments/evolution-local/REPORT.md) com `--companion`. O Chrome envia as requisições ao adaptador WSGI por um canal local de teste. O navegador usa a origem HTTPS simulada. O teste não comprova TLS, ACLs, conectividade de celular ou identidade de hardware.
+**Para testar sem rede**, execute a [jornada automatizada](../experiments/continuity-review/REPORT.md) com `--companion`. O Chrome envia as requisições ao adaptador WSGI por um canal local de teste. O navegador usa a origem HTTPS simulada. O teste não comprova TLS, ACLs, conectividade de celular ou identidade de hardware.
 
 Para um ensaio posterior em uma máquina dedicada, com autorização do operador e acesso privado já configurado, o procedimento é o seguinte. Nenhum encaminhamento é iniciado pelo projeto.
 

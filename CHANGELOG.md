@@ -7,21 +7,27 @@ and the project intends to follow [Semantic Versioning](https://semver.org/spec/
 
 ## [Unreleased]
 
-### Continuity review
+## [0.8.0] — 2026-12-16
 
-- Compare the reported time of a change with the original alert threshold. Keep the comparison separate from verified observations. Use the current conversation to generate and reparse logic suggestions.
-- Retain pause and access restrictions on edits, reject stale or contradictory readings, page through changes and surface missing evidence at the deadline. The Lab and restricted mobile client now share a bilingual timeline. The Windows demo launcher uses temporary data.
-- Separate confidence updates for checked integer sequences. Batch conversation history writes and minimise research audit payloads. [Results, limitations and screenshots](experiments/continuity-review/REPORT.md).
+### Português
 
-### Local experiment
+Em **Conversa → Objetivos**, consulte prazos, pausas, alertas, lacunas e recuperações. O Atlas distingue o horário de uma mudança informada do horário observado e preserva as hipóteses concorrentes ao rever exemplos. Uma correção passa a acompanhar a hipótese mesmo após reiniciar.
 
-- Preserve competing hypotheses on recall and reuse. Record feedback once, keep episode references across consolidation and isolate hidden validation cases from search.
-- Interpret typed requests and controlled passive sentences. Keep old proofs addressable after a topic change. Separate personal facts, named skills and aliases by chat.
-- Persist read-only commitments with revision checks, bounded retries, event history and a Lab panel. Add a temporary two-client simulation and local English practice.
-- Add an opt-in read-only companion, reviewable on-device dictation and experimental read adapters. The gateway and OCR have optional dependencies. See [security](docs/security.md) before use.
-- Add reproducible [synthetic evaluations](experiments/evolution-local/REPORT.md) and incremental retraction checks. Back up disposable test data before trying the [schema changes](docs/privacidade-evolucao.md).
+Para experimentar, abra `%ProgramFiles%\Atlas Genesis\Iniciar-Atlas-Demo.cmd`. O [guia bilíngue](https://github.com/sesantanajr/Atlas-Genesis/wiki/Monitoring-and-Continuity) usa inventário fictício e banco temporário. Acesso privado, OCR e integrações externas dependem de configuração separada. Nenhum serviço remoto é ativado pela instalação.
+
+**Antes de atualizar**, feche o Atlas e faça uma cópia de `%LOCALAPPDATA%\AtlasGenesis`. A primeira abertura migra o SQLite. Compare o SHA-256 do MSI escolhido com `SHA256SUMS.txt`. Os dois instaladores Windows 10/11 x64 são distribuídos sem assinatura digital.
+
+### English
+
+Open **Conversation → Goals** to review read-only monitoring, reported change times and the status of each incident. The assistant preserves competing programs on repeated examples, remembers corrections and can explain an earlier answer after the topic changes.
+
+Both Windows x64 installers include a [standalone monitoring demo](https://github.com/sesantanajr/Atlas-Genesis/wiki/Monitoring-and-Continuity) with a synthetic clock and inventory. Private access, OCR and live connectors require separate configuration. Close Atlas and back up `%LOCALAPPDATA%\AtlasGenesis` before upgrading. The database migrates on first use. The installers are unsigned. Check the SHA-256 digest against `SHA256SUMS.txt`.
+
+[Windows guide](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/windows-app.md) · [Privacidade e reversão](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/privacidade-evolucao.md) · [Synthetic evaluation](https://github.com/sesantanajr/Atlas-Genesis/blob/main/experiments/continuity-review/REPORT.md) · [0.7.4](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.7.4)
 
 ## [0.7.4] — 2026-12-15
+
+[Windows PT-BR](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.4/AtlasGenesis-0.7.4-x64-pt-BR.msi) · [Windows EN-US](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.4/AtlasGenesis-0.7.4-x64-en-US.msi) · [SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.4/SHA256SUMS.txt)
 
 ### Stability and maintenance
 - Serialize update requests and reserve download state atomically; report a missing or altered verified installer without launching it.
@@ -488,7 +494,9 @@ effort it spends.
 - Measured results, positive and negative, are in
   [experiments/results/REPORT.md](experiments/results/REPORT.md).
 
-[Unreleased]: https://github.com/sesantanajr/Atlas-Genesis/compare/v0.6.0...main
+[Unreleased]: https://github.com/sesantanajr/Atlas-Genesis/compare/v0.8.0...main
+[0.8.0]: https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.8.0
+[0.7.4]: https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.7.4
 [0.6.0]: https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.6.0
 [0.5.0]: https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.5.0
 [0.4.0]: https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.4.0

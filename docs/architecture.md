@@ -1,6 +1,6 @@
 # Atlas Genesis — Architecture
 
-## Evolution branch
+## Application 0.8.0
 
 The local command path is **Lab → cognitive worker → Conversation → typed CIR request → evidence or commitments → SQLite**. The worker is the only application writer. The pure reader records the actor scope, thread, intent, arguments, constraints and alternatives. Grounding checks the authorised host inventory and resolves times against the injected clock. A goal accepted by the controlled CIR session also becomes a durable commitment. Proof snapshots are keyed by answer ID within the thread.
 

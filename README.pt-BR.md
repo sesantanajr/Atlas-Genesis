@@ -1,36 +1,32 @@
 ![Atlas Genesis](docs/assets/atlas-genesis-cover.jpg)
 
-# Atlas Genesis 0.7.4
+# Atlas Genesis 0.8.0
 
-**[English](README.md) · [Wiki em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · [Guia prático](docs/memoria-adaptativa.md) · [Novidades da versão](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.7.4)**
+**[English](README.md) · [Wiki em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · [Guia prático](docs/memoria-adaptativa.md) · [Novidades da versão](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.8.0)**
 
 O Atlas Genesis é um assistente simbólico pessoal. Você pode consultar assuntos sem internet, ensinar uma operação por exemplos e pedir que ele explique uma dedução. Ele usa a CPU e mantém a memória pessoal no SQLite. Funciona sem modelo generativo, GPU, chave de API ou cobrança por tokens.
 
 [![Tests](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/tests.yml/badge.svg)](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/tests.yml) [![Windows MSI](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/windows-msi.yml/badge.svg)](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/windows-msi.yml)
 
-## Acompanhamento e aprendizagem em laboratório
-
-Na raiz desta branch, execute `python -m examples.monitor_lab --port 0` e abra o endereço exibido. O Lab usa um banco temporário, relógio simulado e inventário fictício. Experimente uma meta com prazo, reinicie o serviço e confira o alerta e a recuperação em outro navegador. O teste funciona offline. Os instaladores publicados continuam na versão 0.7.4 e não incluem este experimento.
-
-No Windows você também pode abrir `Iniciar-Atlas-Demo.cmd` com Python instalado. Escolha **Acompanhar grupo**. A linha do tempo separa falha de coleta, alerta e recuperação. Informe quando uma mudança entrou em vigor para conferir se ela poderia explicar o início do atraso. A conversa mantém hipóteses alternativas ao rever exemplos e sugere perguntas a partir das regras ensinadas.
-
-[Guia e diálogos](docs/guia-evolucao.md) · [Privacidade e limites](docs/privacidade-evolucao.md) · [Resultados e telas](experiments/continuity-review/REPORT.md) · [Progresso](docs/evolution-progress.md)
-
 ## Baixe a edição offline
 
-[![Baixar Atlas Genesis 0.7.4 para Windows x64 em português](docs/assets/download-msi-pt-BR.svg)](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.4/AtlasGenesis-0.7.4-x64-pt-BR.msi)
+[![Baixar Atlas Genesis 0.8.0 para Windows x64 em português](docs/assets/download-msi-pt-BR.svg)](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.8.0/AtlasGenesis-0.8.0-x64-pt-BR.msi)
 
-[Instalador em inglês](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.4/AtlasGenesis-0.7.4-x64-en-US.msi) · [Verificar SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.7.4/SHA256SUMS.txt) · [Página da versão](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.7.4) · [Instalação no Windows](docs/windows-app.md)
+[Instalador em inglês](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.8.0/AtlasGenesis-0.8.0-x64-en-US.msi) · [Verificar SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.8.0/SHA256SUMS.txt) · [Página da versão](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.8.0) · [Instalação no Windows](docs/windows-app.md)
 
 Os dois instaladores para Windows 10 e 11 x64 têm cerca de **732 MB**. Ambos incluem a interface bilíngue e o mesmo acervo em **português**. A instalação ocupa aproximadamente **950 MB**. Reserve espaço extra para o download, arquivos temporários e dados pessoais. O MSI requer permissão de administrador e ainda não tem assinatura digital. Antes de atualizar, feche o Atlas e faça uma cópia de `%LOCALAPPDATA%\AtlasGenesis`.
 
-![Tela de conversa do Atlas Genesis 0.7.3](docs/assets/atlas-073-chat.jpg)
+![Conversa no Atlas Genesis 0.8.0](docs/assets/atlas-080-chat.png)
 
-## Novidades da 0.7.4
+## Novidades da 0.8.0
 
-A 0.7.4 reforça a estabilidade: operações simultâneas do atualizador são bloqueadas, o instalador anterior preparado pela mesma sessão é descartado ao consultar novamente, o cache offline é limitado aos arquivos da interface e a publicação exige testes completos além dos dois MSIs.
+Em **Conversa → Objetivos**, acompanhe prazos, pausas, falhas de coleta e recuperações na linha do tempo. Compare o horário de uma mudança com o início do atraso. O Atlas mantém as hipóteses concorrentes ao rever exemplos e permite consultar a prova de uma resposta anterior.
 
-A 0.7.1 integra memória adaptativa temática no SQLite já existente. Consulte em Conhecimento os temas e suas pontuações; habilite nas configurações do chat a retenção opcional de trechos públicos relevantes por até 30 dias. Use `evidências: Conditional Access` para recuperar trechos offline. O suporte à assinatura da 0.7.0 permanece; builds sem certificado confiável continuam não assinados. A 0.7.2 acrescentou a atualização pelo aplicativo; a 0.7.3 trouxe a identidade visual em bronze celestial, com novo ícone e interface. Consulte o [guia de assinatura](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/windows-signing.md) e o [roadmap](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/roadmap-0.7.0.md).
+### Experimente em um banco temporário
+
+No Windows, abra `%ProgramFiles%\Atlas Genesis\Iniciar-Atlas-Demo.cmd`. Pelo código-fonte, execute `python -m atlas_lab.monitor_demo --port 0`. Abra o endereço exibido no terminal. O simulador usa equipamentos fictícios, recusa ações do sistema e começa com a pesquisa desligada. O monitoramento de uma frota real exige uma fonte autorizada.
+
+[Guia de acompanhamento](docs/guia-evolucao.md) · [Privacidade e reversão](docs/privacidade-evolucao.md) · [Resultados medidos](experiments/continuity-review/REPORT.md) · [Versão anterior 0.7.4](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.7.4)
 
 ### Recursos preservados da 0.6.0
 
@@ -92,7 +88,7 @@ No Windows, selecione **Verificar atualização** no menu lateral, depois **Baix
 
 ## Pesquisa e histórico
 
-**0.7.4** é a versão do aplicativo. **v5.0 Fase 0** identifica um programa experimental de pesquisa. Os estudos históricos medem tarefas e configurações específicas. Não medem a capacidade geral de conversar.
+**0.8.0** é a versão do aplicativo. **v5.0 Fase 0** identifica um programa experimental de pesquisa. Os estudos históricos medem tarefas e configurações específicas. Não medem a capacidade geral de conversar.
 
 [Histórico de versões](CHANGELOG.md) · [Plano de pesquisa](ROADMAP.md) · [Resultados do núcleo e metas originais](docs/resultados-do-nucleo.md) · [Relatório da Fase 0](experiments/phase0-v5/REPORT.md) · [Artigo técnico](docs/whitepaper.md) · [Decisões de arquitetura](docs/adr/)
 

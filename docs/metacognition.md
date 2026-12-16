@@ -1,6 +1,6 @@
 # Metacognition and measurable self-assessment
 
-## Development checkout
+## Application 0.8.0
 
 The last two feature positions remain for compatibility with stored calibrators. Both are set to zero when scoring. A retrieval strategy cannot raise the estimate by itself. Repeated copies use the persisted committee and distinct visible examples. Explicit judgments are idempotent by event ID. The chat distinguishes intent, fit and confirmation, and omits the raw confidence percentage. [The first measurements](../experiments/evolution-local/REPORT.md) showed substantial calibration error on held-out outcomes.
 

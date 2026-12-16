@@ -12,6 +12,10 @@ The interface is in Portuguese and English, with light and dark themes.
 The full guide, with every option, the API and the security model, is
 [docs/lab.md](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/lab.md).
 
+## Monitor a read-only goal
+
+Open **Conversation → Goals** to create a goal, browse its timeline or review unresolved alerts. The [temporary monitoring exercise](https://github.com/sesantanajr/Atlas-Genesis/wiki/Monitoring-and-Continuity) includes a simulated inventory and clock. The ordinary installation starts without an authorised fleet inventory.
+
 ## What you can do
 
 | Page | What it is for |

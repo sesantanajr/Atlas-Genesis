@@ -1,10 +1,10 @@
 # Atlas Genesis em laboratório
 
-A demonstração usa o Lab, o trabalhador cognitivo e o SQLite do projeto. O inventário, o relógio e as pessoas são fictícios. O adaptador de ações do sistema recusa operações e a pesquisa começa desligada. A versão publicada continua em 0.7.4.
+A demonstração usa o Lab, o trabalhador cognitivo e o SQLite do projeto. O inventário, o relógio e as pessoas são fictícios. O adaptador de ações do sistema recusa operações e a pesquisa começa desligada. A partir da 0.8.0, a demonstração também está disponível no Windows em `%ProgramFiles%\Atlas Genesis\Iniciar-Atlas-Demo.cmd`.
 
 ## Comece em um banco descartável
 
-Na raiz do checkout, com Python 3.9 ou superior, execute o comando abaixo. No Windows, abra `Iniciar-Atlas-Demo.cmd` na raiz do repositório. Ele procura o Python no ambiente virtual do projeto, no inicializador do Windows ou no PATH.
+Na raiz do checkout, com Python 3.9 ou superior, execute o comando abaixo. No Windows, abra `Iniciar-Atlas-Demo.cmd` na raiz do repositório. A cópia instalada usa o Python do próprio Atlas. A cópia do repositório procura o Python no ambiente virtual do projeto, no inicializador do Windows ou no PATH.
 
 ```sh
 python -m examples.monitor_lab --port 0

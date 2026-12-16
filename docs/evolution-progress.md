@@ -1,6 +1,10 @@
 # Evolução local do Atlas
 
-Base limpa `main`, `37d1e61e9dfefcaa07e764e2a73e1112f0c9c67f`, 0.7.4. Branch `evolution/local-continuity`. A distribuição permanece na versão 0.7.4. Bases temporárias e dados sintéticos. [Guia](guia-evolucao.md) · [Métricas e reprodução](../experiments/continuity-review/REPORT.md) · [Privacidade e reversão](privacidade-evolucao.md)
+Base limpa `main`, `37d1e61e9dfefcaa07e764e2a73e1112f0c9c67f`, 0.7.4. Branch `evolution/local-continuity`. As medições abaixo registram o desenvolvimento anterior à publicação da 0.8.0. Bases temporárias e dados sintéticos. [Guia](guia-evolucao.md) · [Métricas e reprodução](../experiments/continuity-review/REPORT.md) · [Privacidade e reversão](privacidade-evolucao.md)
+
+## Preparação da 0.8.0
+
+O simulador passa a acompanhar o Python incorporado aos dois instaladores. Mantivemos o ponto de entrada por repositório. Uma cópia sintética gerada pela 0.7.4 foi aberta duas vezes na 0.8.0. Conferimos histórico, metadados, episódio, integridade do SQLite e auditoria. A restauração foi verificada com a cópia anterior e a versão de origem. A [Wiki de acompanhamento](https://github.com/sesantanajr/Atlas-Genesis/wiki/Monitoring-and-Continuity) descreve os limites e o fluxo completo.
 
 ## Verificação em 16/12/2026
 

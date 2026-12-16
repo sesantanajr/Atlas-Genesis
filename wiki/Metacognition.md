@@ -12,12 +12,12 @@ Every solution receives a probability of being correct on *unseen* inputs, compu
 |---|---|---|
 | bias | 1 | +1.2 |
 | size | program size ÷ 10 | −1.0 |
-| examples | min(number of examples, 10) ÷ 5 | +1.0 |
+| examples | min(number of distinct examples, 10) ÷ 5 | +1.0 |
 | ambiguous | 1 if more than one behaviour fits | −1.5 |
 | behaviours | log₂(number of behaviours) | −0.4 |
 | abstraction | 1 if a learned abstraction is used | +0.2 |
-| recall | 1 if the answer came from exact recall | +1.5 |
-| reuse | 1 if the answer came from reuse | +0.6 |
+| recall | Reserved for older weight vectors | 0 |
+| reuse | Reserved for older weight vectors | 0 |
 
 ```
 confidence = σ(w · x)        σ(z) = 1 / (1 + e^(−z))
@@ -29,7 +29,7 @@ confidence = σ(w · x)        σ(z) = 1 / (1 + e^(−z))
 g = σ(w · x) − y            w_i ← w_i − 0.05 · (g · x_i + 0.001 · w_i)
 ```
 
-The weights persist in memory, so calibration accumulates across sessions.
+The general weights above persist across sessions. Version 0.8.0 also uses a separate prior for checked integer sequences without learned operators. This estimate is capped at 0.95. A repeated feedback event updates neither population a second time. In a [synthetic test](https://github.com/sesantanajr/Atlas-Genesis/blob/main/experiments/continuity-review/REPORT.md), expected calibration error fell from 0.340 to 0.069 while the hit count stayed at 157/239. These measurements cover the tested distribution.
 
 ## Measuring honesty
 

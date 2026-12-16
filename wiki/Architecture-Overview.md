@@ -2,11 +2,13 @@
 
 > Detailed document: [`docs/architecture.md`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/architecture.md) · Entry point in code: [`atlas_genesis/core/atlas.py`](https://github.com/sesantanajr/Atlas-Genesis/blob/main/atlas_genesis/core/atlas.py)
 
-## Application 0.7.4
+## Application 0.8.0
 
 The [Windows app](https://github.com/sesantanajr/Atlas-Genesis/wiki/Windows-App) runs [Atlas Lab](https://github.com/sesantanajr/Atlas-Genesis/wiki/Atlas-Lab) on loopback. A controlled dialogue selects a local operation, a logic notebook, a search of the [offline library](https://github.com/sesantanajr/Atlas-Genesis/wiki/Offline-Library) or a [web request](https://github.com/sesantanajr/Atlas-Genesis/wiki/Research-and-Knowledge) subject to permission. The host handles networking and idle work. The Python core supports a native [Rust scoring policy](https://github.com/sesantanajr/Atlas-Genesis/blob/main/native/policy.rs) loaded by the host, with a portable fallback.
 
 [Personal memory](https://github.com/sesantanajr/Atlas-Genesis/wiki/Memory) and the read-only collection use separate SQLite files. New web documents are indexed in RAM. The following diagram describes the underlying procedural engine.
+
+The worker owns commitment writes, enforces revision checks and records time-stamped events. The Lab reads its project overview, while the optional read-only companion uses an explicit list of goal IDs. See the [monitoring walkthrough](https://github.com/sesantanajr/Atlas-Genesis/wiki/Monitoring-and-Continuity) and [privacy boundaries](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/security.md).
 
 ## Original synthesis architecture
 
