@@ -43,6 +43,8 @@ _SMALL = dict(zip("zero um dois tres quatro cinco seis sete oito nove dez onze d
 _COUNT = re.compile(r"\b(" + "|".join(w for w in _SMALL if w != "um") + r")(?= [a-z]{2,}s\b)")
 _ACTIVE = re.compile(r"^([oa] .+?) (aceitou|aprovou|recusou|rejeitou) ([oa] .+)$")
 _PASSIVE = re.compile(r"^([oa] .+?) foi (aceit[oa]|aprovad[oa]|recusad[oa]|rejeitad[oa]) pel([oa] .+)$")
+_ATTENDANCE = re.compile(r"^(?:(?:a )?(?:previsao|estimativa)(?: de publico)? e (?:de )?|"
+                         r"esperamos |prevemos |sao esperad[oa]s )# (?:pessoas|visitantes|participantes)$")
 _NEGATIVE = re.compile(r"\b(?:nao|not|never|nunca)\b")
 _CATEGORICAL = re.compile(r"\b(?:todos?|sempre|nunca|garantid[ao]|all|always|never|guaranteed)\b")
 # Match a few specific predicate alternations. Keep subject, units and
@@ -111,6 +113,8 @@ def _claim(sentence, pt):
 
     negative = bool(_NEGATIVE.search(plain))
     body = _QUANTITY.sub(replace, plain).strip()
+    if pt and _ATTENDANCE.fullmatch(body):
+        body = "publico previsto #"
     measure = _MEASURE.fullmatch(body)
     if measure and not negative:
         noun, article, subject, value = measure.groups()

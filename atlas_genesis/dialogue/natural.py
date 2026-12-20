@@ -13,6 +13,9 @@ _MAIL = re.compile(r"^(?:(?:oi|ola|atlas|por favor)[, ]+)?(?:(?:me )?ajud[ae] (?
                    r"(?:escrev\w*|crie|criar|gere|faca|monte|redij\w*|elabore|prepare|rascunhe|"
                    r"mande|envie|enviar|mandar)(?: para mim)? (?:um |uma |o |a )?"
                    r"(e-?mail|mensagem|texto)(?: (.+))?$")
+_WANT_MAIL = re.compile(r"^(?:(?:eu )?(?:preciso|precisava|gostaria|necessito) de |"
+                        r"(?:eu )?(?:queria|quero|poderia ter) )(?:um |uma )?"
+                        r"(e-?mail|mensagem)(?: (.+))?$")
 _AGAIN = re.compile(r"(?:agora |deixe |torne |faca |pode ser |deixa |quero )*(?:uma versao )?"
                     r"(mais formal|mais curt[oa]|mais diret[oa]|mais informal|mais amigavel|mais gentil|"
                     r"mais profissional|menos formal|mais breve|mais simples|resuma|encurte)")
@@ -119,7 +122,8 @@ def local_only(folded):
 def handle(conv, text, folded, lang):
     key = folded.strip(" ?!.")
     pt = lang == "pt-BR"
-    if local_only(key) and not key.startswith(("offline:", "biblioteca:", "library:")) and not _MAIL.fullmatch(key):
+    mail = (_MAIL.fullmatch(key) or _WANT_MAIL.fullmatch(key)) if pt and len(text)<500 and "\n" not in text else None
+    if local_only(key) and not key.startswith(("offline:", "biblioteca:", "library:")) and not mail:
         if re.search(r"\b(?:offline|sem internet|sem pesquisar)\b", key):
             draft = workshop.dispatch(conv, text, folded, lang)
             if draft:
@@ -141,7 +145,13 @@ def handle(conv, text, folded, lang):
     if _GREETING.fullmatch(key):
         return conv._reply("greet","local",1., "Olá! Tudo bem por aqui. Como posso te ajudar?" if pt else
                            "Hi! I'm ready to help. What are you working on?")
-    if key in ("o que voce consegue fazer","o que da pra fazer aqui","como voce pode me ajudar",
+    if re.fullmatch(r"(?:(?:oi|ola|atlas)[ ,!]+)?(?:(?:voce )?(?:consegue|pode|poderia|da pra) )?"
+                    r"(?:me (?:dar |da )?uma (?:mao|forca|ajuda)|me ajudar|me auxilia|pode ajudar)",key):
+        return conv._reply("clarify","local",1.,"Claro! O que você está tentando fazer?",
+                           suggestions=["Escreva um e-mail","O que você consegue fazer?"])
+    if re.fullmatch(r"como (?:eu )?(?:posso |faco para |faco pra )?(?:usar|uso|utilizar|utilizo|comecar a usar)"
+                    r" (?:o |esse |este )?(?:atlas(?: genesis)?|aplicativo|app|chat)",key) or key in (
+               "o que voce consegue fazer","o que da pra fazer aqui","como voce pode me ajudar",
                "como pode me ajudar","o que voce faz","what can you do","what can you help me with"):
         return conv._reply("help","local",1.,
                            "Posso comparar preços, resumir documentos, escrever rascunhos e pesquisar com fontes. "
@@ -165,7 +175,7 @@ def handle(conv, text, folded, lang):
         if follow:
             return _draft(conv,spec,follow[1])
     if pt and len(text)<500 and "\n" not in text:
-        request = _MAIL.fullmatch(key)
+        request = mail
         if request:
             tail = request[2]
             if not tail or tail in ("formal","curto","profissional"):

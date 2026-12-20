@@ -7,6 +7,10 @@ and the project intends to follow [Semantic Versioning](https://semver.org/spec/
 
 ## [Unreleased]
 
+Depois do fechamento do instalador 0.9.1, ampliamos o reconhecimento de pedidos de ajuda e escrita, medidas por extenso, buscas de informações e estimativas de público. Os 40 exemplos de desenvolvimento podem ser repetidos com `python -m benchmarks.conversation_examples`. Não representam uma avaliação independente.
+
+In Brazilian Portuguese, help requests stay local, shopping recognises spelled-out sizes and budgets, and drafts accept indirect requests. Public research recognises “encontre informações”. Critical review flags some differing attendance estimates for human review. These changes follow the 0.9.1 installer.
+
 ## [0.9.1] — 2026-12-19
 
 ### Português

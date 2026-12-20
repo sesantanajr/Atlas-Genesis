@@ -57,6 +57,23 @@ def totals(conv, amounts):
     return list(zip(data[::3], data[1::3], data[2::3]))
 
 
+_UNITS = {w:i for i,w in enumerate("zero um dois tres quatro cinco seis sete oito nove dez onze doze treze "
+                                  "quatorze quinze dezesseis dezessete dezoito dezenove".split())}
+_UNITS.update(uma=1,duas=2,catorze=14)
+_TENS = {w:i*10 for i,w in enumerate("vinte trinta quarenta cinquenta sessenta setenta oitenta noventa".split(),2)}
+_SPELLED = re.compile(r"\b(?:("+"|".join(_TENS)+r")(?: e (um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove))?"
+                      r"|("+"|".join(_UNITS)+r"))(?= (?:polegadas?|pol|mil|reais|gb|tb|hz)\b)")
+
+
+def _measurements(s):
+    # Only interpret numbers directly preceding a recognised measurement.
+    def number(m):
+        return str(_UNITS[m[3]] if m[3] else _TENS[m[1]] + _UNITS.get(m[2],0))
+    s = _SPELLED.sub(number,s)
+    s = re.sub(r"\b(ate|no maximo|limite de|orcamento de|menos de) mil\b",r"\1 1000",s)
+    return re.sub(r"(?<!\d )\bmil reais\b", "1000 reais", s)
+
+
 def _size(s, family, previous):
     if family not in ("tv", "monitor"):
         return None
@@ -270,7 +287,7 @@ def result(conv, rows, request, trace):
 def handle(conv,text,lang):
     if lang != "pt-BR" or len(text)>500 or any(x in text for x in ("\n",":","[","{","@","|")):
         return None
-    s = re.sub(r"^(?:ola|oi|atlas|por favor)[ ,!]+", "", fold(text).strip(" ?!."))
+    s = _measurements(re.sub(r"^(?:ola|oi|atlas|por favor)[ ,!]+", "", fold(text).strip(" ?!.")))
     if _ACCESSORY.search(s) or re.search(r"\b(?:offline|em portugal|em euros|nos eua|na argentina|dolares|"
                                         r"nao quero|nao compre|nao me recomende|sem comprar|"
                                         r"minha senha|anote|lembre|salve|esqueca|abra|desligue|ligue|meta)\b",s):

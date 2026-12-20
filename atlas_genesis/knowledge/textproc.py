@@ -37,7 +37,7 @@ all both either neither other others own same too out up down off again further 
 
 # Words that say what kind of answer is wanted, not what it is about.
 GENERIC = frozenset("""
-pesquise pesquisa pesquisar procure procurar busque buscar investigue descubra estude estudar aprenda
+pesquise pesquisa pesquisar procure procurar busque buscar encontre investigue descubra estude estudar aprenda
 aprender ensine ensinar explique explicar mostre mostrar diga dizer fale falar saber sei quero gostaria
 preciso favor por gentileza ajude ajuda tutorial guia passo passos forma maneira jeito modo
 research search find look learn teach explain show tell know want need please help guide step steps

@@ -174,6 +174,32 @@ class ConversationTests(unittest.TestCase):
         self.assertFalse(diff("A equipe enviou 8 cartas em maio.","A equipe enviou 6 cartas em junho."))
         self.assertFalse(diff("O curso custa R$ 1.200,00.","O preço do curso é 1200 reais."))
 
+    def test_help_and_drafts_never_trigger_external_search(self):
+        for q in ("Você pode me dar uma força?", "Consegue me dar uma mão?", "Me dá uma ajuda?"):
+            self.assertEqual(self.ask(q)["intent"]["name"],"clarify")
+        for q in ("Como posso usar o Atlas?", "Como usar este aplicativo?", "Como eu uso o Atlas Genesis?"):
+            self.assertEqual(self.ask(q)["intent"]["name"],"help")
+        draft = self.ask("Precisava de um e-mail para agradecer pela visita.")
+        self.assertIn("pela visita", draft["text"])
+        self.assertFalse(draft["actions"])
+        self.assertIn("2016", self.request("Encontre informações sobre os jogos de 2016")["query"])
+
+    def test_spelled_measurements_preserve_both_filters(self):
+        for q,query,limit in (
+                ("Um monitor de vinte e sete polegadas por até mil reais","monitor 27",100000),
+                ("Procure uma TV de cinquenta e cinco polegadas por até três mil reais","tv 55",300000),
+                ("Quero TV de sessenta e cinco polegadas até 4 mil reais","tv 65",400000),
+                ("Um notebook com dezesseis GB até dois mil","notebook 16gb",200000)):
+            task = self.request(q)
+            self.assertEqual((task["query"],task["shopping"]["limit"]),(query,limit),q)
+
+    def test_estimated_headcounts_do_not_collapse_regions_or_dates(self):
+        for other,alert in (("Esperamos 80 pessoas.", True),("Prevemos 80 participantes.", True),
+                            ("Esperamos 100 visitantes.",False),("Esperamos 80 pessoas em Lima.",False),
+                            ("Hoje esperamos 80 visitantes.",False),("Esperamos 80 encomendas.",False)):
+            result = self.ask("Analise: A previsão é de 100 visitantes. "+other)
+            self.assertEqual("↔" in result["text"],alert,other)
+
 
 class CatalogTests(unittest.TestCase):
     def test_extract_only_available_valid_and_distinct(self):

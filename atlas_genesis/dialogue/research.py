@@ -100,6 +100,7 @@ REASONS_EN = ["It was another subject", "It's out of date", "A step is wrong", "
 LESSON_INTENTS = ("lesson", "lesson_feedback", "research", "research_none", "research_failed", "lesson_error")
 
 _RESEARCH_VERB = re.compile(r"\b(pesquis\w*|procur\w*|busqu\w*|busca\w*|investig\w*|descubr\w*|research\w*|"
+                            r"encontr(?:e|ar) (?:mais )?(?:informacoes|dados|artigos|fontes|estudos|noticias)|"
                             r"search\w*|look up|find out|google)\b")
 _STUDY_VERB = re.compile(r"\b(estud\w*|aprend\w* (?:sobre|com|a respeito)|leia|ler sobre|study|learn about|"
                          r"learn from|read about|read)\b")
