@@ -2,10 +2,11 @@
 
 ## Onde cada dado fica
 
-A versão 0.8.0 destina-se a um operador por ambiente. Use dados sintéticos nos experimentos e nos adaptadores opcionais. Mantenha bancos, pastas de configuração, perfis de navegador e serviços separados por proprietário, tenant, área e projeto. Não misture o banco profissional com o pessoal nem o envie a uma VPS pessoal.
+A versão 0.9.0 destina-se a um operador por ambiente. Use dados sintéticos nos experimentos e nos adaptadores opcionais. Mantenha bancos, pastas de configuração, perfis de navegador e serviços separados por proprietário, tenant, área e projeto. Não misture o banco profissional com o pessoal nem o envie a uma VPS pessoal.
 
 | Objeto | Escopo e retenção |
 |---|---|
+| Canvas | Até dez versões salvas por conversa. Limpar a conversa remove essas versões. O rascunho fica na memória da janela. O controle de apresentação recebe só contadores. |
 | Histórico, prova, pergunta pendente, caderno de lógica | Por conversa. Limpar a conversa remove o histórico e o contexto transitório, incluindo a prova do botão. A sequência de IDs é preservada. |
 | Fatos pessoais declarados, atalhos, habilidades nomeadas, cartões de inglês | Por conversa, sobrevivem à limpeza da transcrição. Use o comando específico de esquecimento. Um exercício não cria uma autorização. |
 | Objetivos, revisão e eventos | Por projeto do operador. Outra conversa desse projeto pode acompanhar o mesmo objetivo. Cancelar interrompe coletas e avisos e mantém a trilha. O gateway recebe só IDs concedidos. |

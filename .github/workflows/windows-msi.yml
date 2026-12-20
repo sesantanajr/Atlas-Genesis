@@ -57,6 +57,8 @@ jobs:
 
             & (Join-Path $root 'runtime\python.exe') -m atlas_desktop --selftest
             if ($LASTEXITCODE -ne 0) { throw 'self-test of the installed app failed' }
+            & (Join-Path $root 'runtime\python.exe') -I -B -c "from atlas_research.policy import load_policy; from atlas_lab.private import _fernet; assert load_policy().studio(1,'ia\nia') == [0,1000,0]; _fernet().generate_key()"
+            if ($LASTEXITCODE -ne 0) { throw 'native engine or pairing unavailable after installation' }
             $out = & (Join-Path $root 'bin\atlas.exe') --offline --data "$env:RUNNER_TEMP\atlas-data" 'quanto é 6 x 7?'
             Write-Host $out
             if (-not ($out -match '= 42')) { throw "atlas.exe did not answer: $out" }

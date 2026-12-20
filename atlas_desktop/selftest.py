@@ -148,6 +148,13 @@ def run_selftest() -> int:
             files = draft.get("files", [])
             check("Intune pair without execution", len(files) == 2 and not draft["actions"]
                   and "exit 1" in files[0]["content"] and "-RestoreHealth" in files[1]["content"])
+            review = _chat(base, "Analise: O voo dura 2 horas. A duração do voo é de 90 minutos.")
+            check("Studio critical review", "diferença de 30 min" in review["text"] and not review["actions"])
+            check("Canvas resources", _call(base, "static/pages/canvas.js")["_bytes"] > 1000 and
+                  _call(base, "static/canvas.css")["_bytes"] > 500 and not _call(base, "api/canvas")["versions"])
+            model = _chat(base, 'rust: [{"id":1,"nome":"Teste"},{"id":2}]')
+            check("Rust draft without execution", not model["actions"] and
+                  "pub nome: Option<String>" in model["files"][0]["content"])
             if _call(base, "api/library")["edition"]["entries"]:
                 r = _chat(base, "offline: fotossíntese")
                 check("Portuguese offline index", bool(r.get("references")) and not r["actions"]

@@ -1,26 +1,32 @@
 ![Atlas Genesis](docs/assets/atlas-genesis-cover.jpg)
 
-# Atlas Genesis 0.8.0
+# Atlas Genesis 0.9.0
 
-> **Atlas Studio em desenvolvimento.** Este código acrescenta Canvas com versões, análise de evidências, pesquisa em lote, modelos de dados Rust, comparação de decisões e apresentação com controle opcional. Os instaladores 0.8.0 abaixo correspondem à versão anterior. [Abrir o guia, as medições e os limites](docs/atlas-studio.pt-BR.md).
+> **Studio integrado ao Atlas.** Edite um Canvas por conversa, revise medições, compare alternativas, investigue até três perguntas e gere estruturas Rust a partir de JSON. [Guia do Studio e limites](docs/atlas-studio.pt-BR.md).
 
-**[English](README.md) · [Wiki em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · [Guia prático](docs/memoria-adaptativa.md) · [Novidades da versão](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.8.0)**
+**[English](README.md) · [Wiki em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · [Guia prático](docs/memoria-adaptativa.md) · [Novidades da versão](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.9.0)**
 
-O Atlas Genesis é um assistente simbólico pessoal. Você pode consultar assuntos sem internet, ensinar uma operação por exemplos e pedir que ele explique uma dedução. Ele usa a CPU e mantém a memória pessoal no SQLite. Funciona sem modelo generativo, GPU, chave de API ou cobrança por tokens.
+O Atlas Genesis é um assistente simbólico pessoal. Você pode consultar assuntos sem internet, ensinar uma operação por exemplos e pedir que ele explique uma dedução. Ele usa a CPU e mantém a memória pessoal no SQLite. Funciona sem modelo neural externo, GPU, chave de API ou cobrança por tokens.
 
 [![Tests](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/tests.yml/badge.svg)](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/tests.yml) [![Windows MSI](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/windows-msi.yml/badge.svg)](https://github.com/sesantanajr/Atlas-Genesis/actions/workflows/windows-msi.yml)
 
 ## Baixe a edição offline
 
-[![Baixar Atlas Genesis 0.8.0 para Windows x64 em português](docs/assets/download-msi-pt-BR.svg)](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.8.0/AtlasGenesis-0.8.0-x64-pt-BR.msi)
+[![Baixar Atlas Genesis 0.9.0 para Windows x64 em português](docs/assets/download-msi-pt-BR.svg)](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.0/AtlasGenesis-0.9.0-x64-pt-BR.msi)
 
-[Instalador em inglês](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.8.0/AtlasGenesis-0.8.0-x64-en-US.msi) · [Verificar SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.8.0/SHA256SUMS.txt) · [Página da versão](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.8.0) · [Instalação no Windows](docs/windows-app.md)
+[Instalador em inglês](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.0/AtlasGenesis-0.9.0-x64-en-US.msi) · [Verificar SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.0/SHA256SUMS.txt) · [Página da versão](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.9.0) · [Instalação no Windows](docs/windows-app.md)
 
-Os dois instaladores para Windows 10 e 11 x64 têm cerca de **732 MB**. Ambos incluem a interface bilíngue e o mesmo acervo em **português**. A instalação ocupa aproximadamente **950 MB**. Reserve espaço extra para o download, arquivos temporários e dados pessoais. O MSI requer permissão de administrador e ainda não tem assinatura digital. Antes de atualizar, feche o Atlas e faça uma cópia de `%LOCALAPPDATA%\AtlasGenesis`.
+Os dois instaladores para Windows 10 e 11 x64 têm cerca de **736 MB**. Ambos incluem a interface bilíngue e o mesmo acervo em **português**. A instalação ocupa aproximadamente **965 MB**. Reserve espaço extra para o download, arquivos temporários e dados pessoais. O MSI requer permissão de administrador e ainda não tem assinatura digital. Antes de atualizar, feche o Atlas e faça uma cópia de `%LOCALAPPDATA%\AtlasGenesis`.
 
-![Conversa no Atlas Genesis 0.8.0](docs/assets/atlas-080-chat.png)
+![Comparação no Canvas do Atlas Genesis 0.9.0](docs/assets/atlas-090-studio.png)
 
-## Novidades da 0.8.0
+## Novidades da 0.9.0
+
+Abra **Comparar opções → Usar exemplo → Comparar**. Troque o peso de Economia de 3 para 8 e veja por que a liderança muda. Guarde a análise com **Salvar versão**. O Canvas mantém até dez versões por conversa.
+
+Experimente `Analise: O voo dura 2 horas. A duração do voo é de 90 minutos.` O Atlas cita as duas frases e calcula a diferença. As regras reconhecem apenas algumas paráfrases e estados opostos. O recurso de variação por caracteres é experimental. O pareamento remoto vem desligado.
+
+### Recursos da 0.8.0
 
 Em **Conversa → Objetivos**, acompanhe prazos, pausas, falhas de coleta e recuperações na linha do tempo. Compare o horário de uma mudança com o início do atraso. O Atlas mantém as hipóteses concorrentes ao rever exemplos e permite consultar a prova de uma resposta anterior.
 
@@ -90,7 +96,7 @@ No Windows, selecione **Verificar atualização** no menu lateral, depois **Baix
 
 ## Pesquisa e histórico
 
-**0.8.0** é a versão do aplicativo. **v5.0 Fase 0** identifica um programa experimental de pesquisa. Os estudos históricos medem tarefas e configurações específicas. Não medem a capacidade geral de conversar.
+**0.9.0** é a versão do aplicativo. **v5.0 Fase 0** identifica um programa experimental de pesquisa. Os estudos históricos medem tarefas e configurações específicas. Não medem a capacidade geral de conversar.
 
 [Histórico de versões](CHANGELOG.md) · [Plano de pesquisa](ROADMAP.md) · [Resultados do núcleo e metas originais](docs/resultados-do-nucleo.md) · [Relatório da Fase 0](experiments/phase0-v5/REPORT.md) · [Artigo técnico](docs/whitepaper.md) · [Decisões de arquitetura](docs/adr/)
 

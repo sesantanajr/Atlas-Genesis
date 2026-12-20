@@ -21,3 +21,4 @@ native/target/
 atlas_research/atlas_policy.dll
 atlas_research/libatlas_policy.so
 atlas_research/libatlas_policy.dylib
+/.wix/

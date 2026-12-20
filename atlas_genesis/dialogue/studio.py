@@ -37,6 +37,17 @@ _QUANTITY = re.compile(r"(?<!\w)([+-]?\d+(?:[.,]\d+)*)(?:\s*(" +
 _PERIOD = re.compile(r"^(?:(?:em|no ano de|in) (?:19|20)\d{2})\b")
 _NEGATIVE = re.compile(r"\b(?:nao|not|never|nunca)\b")
 _CATEGORICAL = re.compile(r"\b(?:todos?|sempre|nunca|garantid[ao]|all|always|never|guaranteed)\b")
+# Match a few specific predicate alternations. Keep subject, units and
+# qualifiers intact. Matching the same number alone cannot join two claims.
+_MEASURE = re.compile(r"^(?:a|o) (capacidade|preco|custo|duracao|peso) (da|do) (.+?) e (?:de )?((?:r\$ )?#.*)$")
+_PREDICATE = {"capacidade": "comporta", "preco": "custa", "custo": "custa",
+              "duracao": "dura", "peso": "pesa"}
+_STATE = re.compile(r"^(.+?) (esta|estao|is|are) ([a-z]+)$")
+_PAIRS = (("aberto", "fechado"), ("aberta", "fechada"), ("ativo", "inativo"), ("ativa", "inativa"),
+          ("ligado", "desligado"), ("ligada", "desligada"), ("disponivel", "indisponivel"),
+          ("online", "offline"), ("open", "closed"), ("enabled", "disabled"),
+          ("available", "unavailable"), ("active", "inactive"))
+_STATES = {word: (pair[0], bool(pos)) for pair in _PAIRS for pos, word in enumerate(pair)}
 # Byte overlap alone ranks "uninstall" highly for "install". For procedural
 # questions skip inverse operations unless the question mentions both.
 _OPPOSITES = (("install", "uninstall"), ("instala", "desinstala"), ("enable", "disable"),
@@ -46,8 +57,10 @@ _OPPOSITES = (("install", "uninstall"), ("instala", "desinstala"), ("enable", "d
 def _inverse_actions(query):
     blocked = []
     for positive, inverse in _OPPOSITES:
-        if re.search(r"\b" + positive, query) and not re.search(r"\b" + inverse, query):
-            blocked.append(inverse)
+        a = re.search(r"\b" + positive, query)
+        b = re.search(r"\b" + inverse, query)
+        if bool(a) != bool(b):
+            blocked.append(inverse if a else positive)
     return re.compile(r"\b(?:" + "|".join(blocked) + ")") if blocked else None
 
 
@@ -74,8 +87,33 @@ def _claim(sentence, pt):
         return "#" + dimension
 
     negative = bool(_NEGATIVE.search(plain))
-    template = " ".join(_NEGATIVE.sub("", context + _QUANTITY.sub(replace, plain[len(context):])).split())
-    return template, tuple(numbers), negative
+    body = _QUANTITY.sub(replace, plain[len(context):]).strip()
+    measure = _MEASURE.fullmatch(body)
+    if measure and not negative:
+        noun, article, subject, value = measure.groups()
+        body = f"{article[-1]} {subject} {_PREDICATE[noun]} {value}"
+    state = _STATE.fullmatch(body)
+    if state and not numbers and not negative and state[3] in _STATES:
+        attribute, opposite = _STATES[state[3]]
+        return (context, state[1] + " " + state[2], attribute), (), opposite
+    template = " ".join(_NEGATIVE.sub("", body).split())
+    return (context, template, ""), tuple(numbers), negative
+
+
+def _difference(template, before, after, pt):
+    """Only quantify an unambiguous single physical measurement."""
+    if len(before) != 1 or len(after) != 1:
+        return ""
+    diff = abs(before[0] - after[0])
+    if not diff or diff.denominator != 1 or diff > 10**12:
+        return ""
+    units = {"#time": "s", "#mass": "g", "#length": "m"}
+    unit = next((u for key, u in units.items() if key in template), None)
+    if not unit:
+        return ""
+    if unit == "s" and diff % 60 == 0:
+        diff, unit = diff // 60, "min"
+    return (" · diferença de " if pt else " · difference of ") + f"{diff} {unit}"
 
 
 def _checks(rows, pt):
@@ -83,13 +121,18 @@ def _checks(rows, pt):
     seen, flagged = {}, []
     for citation, sentence in rows:
         template, numbers, negative = _claim(sentence, pt)
-        if len(template) < 6:
+        if len(template[1]) < 6 or sentence.rstrip().endswith("?"):
             continue
         if template in seen:
             ref, old, neg = seen[template]
             if negative != neg or numbers != old:
-                what = (("negação" if pt else "negation") if negative != neg else
-                        ("valores diferentes" if pt else "different figures"))
+                if template[2]:
+                    what = "estados opostos" if pt else "opposite states"
+                elif negative != neg:
+                    what = "negação" if pt else "negation"
+                else:
+                    what = "valores diferentes" if pt else "different figures"
+                    what += _difference(template[1], old, numbers, pt)
                 flagged.append(f"{ref} ↔ {citation} · {what}. " + (
                     "Confira o período, a unidade e as condições antes de concluir." if pt else
                     "Check the time period, units and conditions before drawing conclusions."))

@@ -1,22 +1,28 @@
 ![Atlas Genesis](https://raw.githubusercontent.com/sesantanajr/Atlas-Genesis/main/docs/assets/atlas-genesis-cover.jpg)
 
-# Atlas Genesis 0.8.0
+# Atlas Genesis 0.9.0
 
-The Studio source preview adds Canvas, weighted comparisons and multi-question research. See the [design and limitations](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/adr/0021-studio.md). The published 0.8.0 MSI predates the preview.
+> **Atlas Studio is included.** Edit a versioned Canvas, compare measurements, review evidence, research up to three questions and infer Rust structs from JSON. [Studio guide in Portuguese](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/atlas-studio.pt-BR.md).
 
-**[Leia em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR)** · [User guide](https://github.com/sesantanajr/Atlas-Genesis/wiki/Getting-Started) · [Source code](https://github.com/sesantanajr/Atlas-Genesis) · [Release notes](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.8.0)
+**[Leia em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR)** · [User guide](https://github.com/sesantanajr/Atlas-Genesis/wiki/Getting-Started) · [Source code](https://github.com/sesantanajr/Atlas-Genesis) · [Release notes](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.9.0)
 
-Atlas Genesis is a personal symbolic assistant for offline reference, learning from examples and controlled deduction. Your conversations, taught skills and personal notes stay in your local SQLite database. The application runs on CPU with no generative model or API subscription.
+Atlas Genesis is a personal symbolic assistant for offline reference, learning from examples and controlled deduction. Your conversations, taught skills and personal notes stay in your local SQLite database. The application runs on CPU without an external language model or API subscription.
 
 ## Get the offline edition
 
-**[Baixar para Windows x64 em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.8.0/AtlasGenesis-0.8.0-x64-pt-BR.msi) · [Windows x64 in English](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.8.0/AtlasGenesis-0.8.0-x64-en-US.msi) · [SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.8.0/SHA256SUMS.txt)**
+**[Baixar para Windows x64 em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.0/AtlasGenesis-0.9.0-x64-pt-BR.msi) · [Windows x64 in English](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.0/AtlasGenesis-0.9.0-x64-en-US.msi) · [SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.0/SHA256SUMS.txt)**
 
-The **732 MB** Windows 10/11 installers include the bilingual interface and the same Portuguese reference collection. Allow about **950 MB** for installed files plus working space. The MSI is unsigned. See [Windows installation and upgrades](https://github.com/sesantanajr/Atlas-Genesis/wiki/Windows-App).
+The **736 MB** Windows 10/11 installers include the bilingual interface and the same Portuguese reference collection. Allow about **965 MB** for installed files plus working space. The MSI is unsigned. See [Windows installation and upgrades](https://github.com/sesantanajr/Atlas-Genesis/wiki/Windows-App).
 
-![Atlas Genesis 0.8.0 conversation](https://raw.githubusercontent.com/sesantanajr/Atlas-Genesis/main/docs/assets/atlas-080-chat.png)
+![Atlas Genesis 0.9.0 Canvas in Portuguese](https://raw.githubusercontent.com/sesantanajr/Atlas-Genesis/main/docs/assets/atlas-090-studio.png)
 
-## What's new in 0.8.0
+## What's new in 0.9.0
+
+Open **Compare options**, load the sample and run the comparison. Change the second weight from 3 to 8 and inspect the new ranking. Canvas keeps up to ten saved versions per conversation.
+
+Try `Review: The trip takes 2 hours. The trip takes 90 minutes.` Atlas cites both passages and calculates the difference. Its rules recognise a few paraphrases and opposite states. Character generation is experimental. Remote pairing is off by default.
+
+### Features from 0.8.0
 
 Open **Conversation → Goals** to see deadlines, pauses, missed readings and recoveries on a timeline. Compare the time of a reported change with the start of a delay. Atlas keeps competing explanations when examples repeat and lets you inspect the proof of an earlier answer.
 
@@ -52,4 +58,4 @@ Try `Create a Python CSV to JSON converter`, `Build an HTML portfolio with a dar
 - [What Atlas can and cannot do](https://github.com/sesantanajr/Atlas-Genesis/wiki/FAQ) · [Glossary](https://github.com/sesantanajr/Atlas-Genesis/wiki/Glossary) · [Roadmap](https://github.com/sesantanajr/Atlas-Genesis/wiki/Roadmap)
 - [Original synthesis benchmarks](https://github.com/sesantanajr/Atlas-Genesis/wiki/Benchmarks-and-Results) · [Research foundations](https://github.com/sesantanajr/Atlas-Genesis/wiki/Research-Foundations) · [Scientific hypotheses](https://github.com/sesantanajr/Atlas-Genesis/wiki/Scientific-Hypotheses)
 
-**Version 0.8.0** is the application you can download. [v5.0 Phase 0](https://github.com/sesantanajr/Atlas-Genesis/wiki/v5-Phase-0) is the name of a research programme. Measurements from the early prototype are preserved in the [research archive](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/core-results.md) with their protocols and limitations.
+**Version 0.9.0** is the application you can download. [v5.0 Phase 0](https://github.com/sesantanajr/Atlas-Genesis/wiki/v5-Phase-0) is the name of a research programme. Measurements from the early prototype are preserved in the [research archive](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/core-results.md) with their protocols and limitations.

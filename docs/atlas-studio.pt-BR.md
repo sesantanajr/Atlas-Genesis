@@ -1,10 +1,10 @@
 # Atlas Genesis Studio
 
-**Prévia para Windows x64 sobre a base 0.8.0.** O Atlas trabalha na CPU, mantém a memória em SQLite e oferece um Canvas por conversa. A classificação de evidências, a comparação de alternativas e a geração experimental por caracteres rodam localmente em Rust. Não há mensalidade de inferência, chave de API de IA ou cobrança por token.
+**Atlas Genesis 0.9.0 para Windows x64.** O Atlas trabalha na CPU, mantém a memória em SQLite e oferece um Canvas por conversa. A classificação de evidências, a comparação de alternativas e a geração experimental por caracteres rodam localmente em Rust. Não há mensalidade de inferência, chave de API de IA ou cobrança por token.
 
 ## Comece em dois minutos
 
-1. Na pasta da prévia, abra **AtlasStudio.exe**. Se recebeu um ZIP, extraia a pasta inteira primeiro. O executável não é assinado. Ele abre uma janela do navegador com os arquivos locais e usa `%LOCALAPPDATA%\AtlasGenesisStudio`. A instalação existente e seu banco ficam separados.
+1. Antes de atualizar, feche o Atlas e faça uma cópia do banco em `%LOCALAPPDATA%\AtlasGenesis`. Confira o SHA-256 do MSI, instale a versão 0.9.0 e abra **Atlas Genesis** pelo menu Iniciar. A instalação requer administrador. O MSI não tem assinatura digital. A edição portátil opcional abre com **AtlasStudio.exe** e mantém os dados em `%LOCALAPPDATA%\AtlasGenesisStudio` separadamente.
 2. Selecione **Comparar opções → Usar exemplo → Comparar**. O plano A vence por meio ponto. Em **Ajustar pesos**, troque o peso de Economia de 3 para 8 e recalcule. O plano B passa à frente. Em **Ver cálculos**, confira os totais.
 3. Em **Salvar versão** ou **Ctrl+S**, guarde a decisão. Edite uma nota, salve de novo e abra **Versões**. Compare os trechos modificados antes de restaurar. Salve a restauração para criar uma nova versão.
 
@@ -39,7 +39,7 @@ A pesquisa usa a configuração de **Conhecimento → Internet**. Em **Perguntar
 
 No teste com a [documentação do Rust](https://doc.rust-lang.org/book/ch01-01-installation.html), a versão original tratava páginas indicadas pelo usuário como correções pessoais. Agora o Atlas registra a página como fonte externa, preserva a URL e evita recomendar o procedimento inverso na seleção de trechos para instalação. Os filtros de ações cobrem poucos pares de verbos. Confirme as instruções na fonte antes de usá-las.
 
-O acervo portátil inclui **1.111.309 introduções da Wikipédia em português**, edição de 1º de novembro de 2023. Pode estar desatualizado. Consulte a página original e o histórico para autoria e alterações. A adaptação está sob [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Os créditos estão em `CREDITOS.txt`. O código-fonte sozinho não inclui o banco da enciclopédia.
+O acervo do instalador inclui **1.111.309 introduções da Wikipédia em português**, edição de 1º de novembro de 2023. Pode estar desatualizado. Consulte a página original e o histórico para autoria e alterações. A adaptação está sob [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Os créditos estão em `CREDITOS.txt`. O código-fonte sozinho não inclui o banco da enciclopédia.
 
 ## Comparar decisões
 
@@ -59,7 +59,7 @@ A pontuação é a soma das notas multiplicadas pelos pesos, dividida pela soma 
 
 Para apresentar no computador, separe as páginas do Canvas com `---` em uma linha. Use o botão triangular **Apresentar**, as setas do teclado e **Esc** para sair. Para ver um exemplo, carregue os dois textos da revisão crítica.
 
-O controle remoto é opcional e vem desligado. Para testar em rede já autorizada, use um nome privado válido do [Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve) no lugar do exemplo. Abra um terminal na pasta do aplicativo e execute **um** dos comandos abaixo. O primeiro abre uma sessão temporária do Canvas para apresentação. O segundo cria objetivos fictícios de monitoramento para testar pausa e retomada.
+O controle remoto é opcional e vem desligado. Para testar em rede já autorizada, use um nome privado válido do [Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve) no lugar do exemplo. Abra um terminal em `C:\Program Files\Atlas Genesis` ou na pasta portátil e execute **um** dos comandos abaixo. O primeiro abre uma sessão temporária do Canvas para apresentação. O segundo cria objetivos fictícios de monitoramento para testar pausa e retomada.
 
 ```powershell
 .\runtime\python.exe -I -B -X utf8 -m atlas_lab.control --canvas --host atlas.exemplo.ts.net --device telefone
@@ -83,7 +83,7 @@ O desenho do editor aproveita padrões públicos do [Canvas](https://openai.com/
 
 ## Arquitetura e medições
 
-A biblioteca `native/studio.rs` expõe uma interface versionada com buffers limitados. A aplicação mantém a implementação de referência em Python e usa Rust quando a biblioteca compatível está disponível. O inicializador Windows é Rust. O diálogo, o controle de tarefas, a persistência e as regras permanecem em Python. A interface usa JavaScript e CSS locais.
+A biblioteca `native/studio.rs` expõe uma interface versionada com buffers limitados. A aplicação mantém a implementação de referência em Python e usa Rust quando a biblioteca compatível está disponível. O inicializador portátil usa Rust. O MSI conserva os inicializadores de janela e terminal da versão anterior. O diálogo, o controle de tarefas, a persistência e as regras permanecem em Python. A interface usa JavaScript e CSS locais.
 
 Medições na máquina de desenvolvimento, Windows x64, Python 3.14.11 e Rust 1.100.1 otimizado. Mediana de 31 chamadas após uma comparação de igualdade, em dados sintéticos. As durações incluem a travessia da interface nativa e excluem banco, rede e renderização.
 
@@ -101,7 +101,9 @@ Essas medições comparam as duas implementações das novas funções. Não med
 
 Criei 20 pares curtos em português e usei esse conjunto para ajustar as regras. A primeira rodada sinalizou 5 de 11 divergências e gerou dois alertas indevidos. Depois de normalizar números, comparar unidades e separar períodos explícitos, a revisão sinalizou 9 das 11 divergências. Os 9 alertas citaram os dois trechos originais. Os outros 9 pares não produziram alertas indevidos. Em mais 8 exemplos, o filtro selecionou ou rejeitou o trecho esperado, inclusive distinguindo a sigla “IA” do final da palavra “economia”.
 
-O teste ainda falha ao comparar “A sala comporta 40 pessoas” com “A capacidade da sala é de 50 pessoas” ou “A loja está aberta” com “A loja está fechada”. O método depende de uma estrutura de frase parecida. A interpretação dos separadores decimais segue o idioma selecionado. O conjunto é pequeno e serviu para desenvolvimento. A qualidade em textos inéditos continua em aberto.
+A 0.9.0 introduz regras de capacidade, custo, peso e duração em português, alguns pares de estados opostos e diferenças numéricas para unidades físicas simples. Na repetição dos mesmos 20 pares, os 11 alertas esperados citaram os dois trechos e os nove controles ficaram sem alertas. O conjunto serviu para desenvolvimento. Esses resultados não estimam a precisão em documentos inéditos.
+
+A revisão ainda pode perder, por exemplo, “Cabem quarenta pessoas na sala” e “A lotação máxima é de 50 pessoas”. Os separadores numéricos seguem o idioma da interface. Confirme a entidade, a data e as condições nas fontes antes de concluir.
 
 ## Próximas prioridades
 
@@ -111,7 +113,7 @@ O teste ainda falha ao comparar “A sala comporta 40 pessoas” com “A capaci
 | 2 · Geração livre | A recombinação não produz diálogo aberto, raciocínio geral nem programas arbitrários. | Avaliar um pequeno modelo local por bytes, com dados licenciados e comparação cega contra a base simbólica. Medir incoerência, memória, tempo de resposta e custo de treinamento. |
 | 3 · Projetos e arquivos | Há um documento por conversa e suporte a texto. | Experimentar vários documentos, PDFs e planilhas em leitores isolados. Testar retenção, exclusão, conteúdo malicioso e citações de página. |
 | 4 · Trabalho remoto | O celular só opera as funções concedidas. | Validar HTTPS privado e revogação em aparelhos reais antes de ampliar permissões. Manter confirmação, auditoria e interrupção local. |
-| 5 · Distribuição | A prévia é local e sem assinatura. | Testar em Windows limpo, revisar dependências e assinar o instalador antes de uma publicação oficial. |
+| 5 · Distribuição | O MSI não tem assinatura digital. | Avaliar a atualização em mais versões do Windows, revisar dependências e configurar uma identidade de assinatura confiável. |
 
 ## Reproduzir a partir do código
 

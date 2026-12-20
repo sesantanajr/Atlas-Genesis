@@ -1,10 +1,10 @@
 ![Atlas Genesis](docs/assets/atlas-genesis-cover.jpg)
 
-# Atlas Genesis 0.8.0
+# Atlas Genesis 0.9.0
 
-> **Atlas Studio preview in this checkout.** Edit a versioned Canvas, compare choices, review evidence, research up to three questions or infer Rust structs from JSON. Build the optional native engine with `python packaging/build_native.py`, then run `python -m atlas_lab`. The published 0.8.0 installers below predate these changes. [Technical decision](docs/adr/0021-studio.md) · [Portuguese guide](docs/atlas-studio.pt-BR.md)
+> **Atlas Studio is included.** Edit a versioned Canvas, compare measurements, review evidence, research up to three questions and infer Rust structs from JSON. [Studio guide in Portuguese](docs/atlas-studio.pt-BR.md).
 
-**[Português do Brasil](README.pt-BR.md) · [Baixar para Windows em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.8.0/AtlasGenesis-0.8.0-x64-pt-BR.msi) · [Wiki em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR)**
+**[Português do Brasil](README.pt-BR.md) · [Baixar para Windows em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.0/AtlasGenesis-0.9.0-x64-pt-BR.msi) · [Wiki em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR)**
 
 Atlas Genesis is a personal symbolic assistant. Look up a subject offline, teach it a procedure by example or ask it to explain a deduction. It runs on your CPU and keeps your personal memory in SQLite. No generative model, GPU, paid API or inference service is required.
 
@@ -12,15 +12,21 @@ Atlas Genesis is a personal symbolic assistant. Look up a subject offline, teach
 
 ## Download the offline edition
 
-[![Download Atlas Genesis 0.8.0 for Windows x64 in English](docs/assets/download-msi-en.svg)](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.8.0/AtlasGenesis-0.8.0-x64-en-US.msi)
+[![Download Atlas Genesis 0.9.0 for Windows x64 in English](docs/assets/download-msi-en.svg)](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.0/AtlasGenesis-0.9.0-x64-en-US.msi)
 
-[Portuguese installer](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.8.0/AtlasGenesis-0.8.0-x64-pt-BR.msi) · [SHA-256 checksums](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.8.0/SHA256SUMS.txt) · [Release notes](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.8.0) · [Windows guide](docs/windows-app.md) · [Wiki](https://github.com/sesantanajr/Atlas-Genesis/wiki)
+[Portuguese installer](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.0/AtlasGenesis-0.9.0-x64-pt-BR.msi) · [SHA-256 checksums](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.0/SHA256SUMS.txt) · [Release notes](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.9.0) · [Windows guide](docs/windows-app.md) · [Wiki](https://github.com/sesantanajr/Atlas-Genesis/wiki)
 
-Both Windows 10/11 x64 installers are about **732 MB**. They ship the same **Portuguese** reference collection and a bilingual interface. The installed files take about **950 MB**. Allow extra space for the download, temporary files and personal data. Installation requires administrator privileges. The MSI is unsigned. Close Atlas and back up `%LOCALAPPDATA%\AtlasGenesis` before upgrading.
+Both Windows 10/11 x64 installers are about **736 MB**. They ship the same **Portuguese** reference collection and a bilingual interface. The installed files take about **965 MB**. Allow extra space for the download, temporary files and personal data. Installation requires administrator privileges. The MSI is unsigned. Close Atlas and back up `%LOCALAPPDATA%\AtlasGenesis` before upgrading.
 
-![Atlas Genesis 0.8.0 conversation](docs/assets/atlas-080-chat.png)
+![Atlas Genesis 0.9.0 Canvas in Portuguese](docs/assets/atlas-090-studio.png)
 
-## What's new in 0.8.0
+## What's new in 0.9.0
+
+Open **Compare options**, load the sample and run the comparison. Change the second weight from 3 to 8 and inspect the new ranking. Canvas keeps up to ten saved versions per conversation.
+
+Try `Review: The trip takes 2 hours. The trip takes 90 minutes.` Atlas cites both passages and calculates the difference. Its rules recognise a few paraphrases and opposite states. Character generation is experimental. Remote pairing is off by default.
+
+### Features from 0.8.0
 
 Open **Conversation → Goals** to see deadlines, pauses, missed readings and recoveries on a timeline. Compare the time of a reported change with the start of a delay. Atlas keeps competing explanations when examples repeat and lets you inspect the proof of an earlier answer.
 
@@ -90,7 +96,7 @@ On Windows, select **Check for updates** in the sidebar, then **Download update*
 
 ## Research and release history
 
-**0.8.0** is the application release. **v5.0 Phase 0** names an experimental research programme. Its results and the original synthesis benchmarks cover specific tasks and hardware. They do not measure general conversational accuracy.
+**0.9.0** is the application release. **v5.0 Phase 0** names an experimental research programme. Its results and the original synthesis benchmarks cover specific tasks and hardware. They do not measure general conversational accuracy.
 
 [Release history](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Core results and original goals](docs/core-results.md) · [Phase 0 report](experiments/phase0-v5/REPORT.md) · [Whitepaper](docs/whitepaper.md) · [Decision log](docs/adr/)
 

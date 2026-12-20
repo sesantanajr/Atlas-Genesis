@@ -56,7 +56,7 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: |
           python -m pip install --no-deps "${{ github.workspace }}"
-          python -c "import atlas_lab.server as s; t = set(s.static_table()); need = {'/', '/sw.js', '/manifest.webmanifest', '/static/app.js', '/static/i18n.js', '/static/pages/lab.js', '/static/pages/chat.js', '/static/pages/knowledge.js', '/static/icons/icon.svg'}; assert need <= t, sorted(need - t); print(len(t), 'files served')"
+          python -c "import atlas_lab.server as s; t = set(s.static_table()); need = {'/', '/sw.js', '/manifest.webmanifest', '/static/app.js', '/static/i18n.js', '/static/pages/lab.js', '/static/pages/chat.js', '/static/pages/knowledge.js', '/static/icons/icon.svg', '/static/pages/canvas.js', '/static/canvas.css'}; assert need <= t, sorted(need - t); print(len(t), 'files served')"
           atlas-lab --version
           atlas --version
           python -c "import atlas_desktop.cli, atlas_desktop.__main__; print('desktop ok')"

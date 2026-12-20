@@ -579,7 +579,11 @@ class LabApp:
         if (mode not in COMMANDS.values() or lang not in ("pt-BR", "en") or not canvas.valid(query+text)
                 or (not query if mode == "dossier" else not text.strip())):
             raise ApiError(400, "bad_request")
-        return self._job_response(self._submit("chat", canvas.analyze, self._thread(body), mode,
+        thread = self._thread(body)
+        with self.views.memory() as memory:
+            if not canvas.exists(memory, thread):
+                raise ApiError(404, "unknown_thread")
+        return self._job_response(self._submit("chat", canvas.analyze, thread, mode,
                                                text, query, lang, seed, label="canvas"))
 
     # ---------------------------------------------------------- research

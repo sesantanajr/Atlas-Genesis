@@ -130,10 +130,15 @@ Set-Content -Path $Pth.FullName -Encoding ascii -Value @($ZipName, '.', '..\app'
 Copy-Item -LiteralPath (Join-Path $Repo 'Iniciar-Atlas-Demo.cmd') -Destination $Stage
 $App = Join-Path $Stage 'app'
 New-Item -ItemType Directory -Force -Path $App | Out-Null
+$Allowed = @('.py', '.js', '.css', '.html', '.webmanifest', '.svg', '.png', '.jpg')
 foreach ($pkg in 'atlas_genesis', 'atlas_lab', 'atlas_desktop', 'atlas_research') {
-    Copy-Item -Recurse (Join-Path $Repo $pkg) (Join-Path $App $pkg)
+    foreach ($item in (Get-ChildItem -LiteralPath (Join-Path $Repo $pkg) -File -Recurse)) {
+        if ($item.Extension -notin $Allowed) { continue }
+        $dest = Join-Path $App $item.FullName.Substring($Repo.Length + 1)
+        New-Item -ItemType Directory -Path (Split-Path -Parent $dest) -Force | Out-Null
+        Copy-Item -LiteralPath $item.FullName -Destination $dest
+    }
 }
-Get-ChildItem $App -Recurse -Directory -Filter '__pycache__' | Remove-Item -Recurse -Force
 $Rust = Join-Path $Repo 'native\policy.rs'
 $Flags = @('--edition', '2021')
 if ((rustc -vV) -match '^host: x86_64-pc-windows-gnu') { $Flags += @('-C', 'link-self-contained=yes') }
@@ -149,6 +154,11 @@ Copy-Item $Native (Join-Path $App 'atlas_research')
 $Py = Join-Path $Runtime 'python.exe'
 & $Py -I -c "from atlas_research.policy import load_policy; p = load_policy(); assert p.engine == 'Rust' and p.studio(1, 'test\ntest') == [0,1000,0]"
 if ($LASTEXITCODE -ne 0) { throw 'native policy did not load' }
+& $Py -I -B (Join-Path $Here 'companion.py') $App
+if ($LASTEXITCODE -ne 0) { throw 'failed to bundle companion dependencies' }
+& $Py -I -B -c "from atlas_lab.private import _fernet; f = _fernet(); box = f(f.generate_key()); assert box.decrypt(box.encrypt(b'local')) == b'local'"
+if ($LASTEXITCODE -ne 0) { throw 'companion dependencies did not load' }
+Copy-Item -LiteralPath (Join-Path $Repo 'docs\atlas-studio.pt-BR.md') -Destination $Stage
 if (-not $Library) {
     & $Py -I (Join-Path $Repo 'packaging\offline\build.py')
     if ($LASTEXITCODE -ne 0) { throw 'Offline library build failed' }

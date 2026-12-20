@@ -78,6 +78,23 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(r["excerpts"], ["Install Rust using rustup."])
         both = studio.execute(self.conv.brain, "review", "", "install uninstall rust", sources=docs)
         self.assertEqual(len(both["excerpts"]), 2)
+        removal = studio.execute(self.conv.brain, "review", "", "uninstall rust rustup", sources=docs)
+        self.assertEqual(removal["excerpts"], ["To uninstall Rust and rustup, remove the package."])
+
+    def test_critical_predicates_and_quantified_differences(self):
+        def review(text):
+            return studio.execute(self.conv.brain, "review", text)["text"]
+        self.assertIn("diferença de 30 min", review("O voo dura 2 horas. A duração do voo é de 90 minutos."))
+        self.assertIn("diferença de 200 g", review("A caixa pesa 1 kg. O peso da caixa é 800 g."))
+        self.assertIn("estados opostos", review("O servidor está online. O servidor está offline."))
+        self.assertIn("valores diferentes", review("O ônibus comporta 30 pessoas. A capacidade do ônibus é 20 pessoas."))
+        for pair in ("O balcão está aberto? O balcão está fechado.",
+                     "A porta está aberta. A janela está fechada.",
+                     "A caixa pesa 2 kg. O peso da caixa é de 2000 g.",
+                     "O voo dura 1 hora. A duração do voo é de 60 minutos.",
+                     "A sessão está ativa. A sessão está fechada.",
+                     "Em 2023 a loja está aberta. Em 2024 a loja está fechada."):
+            self.assertNotIn("↔", review(pair), pair)
 
     def test_quantities_scope_and_short_topics(self):
         def pair(a, b, lang="pt-BR"):
@@ -240,6 +257,7 @@ class CanvasTests(unittest.TestCase):
 
     def test_invalid_requests(self):
         self.api("canvas", status=403, header="0")
+        self.api("canvas/analyze", {"thread":"1111111111111111","mode":"review","text":"x"}, status=404)
         self.api("canvas?thread=not-a-thread", status=400)
         self.api("canvas?thread=1111111111111111", status=404)
         d = dict(action="save", revision=0, text="ok")

@@ -7,13 +7,26 @@ and the project intends to follow [Semantic Versioning](https://semver.org/spec/
 
 ## [Unreleased]
 
-### Studio preview
+## [0.9.0] — 2026-12-19
+
+### Português
+
+O **Studio** integra o Canvas à conversa, guarda até dez versões e oferece pesquisa em lote com fontes, revisão de diferenças de valores e estados, comparação ponderada, geração de estruturas Rust a partir de JSON e uma personalidade Analista. A variação de texto por caracteres é experimental. O funcionamento local dispensa uma API de IA.
+
+Para testar, escolha **Comparar opções → Usar exemplo → Comparar**. O [guia do Studio](https://github.com/sesantanajr/Atlas-Genesis/blob/v0.9.0/docs/atlas-studio.pt-BR.md) descreve medidas e limitações. O controle remoto opcional vem desligado e requer HTTPS privado. Não há controle geral do computador.
+
+Feche o Atlas, preserve uma cópia de `%LOCALAPPDATA%\AtlasGenesis` e confira o SHA-256 do MSI da sua preferência. Os dois instaladores são para Windows x64 e não têm assinatura digital. A memória da edição portátil continua separada.
+
+### English
+
+The Windows x64 installers include Studio and the optional pairing dependencies. Remote access remains off by default. Close the app, back up the existing data folder and check the SHA-256 digest before upgrading. Both installers are unsigned.
+
 
 - Added bounded Rust passage ranking, character sampling and weighted comparisons with a portable reference and reproducible timings.
 - Added versioned Canvas editing, a presentation view, JSON to Rust model generation and multi-question research reports in English and Portuguese.
 - Kept read-only pairing as the default. Separate optional grants support presentation navigation or scoped goal pause and resume.
 - Corrected the provenance of directly supplied web addresses. They can no longer receive the trust assigned to a personal correction.
-- Added an isolated Rust launcher for the Windows preview. See the [Studio guide](docs/atlas-studio.pt-BR.md).
+- Added a separate Rust launcher for portable builds. The MSI continues to use the existing desktop launchers.
 
 ## [0.8.0] — 2026-12-16
 

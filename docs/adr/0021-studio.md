@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed for the source preview based on Atlas Genesis 0.8.0.
+Accepted in Atlas Genesis 0.9.0. The Windows MSI ships pinned cryptography, cffi and pycparser wheels for optional pairing. No remote listener starts at installation. The portable launcher uses a separate data folder.
 
 ## Context
 

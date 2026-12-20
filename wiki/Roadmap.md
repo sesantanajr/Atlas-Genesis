@@ -4,6 +4,8 @@
 
 ## Released application
 
+[0.9.0](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.9.0) brings a versioned Canvas, cited comparison tools and opt-in presentation controls.
+
 [0.8.0](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.8.0) adds [read-only monitoring](https://github.com/sesantanajr/Atlas-Genesis/wiki/Monitoring-and-Continuity), reviewable proofs and corrections that persist across sessions. [0.7.4](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.7.4) established update and offline-cache checks.
 
 [0.6.0](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.6.0) added [reviewable files](https://github.com/sesantanajr/Atlas-Genesis/wiki/Files-in-chat), study plans, HTML revisions and relevance checks for web evidence.
