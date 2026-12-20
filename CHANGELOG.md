@@ -7,6 +7,21 @@ and the project intends to follow [Semantic Versioning](https://semver.org/spec/
 
 ## [Unreleased]
 
+## [0.9.2] — 2026-12-20
+
+### Português
+
+- A conversa identifica mais pedidos públicos, procura documentação oficial e tenta outras consultas quando os resultados são fracos. O filtro de HTML voltou a ler artigos com recorte visual do conteúdo.
+- O motor Rust compara trechos próximos. O chat diferencia sínteses, trechos, resumos do IBGE e documentação relacionada. Exibe referências, tempo de busca, falhas e a opção **Investigar mais**.
+- **Web** controla o acesso à internet e as fontes adicionais. Em perfis que já autorizavam consultas automáticas, Mwmbl, IBGE e Crossref exigem ativação. Ações em lojas continuam pedindo confirmação.
+- A versão inclui os ajustes de conversa, busca no histórico e revisão feitos após a 0.9.1.
+
+### English
+
+- Atlas can look up official documentation, retry searches, read pages inside clipped layouts and distinguish related documentation from direct findings.
+- A Rust proximity scorer evaluates candidate passages. Chat shows sources, retrieval failures, a Web preference control and a **Dig deeper** action. Prior automatic permissions do not enable the three new search providers.
+- This release also includes previous improvements to dialogue, transcript search and local review.
+
 Depois do fechamento do instalador 0.9.1, ampliamos o reconhecimento de pedidos de ajuda e escrita, medidas por extenso, buscas de informações e estimativas de público. Os 40 exemplos de desenvolvimento podem ser repetidos com `python -m benchmarks.conversation_examples`. Não representam uma avaliação independente.
 
 In Brazilian Portuguese, help requests stay local, shopping recognises spelled-out sizes and budgets, and drafts accept indirect requests. Public research recognises “encontre informações”. Critical review flags some differing attendance estimates for human review. These changes follow the 0.9.1 installer.

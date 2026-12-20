@@ -26,7 +26,8 @@ _LOCAL_ONLY = re.compile(r"\b(?:nao (?:pesquis\w*|busqu\w*|procure|(?:use|acesse
                          r"sem (?:usar |acessar |consultar )?(?:a )?(?:internet|web)|sem pesquisar|"
                          r"do not search|don't search|without (?:the )?internet|offline)\b")
 _REFINE = re.compile(r"e (?:no brasil|em portugal|na europa|no mundo|na america latina|em (?:19|20)\d{2}|"
-                     r"hoje|atualmente|os riscos|as vantagens|as desvantagens|os custos|na pratica)")
+                     r"hoje|atualmente|os riscos|as vantagens|as desvantagens|os custos|na pratica|"
+                     r"para (?:estudantes|alunos|professores|empresas|equipes|universitarios))")
 
 
 def _quotes(conv, text):
@@ -139,6 +140,11 @@ def handle(conv, text, folded, lang):
         return conv._reply("clarify","local",1.,"Não vou consultar a internet nesta resposta. Qual é o assunto?" if pt
                            else "I won't search online for this answer. What is the subject?")
     last = conv.state.get("last_research",{})
+    if last.get("turn")==conv.state["turn"]-1 and last.get("query") and re.fullmatch(
+            r"investigue mais|aprofunde|pesquise mais|busque em outras fontes|tente (?:outra vez|de novo)|"
+            r"investigue a fundo|dig deeper|try other sources",key):
+        request = ("Investigue a fundo " if pt else "Investigate further ")+last["query"]
+        return conv._research(request, [], "", fold(request), lang)
     if pt and _REFINE.fullmatch(key) and last.get("turn")==conv.state["turn"]-1 and last.get("query"):
         query = last["query"]+" "+key[2:]
         return conv._research(query+"?", [], "", fold(query)+"?", lang)

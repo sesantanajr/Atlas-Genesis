@@ -93,6 +93,57 @@ fn rank(input: &str) -> Vec<u32> {
     result
 }
 
+// A page can mention every part of a question in unrelated paragraphs.
+// Measure coverage in one sliding window as well as over the whole excerpt.
+// Work on byte windows, never slice a UTF-8 string at a byte offset.
+fn evidence(input: &str) -> Vec<u32> {
+    let mut lines = input.split('\n');
+    let query = lines.next().unwrap_or("");
+    let mut out = Vec::new();
+    if query.is_empty() || query.len() > 1024 {
+        return out;
+    }
+    let wanted = grams(query);
+    for (i, row) in lines.enumerate() {
+        if row.is_empty() || i >= PASSAGES {
+            return vec![];
+        }
+        if wanted.is_empty() {
+            let score = u32::from(row.contains(query)) * 1000;
+            out.extend([i as u32, score, score]);
+            continue;
+        }
+        let mut seen = vec![false; wanted.len()];
+        let mut active = vec![0u16; wanted.len()];
+        let (mut count, mut peak) = (0usize, 0usize);
+        let mut ring = [None; 110]; // 110 triples fit in 112 bytes
+        for (offset, b) in row.as_bytes().windows(3).enumerate() {
+            let slot = offset % ring.len();
+            if let Some(p) = ring[slot] {
+                active[p] -= 1;
+                if active[p] == 0 {
+                    count -= 1;
+                }
+            }
+            let code = u32::from_be_bytes([0, b[0], b[1], b[2]]);
+            ring[slot] = wanted.binary_search(&code).ok();
+            if let Some(p) = ring[slot] {
+                seen[p] = true;
+                count += usize::from(active[p] == 0);
+                active[p] += 1;
+                peak = peak.max(count);
+            }
+        }
+        let score = |hits: usize| (1000 * hits / wanted.len()) as u32;
+        out.extend([
+            i as u32,
+            score(seen.iter().filter(|&&x| x).count()),
+            score(peak),
+        ]);
+    }
+    out
+}
+
 // Predict one Unicode scalar at a time from the caller's examples. Index
 // only four-character suffixes, then extend the context at sampling time.
 // Preserve repeated observations, so frequent continuations are more likely.
@@ -231,6 +282,7 @@ fn delivered_prices(input: &str) -> Option<Vec<u32>> {
 /// Operation 1 returns triples (index, coverage, centrality). Operation 2
 /// returns Unicode scalar values. Operation 3 returns weighted scenarios.
 /// Operation 4 returns (row, total cents, difference from the minimum).
+/// Operation 5 returns (row, whole coverage, densest 112-byte coverage).
 /// Zero means no result. Negative means error.
 #[no_mangle]
 pub unsafe extern "C" fn atlas_studio_v1(
@@ -260,6 +312,7 @@ pub unsafe extern "C" fn atlas_studio_v1(
                 Some(values) => values,
                 None => return -1,
             },
+            5 => evidence(input),
             _ => return -1,
         };
         if result.len() > capacity {
@@ -275,6 +328,17 @@ pub unsafe extern "C" fn atlas_studio_v1(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn distinguish_nearby_evidence_from_scattered_mentions() {
+        let q = format!("luz solar\nluz solar\nluz {}solar\nágua", "x".repeat(140));
+        let v = evidence(&q);
+        assert_eq!(v[..3], [0, 1000, 1000]);
+        assert!(v[4] > v[5]);
+        assert_eq!(v[6..], [2, 0, 0]);
+        assert_eq!(evidence("é\ncafé"), [0, 1000, 1000]);
+        assert!(evidence(&("x\n".repeat(98) + "s")).is_empty());
+    }
 
     #[test]
     fn compare_delivered_costs_without_rounding() {

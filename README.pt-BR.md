@@ -1,10 +1,10 @@
 ![Atlas Genesis](docs/assets/atlas-genesis-cover.jpg)
 
-# Atlas Genesis 0.9.1
+# Atlas Genesis 0.9.2
 
 > **Studio integrado ao Atlas.** Edite um Canvas por conversa, revise medições, compare alternativas, investigue até três perguntas e gere estruturas Rust a partir de JSON. [Guia do Studio e limites](docs/atlas-studio.pt-BR.md).
 
-**[English](README.md) · [Wiki em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · [Guia prático](docs/memoria-adaptativa.md) · [Novidades da versão](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.9.1)**
+**[English](README.md) · [Wiki em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · [Guia prático](docs/memoria-adaptativa.md) · [Novidades da versão](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.9.2)**
 
 O Atlas Genesis é um assistente simbólico pessoal. Você pode consultar assuntos sem internet, ensinar uma operação por exemplos e pedir que ele explique uma dedução. Ele usa a CPU e mantém a memória pessoal no SQLite. Funciona sem modelo neural externo, GPU, chave de API ou cobrança por tokens.
 
@@ -12,15 +12,21 @@ O Atlas Genesis é um assistente simbólico pessoal. Você pode consultar assunt
 
 ## Baixe a edição offline
 
-[![Baixar Atlas Genesis 0.9.1 para Windows x64 em português](docs/assets/download-msi-pt-BR.svg)](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.1/AtlasGenesis-0.9.1-x64-pt-BR.msi)
+[![Baixar Atlas Genesis 0.9.2 para Windows x64 em português](docs/assets/download-msi-pt-BR.svg)](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.2/AtlasGenesis-0.9.2-x64-pt-BR.msi)
 
-[Instalador em inglês](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.1/AtlasGenesis-0.9.1-x64-en-US.msi) · [Verificar SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.1/SHA256SUMS.txt) · [Página da versão](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.9.1) · [Instalação no Windows](docs/windows-app.md)
+[Instalador em inglês](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.2/AtlasGenesis-0.9.2-x64-en-US.msi) · [Verificar SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.2/SHA256SUMS.txt) · [Página da versão](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.9.2) · [Instalação no Windows](docs/windows-app.md)
 
 Os dois instaladores para Windows 10 e 11 x64 têm cerca de **736 MB**. Ambos incluem a interface bilíngue e o mesmo acervo em **português**. A instalação ocupa aproximadamente **965 MB**. Reserve espaço extra para o download, arquivos temporários e dados pessoais. O MSI requer permissão de administrador e ainda não tem assinatura digital. Antes de atualizar, feche o Atlas e faça uma cópia de `%LOCALAPPDATA%\AtlasGenesis`.
 
 ![Comparação no Canvas do Atlas Genesis 0.9.0](docs/assets/atlas-090-studio.png)
 
-## Novidades da 0.9.1
+## Novidades da 0.9.2
+
+Pergunte `O que mudou no Python 3.14?` ou `Como economizar na assinatura do Claude?`. Quando a informação local for insuficiente, o Atlas pode procurar páginas públicas, refazer a consulta e seguir referências. Em **Web**, abaixo do campo de mensagem, escolha se ele deve perguntar antes, buscar automaticamente ou ficar offline.
+
+Abra a contagem de páginas para conferir quais fontes responderam e use **Investigar mais** para ampliar a pesquisa. Trechos, resumos de índices e documentação relacionada aparecem identificados. O resultado depende das fontes acessíveis. O Atlas não verifica sua conta nem garante ofertas. A análise local usa Rust e regras de extração, sem assinatura de IA ou cobrança por tokens.
+
+### Recursos da 0.9.1
 
 Na conversa em português, peça `Compare TVs 4K de 50 polegadas`. A consulta ao catálogo brasileiro da KaBuM! requer autorização a cada busca. Confira a hora e o link de cada oferta. Para comparar preços de outras lojas sem internet, cole um por linha, por exemplo `A 10x R$ 129 + R$ 30 de frete` e `B R$ 1.290`. O Atlas soma os valores em centavos.
 
@@ -102,7 +108,7 @@ No Windows, selecione **Verificar atualização** no menu lateral, depois **Baix
 
 ## Pesquisa e histórico
 
-**0.9.1** é a versão do aplicativo. **v5.0 Fase 0** identifica um programa experimental de pesquisa. Os estudos históricos medem tarefas e configurações específicas. Não medem a capacidade geral de conversar.
+**0.9.2** é a versão do aplicativo. **v5.0 Fase 0** identifica um programa experimental de pesquisa. Os estudos históricos medem tarefas e configurações específicas. Não medem a capacidade geral de conversar.
 
 [Histórico de versões](CHANGELOG.md) · [Plano de pesquisa](ROADMAP.md) · [Resultados do núcleo e metas originais](docs/resultados-do-nucleo.md) · [Relatório da Fase 0](experiments/phase0-v5/REPORT.md) · [Artigo técnico](docs/whitepaper.md) · [Decisões de arquitetura](docs/adr/)
 

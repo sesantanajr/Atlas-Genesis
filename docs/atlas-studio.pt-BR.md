@@ -1,10 +1,10 @@
 # Atlas Genesis Studio
 
-**Atlas Genesis 0.9.1 para Windows x64.** O Atlas trabalha na CPU, mantém a memória em SQLite e oferece um Canvas por conversa. A classificação de evidências, a comparação de alternativas e a geração experimental por caracteres rodam localmente em Rust. Não há mensalidade de inferência, chave de API de IA ou cobrança por token.
+**Atlas Genesis 0.9.2 para Windows x64.** O Atlas trabalha na CPU, mantém a memória em SQLite e oferece um Canvas por conversa. A classificação de evidências, a comparação de alternativas e a geração experimental por caracteres rodam localmente em Rust. Não há mensalidade de inferência, chave de API de IA ou cobrança por token.
 
 ## Comece em dois minutos
 
-1. Antes de atualizar, feche o Atlas e faça uma cópia do banco em `%LOCALAPPDATA%\AtlasGenesis`. Confira o SHA-256 do MSI, instale a versão 0.9.1 e abra **Atlas Genesis** pelo menu Iniciar. A instalação requer administrador. O MSI não tem assinatura digital. A edição portátil opcional abre com **AtlasStudio.exe** e mantém os dados em `%LOCALAPPDATA%\AtlasGenesisStudio` separadamente.
+1. Antes de atualizar, feche o Atlas e faça uma cópia do banco em `%LOCALAPPDATA%\AtlasGenesis`. Confira o SHA-256 do MSI, instale a versão 0.9.2 e abra **Atlas Genesis** pelo menu Iniciar. A instalação requer administrador. O MSI não tem assinatura digital. A edição portátil opcional abre com **AtlasStudio.exe** e mantém os dados em `%LOCALAPPDATA%\AtlasGenesisStudio` separadamente.
 2. Selecione **Comparar opções → Usar exemplo → Comparar**. O plano A vence por meio ponto. Em **Ajustar pesos**, troque o peso de Economia de 3 para 8 e recalcule. O plano B passa à frente. Em **Ver cálculos**, confira os totais.
 3. Em **Salvar versão** ou **Ctrl+S**, guarde a decisão. Edite uma nota, salve de novo e abra **Versões**. Compare os trechos modificados antes de restaurar. Salve a restauração para criar uma nova versão.
 
@@ -51,6 +51,22 @@ No chat, use o botão **Canvas** em uma resposta ou arquivo. O editor importa te
 **Privacidade.** Rascunhos do Canvas permanecem na memória da janela até o salvamento. Uma gravação desatualizada é recusada. Exporte o rascunho antes de recarregar em caso de conflito. **Limpar conversa** remove as versões do Canvas e o histórico da conversa. Notas, auditoria e cópias de segurança têm ciclo próprio. O banco local não é cifrado e o filtro de dados sensíveis é heurístico. Evite inserir credenciais.
 
 ## Pesquisa avançada
+
+### Perguntar sem decorar comandos
+
+1. Abra **Web** abaixo do campo de mensagem. Escolha **Automática** para permitir a busca pública quando faltar informação ou **Perguntar** para revisar a consulta antes de enviá-la. **Desligada** mantém a pesquisa offline. A opção **Offline** do campo de mensagem vale para o pedido atual.
+2. Experimente `O que mudou no Python 3.14?`, `Como obter um passaporte brasileiro?` ou `Existem promoções para a assinatura do ChatGPT Plus?`. O Atlas tenta localizar a documentação correspondente. Pedidos ambíguos podem gerar uma proposta de busca que exige confirmação.
+3. Abra o domínio ao lado da resposta para conferir a origem. Clique na contagem de páginas para ver buscadores, tempo e falhas de leitura. Um resumo de índice não equivale a uma página lida. Uma referência relacionada pode ajudar mesmo quando falta evidência para concluir.
+4. Use **Investigar mais** ou escreva `busque em outras fontes` logo após a pergunta. Em uma conversa antiga que terminou sem resultado, escolha **Pesquisar novamente**. O Atlas não reenvia o histórico por conta própria.
+5. Para conservar uma síntese completa, abra **Canvas** e salve uma revisão. As sínteses da web ficam temporariamente na memória do processo. Quando a sessão termina, o histórico conserva a pergunta e os nomes das fontes.
+
+### Como ampliar as fontes
+
+No menu **Web**, revise as centrais oficiais e ative as fontes adicionais que desejar. O [Mwmbl](https://developer.mwmbl.org/) oferece busca aberta, o [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) localiza referências acadêmicas e o [IBGE](https://servicodados.ibge.gov.br/api/docs/noticias?versao=3) disponibiliza notícias e indicadores. Quem já permitia buscas automáticas na 0.9.1 precisa ativar esses três novos serviços para que recebam consultas. As demais opções ficam em **Conhecimento**.
+
+O Atlas pode consultar mais de um índice e reduzir a pergunta a termos públicos. Quando um buscador exige verificação humana, a consulta é pausada nesse serviço. Algumas pesquisas técnicas em português também usam o nome da tecnologia na Wikipédia em inglês. A leitura depende de rede, idioma e acesso permitido. Confira datas e condições na fonte. As respostas sobre promoções dependem dos textos encontrados e não verificam a elegibilidade da conta.
+
+### Planejar várias consultas
 
 Abra **Ferramentas** no campo de mensagem, escreva até três perguntas públicas e clique em **Montar plano**. Revise o texto no chat antes de enviar. Também funciona pelo comando abaixo.
 

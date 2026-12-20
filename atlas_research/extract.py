@@ -136,6 +136,12 @@ class _Page(HTMLParser):
                     t.append(" ")
             return
         cls = (a.get("class") or "") + " " + (a.get("id") or "")
+        # Clipping overflowing children is a layout rule. It does not hide
+        # the article itself, unlike a stand-alone hidden/aria-hidden flag.
+        cls = re.sub(r"\b(?:overflow(?:-[xy])?|backface|overscroll)-hidden\b", "", cls,flags=re.I)
+        if tag == "a":
+            # Sphinx labels ordinary inline links 'reference internal'.
+            cls = re.sub(r"(?<!\S)reference(?=\s|$)", "", cls)
         role = (a.get("role") or "").lower()
         hidden = "hidden" in a or a.get("aria-hidden") == "true" or "display:none" in (a.get("style") or "").replace(" ", "")
         skipped = bool(self.skip) or tag in SKIP_TAGS or hidden or role in ("navigation", "banner", "contentinfo",
@@ -309,6 +315,7 @@ def extract_html(html: str, url: str) -> dict:
     for b in blocks:
         b.pop("main", None)
     title = _norm(page.meta.get("og:title") or page.title or "")
+    title = re.split(r"(?:Ícone de recusa de opções de privacidade|Your Privacy Choices Opt-Out Icon)",title)[0].strip()
     if not title:
         h = next((b["text"] for b in blocks if b["kind"] == "heading"), "")
         title = h or url

@@ -1,12 +1,12 @@
 # Security guide and threat model
 
-## Studio in 0.9.1
+## Studio in 0.9.2
 
 Canvas saves up to ten plaintext revisions per chat in the local database. Clearing the chat also clears the Canvas. Web reviews are transient until explicitly saved. A page selected by URL is web evidence, even when the address was typed by the operator. Report text and code are inert in the editor. Exported files require independent review.
 
 The standalone private companion remains read-only. [Studio controls](atlas-studio.pt-BR.md) use a separate, opt-in host. Its presentation grant only reads and moves a bounded slide counter. Its goal grant can pause and resume listed goals through the local worker with revision and session checks. Do not expose the Lab. A simulated proxy test does not verify real TLS, network policies or the physical device.
 
-## Application 0.9.1
+## Application 0.9.2
 
 Keep the unauthenticated local Lab on loopback. The optional companion is a separate read-only process, bound to 127.0.0.1 on port 18766. Never forward the Lab, its admin panel or the simulation port. Private HTTPS is an operator configuration still awaiting network and physical-device validation. Pairing grants one device label access to explicitly selected goal IDs. Revocation, expiry, CSRF checks and the application allowlist operate independently of network identity headers. The optional backup covers a full small database. The live file remains unencrypted.
 
@@ -441,3 +441,10 @@ offered.
 ## Shopping and local drafts in 0.9.1
 
 The Portuguese product flow always asks before fetching public JSON-LD from KaBuM!, even when general search is enabled. The outbound URL uses a product slug. Price ceilings and messages remain on device. The retailer still receives network metadata. Offer links lead to a third-party site when opened. Results are untrusted data. The app never signs in or places orders. It may reuse a matching in-memory response for 15 minutes. Selected prices, URLs and the retrieval time remain in local chat history. Email drafts and pasted quotes also use local history. The app does not send mail.
+
+
+## Research changes in 0.9.2
+
+The Web control in chat uses the same ask, allow and deny settings as Knowledge. Ambiguous suggestions need one-time approval. Existing always-allow profiles keep Mwmbl, Crossref and IBGE off until enabled. Public search can send query terms to api.mwmbl.org, api.crossref.org or servicodados.ibge.gov.br and retrieve linked pages, including DOI redirects. Optional official lookups use built-in public URLs, version numbers or a fixed help topic. Access is limited by the application fetcher, page budgets and provider policies. A human verification challenge pauses that provider. Queries must be public, since private-data heuristics are incomplete.
+
+The Rust evidence scorer compares UTF-8 byte triples across an excerpt and inside a 112-byte window. This measures relevance only. Source text is untrusted. No commands are derived from pages. Reopening a conversation can redisplay its own recent research summaries while the process still has them. The persistent transcript records the question and domains. Explicitly saving to Canvas retains the selected content. Compact evidence, URLs, audit events and pending questions still use the existing retention rules.

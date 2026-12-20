@@ -12,7 +12,7 @@ import { h, icon, badge, mount, codeBlock, copyText, toast, errorText, spinner, 
 const noticesBySession = new Map();
 const VOICE_KEY = 'atlas-chat-voice';
 const SAFE_URL = /^https?:\/\/[^\s]+$/i;
-const STAGE_SHARE = { queued: 0.02, search: 0.05, read: 0.35, follow: 0.8, learn: 0.92, done: 1 };
+const STAGE_SHARE = { queued: 0.02, search: 0.05, refine: 0.28, read: 0.35, follow: 0.8, learn: 0.92, done: 1 };
 
 /** A link to a web page found by research: only http(s), opened outside the app. */
 function extLink(url, text) {
@@ -313,9 +313,89 @@ export function render(root, ctx, actions) {
 
   // ------------------------------------------------------------ research
   const following = new Set();
+  const provider = name => ({duckduckgo: 'DuckDuckGo', wikipedia: pt ? 'Wikipédia' : 'Wikipedia',
+    mslearn: 'Microsoft Learn', mwmbl: 'Mwmbl', crossref: 'Crossref', ibge: 'IBGE',
+    github: 'GitHub', serverfault: 'Server Fault', stackoverflow: 'Stack Overflow',
+    superuser: 'Super User', searxng: 'SearXNG'})[name] || name;
+  const webMode = h('button', { class: 'web-mode', type: 'button', onclick: webSettings,
+    title: pt ? 'Configurar a pesquisa na internet' : 'Web search settings' }, icon('globe'), 'Web');
+  const webLabels = pt ? {ask:'Perguntar', allow:'Automática', deny:'Desligada'} :
+    {ask:'Ask first', allow:'Automatic', deny:'Off'};
+  const setWebMode = settings => {
+    if (!alive) return;
+    mount(webMode, icon(settings.internet === 'deny' ? 'lock' : 'globe'), 'Web · ' + webLabels[settings.internet]);
+    webMode.dataset.mode = settings.internet;
+  };
+  async function webSettings() {
+    try {
+      const settings = await get('/api/research/settings');
+      if (!alive) return;
+      const select = h('select', { class: 'web-select', 'aria-label': t('knowledge.internet'), value: settings.internet },
+        Object.entries(webLabels).map(([key, label]) => h('option', { value:key, text:label })));
+      const sources = ['reference','mwmbl','ibge','crossref'].map(name => {
+        const box = h('input', { type:'checkbox', checked:settings.engines[name], name });
+        return { box, row:h('label', { class:'switch' }, box, t(`knowledge.engine.${name}`)) };
+      });
+      const body = h('div', { class:'stack web-settings' },
+        h('label', null, t('knowledge.internet'), select),
+        h('p', { text:pt ? 'No modo automático, o Atlas pode consultar a web quando a resposta local for insuficiente. Escolha Perguntar para revisar cada busca.' :
+          'Automatic mode can use the web when local information is insufficient. Choose Ask first to review each search.' }),
+        h('strong', { text:pt ? 'Fontes adicionais' : 'Additional sources' }), sources.map(s=>s.row),
+        h('small', { text:pt ? 'Buscadores recebem palavras da consulta. As centrais oficiais recebem um tema ou uma visita à página. Você pode ajustar as outras fontes em Conhecimento.' :
+          'Search providers receive query terms. Official help sites receive a topic or a page visit. Manage other providers in Knowledge.' }));
+      const ok = await openDialog({ title:pt ? 'Pesquisa na web' : 'Web search', body, actions:[
+        {label:t('common.cancel'), value:''}, {label:pt ? 'Salvar preferências' : 'Save preferences', value:'save', primary:true}] });
+      if (!alive || ok !== 'save') return;
+      const engines = Object.fromEntries(sources.map(({box}) => [box.name, box.checked]));
+      setWebMode(await post('/api/research/settings', {internet:select.value, engines}));
+      toast(pt ? 'Preferências de pesquisa salvas.' : 'Search preferences saved.', 'good');
+    } catch (err) { toast(errorText(err), 'warning'); }
+  }
+
+  function webReport(report) {
+    const direct = report.type === 'summary';
+    return h('section', {class:'web-report'},
+      h('div', {class:'web-kicker'}, icon('globe'),
+        report.type === 'reference' ? (pt ? 'Documentação relacionada' : 'Related documentation') :
+        report.type === 'abstract' ? (pt ? 'Resumo da fonte' : 'Source abstract') :
+        direct ? (pt ? 'Síntese das fontes oficiais' : 'Summary of official sources') :
+          (pt ? 'Trechos relevantes' : 'Relevant excerpts')),
+      report.sections.map((s,i) => {
+        const link = extLink(s.url, '['+(i+1)+'] '+s.host+' ↗');
+        link.title = s.title;
+        return h('section', {class:'web-finding'},
+          h('div',{class:'web-heading'},h('strong',{text:s.label}),link),
+          !s.points.length ? null : s.points.length === 1 ? h('p',{text:s.points[0]}) :
+            h('ul',null,s.points.map(text => h('li',{text}))));
+      }),
+      report.note ? h('p',{class:'web-note',text:report.note}) : null);
+  }
+
+  function webActivity(m) {
+    const log = m.web_activity;
+    const state = pt ? {paused:'Busca em pausa',empty:'Sem resultados',unavailable:'Indisponível'} :
+      {paused:'Search paused',empty:'No results',unavailable:'Unavailable'};
+    const pages = log.pages === 1 ? (pt ? '1 página lida' : '1 page read') :
+      log.pages + (pt ? ' páginas lidas' : ' pages read');
+    return h('div', {class:'web-footer'},
+      h('details',{class:'web-activity'},
+        h('summary',{text:pages+(log.abstracts ? ' · '+log.abstracts+(pt ? ' resumo(s)' : ' abstract(s)') : '') +
+          ' · '+num(log.elapsed,1)+' s'}),
+        log.refined ? h('small',{text:pt ? 'A busca foi ampliada.' : 'Expanded search.'}) : null,
+        log.providers.map(e=>h('div',null,h('span',{text:provider(e.provider)}),
+          h('span',{text:state[e.state] || (e.count===1 ? (pt ? '1 referência' : '1 reference') :
+            e.count+(pt ? ' referências' : ' references'))}))),
+        log.unreadable ? h('small',{text:(pt ? 'Falhas de leitura · ' : 'Unreadable pages · ')+log.unreadable}) : null),
+      m.web_query ? h('button',{type:'button',class:'web-more',
+        onclick:()=>send((pt ? 'Investigue a fundo ' : 'Investigate further ')+m.web_query, true)},
+        icon('search'), pt ? 'Investigar mais' : 'Dig deeper') : null,
+      !log.pages || m.intent?.name === 'research_none' ? h('button',{type:'button',class:'web-more',onclick:webSettings},
+        icon('globe'), pt ? 'Ajustar fontes' : 'Manage sources') : null);
+  }
 
   function stageText(snap) {
     const st = snap.state === 'queued' ? 'queued' : (snap.stage || snap.state);
+    if (st === 'refine') return (pt ? 'Tentando outras buscas · ' : 'Trying other searches · ') + provider(snap.detail);
     const generic = !snap.detail && ['search', 'read', 'follow'].includes(st);
     let text = generic ? t(`chat.r.stage.${st}0`) : t(`chat.r.stage.${st}`, { d: snap.detail || '' });
     if (snap.total && (st === 'read' || st === 'follow' || st === 'search')) text += ` (${snap.done}/${snap.total})`;
@@ -332,11 +412,11 @@ export function render(root, ctx, actions) {
       if (answers.size !== items.length) return;
       const sections = items.map(({ id, query }, i) => {
         const answer = answers.get(id);
-        const available = answer?.lesson?.sources?.length;
+        const available = answer?.lesson?.sources?.length || answer?.web_brief?.sections?.length;
         const urls = (answer?.lesson?.sources || []).map(s => '[' + s.n + '] ' + s.url).join('\n');
         const note = available ? answer.review || (answer.text + '\n' + urls) :
           (pt ? 'Nenhuma resposta com fonte disponível.' : 'No sourced answer available.');
-        const warning = answer?.lesson?.weak || answer?.lesson?.conflicts?.length ?
+        const warning = answer?.lesson?.weak || answer?.lesson?.conflicts?.length || answer?.evidence_status === 'limited' ?
           (pt ? 'Evidência limitada ou divergente.\n' : 'Limited or conflicting evidence.\n') : '';
         return '## ' + (i + 1) + '. ' + query + '\n' + warning + note;
       });
@@ -372,7 +452,13 @@ export function render(root, ctx, actions) {
     const tick = async () => {
       if (!alive) return;
       let snap;
-      try { snap = await get(`/api/research/${id}?thread=${thread}`); } catch (_) { el.remove(); following.delete(id); collect(id, null); return; }
+      try { snap = await get('/api/research/'+id+'?thread='+thread); } catch (_) {
+        el.remove(); following.delete(id); collect(id, null);
+        if (!quiet || shown) add({role:'atlas', text:pt ? 'Perdi a conexão com a pesquisa. Tente novamente.' :
+          'Lost connection to the search. Please try again.', intent:{name:'research_failed'}});
+        return;
+      }
+      if (!alive) return;
       if (snap.state === 'done') {
         el.remove();
         following.delete(id);
@@ -408,14 +494,16 @@ export function render(root, ctx, actions) {
     const card = h('div', { class: shopping ? 'consent catalogue-consent' : 'consent', role: 'group', 'aria-label': t('chat.r.consentTitle') },
       h('div', { class: 'consent-head' }, icon('globe'), h('strong', { text: shopping ? 'Consultar a KaBuM! agora?' : t('chat.r.consentTitle') })),
       h('p', { text: shopping ? 'A loja receberá apenas “' + queries[0] + '”. Seu orçamento fica aqui. A consulta não faz compras.' :
-        t('chat.r.consentText', { q: queries.join(' · ') }) }), row);
+        t('chat.r.consentText', { q: queries.join(' · ') }) }),
+      !shopping && !a.urls?.length ? h('button', {type:'button',class:'web-more',onclick:webSettings},
+        icon('globe'), pt ? 'Escolher fontes' : 'Choose sources') : null, row);
     const lock = (on) => row.querySelectorAll('button').forEach((b) => { b.disabled = on; });
     const go = async (always) => {
       lock(true);
       try {
         const r = await post('/api/research/start', { token: a.token, always, thread });
         card.remove();
-        if (always) toast(t('chat.r.allowed'), 'good', 7000);
+        if (always) { setWebMode({internet:'allow'}); toast(t('chat.r.allowed'), 'good', 7000); }
         followGroup(r.research || [], a.reason === 'investigation');
       } catch (e) {
         if (e && e.status === 404) { card.remove(); toast(t('chat.r.expired'), 'warning', 7000); return; }
@@ -432,7 +520,7 @@ export function render(root, ctx, actions) {
     };
     row.append(
       h('button', { class: 'btn primary small', type: 'button', onclick: () => go(false) }, icon('search'), h('span', { text: shopping ? 'Comparar preços' : t('chat.r.now') })),
-      ...(shopping ? [] : [h('button', { class: 'btn small', type: 'button', onclick: () => go(true) }, icon('check'), h('span', { text: t('chat.r.always') }))]),
+      ...(shopping || a.reason === 'proposal' ? [] : [h('button', { class: 'btn small', type: 'button', onclick: () => go(true) }, icon('check'), h('span', { text: t('chat.r.always') }))]),
       h('button', { class: 'btn small ghost', type: 'button', onclick: no }, icon('x'), h('span', { text: t('chat.r.no') })));
     return card;
   }
@@ -581,17 +669,29 @@ export function render(root, ctx, actions) {
         h('button', { class: 'tool-copy edit-message', type: 'button', title: label,
           'aria-label': label, onclick: () => editMessage(m.text) }, icon('edit')));
     }
-    const oldFailure = !live && m.intent?.name === 'unknown' && original && m.text?.includes('Não entendi esse pedido');
+    const job = m.actions?.length === 1 && m.actions[0];
+    if (m.intent?.name === 'research' && job && !job.shopping && job.reason !== 'investigation' &&
+        ['running','consent'].includes(job.status)) {
+      const row = researchRow(m,live);
+      if (row) return h('div', {class:'msg atlas ask-web'}, h('div',{class:'avatar'},mark(32)),h('div',{class:'bubble'},row));
+      if (job.status === 'running' || !live) return h('div',{class:'msg auto-launch',hidden:true});
+    }
+    const missedWeb = !live && !m.web_activity && ['research_none','research_failed'].includes(m.intent?.name);
+    const oldFailure = !live && original && (missedWeb || (m.intent?.name === 'unknown' && m.text?.includes('Não entendi esse pedido')));
     if (oldFailure) return h('div', { class: 'msg atlas past-miss' },
       h('div', { class: 'avatar' }, mark(32)), h('div', { class: 'bubble' },
-        h('p', { text: 'Essa pergunta ficou sem resposta na versão anterior. Quer tentar outra vez?' }),
+        h('p', { text: missedWeb ? (pt ? 'A busca anterior ficou sem resposta.' : 'The earlier search was inconclusive.') :
+          'Essa pergunta ficou sem resposta na versão anterior. Quer tentar outra vez?' }),
+        missedWeb ? h('button', {type:'button', class:'btn small primary repeat-search',
+          onclick:()=>send(original,true)},icon('globe'),pt ? 'Pesquisar novamente' : 'Search again') : null,
         h('button', { type: 'button', class: 'btn small retry-original', onclick: () => editMessage(original) },
-          icon('refresh'), 'Revisar e tentar de novo'),
-        h('details', { class: 'old-answer' }, h('summary', { text: 'Ver resposta anterior' }), h('p', { text: m.text }))));
+          icon('refresh'), pt ? 'Revisar e tentar de novo' : 'Edit and retry'),
+        h('details', { class: 'old-answer' }, h('summary', { text: pt ? 'Ver resposta anterior' : 'Show earlier answer' }), h('p', { text: m.text }))));
     const lines = m.lesson ? String(m.note || '').split('\n').filter(Boolean) : String(m.text || '').split('\n');
     const body = h('div', { class: ['bubble', m.goal && 'goal-summary', m.lesson && 'has-lesson', m.files?.length && 'with-files'] },
       m.saved && m.card ? h('p', { text: pt ? 'Objetivo salvo.' : 'Goal saved.' }) : null,
       m.card ? goalView(m.card, pt, true) : m.comparison ? productList(m.comparison) :
+        m.web_brief ? webReport(m.web_brief) :
         m.note_draft ? h('section', { class: 'letter' }, h('small', { text: m.note_draft }), h('p', { text: m.text })) :
         lines.map((line) => h('p', { class: line.startsWith('• ') ? 'li' : null, text: line })),
       live && m.evidence?.limit_at && !m.evidence.reported ? compareTime(m) : null,
@@ -600,6 +700,7 @@ export function render(root, ctx, actions) {
         text: pt ? 'Carregar mais mudanças' : 'Load more changes' }) : null,
       m.delayed ? h('small', { text: (pt ? 'Pesquisa do pedido ' : 'Research for request ') + m.in_reply_to }) : null,
       m.lesson ? lessonCard(m) : null,
+      m.web_activity ? webActivity(m) : null,
       m.review ? h('details', { class: 'cv-research' },
         h('summary', { text: pt ? 'Conferir trechos e fontes' : 'Check passages and sources' }),
         h('p', { text: m.review }),
@@ -1017,8 +1118,10 @@ export function render(root, ctx, actions) {
   mount(root, h('section', { class: 'card chat' }, pulse, list, starters,
     h('div', { class: 'composer-area' },
       h('div', { class: 'composer' }, input, h('div', { class: 'compose-bottom' }, inputModes, sendBtn)),
-      h('p', { class: 'chat-foot', text: pt ? 'Memória local  ·  Enter envia  ·  Shift + Enter quebra a linha' :
-        'Local memory  ·  Enter to send  ·  Shift + Enter for a new line' }))), canvas.panel);
+      h('div', { class: 'chat-foot web-options' }, webMode, h('span',{text:pt ?
+        'Memória local  ·  Enter envia  ·  Shift + Enter quebra a linha' :
+        'Local memory  ·  Enter to send  ·  Shift + Enter for a new line'})))), canvas.panel);
+  get('/api/research/settings').then(setWebMode).catch(()=>{});
   (async () => {
     try {
       const data = await get('/api/chat/history?limit=300&thread=' + thread);
@@ -1032,9 +1135,10 @@ export function render(root, ctx, actions) {
       }
       const msgs = data.messages || [];
       const lastLesson = msgs.map((m) => !!m.lesson).lastIndexOf(true);
+      const questions = new Map(msgs.filter(m=>m.role === 'user' && m.turn != null).map(m=>[m.turn,m.text]));
       msgs.forEach((m, i) => {
         const previous = msgs[i - 1];
-        const el = bubble(m, false, previous?.role === 'user' ? previous.text : null);
+        const el = bubble(m, false, questions.get(m.in_reply_to) || (previous?.role === 'user' ? previous.text : null));
         if (i !== lastLesson) el.querySelectorAll('.lesson-feedback').forEach((x) => x.remove());
         list.append(el);
         sent.push(m.role === 'user' ? m.text : null);

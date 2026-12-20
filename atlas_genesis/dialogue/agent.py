@@ -544,6 +544,17 @@ class Conversation(ResearchMixin):
             if handler == self._pending_answer:
                 # A question is answered by the very next message, or dropped.
                 self.state["pending"] = None
+        # Unrecognised short public topics still get a concrete, editable
+        # search proposal. They require confirmation even under auto-search.
+        if (self.internet in ("allow","ask") and 3<=len(text)<=180 and not lits
+                and self.research_offer(text,lang)
+                and not re.search(r"[\r\n\[\]{}@=<>\x5c:]|\b(?:eu|meu|minha|meus|minhas|nosso|nossa|"
+                                  r"voce|te|mim|my|me|i|we|our|you|nao|sem|lembre|esqueca|salve|"
+                                  r"feche|abra|envie|mande|pare|execute|cancele|crie|edite)\b",folded)):
+            from ..knowledge import analyze
+            query=analyze(text,lang)
+            if query["core"]:
+                return self._start_research(query,lang,reason="proposal")
         return self._unknown(text, lang)
 
     def explain_answer(self, answer_id: int, lang: str) -> dict:
@@ -587,7 +598,15 @@ class Conversation(ResearchMixin):
         return offline.recall(self, folded, lang)
 
     def _library(self, text, lits, sk, folded, lang):
-        return offline.reference(self, text, folded, lang)
+        if self.internet in ("ask","allow") and not offline.EXPLICIT.match(folded):
+            if re.search(r"\b(?:hoje|atual|ultim[oa]s?|recentes?|precos?|noticias|descontos?|latest|current|today)\b",folded):
+                return None
+            local = offline.reference(self,text,folded,lang)
+            if local and local.get("references") and local["intent"]["confidence"]<.6:
+                self.state.pop("offline_vote",None)
+                return self._research(text,lits,sk,folded,lang,implicit=True) or local
+            return local
+        return offline.reference(self,text,folded,lang)
 
     def _adaptive(self, text, lits, sk, folded, lang):
         return local(self, text, lits, sk, folded, lang)
@@ -1269,14 +1288,16 @@ class Conversation(ResearchMixin):
         entry.setdefault("time", self.clock())
         if (entry.get("intent") or {}).get("name") == "evidence_cache":
             entry = dict(entry, text=("Consulta à memória seletiva." if entry.get("lang")=="pt-BR" else "Selective memory lookup."))
-        if entry.get("lesson") and entry["lesson"].get("origin") == "research":
+        if entry.get("web_brief") or (entry.get("lesson") and entry["lesson"].get("origin") == "research"):
             # Reopening a chat must not rehydrate the pages that produced the answer.
-            cites = [s["domain"] for s in entry["lesson"].get("sources", [])]
+            cites = ([s["host"] for s in entry["web_brief"]["sections"]] if entry.get("web_brief")
+                     else [s["domain"] for s in entry["lesson"].get("sources", [])])
+            query = entry.get("web_query") or entry.get("lesson",{}).get("question","")
             msg = "Pesquisa concluída. Fontes" if entry.get("lang") == "pt-BR" else "Research complete. Sources"
             entry = {"role": "atlas", "intent": entry["intent"], "time": entry["time"],
                      "in_reply_to": entry.get("in_reply_to"), "delayed": entry.get("delayed"),
                      "lang": entry["lang"], "text": msg + " · " + ", ".join(cites),
-                     "suggestions": [entry["lesson"]["question"]]}
+                     "suggestions": [query]}
         if entry.get("actions"):
             entry["actions"] = [{k: v for k, v in a.items() if k not in ("routes", "token")}
                                 for a in entry["actions"]]

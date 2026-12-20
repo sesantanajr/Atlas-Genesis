@@ -170,6 +170,17 @@ def evaluate(kb, brain, docs, analysis, trace, excluded):
                                                         for urls in groups[key].values() for url in urls})[:8]
                 # Do not present either side as a verified conclusion.
                 result["lesson"].update(summary=[], steps=[], notes=[], prerequisites=[])
+        if (trace or {}).get("investigated") and not conflicts:
+            from .insights import brief
+            valid = {ref["url"] for ref in refs.values()}
+            pages = [doc for doc in docs if doc.get("url") in valid and domain_of(doc["url"]) not in excluded
+                     and kb.trust(domain_of(doc["url"])) >= .25]
+            report = brief(pages, analysis, trace, brain.policy, (result or {}).get("lesson") or {})
+            if report is not None:
+                # Extracted passages are not lessons. In particular, a rejected
+                # match must not reward a route or teach an unrelated fact.
+                brain.collect()
+                return ({"web_brief":report} if report["sections"] else None), [], added, 0
         routes = [r for i, r in refs.items() if i in used and public_route(r["url"])]
         good = bool(result and not result["lesson"]["weak"])
         if eligible and not conflicts:

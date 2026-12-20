@@ -177,6 +177,8 @@ class StudioTests(unittest.TestCase):
         for _ in range(24):
             fixtures.append((1, "\n".join("".join(rng.choices("abç 12áZ🌿", k=rng.randrange(1, 64)))
                                           for _ in range(rng.randrange(3, 40)))))
+        fixtures.extend((5, "pergunta\n" + "x"*140 + text) for op,text in list(fixtures) if op==1)
+        fixtures.append((5,"ação solar\n"+"ação 🌅 "*35+"solar\nenergia solar"))
         for seed, (op, text) in enumerate(fixtures):
             self.assertEqual(engine.studio(op, text, seed), portable(op, text, seed))
         with self.assertRaises(ValueError):

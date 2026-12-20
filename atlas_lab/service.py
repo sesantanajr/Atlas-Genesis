@@ -257,7 +257,7 @@ def _research(atlas: AtlasGenesis, host: ChatHost, actions: List[dict]) -> None:
     research = host.research
     mode = research.mode() if research is not None else "deny"
     # A global search-engine preference cannot grant a new retailer access.
-    if mode == "allow" and any(a.get("shopping") for a in actions):
+    if mode == "allow" and any(a.get("shopping") or a.get("reason")=="proposal" for a in actions):
         mode = "ask"
     if mode == "allow":
         for a, rid in zip(actions, research.start_many(actions)):

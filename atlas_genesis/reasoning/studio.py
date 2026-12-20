@@ -77,6 +77,35 @@ def _remix(text, seed):
     return []
 
 
+def _evidence(text):
+    query, *rows = text.split("\n")
+    if not query or len(query.encode("utf-8"))>1024 or len(rows)>96 or not all(rows):
+        return []
+    wanted = _grams(query)
+    out = []
+    for i, row in enumerate(rows):
+        if not wanted:
+            score = 1000 * (query in row)
+            out.extend((i,score,score))
+            continue
+        data = row.encode("utf-8")
+        seen, active = set(), {}
+        peak = 0
+        for j in range(len(data)-2):
+            old = data[j-110:j-107] if j>=110 else None
+            if old in active:
+                active[old] -= 1
+                if not active[old]:
+                    del active[old]
+            triple = data[j:j+3]
+            if triple in wanted:
+                seen.add(triple)
+                active[triple] = active.get(triple,0)+1
+                peak = max(peak,len(active))
+        out.extend((i,1000*len(seen)//len(wanted),1000*peak//len(wanted)))
+    return out
+
+
 def portable(op, text, seed=0):
     if not 0 < len(text.encode("utf-8")) <= 131072:
         raise ValueError("invalid Studio input")
@@ -84,6 +113,8 @@ def portable(op, text, seed=0):
         return _rank(text)
     if op == 2:
         return _remix(text, seed)
+    if op == 5:
+        return _evidence(text)
     if op == 4:
         rows = []
         for idx, line in enumerate(text.splitlines()):

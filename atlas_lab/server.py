@@ -398,7 +398,14 @@ class LabApp:
 
     # -------------------------------------------------------------- chat
     def h_chat_history(self, q, body):
-        return {"ui_session": self.ui_session, "messages": self.views.chat_history(_int(q, "limit", 200, 1, 300), self._thread(q))}
+        thread = self._thread(q)
+        messages = self.views.chat_history(_int(q, "limit", 200, 1, 300), thread)
+        answers = self.research.answers(thread)
+        for i, item in enumerate(messages):
+            live = answers.get((item.get("in_reply_to"),item.get("time")))
+            if live and item.get("role")=="atlas" and (item.get("intent") or {}).get("name")=="investigation":
+                messages[i] = live
+        return {"ui_session": self.ui_session, "messages": messages}
 
     @staticmethod
     def _thread(data):
@@ -609,6 +616,8 @@ class LabApp:
         if self.research.mode() == "deny":
             raise ApiError(403, "research_disabled")
         requests = held["requests"]
+        if always and any(r.get("reason") == "proposal" for r in requests):
+            raise ApiError(400, "one_time_consent_only")
         for request in requests:
             if request.get("shopping"):
                 if always:
@@ -669,7 +678,7 @@ class LabApp:
             engines = body["engines"]
             if not isinstance(engines, dict):
                 raise ApiError(400, "bad_field", "engines must be an object")
-            changes["engines"] = {str(k)[:20]: bool(v) for k, v in list(engines.items())[:10]}
+            changes["engines"] = {str(k)[:20]: bool(v) for k, v in list(engines.items())[:16]}
         try:
             out = self.research.update(changes)
         except (ValueError, TypeError) as exc:

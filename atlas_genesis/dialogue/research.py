@@ -21,12 +21,12 @@ from typing import List, Optional
 
 from ..knowledge.working import evaluate
 from .adaptive import express, style
-from ..knowledge import KnowledgeBase, analyze, compose, lesson_text
+from ..knowledge import KnowledgeBase, analyze, compose, lesson_text, insights
 from . import shopping, workshop
 from ..knowledge.textproc import clip, content_words, fold
 
 RP = {
-    "research_start": ("Vou pesquisar: “{q}”.", "I'll research: “{q}”."),
+    "research_start": ("Pesquisa na web · {q}", "Web search · {q}"),
     "research_url": ("Vou ler e estudar: {q}", "I'll read and study: {q}"),
     "research_memory": ("Já estudei isso (li as fontes em {date}); respondo com o que aprendi. "
                         "Para atualizar, diga “pesquise de novo”.",
@@ -256,9 +256,25 @@ class ResearchMixin:
 
     # ------------------------------------------------------------ handlers
     def _research(self, text, lits, sk, folded, lang, implicit: bool = False):
+        expand = re.match(r"^(?:investigue a fundo|pesquise a fundo|investigate further)\s+(.+)$", text, re.I)
+        if expand:
+            text = expand[1].strip()
+            folded = fold(text)
         urls = _URL.findall(text)
-        explicit = bool(_RESEARCH_VERB.search(folded) or _STUDY_VERB.search(folded) or _TEACH_ME.search(folded))
+        explicit = bool(expand or _RESEARCH_VERB.search(folded) or _STUDY_VERB.search(folded) or _TEACH_ME.search(folded))
         question = folded.rstrip().endswith("?") or bool(_QUESTION.match(folded))
+        # Noun phrases such as “últimos dados do IPCA” are requests too.
+        if not explicit and not question and not urls and not implicit:
+            implicit = bool(re.match(r"^(?:vantagens|desvantagens|diferencas?|comparacao|beneficios|riscos|"
+                                r"exemplos|tutorial|passo a passo|definicao|significado|guia|sintomas|noticias|"
+                                r"cotacao|ultim[oa]s?|novidades|precos?|historia|calendario|ranking|"
+                                r"melhores|principais|dados|descontos?|promocoes|resumo|informacoes|"
+                                r"quero (?:entender|saber|aprender)|gostaria de saber|me fale|me ajude a entender|"
+                                r"latest|benefits|costs?|examples|difference|discounts|news|best)\b.{3,}",folded))
+        if implicit and not urls and not question:
+            if len(text)>220 or re.search(r"[\r\n\[\]{}@=<>\\]|->|\b(?:meu|minha|nosso|nossa|my|our)\b",folded):
+                return None
+            explicit = True
         if urls and (explicit or implicit):
             a = analyze(_URL.sub(" ", text), lang)
             if not a["core"]:            # "aprenda com <url>": the address names the subject
@@ -279,12 +295,15 @@ class ResearchMixin:
         a = analyze(text, lang)
         if not a["core"]:
             return None
+        if expand:
+            return self._start_research(a, lang, fresh=True, reason="expand")
         note = ""
         learned = self.kb.rephrase(text)
         if learned and fold(learned) != fold(a["query"]):
             a = dict(analyze(learned, lang), question=a["question"])
             note = _rp("rephrase_used", lang, query=learned)
-        refresh = bool(_REFRESH.search(folded))
+        refresh = bool(_REFRESH.search(folded) or re.search(
+            r"\b(?:hoje|agora|ultim[oa]s?|atual|recentes?|descontos?|precos?|noticias|latest|current|today|prices?)\b",folded))
         last = self.state.get("stale_topic")
         if last and last == a["topic"]:
             refresh = True
@@ -519,6 +538,9 @@ class ResearchMixin:
     # ------------------------------------------------------ host entry points
     def _deliver(self, fn, request, *args):
         turn = request.get("turn")
+        if turn is not None and not any(m.get("turn")==turn and m.get("role")=="user"
+                                        for m in (self.memory.get(self.history_key) or [])):
+            return dict(self._reply("discarded","local",1.,""), role="atlas", delayed=True, in_reply_to=turn)
         if request.get("shopping") and turn is not None and turn != self.state.get("shop_turn"):
             # Do not restore a cleared thread or replace a later set of filters.
             return dict(self._reply("shopping","local",1.,"A consulta anterior foi descartada."),
@@ -551,12 +573,28 @@ class ResearchMixin:
             a = dict(analyze(docs[0].get("title") or "", lang), question=a["question"])
         res, routes, added, learned = evaluate(self.kb, self.brain, docs, a, trace,
                                                 request.get("exclude_domains") or [])
+        evidence = {}
+        if (trace or {}).get("investigated"):
+            evidence = {"web_activity":insights.activity(trace,docs),"web_query":a["query"]}
+            report = (res or {}).get("web_brief")
+            if report and report["sections"]:
+                if report["type"]=="reference":
+                    self.kb.enqueue(a["question"], lang, "partial evidence")
+                else:
+                    self.kb.queue_done(a["topic"])
+                self.state["last_kind"] = "investigation"
+                status = "reported" if report["type"]=="summary" else "limited"
+                rule = "fontes consultadas" if lang=="pt-BR" else "sources reviewed"
+                reply = self._reply("investigation",rule,.76 if status=="reported" else .54,
+                                    insights.render(report), web_brief=report, evidence_status=status, **evidence)
+                return self._finish(reply,lang)
         if res is None:
             self.kb.enqueue(a["question"], lang, "no reliable answer")
             self.state["last_unknown"] = a["question"]
-            reply = self._reply("research_none", "pesquisa sem resposta confiável", 0.3,
-                                _rp("research_none", lang, n=len(docs)),
-                                details={"research": trace or {}})
+            message = (insights.explain(evidence["web_activity"],lang) if evidence else
+                       _rp("research_none", lang, n=len(docs)))
+            reply = self._reply("research_none", "pesquisa sem resposta confiável", 0.3, message,
+                                details=None if evidence else {"research": trace or {}}, **evidence)
             return self._finish(reply, lang)
         if res["lesson"].get("conflicts"):
             self.brain.themes.invalidate(topic=a["topic"])
@@ -574,6 +612,7 @@ class ResearchMixin:
                     "The sources disagree. I withheld the conclusion and did not save the relation.")
             note += "\n" + "\n".join(res["lesson"]["conflicts"])
         reply = self._lesson_reply(res, lesson_id, a, lang, origin="research", trace=trace, note=note)
+        reply.update(evidence)
         reply["details"]["working"] = {"read": len(added), "relations": learned, "evidence": saved}
         workshop.attach_study(reply, request, lang)
         return self._finish(reply, lang)

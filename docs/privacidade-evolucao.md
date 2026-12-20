@@ -2,7 +2,7 @@
 
 ## Onde cada dado fica
 
-A versão 0.9.1 destina-se a um operador por ambiente. Use dados sintéticos nos experimentos e nos adaptadores opcionais. Mantenha bancos, pastas de configuração, perfis de navegador e serviços separados por proprietário, tenant, área e projeto. Não misture o banco profissional com o pessoal nem o envie a uma VPS pessoal.
+A versão 0.9.2 destina-se a um operador por ambiente. Use dados sintéticos nos experimentos e nos adaptadores opcionais. Mantenha bancos, pastas de configuração, perfis de navegador e serviços separados por proprietário, tenant, área e projeto. Não misture o banco profissional com o pessoal nem o envie a uma VPS pessoal.
 
 | Objeto | Escopo e retenção |
 |---|---|
@@ -59,3 +59,10 @@ O processo permite um pareamento por vez e até 50 IDs. Só oferece estado, obje
 ## Comparações e rascunhos na 0.9.1
 
 A pergunta inteira e o orçamento ficam no computador. A busca de ofertas pede autorização a cada consulta e envia à KaBuM! o tipo do produto e características como tamanho e resolução. O site recebe o IP e outros metadados normais da conexão. Os resultados selecionados, links, preços e horário ficam no histórico local, assim como propostas coladas e rascunhos. O cache de ofertas pode ser reutilizado por até 15 minutos. Limpar a conversa remove a cópia do histórico e o cache correspondente. A busca de mensagens é local. O Atlas não compra nem envia o e-mail.
+
+
+## Pesquisa pública na 0.9.2
+
+Em **Web**, o modo automático pode enviar uma pergunta pública ou termos dela a buscadores quando a informação local for insuficiente. **Perguntar** pede autorização antes da busca. **Desligada** impede novas consultas. Uma proposta ambígua exige consentimento pontual. Revise os termos antes de enviar. Os filtros de dados pessoais têm limites.
+
+As novas opções Mwmbl, Crossref e IBGE usam api.mwmbl.org, api.crossref.org e servicodados.ibge.gov.br. A leitura pode abrir páginas públicas e seguir redirecionamentos de DOI. Em perfis antigos com permissão automática, essas três fontes ficam desligadas até sua escolha. As centrais oficiais usam endereços públicos, versões de software ou tópicos predefinidos. A busca técnica pode consultar a Wikipédia em inglês. As sínteses recentes podem reaparecer na própria conversa enquanto o aplicativo estiver aberto. O histórico persistente guarda a pergunta e os domínios. O Canvas só guarda a revisão quando você a salva.

@@ -142,7 +142,7 @@ class Fetcher:
     def _wait_turn(self, host: str) -> None:
         with self._lock:
             now = time.monotonic()
-            due = self._last.get(host, 0.0) + self.min_interval
+            due = self._last.get(host, 0.0) + max(self.min_interval, 1.05 if host == "api.mwmbl.org" else 0)
             self._last[host] = max(now, due)
         if due > now:
             time.sleep(due - now)

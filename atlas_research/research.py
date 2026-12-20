@@ -32,6 +32,7 @@ from .engines import (TECH_TERMS, community_page, github_issues, stackexchange, 
                       wikipedia_search)
 from .extract import extract_html
 from .net import Blocked, FetchError, Fetcher
+from . import discovery
 
 UNREADABLE = ("youtube.com", "youtu.be", "facebook.com", "instagram.com", "tiktok.com", "x.com", "twitter.com",
               "pinterest.com", "linkedin.com", "reddit.com", "quora.com", "threads.net", "vimeo.com",
@@ -44,6 +45,7 @@ MODES = ("ask", "allow", "deny")
 COMMUNITY_ENGINES = ("stackoverflow", "serverfault", "superuser", "github")
 DEFAULT_SETTINGS = {"internet": "ask", "recycle": False, "max_pages": 4, "follow_links": 2, "searxng_url": "",
                     "engines": {"duckduckgo": True, "mslearn": True, "wikipedia": True, "searxng": False,
+                                "reference":True, **dict.fromkeys(discovery.PUBLIC_ENGINES,True),
                                 **dict.fromkeys(COMMUNITY_ENGINES, True)}}
 COOLDOWN_SECONDS = 600.0
 _COOLDOWN: Dict[str, float] = {}       # engine -> monotonic time until which it is skipped
@@ -69,9 +71,11 @@ class Researcher:
         self.time_budget = time_budget
         self.follow_links = follow_links
         self.searxng_url = searxng_url
+        self.builtins = engines is None
         self.engines = engines or {"duckduckgo": duckduckgo, "mslearn": mslearn, "wikipedia": wikipedia_search,
                                    "searxng": lambda f, q, lang: searxng(f, q, lang, base_url=self.searxng_url),
                                    "github": github_issues,
+                                   "mwmbl":discovery.mwmbl,"crossref":discovery.crossref,"ibge":discovery.ibge,
                                    **{site: (lambda f, q, lang, site=site: stackexchange(f, q, lang, site=site))
                                       for site in COMMUNITY_ENGINES if site != "github"}}
         self.reader = reader or self.read
@@ -88,6 +92,10 @@ class Researcher:
         technical = ms or bool(set(words) & TECH_TERMS)
         if ms and on("mslearn"):
             plan.append(("mslearn", keywords))
+        if on("ibge") and discovery.STATISTICS.search(fold(query)):
+            plan.append(("ibge", keywords))
+        if on("crossref") and discovery.SCIENCE.search(fold(query)):
+            plan.append(("crossref", keywords))
         if on("searxng") and self.searxng_url:
             plan.append(("searxng", query))
         if technical:
@@ -131,8 +139,66 @@ class Researcher:
         title_terms = set(terms(r.title + " " + r.snippet))
         want = {stem(w) for w in words}
         if want:
-            score += 0.5 * len(title_terms & want) / len(want)
+            score += 1.1 * len(title_terms & want) / len(want)
+            score += .7 * len(set(terms(r.title)) & want) / len(want)
+            if engine=="ibge" and title_terms & want:
+                score += 1.4
         return score
+
+    def _probe(self, name, query, lang, trace, progress, i, total, retry=False):
+        row = {"name":name,"query":query,"results":0,"error":None,"retry":retry}
+        trace["queries"].append({"engine":name,"query":query})
+        trace["engines"].append(row)
+        if _COOLDOWN.get(name,0)>time.monotonic():
+            row["error"]="paused"
+            return []
+        progress("refine" if retry else "search",name,i,total)
+        try:
+            results = self.engines[name](self.fetcher,query,lang)
+            row["results"] = len(results)
+            return results
+        except Unavailable as exc:
+            _COOLDOWN[name]=time.monotonic()+max(COOLDOWN_SECONDS,exc.retry_after)
+            row["error"] = str(exc)[:200]
+        except (FetchError,Blocked,ValueError,KeyError,OSError,TypeError,AttributeError) as exc:
+            row["error"]=str(exc)[:160] or "unavailable"
+        return []
+
+    def _references(self, query, lang, excluded, trace, progress, deadline):
+        subjects = discovery.subjects(query)
+        fixed = discovery.guides(query,lang)
+        if not subjects and not fixed:
+            return [], False
+        trace["subjects"] = [s[0] for s in subjects]
+        buckets = []
+        for subject in subjects:
+            if subject[1] in excluded or time.monotonic()>=deadline:
+                continue
+            name = subject[0]
+            progress("search",name,len(buckets),len(subjects))
+            row = {"name":name,"query":subject[3 if lang=="pt-BR" else 4],"results":0,"error":None}
+            try:
+                result = discovery.centre(self.fetcher,subject,query,lang)
+                row["results"]=len(result)
+                buckets.append(result)
+            except (FetchError,Blocked,OSError,ValueError,KeyError,TypeError) as exc:
+                row["error"]=str(exc)[:120]
+            trace["engines"].append(row)
+        priority = [b[0] for b in buckets if b] + [r for r in fixed if domain_of(r.url) not in excluded]
+        chosen = priority[:self.max_pages]
+        docs = self._read_all(chosen,trace,progress,deadline)
+        have = {domain_of(d["url"]) for d in docs}
+        # A moved article can be recovered from the current help index.
+        alternate = [b[1] for b in buckets if len(b)>1 and domain_of(b[0].url) not in have]
+        if alternate and len(docs)<self.max_pages and time.monotonic()<deadline-3:
+            docs += self._read_all(alternate[:self.max_pages-len(docs)],trace,progress,deadline,"follow")
+        docs.sort(key=lambda d: next((i for i,r in enumerate(chosen)
+                                      if domain_of(d["url"])==domain_of(r.url)),99))
+        complete = all(any(domain_of(d["url"])==host and re.search(
+            r"descont|promoc|economiz|discount|promotion|saving",fold(" ".join(
+                str(b.get("text",""))+" "+" ".join(b.get("items") or []) for b in d.get("blocks",[])[:100])))
+            for d in docs) for _,host,*_ in subjects)
+        return docs, bool(subjects and complete and all(s[3]=="desconto" for s in subjects))
 
     # ----------------------------------------------------------------- run
     def run(self, request: dict, progress: Optional[Callable] = None,
@@ -151,10 +217,19 @@ class Researcher:
         trace = {"queries": [], "engines": [], "pages": [], "excluded": sorted(excluded)}
         candidates: List[Tuple[float, SearchResult]] = []
         urls = [u for u in (request.get("urls") or []) if isinstance(u, str)][:3]
+        query = (request.get("query") or request.get("question") or "").strip()
+        on = lambda name: name in self.engines and (enabled or {}).get(name, True)
+        initial = []
+        if self.builtins and not urls and (enabled or {}).get("reference",True):
+            trace["investigated"] = True
+            initial, complete = self._references(query,lang,excluded,trace,progress,deadline)
+            if initial and (len(initial)>=self.max_pages or (complete and request.get("reason")!="expand")):
+                trace.update(elapsed=round(time.monotonic()-started,2))
+                return initial,trace
         routes = {r["url"]: r for r in request.get("routes", []) if r["domain"] not in excluded}
         # A previously successful *exact* route can avoid a search engine call.
         # Always re-read it. A failed shortcut must fall back to normal search.
-        if not urls and not request.get("fresh"):
+        if not urls and not initial and not request.get("fresh"):
             fast = [r for r in routes.values() if r["score"] > 1.5 and r["exact"]
                     and is_official(r["domain"]) and (enabled or {}).get(r["engine"], True)]
             if fast:
@@ -174,21 +249,7 @@ class Researcher:
             for i, (name, q) in enumerate(plan):
                 if time.monotonic() > deadline:
                     break
-                progress("search", name, i, len(plan))
-                trace["queries"].append({"engine": name, "query": q})
-                if _COOLDOWN.get(name, 0.0) > time.monotonic():
-                    trace["engines"].append({"name": name, "query": q, "results": 0, "error": "paused"})
-                    continue
-                try:
-                    results = self.engines[name](self.fetcher, q, lang)
-                except Unavailable as exc:
-                    _COOLDOWN[name] = time.monotonic() + max(COOLDOWN_SECONDS, exc.retry_after)
-                    trace["engines"].append({"name": name, "query": q, "results": 0, "error": str(exc)[:200]})
-                    continue
-                except (FetchError, Blocked, ValueError, KeyError, OSError) as exc:
-                    trace["engines"].append({"name": name, "query": q, "results": 0, "error": str(exc)[:200]})
-                    continue
-                trace["engines"].append({"name": name, "query": q, "results": len(results), "error": None})
+                results = self._probe(name,q,lang,trace,progress,i,len(plan))
                 site_only = q.startswith("site:")
                 for pos, r in enumerate(results):
                     base = self._rank(r, pos, name, site_only, words, ms, request.get("intent") or "")
@@ -198,8 +259,39 @@ class Researcher:
                         adjustment = next((.25 * item["score"] for item in routes.values()
                                            if item["domain"] == domain_of(r.url)), 0.)
                     candidates.append((base + adjustment, r))
+            if self.builtins:
+                trace["investigated"] = True
+            expanded = request.get("reason")=="expand"
+            alternatives = discovery.alternatives(query,keywords,lang)
+            extra_plan = []
+            if on("mwmbl") and (expanded or not any(r.engine in ("duckduckgo","searxng") for _,r in candidates)):
+                extra_plan.append(("mwmbl",keywords or query))
+            global_topic = discovery.international(query) if lang=="pt-BR" and on("wikipedia") and self.builtins else ""
+            if global_topic and not any(fold(r.title)==global_topic for _,r in candidates):
+                extra_plan.append(("wikipedia-en",global_topic))
+            if not candidates or expanded or len(alternatives)>=2:
+                for phrase in alternatives:
+                    if on("wikipedia") and not ms:
+                        extra_plan.append(("wikipedia",phrase))
+                    if on("duckduckgo") and not _COOLDOWN.get("duckduckgo",0)>time.monotonic():
+                        extra_plan.append(("duckduckgo",phrase))
+            attempted = set(plan)
+            for name,q in extra_plan:
+                if time.monotonic()>deadline-4 or len(attempted)-len(set(plan))>= (5 if expanded else 3):
+                    break
+                if (name,q) in attempted or not q or _COOLDOWN.get(name,0)>time.monotonic():
+                    continue
+                attempted.add((name,q))
+                alt_lang = "en" if name=="wikipedia-en" else lang
+                engine = "wikipedia" if name=="wikipedia-en" else name
+                for pos,r in enumerate(self._probe(engine,q,alt_lang,trace,progress,0,1,True)):
+                    score=self._rank(r,pos,name,False,words,ms,request.get("intent",""))
+                    if name=="wikipedia-en" and fold(r.title)==q:
+                        score+=1.5
+                    candidates.append((score,r))
         chosen: List[SearchResult] = []
-        seen = set()
+        seen = {_normal_url(d["url"]) for d in initial}
+        remaining = self.max_pages-len(initial)
         deferred = []
         domains = {}
         for score, r in sorted(candidates, key=lambda x: -x[0]):
@@ -221,22 +313,33 @@ class Researcher:
                 continue
             chosen.append(r)
             domains[domain] = domains.get(domain, 0) + 1
-            if len(chosen) >= (len(urls) or self.max_pages):
+            if len(chosen) >= (len(urls) or remaining):
                 break
         if not urls:
-            chosen.extend(deferred[:max(0, self.max_pages - len(chosen))])
-        docs = self._read_all(chosen, trace, progress, deadline)
+            chosen.extend(deferred[:max(0, remaining - len(chosen))])
+        docs = initial + self._read_all(chosen, trace, progress, deadline)
+        # If search results were unreadable, try a different index before
+        # declaring failure. An explicit URL never becomes a search query.
+        if not urls and not docs and on("mwmbl") and time.monotonic()<deadline-4 and not any(
+                e["name"]=="mwmbl" for e in trace["engines"]):
+            batch = self._probe("mwmbl",keywords or query,lang,trace,progress,0,1,True)
+            other = [r for r in batch if _normal_url(r.url) not in seen and
+                     domain_of(r.url) not in excluded and not _unreadable(domain_of(r.url))
+                     and not SKIP_EXT.search(urlsplit(r.url).path)]
+            docs += self._read_all(other[:remaining],trace,progress,deadline)
         # Follow the most promising links of what was read (an overview page
         # usually links to the procedure), within the same site or official docs.
         if self.follow_links and not urls and time.monotonic() < deadline - 5:
             seen |= {_normal_url(d["url"]) for d in docs}
-            extra = self.promising_links(docs, request, seen)[: self.follow_links]
+            extra = [r for r in self.promising_links(docs,request,seen)
+                     if domain_of(r.url) not in excluded][:self.follow_links]
             if extra:
                 trace["followed"] = [r.url for r in extra]
                 more = self._read_all(extra, trace, progress, deadline, stage="follow")
                 docs += more
                 chosen += extra
         order = {_normal_url(r.url): i for i, r in enumerate(chosen)}
+        order.update({_normal_url(d["url"]):i-len(initial) for i,d in enumerate(initial)})
         docs.sort(key=lambda d: order.get(_normal_url(d["url"]), 99))
         trace["elapsed"] = round(time.monotonic() - started, 2)
         return docs, trace
@@ -262,6 +365,13 @@ class Researcher:
                     except Blocked as exc:
                         trace["pages"].append({"url": r.url, "status": "blocked", "reason": str(exc)[:160]})
                     except Exception as exc:          # one bad page never stops the research
+                        if (r.engine=="ibge" and domain_of(r.url).endswith(".ibge.gov.br") and
+                                re.match(r"^\d{2}/\d{2}/\d{4} · .{25}",r.snippet)):
+                            # IBGE's own dated news abstract is independent of
+                            # article availability. Never treat it as full text.
+                            docs.append({"url":r.url,"domain":domain_of(r.url),"engine":"ibge",
+                                         "title":r.title,"lang":"pt-BR","abstract":True,
+                                         "blocks":[{"kind":"para","text":r.snippet}],"links":[]})
                         trace["pages"].append({"url": r.url, "engine": r.engine, "status": "failed",
                                                "reason": f"{type(exc).__name__}: {exc}"[:160]})
                     progress(stage, domain_of(r.url), done, len(chosen))
@@ -359,7 +469,7 @@ class ResearchHost:
                     out["searxng_url"] = saved["searxng_url"][:300]
                 # Existing always-allow consent did not cover new third parties.
                 if out["internet"] == "allow":
-                    for k in COMMUNITY_ENGINES:
+                    for k in COMMUNITY_ENGINES + discovery.PUBLIC_ENGINES:
                         out["engines"][k] = False
                 for k, v in (saved.get("engines") or {}).items():
                     if k in out["engines"]:
@@ -440,6 +550,17 @@ class ResearchHost:
                 return None
             return json.loads(json.dumps(rec, default=str))
 
+    def answers(self, thread):
+        """Reopen cited answers from this session only, without storing pages."""
+        with self._lock:
+            out = {}
+            for rec in self._records.values():
+                answer = rec.get("result")
+                if rec["thread"]==thread and isinstance(answer,dict) and answer.get("in_reply_to") is not None:
+                    if answer.get("web_brief"):
+                        out[(answer["in_reply_to"],answer.get("time"))] = answer
+            return out
+
     def _set(self, rid: str, **fields) -> None:
         with self._lock:
             rec = self._records.get(rid)
@@ -467,7 +588,7 @@ class ResearchHost:
         job = None
         try:
             docs, trace = self.researcher.run(request, progress, self._settings.get("engines"))
-            if not docs and trace.get("engines") and all(e.get("error") for e in trace["engines"]):
+            if not docs and not trace.get("investigated") and trace.get("engines") and all(e.get("error") for e in trace["engines"]):
                 raise ConnectionError("; ".join(sorted({str(e["error"]) for e in trace["engines"]}))[:200])
             self._set(rid, stage="learn", detail=str(len(docs)), done=0, total=0,
                       log={"t": round(time.time(), 2), "stage": "learn", "detail": str(len(docs))})
