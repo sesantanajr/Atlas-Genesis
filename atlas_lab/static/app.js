@@ -73,13 +73,20 @@ ctx.reveal = () => {
   setTimeout(() => el.classList.remove('found-message'), 3500);
 };
 
-async function refreshChats() {
+let activeHistory;
+async function refreshChats(resetSearch = false) {
   const version = ++navVersion;
   const wrap = document.getElementById('recent');
   const label = pt() ? 'Conversas recentes' : 'Recent chats';
   try {
-    const { chats } = await get('/api/chats');
+    let { chats } = await get('/api/chats');
     if (version !== navVersion) return;
+    // A background refresh after sending must not replace a focused search
+    // field or invalidate an in-flight Enter/click.
+    if (activeHistory?.filter.isConnected && activeHistory.lang === lang()) {
+      activeHistory.update(chats, resetSearch);
+      return;
+    }
     const filter = h('input', { type: 'search', placeholder: pt() ? 'Buscar mensagens' : 'Search messages',
       'aria-label': pt() ? 'Buscar conversas' : 'Search chats', maxlength: 100, autocomplete: 'off' });
     const links = h('div', { class: 'thread-links' });
@@ -91,7 +98,7 @@ async function refreshChats() {
         try {
           rows = (await post('/api/chats/search', { query: q })).chats;
         } catch (_) { /* title search still works with an older local server */ }
-        if (seq !== lookup || version !== navVersion || filter.value.trim().toLocaleLowerCase() !== q) return;
+        if (seq !== lookup || !filter.isConnected || filter.value.trim().toLocaleLowerCase() !== q) return;
       }
       mount(links, rows.map(c =>
         h('a', { href: c.id === 'main' ? '#/chat' : '#/chat/' + c.id, title: c.title,
@@ -120,6 +127,11 @@ async function refreshChats() {
     });
     mount(wrap, h('div', { class: 'side-label', text: label }), h('label', { class: 'find-chat' },
       icon('search'), filter, h('kbd', { text: 'Ctrl K' })), links);
+    activeHistory = { filter, lang: lang(), update(rows, reset) {
+      chats = rows;
+      if (reset) { clearTimeout(timer); filter.value = ''; }
+      if (!filter.value) draw();
+    } };
     draw();
   } catch (e) { toast(errorText(e), 'warning'); }
 }

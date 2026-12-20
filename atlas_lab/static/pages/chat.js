@@ -726,7 +726,7 @@ export function render(root, ctx, actions) {
     } finally {
       busy = false;
       sendBtn.disabled = false;
-      if (alive) input.focus();
+      if (alive && !document.activeElement?.closest('.find-chat,dialog')) input.focus();
       ctx.poll();
     }
   }
@@ -965,7 +965,7 @@ export function render(root, ctx, actions) {
       input.value = '';
       try { if (draftKey) sessionStorage.removeItem(draftKey); } catch (_) { /* storage off */ }
       root.classList.add('is-empty');
-      ctx.refreshChats();
+      ctx.refreshChats(true);
       mount(list);
       starters.hidden = false;
     } catch (e) { toast(errorText(e), 'warning'); }
