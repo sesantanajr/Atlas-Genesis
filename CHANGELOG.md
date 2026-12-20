@@ -7,6 +7,14 @@ and the project intends to follow [Semantic Versioning](https://semver.org/spec/
 
 ## [Unreleased]
 
+### Studio preview
+
+- Added bounded Rust passage ranking, character sampling and weighted comparisons with a portable reference and reproducible timings.
+- Added versioned Canvas editing, a presentation view, JSON to Rust model generation and multi-question research reports in English and Portuguese.
+- Kept read-only pairing as the default. Separate optional grants support presentation navigation or scoped goal pause and resume.
+- Corrected the provenance of directly supplied web addresses. They can no longer receive the trust assigned to a personal correction.
+- Added an isolated Rust launcher for the Windows preview. See the [Studio guide](docs/atlas-studio.pt-BR.md).
+
 ## [0.8.0] — 2026-12-16
 
 ### Português

@@ -235,6 +235,12 @@ class ResearcherTests(unittest.TestCase):
         docs, trace = r.run(dict(REQUEST, urls=[PAGE_URL]))
         self.assertEqual([d["url"] for d in docs], [PAGE_URL])
         self.assertFalse(trace["queries"])
+        self.assertEqual(trace["pages"][0]["engine"], "direct")
+        with AtlasGenesis(":memory:") as atlas:
+            conv = Conversation(atlas)
+            lesson = conv.study([dict(docs[0], engine="user")], REQUEST)["lesson"]
+            self.assertFalse(lesson["taught"])
+            self.assertEqual(lesson["sources"][0]["url"], PAGE_URL)
 
 
 class HostTests(unittest.TestCase):
@@ -287,6 +293,7 @@ class HostTests(unittest.TestCase):
 class ConversationResearchTests(unittest.TestCase):
     def setUp(self):
         self.atlas = AtlasGenesis(":memory:")
+        self.addCleanup(self.atlas.close)
 
     def conv(self, internet=None):
         c = Conversation(self.atlas)
@@ -453,6 +460,25 @@ class ApiTests(unittest.TestCase):
             self.api("POST", f"/api/research/{path}", {"token": token, "thread": "aaaaaaaaaaaaaaaa"},
                      status=404)
             self.api("POST", f"/api/research/{path}", {"token": token}, status=404)
+
+    def test_4_plan_with_multiple_questions_and_revocation(self):
+        message = ("Investigar: como criar uma política de acesso no painel exemplo? | "
+                   "O que é uma política de acesso no painel exemplo?")
+        actions = self.chat(message)["actions"]
+        self.assertEqual([a["status"] for a in actions], ["consent", "consent"])
+        self.assertEqual(actions[0]["token"], actions[1]["token"])
+        started = self.api("POST", "/api/research/start", {"token": actions[0]["token"]})
+        results = [self.follow(r["id"]) for r in started["research"]]
+        self.assertEqual([s["state"] for s in results], ["done", "done"])
+        self.assertIn(PAGE_URL, results[0]["result"]["review"])
+        self.assertNotIn("review", self.api("GET", "/api/chat/history")["messages"][-2])
+        held = self.chat(message)["actions"][0]["token"]
+        self.api("POST", "/api/research/settings", {"internet": "deny"})
+        try:
+            self.api("POST", "/api/research/start", {"token": held, "always": True}, status=403)
+            self.assertEqual(self.api("GET", "/api/research/settings")["internet"], "deny")
+        finally:
+            self.api("POST", "/api/research/settings", {"internet": "ask"})
 
 
 if __name__ == "__main__":

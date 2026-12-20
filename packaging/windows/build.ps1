@@ -147,7 +147,7 @@ $Native = Join-Path $Work 'atlas_policy.dll'
 if ($LASTEXITCODE -ne 0) { throw 'Rust policy build failed' }
 Copy-Item $Native (Join-Path $App 'atlas_research')
 $Py = Join-Path $Runtime 'python.exe'
-& $Py -I -c "from atlas_research.policy import load_policy; assert load_policy().engine == 'Rust'"
+& $Py -I -c "from atlas_research.policy import load_policy; p = load_policy(); assert p.engine == 'Rust' and p.studio(1, 'test\ntest') == [0,1000,0]"
 if ($LASTEXITCODE -ne 0) { throw 'native policy did not load' }
 if (-not $Library) {
     & $Py -I (Join-Path $Repo 'packaging\offline\build.py')

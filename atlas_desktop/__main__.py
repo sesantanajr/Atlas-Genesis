@@ -91,7 +91,7 @@ def serve(args) -> int:
         return 0
 
     updater = None
-    if sys.platform == "win32" and not args.no_window:
+    if sys.platform == "win32" and not args.no_window and not args.studio:
         from .updater import UpdateManager
         updater = UpdateManager(base / "updates", __version__)
     app = LabApp(str(base / "atlas-lab.db"), args.profile, host_actions=HostActions(), updater=updater)
@@ -168,7 +168,10 @@ def main(argv=None) -> int:
     ap.add_argument("--port", type=int, default=PREFERRED_PORT)
     ap.add_argument("--profile", default="medium-8gb", choices=sorted(PROFILES))
     ap.add_argument("--data", help="data folder (default: the per-user Atlas Genesis folder)")
+    ap.add_argument("--studio", action="store_true", help="isolated preview with MSI updates disabled")
     args = ap.parse_args(argv)
+    if args.studio and not args.data:
+        args.data = str(data_dir().with_name("AtlasGenesisStudio"))
     _set_app_id()
     if args.selftest:
         from .selftest import run_selftest

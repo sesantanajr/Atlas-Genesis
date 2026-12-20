@@ -1,0 +1,147 @@
+# Atlas Genesis Studio
+
+**Prévia para Windows x64 sobre a base 0.8.0.** O Atlas trabalha na CPU, mantém a memória em SQLite e oferece um Canvas por conversa. A classificação de evidências, a comparação de alternativas e a geração experimental por caracteres rodam localmente em Rust. Não há mensalidade de inferência, chave de API de IA ou cobrança por token.
+
+## Comece em dois minutos
+
+1. Na pasta da prévia, abra **AtlasStudio.exe**. Se recebeu um ZIP, extraia a pasta inteira primeiro. O executável não é assinado. Ele abre uma janela do navegador com os arquivos locais e usa `%LOCALAPPDATA%\AtlasGenesisStudio`. A instalação existente e seu banco ficam separados.
+2. Selecione **Comparar opções → Usar exemplo → Comparar**. O plano A vence por meio ponto. Em **Ajustar pesos**, troque o peso de Economia de 3 para 8 e recalcule. O plano B passa à frente. Em **Ver cálculos**, confira os totais.
+3. Em **Salvar versão** ou **Ctrl+S**, guarde a decisão. Edite uma nota, salve de novo e abra **Versões**. Compare os trechos modificados antes de restaurar. Salve a restauração para criar uma nova versão.
+
+## Conversa e Canvas
+
+No chat, use o botão **Canvas** em uma resposta ou arquivo. O editor importa texto UTF-8, permite trabalhar em uma seleção, apresenta uma prévia simples de Markdown e exporta o arquivo. A interface não executa o código do documento. Use **Acrescentar** ou **Substituir** para aplicar uma sugestão. Sem seleção, a ferramenta considera o documento inteiro.
+
+| Objetivo | Como experimentar | Como interpretar |
+| --- | --- | --- |
+| Revisar criticamente | `analise: O projeto custa 90 reais. O projeto custa 120 reais. O serviço nunca falha.` | O Atlas destaca duas quantias e questiona a generalização. Verifique a data, a unidade e as condições. |
+| Resumir | `resuma: A equipe mediu o prazo. A entrega levou 12 dias. A entrega levou 12 dias.` | A seleção extrativa remove repetições e preserva as referências. |
+| Cruzar fontes locais | `dossiê: fotossíntese` | O Canvas combina o texto com até três notas e três verbetes. O comando no chat usa a biblioteca e as notas. |
+| Esboçar dados em Rust | `rust: [{"id":1,"nome":"Ana"},{"id":2}]` | O modelo inclui `Option<String>` para o nome ausente. A ferramenta normaliza nomes e rejeita exemplos incompatíveis. |
+| Experimentar criação textual | `remix: À noite a lua ilumina a praça. De dia o sol ilumina a cidade.` | O algoritmo tenta recombinar frases por contexto de caracteres. Pode recusar textos sem variedade ou produzir combinações sem sentido. |
+| Personalizar | Em **Personalizar**, escolha **Analista**. | O estilo destaca a origem das afirmações e a dependência das premissas. Não modifica provas nem permissões. |
+
+**Continue sem colar novamente.** Experimente `Pode resumir o seguinte texto: A viagem dura 2 horas. A viagem dura 90 minutos.` e depois `Revise o último texto`. O Atlas recupera o original dessa conversa e compara as durações. Clique na sugestão numerada para retomar um texto específico e envie a mensagem. O recurso usa as mensagens de análise e resumo que ainda estão no histórico da conversa.
+
+**Limites do editor.** Cada conversa conserva até dez versões. A interface limita o documento a 16 mil unidades de texto e o chat a 4 mil. Separe até seis textos com `---` em uma linha. A análise seleciona até 96 trechos, com até 420 caracteres por trecho. Em `[2.3]`, o primeiro número identifica o segundo texto e o segundo número indica o terceiro trecho. A numeração recomeça em cada consulta de um relatório.
+
+**Privacidade.** Rascunhos do Canvas permanecem na memória da janela até o salvamento. Uma gravação desatualizada é recusada. Exporte o rascunho antes de recarregar em caso de conflito. **Limpar conversa** remove as versões do Canvas e o histórico da conversa. Notas, auditoria e cópias de segurança têm ciclo próprio. O banco local não é cifrado e o filtro de dados sensíveis é heurístico. Evite inserir credenciais.
+
+## Pesquisa avançada
+
+Abra **Ferramentas** no campo de mensagem, escreva até três perguntas públicas e clique em **Montar plano**. Revise o texto no chat antes de enviar. Também funciona pelo comando abaixo.
+
+```text
+investigar: Como funciona a energia solar? | Quais são os limites do armazenamento de energia solar?
+```
+
+A pesquisa usa a configuração de **Conhecimento → Internet**. Em **Perguntar**, o Atlas solicita permissão. Em **Permitir**, começa ao enviar. Em **Desligado**, use o dossiê local. A consulta web não inclui automaticamente o texto do Canvas ou suas notas. Serviços de pesquisa recebem a consulta pública. O relatório agrupa as respostas por pergunta, identifica evidência limitada e mantém os endereços das fontes. Selecione **Abrir relatório no Canvas** para editar e salve explicitamente para manter a cópia. Se ultrapassar o limite do editor, copie o relatório completo.
+
+No teste com a [documentação do Rust](https://doc.rust-lang.org/book/ch01-01-installation.html), a versão original tratava páginas indicadas pelo usuário como correções pessoais. Agora o Atlas registra a página como fonte externa, preserva a URL e evita recomendar o procedimento inverso na seleção de trechos para instalação. Os filtros de ações cobrem poucos pares de verbos. Confirme as instruções na fonte antes de usá-las.
+
+O acervo portátil inclui **1.111.309 introduções da Wikipédia em português**, edição de 1º de novembro de 2023. Pode estar desatualizado. Consulte a página original e o histórico para autoria e alterações. A adaptação está sob [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Os créditos estão em `CREDITOS.txt`. O código-fonte sozinho não inclui o banco da enciclopédia.
+
+## Comparar decisões
+
+A primeira linha contém os critérios. A segunda contém os pesos inteiros de 1 a 100. As demais descrevem de duas a vinte alternativas com notas inteiras de 0 a 100. Use de dois a doze critérios. Todas as escalas devem premiar resultados melhores com notas maiores. Para comparar custo, dê uma nota maior à alternativa mais econômica.
+
+```text
+Opção;Rapidez;Economia;Suporte
+Pesos;5;3;2
+Plano A;90;40;80
+Plano B;60;95;70
+Plano C;75;65;60
+```
+
+A pontuação é a soma das notas multiplicadas pelos pesos, dividida pela soma dos pesos. O Atlas preserva empates e refaz a classificação sem cada critério. No exemplo, o plano A tem 73 pontos e o plano B tem 72,5. Ao retirar Rapidez, a classificação muda. Isso indica que a decisão depende dessa premissa. O Atlas não valida as notas de entrada.
+
+## Apresentar e controlar pelo celular
+
+Para apresentar no computador, separe as páginas do Canvas com `---` em uma linha. Use o botão triangular **Apresentar**, as setas do teclado e **Esc** para sair. Para ver um exemplo, carregue os dois textos da revisão crítica.
+
+O controle remoto é opcional e vem desligado. Para testar em rede já autorizada, use um nome privado válido do [Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve) no lugar do exemplo. Abra um terminal na pasta do aplicativo e execute **um** dos comandos abaixo. O primeiro abre uma sessão temporária do Canvas para apresentação. O segundo cria objetivos fictícios de monitoramento para testar pausa e retomada.
+
+```powershell
+.\runtime\python.exe -I -B -X utf8 -m atlas_lab.control --canvas --host atlas.exemplo.ts.net --device telefone
+.\runtime\python.exe -I -B -X utf8 -m atlas_lab.control --demo --host atlas.exemplo.ts.net --device telefone
+```
+
+1. Abra no computador o endereço local mostrado pelo terminal. Na sessão com Canvas, importe ou digite o documento e clique em **Apresentar**.
+2. A configuração da rede é externa ao Atlas. Somente o serviço restrito em `127.0.0.1:18766` deve ficar atrás do HTTPS privado. Nunca publique o Lab, a porta 8765 ou a porta aleatória da sessão. Confira as regras de acesso da rede privada.
+3. No celular, abra o endereço HTTPS privado, informe o nome do dispositivo e use o código exibido no terminal. O código vale dois minutos e a sessão até 30 minutos. O telefone recebe a posição, o total de páginas e o número da revisão. O texto permanece no computador.
+4. Clique em **Sair** no celular. Exporte qualquer edição antes de encerrar a sessão temporária com **Ctrl+C** no computador. O banco dessa sessão é descartado.
+
+No modo de objetivos, o controle permite pausar e retomar apenas metas concedidas, com confirmação, revisão e validade da sessão. O cliente original de leitura continua separado. O uso com equipamento real requer uma fonte autorizada integrada ao processo local. Não há acesso à área de trabalho, mouse, teclado, terminal ou arquivos remotos. O teste automatizado simulou o proxy HTTPS e o segundo dispositivo. Ainda falta verificar rede, certificados e um aparelho físico.
+
+## Como a IA funciona
+
+Modelos generativos da família GPT aprendem regularidades em grandes conjuntos de dados, fazem previsões condicionadas ao contexto e passam por ajustes para seguir instruções. A [descrição de pré-treinamento e pós-treinamento da OpenAI](https://cdn.openai.com/pdf/a253471f-8260-40c6-a2cc-aa93fe9f142e/economic-research-chatgpt-usage-paper.pdf) explica esse processo. O [Byte Latent Transformer](https://arxiv.org/abs/2412.09871) pesquisa uma alternativa neural com bytes e agrupamentos dinâmicos. Treinar esse tipo de modelo ainda exige dados, capacidade computacional e avaliação.
+
+O Atlas Studio preserva a dedução simbólica e a aprendizagem por exemplos. A extensão em Rust compara janelas de três bytes, combina relevância, centralidade e diversidade e constrói variações de texto com contextos de quatro a doze caracteres. A variação aprende somente no material fornecido e descarta o índice após cada execução. Não há vocabulário de subpalavras, serviço de inferência ou medidor de créditos. Ainda existem unidades discretas, divisão de palavras na busca tradicional e credenciais temporárias de autenticação no pareamento. O projeto não implementa BLT nem um modelo de linguagem geral.
+
+O desenho do editor aproveita padrões públicos do [Canvas](https://openai.com/index/introducing-canvas/) e dos [Artifacts](https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them). A pesquisa em lote permite revisar as perguntas e conferir origens, duas etapas relevantes da [pesquisa aprofundada](https://openai.com/index/introducing-deep-research/). A navegação remota tem escopo menor que o [uso geral de computador](https://www.anthropic.com/news/3-5-models-and-computer-use).
+
+## Arquitetura e medições
+
+A biblioteca `native/studio.rs` expõe uma interface versionada com buffers limitados. A aplicação mantém a implementação de referência em Python e usa Rust quando a biblioteca compatível está disponível. O inicializador Windows é Rust. O diálogo, o controle de tarefas, a persistência e as regras permanecem em Python. A interface usa JavaScript e CSS locais.
+
+Medições na máquina de desenvolvimento, Windows x64, Python 3.14.11 e Rust 1.100.1 otimizado. Mediana de 31 chamadas após uma comparação de igualdade, em dados sintéticos. As durações incluem a travessia da interface nativa e excluem banco, rede e renderização.
+
+| Operação | Python | Rust | Razão de tempos |
+| --- | ---: | ---: | ---: |
+| Classificar 12 trechos | 621,90 µs | 37,20 µs | 16,72× |
+| Classificar 48 trechos | 8.170,40 µs | 499,80 µs | 16,35× |
+| Classificar 96 trechos | 31.443,50 µs | 2.037,70 µs | 15,43× |
+| Matriz com 20 opções e 12 critérios | 97,10 µs | 26,00 µs | 3,73× |
+| Variação de duas frases | 75,40 µs | 16,10 µs | 4,68× |
+
+Essas medições comparam as duas implementações das novas funções. Não medem ganho no aplicativo inteiro nem qualidade de conversação.
+
+### Em quais casos a revisão falha?
+
+Criei 20 pares curtos em português e usei esse conjunto para ajustar as regras. A primeira rodada sinalizou 5 de 11 divergências e gerou dois alertas indevidos. Depois de normalizar números, comparar unidades e separar períodos explícitos, a revisão sinalizou 9 das 11 divergências. Os 9 alertas citaram os dois trechos originais. Os outros 9 pares não produziram alertas indevidos. Em mais 8 exemplos, o filtro selecionou ou rejeitou o trecho esperado, inclusive distinguindo a sigla “IA” do final da palavra “economia”.
+
+O teste ainda falha ao comparar “A sala comporta 40 pessoas” com “A capacidade da sala é de 50 pessoas” ou “A loja está aberta” com “A loja está fechada”. O método depende de uma estrutura de frase parecida. A interpretação dos separadores decimais segue o idioma selecionado. O conjunto é pequeno e serviu para desenvolvimento. A qualidade em textos inéditos continua em aberto.
+
+## Próximas prioridades
+
+| Prioridade | Lacuna atual | Experimento e critério de decisão |
+| --- | --- | --- |
+| 1 · Qualidade em português | A análise confunde semelhança de escrita com significado e perde paráfrases. | Construir um conjunto separado com negações, unidades, prazos, fontes desatualizadas e perguntas sem resposta. Medir citações corretas, alertas indevidos e abstenção antes de alterar o motor. |
+| 2 · Geração livre | A recombinação não produz diálogo aberto, raciocínio geral nem programas arbitrários. | Avaliar um pequeno modelo local por bytes, com dados licenciados e comparação cega contra a base simbólica. Medir incoerência, memória, tempo de resposta e custo de treinamento. |
+| 3 · Projetos e arquivos | Há um documento por conversa e suporte a texto. | Experimentar vários documentos, PDFs e planilhas em leitores isolados. Testar retenção, exclusão, conteúdo malicioso e citações de página. |
+| 4 · Trabalho remoto | O celular só opera as funções concedidas. | Validar HTTPS privado e revogação em aparelhos reais antes de ampliar permissões. Manter confirmação, auditoria e interrupção local. |
+| 5 · Distribuição | A prévia é local e sem assinatura. | Testar em Windows limpo, revisar dependências e assinar o instalador antes de uma publicação oficial. |
+
+## Reproduzir a partir do código
+
+Com Python 3.9 ou posterior e um compilador Rust recente, execute os comandos na raiz. A biblioteca nativa é opcional ao executar do código-fonte. Para o aplicativo portátil ela já vem compilada.
+
+```powershell
+python packaging/build_native.py
+python -m atlas_lab
+```
+
+Para validação local, execute em outro terminal.
+
+```powershell
+cargo test --manifest-path native/Cargo.toml
+python -W error::ResourceWarning -m unittest discover -s tests
+node --test tests/test_service_worker.js
+python -m atlas_desktop --selftest
+python -m benchmarks.studio
+python -m benchmarks.studio_quality
+```
+
+O teste de navegador usa o Playwright, o Edge e o extra opcional de pareamento. Ele cria um banco temporário e simula duas fontes web e o HTTPS do celular.
+
+```powershell
+python -m pip install ".[companion]" playwright
+python -m benchmarks.studio_browser --channel msedge
+```
+
+O empacotador `packaging/windows/portable.py` exige Windows, o arquivo oficial `python-3.14.11-embed-amd64.zip` conferido por SHA-256 e uma pasta de destino nova. Use um ambiente Python 3.14 x64 com o extra de pareamento. Omita `--edition` para criar uma versão sem o acervo.
+
+```powershell
+python packaging/windows/portable.py --runtime python-3.14.11-embed-amd64.zip --out dist/AtlasStudio --edition ptwiki.sqlite3 --companion
+```

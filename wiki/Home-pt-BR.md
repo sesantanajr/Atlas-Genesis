@@ -2,6 +2,8 @@
 
 # Atlas Genesis 0.8.0
 
+O [guia do Atlas Studio](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/atlas-studio.pt-BR.md) cobre a prévia em código-fonte, incluindo Canvas, comparação com pesos e relatórios de pesquisa. O MSI 0.8.0 continua separado.
+
 [English](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home) · [Guia completo](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/memoria-adaptativa.md) · [Código-fonte](https://github.com/sesantanajr/Atlas-Genesis) · [Notas da versão](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.8.0)
 
 O Atlas Genesis é um assistente simbólico pessoal para consultar assuntos offline, aprender com exemplos e explicar deduções. Conversas, habilidades e anotações ficam no banco SQLite do usuário. Ele roda em CPU, sem IA generativa ou serviço pago por tokens.

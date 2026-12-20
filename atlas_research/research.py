@@ -164,7 +164,8 @@ class Researcher:
                 if first:
                     candidates.append((1., SearchResult("", r["url"], "", r["engine"])))
         if urls:
-            candidates = [(10.0 - i, SearchResult("", u, "", "user")) for i, u in enumerate(urls)]
+            # The operator selected the URL. Its contents still come from the web.
+            candidates = [(10.0 - i, SearchResult("", u, "", "direct")) for i, u in enumerate(urls)]
         else:
             plan = self.plan(request, enabled)
             for i, (name, q) in enumerate(plan):
@@ -451,6 +452,9 @@ class ResearchHost:
                 self._run(rid, req)
 
     def _run(self, rid: str, request: dict) -> None:
+        if request.get("reason") == "investigation" and self.mode() == "deny":
+            self._set(rid, state="error", stage="error", error="offline")
+            return
         self._set(rid, state="running", stage="search")
 
         def progress(stage, detail, done, total):

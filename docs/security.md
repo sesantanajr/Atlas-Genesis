@@ -1,5 +1,11 @@
 # Security guide and threat model
 
+## Studio source preview
+
+Canvas saves up to ten plaintext revisions per chat in the local database. Clearing the chat also clears the Canvas. Web reviews are transient until explicitly saved. A page selected by URL is web evidence, even when the address was typed by the operator. Report text and code are inert in the editor. Exported files require independent review.
+
+The standalone private companion remains read-only. [Studio controls](atlas-studio.pt-BR.md) use a separate, opt-in host. Its presentation grant only reads and moves a bounded slide counter. Its goal grant can pause and resume listed goals through the local worker with revision and session checks. Do not expose the Lab. A simulated proxy test does not verify real TLS, network policies or the physical device.
+
 ## Application 0.8.0
 
 Keep the unauthenticated local Lab on loopback. The optional companion is a separate read-only process, bound to 127.0.0.1 on port 18766. Never forward the Lab, its admin panel or the simulation port. Private HTTPS is an operator configuration still awaiting network and physical-device validation. Pairing grants one device label access to explicitly selected goal IDs. Revocation, expiry, CSRF checks and the application allowlist operate independently of network identity headers. The optional backup covers a full small database. The live file remains unencrypted.

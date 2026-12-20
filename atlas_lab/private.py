@@ -1,4 +1,4 @@
-"""Optional read-only companion. A different process and port from Atlas Lab.
+"""Optional companion. Standalone mode is strictly read-only.
 
 The operator grants specific goal ids. The ephemeral pairing code is delivered
 out of band. Closing this process revokes every outstanding session and code.
@@ -47,13 +47,23 @@ def _same(value, expected):
 
 class Companion:
     """One operator-selected device per process. An unpaired instance serves no data."""
-    def __init__(self, path, host, device, goals, scope=Scope(), clock=time.time):
+    def __init__(self, path, host, device, goals, scope=Scope(), clock=time.time, *,
+                 control_goals=(), worker=None, presenter=None):
         if not re.fullmatch(r"[a-z0-9-]+(?:\.[a-z0-9-]+)+\.ts\.net", host):
             raise ValueError("expected the private Serve hostname")
-        if not device or not goals or len(goals) > 50 or any(type(g) is not int or g < 1 for g in goals):
+        if not device or len(goals) > 50 or any(type(g) is not int or g < 1 for g in goals):
             raise ValueError("explicit device and goal allowlist required")
+        if bool(goals) == (presenter is not None):
+            raise ValueError("choose either goals or a presentation")
+        self.presenter = presenter
         self.path, self.host, self.clock = str(path), host, clock
         self.device, self.scope, self.goals = device, scope, frozenset(goals)
+        self.controls = frozenset(control_goals)
+        if (not self.controls <= self.goals or any(type(i) is not int for i in self.controls)
+                or self.controls and (worker is None or worker.scope != scope or
+                                      Path(worker.db_path).resolve() != Path(path).resolve())):
+            raise ValueError("control requires an explicit subset and matching local worker")
+        self.worker = worker
         self.box = _fernet()(_fernet().generate_key())
         self.pairing = None
         self.session = None
@@ -73,11 +83,12 @@ class Companion:
                 or not _same(data.get("device"), self.device)):
             raise PermissionError
         self.pairing = None
-        grant = json.dumps([self.device, asdict(self.scope), sorted(self.goals), self.clock() + TTL]).encode()
+        grant = json.dumps([self.device, asdict(self.scope), sorted(self.goals), sorted(self.controls),
+                            self.clock() + TTL]).encode()
         token = self.box.encrypt(grant).decode("ascii")
         csrf = secrets.token_urlsafe(24)
-        self.session = (token, csrf, self.clock() + TTL, self.scope, self.device, self.goals)
-        return {"csrf": csrf}, [("Set-Cookie", f"{SESSION}={token}; Secure; HttpOnly; SameSite=Strict; "
+        self.session = (token, csrf, self.clock() + TTL, self.scope, self.device, self.goals, self.controls)
+        return {"csrf": csrf, "presenter": self.presenter is not None}, [("Set-Cookie", f"{SESSION}={token}; Secure; HttpOnly; SameSite=Strict; "
                                               f"Path=/; Max-Age={TTL}")]
 
     def _read(self, data):
@@ -122,10 +133,52 @@ class Companion:
             for g in goals:
                 events = book.changes(g["id"])
                 result.append(dict(id=g["id"], revision=g["revision"], state=g["state"],
+                                   control=g["id"] in self.controls,
                                    text=describe(g, events, pt), card=card(g, events)))
             return {"goals": result}
         finally:
             m.close()
+
+    def _control(self, data, session):
+        gid, revision = data.get("goal"), data.get("revision")
+        if (type(gid) is not int or gid not in self.controls or type(revision) is not int
+                or not 1 <= revision <= 2**53 or data.get("confirmed") is not True
+                or set(data) - {"operation", "device", "lang", "goal", "revision", "confirmed"}):
+            raise PermissionError
+        action = data["operation"]
+        deadline = time.monotonic() + 4
+
+        def apply(atlas, job):
+            # The same writer and revision check as the local UI. Reject work
+            # that sat in the queue beyond its grant or the request deadline.
+            if (self.session is not session or self.clock() >= session[2] or time.monotonic() >= deadline
+                    or session[3:] != (self.scope, self.device, self.goals, self.controls)
+                    or atlas.memory.get("workspace.scope") != asdict(self.scope)):
+                return None
+            book = atlas.commitments
+            goal = book.get(gid)
+            expected = "active" if action == "pause" else "paused"
+            if (goal["state"] != expected or goal["revision"] != revision
+                    or goal["deadline"] is None or atlas.clock() >= goal["deadline"]):
+                return None
+            source = atlas.inventory.source
+            if action == "resume" and (not source or source != goal["source"]):
+                return None
+            updated = book.change(gid, revision, action, atlas.clock(), source=source)
+            atlas.memory.ucs.audit("companion", action, {"id": gid, "revision": updated["revision"]})
+            atlas.memory.commit()
+            return {"id": gid, "state": updated["state"], "revision": updated["revision"]}
+
+        try:
+            job = self.worker.submit("chat", apply, label="companion")
+        except RuntimeError:
+            raise PermissionError from None
+        if not job.wait(5):
+            self.worker.cancel(job.id)
+            raise PermissionError
+        if job.state != "done" or not job.result:
+            raise PermissionError
+        return job.result
 
     def _post(self, env):
         now = self.clock()
@@ -141,12 +194,17 @@ class Companion:
         if not 1 <= length <= 4096:
             raise ValueError
         data = json.loads(env["wsgi.input"].read(length))
-        if not isinstance(data, dict) or set(data) - {"code", "device", "operation", "lang", "text", "after", "previous"}:
+        keys = {"code", "device", "operation", "lang", "text", "after", "previous"}
+        if isinstance(data, dict) and data.get("operation") in ("pause", "resume"):
+            keys.update(("goal", "revision", "confirmed"))
+        if self.presenter is not None:
+            keys = {"code", "device", "operation", "lang", "revision"}
+        if not isinstance(data, dict) or set(data) - keys:
             raise PermissionError
         if data.get("operation") == "pair":
             return self._login(data)
         session = self.session
-        if (not session or now >= session[2] or session[3:] != (self.scope, self.device, self.goals)
+        if (not session or now >= session[2] or session[3:] != (self.scope, self.device, self.goals, self.controls)
                 or not _same(data.get("device"), self.device)
                 or not _same(env.get("HTTP_X_ATLAS_CSRF"), session[1])):
             raise PermissionError
@@ -154,11 +212,16 @@ class Companion:
         if SESSION not in cookie or not _same(cookie[SESSION].value, session[0]):
             raise PermissionError
         grant = json.loads(self.box.decrypt(cookie[SESSION].value.encode()))
-        if grant[:3] != [self.device, asdict(self.scope), sorted(self.goals)] or grant[3] <= now:
+        if (grant[:4] != [self.device, asdict(self.scope), sorted(self.goals), sorted(self.controls)]
+                or grant[4] <= now):
             raise PermissionError
         if data.get("operation") == "logout":
             self.revoke()
             return {}, [("Set-Cookie", f"{SESSION}=; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=0")]
+        if self.presenter is not None:
+            return self.presenter.remote(data.get("operation"), data.get("revision")), []
+        if data.get("operation") in ("pause", "resume"):
+            return self._control(data, session), []
         return self._read(data), []
 
     def __call__(self, env, start_response):

@@ -199,7 +199,7 @@ function renderWorker() {
   }
   mount(el, head(job || w.queued ? 'busy' : null, label), h('div', { class: 'meta', text: meta }), bar);
   renderUpdater();
-  document.getElementById('brand-sub').textContent = `v${st.version} · ${t('brand.local')}`;
+  document.getElementById('brand-sub').textContent = 'Studio · ' + st.studio + ' · v' + st.version;
 }
 
 function renderBanner() {

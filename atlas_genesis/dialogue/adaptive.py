@@ -45,6 +45,18 @@ def express(reply, brain):
         intro.append("Sem rodeios." if pt else "Straight to the point.")
     elif voice == "teacher":
         intro.append("Vamos por partes." if pt else "Let's take it step by step.")
+    elif voice == "analyst":
+        if kind == "lesson":
+            domains = {s.get("domain") for s in lesson.get("sources", []) if s.get("domain")}
+            intro.append((f"Domínios citados · {len(domains)}" if pt else f"Cited domains · {len(domains)}"))
+            if len(domains) < 2:
+                intro.append("Busque confirmação independente." if pt else "Seek independent confirmation.")
+        elif kind == "logic" and reply.get("has_answer"):
+            intro.append("A conclusão depende das premissas informadas." if pt else
+                         "The conclusion depends on the supplied premises.")
+        elif kind == "library":
+            intro.append("Confira a data da edição antes de usar estes dados." if pt else
+                         "Check the edition date before using these figures.")
     if level == "beginner" or voice == "teacher":
         if kind == "lesson":
             intro.append("Os números entre colchetes indicam as fontes." if pt else "Numbers in brackets refer to sources.")

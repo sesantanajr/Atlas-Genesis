@@ -86,6 +86,7 @@ class KnowledgeBaseTests(unittest.TestCase):
     def setUp(self):
         self.now = NOW
         self.atlas = AtlasGenesis(":memory:")
+        self.addCleanup(self.atlas.close)
         self.kb = KnowledgeBase(self.atlas.memory, clock=lambda: self.now)
         self.q = analyze("como criar uma política de acesso no painel exemplo?")
         self.assertEqual(self.kb.add_document(howto_doc(), topic=self.q["topic"])["status"], "new")

@@ -2,6 +2,8 @@
 
 # Atlas Genesis 0.8.0
 
+> **Atlas Studio em desenvolvimento.** Este código acrescenta Canvas com versões, análise de evidências, pesquisa em lote, modelos de dados Rust, comparação de decisões e apresentação com controle opcional. Os instaladores 0.8.0 abaixo correspondem à versão anterior. [Abrir o guia, as medições e os limites](docs/atlas-studio.pt-BR.md).
+
 **[English](README.md) · [Wiki em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · [Guia prático](docs/memoria-adaptativa.md) · [Novidades da versão](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.8.0)**
 
 O Atlas Genesis é um assistente simbólico pessoal. Você pode consultar assuntos sem internet, ensinar uma operação por exemplos e pedir que ele explique uma dedução. Ele usa a CPU e mantém a memória pessoal no SQLite. Funciona sem modelo generativo, GPU, chave de API ou cobrança por tokens.

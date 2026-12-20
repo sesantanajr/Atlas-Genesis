@@ -4,6 +4,7 @@
 // and lessons that cite their sources; "helped" / "wrong" teach it.
 // Text from the server always goes in as textContent; links only if http(s).
 import { goalView, localTime, term } from '../goal-view.js';
+import { createCanvas } from './canvas.js';
 import { get, post, runJob } from '../api.js';
 import { t, lang, num, secs } from '../i18n.js';
 import { h, icon, badge, mount, codeBlock, copyText, toast, errorText, spinner, openDialog, confirmDialog } from '../ui.js';
@@ -53,6 +54,7 @@ export function render(root, ctx, actions) {
   let busy = false;
   const pt = lang() === 'pt-BR';
   const thread = ctx.thread;
+  const canvas = createCanvas(root, ctx, thread, pt);
   let session = '';
   let draftKey = '';
   const sent = [];
@@ -315,7 +317,41 @@ export function render(root, ctx, actions) {
     return text;
   }
 
-  function follow(id, query, quiet) {
+  // Hold the combined report only in this live view. Loading an old chat
+  // must not silently rehydrate web excerpts from a completed research job.
+  function followGroup(items, plan, quiet = false) {
+    const answers = new Map();
+    function collect(id, reply) {
+      if (!plan || quiet || !alive) return;
+      answers.set(id, reply);
+      if (answers.size !== items.length) return;
+      const sections = items.map(({ id, query }, i) => {
+        const answer = answers.get(id);
+        const available = answer?.lesson?.sources?.length;
+        const urls = (answer?.lesson?.sources || []).map(s => '[' + s.n + '] ' + s.url).join('\n');
+        const note = available ? answer.review || (answer.text + '\n' + urls) :
+          (pt ? 'Nenhuma resposta com fonte disponível.' : 'No sourced answer available.');
+        const warning = answer?.lesson?.weak || answer?.lesson?.conflicts?.length ?
+          (pt ? 'Evidência limitada ou divergente.\n' : 'Limited or conflicting evidence.\n') : '';
+        return '## ' + (i + 1) + '. ' + query + '\n' + warning + note;
+      });
+      const report = sections.join('\n\n---\n\n');
+      const label = pt ? 'Relatório de pesquisa' : 'Research report';
+      list.append(h('section', { class: 'cv-research' }, h('strong', { text: label + ' · ' + items.length }),
+        h('p', { text: pt ? 'As referências são numeradas por consulta. Salve no Canvas para guardar os trechos.' :
+          'Citations are numbered per question. Save in Canvas to keep the excerpts.' }),
+        report.length <= 16000 ? h('button', { type: 'button', class: 'btn small primary',
+          text: pt ? 'Abrir relatório no Canvas' : 'Open report in Canvas',
+          onclick: () => canvas.open({ title: label, text: report }) }) :
+          h('button', { type: 'button', class: 'btn small',
+            text: pt ? 'Relatório extenso · Copiar texto completo' : 'Long report · Copy full text',
+            onclick: () => copyText(report) })));
+      scrollDown();
+    }
+    for (const item of items) follow(item.id, item.query, quiet, collect);
+  }
+
+  function follow(id, query, quiet, collect) {
     if (following.has(id)) return;
     following.add(id);
     const label = h('span', { class: 'meta', text: t('chat.r.stage.queued') });
@@ -331,18 +367,20 @@ export function render(root, ctx, actions) {
     const tick = async () => {
       if (!alive) return;
       let snap;
-      try { snap = await get(`/api/research/${id}?thread=${thread}`); } catch (_) { el.remove(); following.delete(id); return; }
+      try { snap = await get(`/api/research/${id}?thread=${thread}`); } catch (_) { el.remove(); following.delete(id); collect(id, null); return; }
       if (snap.state === 'done') {
         el.remove();
         following.delete(id);
         if (!quiet && snap.result) { add(snap.result); if (!snap.result.delayed) speak(snap.result.text); }
         if (quiet && shown && snap.result) add(snap.result);
+        collect(id, snap.result);
         ctx.poll();
         return;
       }
       if (snap.state === 'error') {
         el.remove();
         following.delete(id);
+        collect(id, null);
         if (!quiet || shown) add({ role: 'atlas', text: `${t('chat.r.stage.error')}: ${snap.error || ''}`, intent: { name: 'research_failed' } });
         return;
       }
@@ -371,7 +409,7 @@ export function render(root, ctx, actions) {
         const r = await post('/api/research/start', { token: a.token, always, thread });
         card.remove();
         if (always) toast(t('chat.r.allowed'), 'good', 7000);
-        for (const item of r.research || []) follow(item.id, item.query);
+        followGroup(r.research || [], a.reason === 'investigation');
       } catch (e) {
         if (e && e.status === 404) { card.remove(); toast(t('chat.r.expired'), 'warning', 7000); return; }
         lock(false);
@@ -399,7 +437,8 @@ export function render(root, ctx, actions) {
     const fresh = live || (typeof m.time === 'number' && Date.now() / 1000 - m.time < 540);
     if (a.status === 'consent' && a.token && fresh) return consentCard(m, acts);
     if (a.status === 'running') {
-      setTimeout(() => acts.forEach((x) => x.research_id && follow(x.research_id, x.query, !live)), 0);
+      setTimeout(() => followGroup(acts.filter(x => x.research_id).map(x => ({ id: x.research_id, query: x.query })),
+        a.reason === 'investigation', !live), 0);
       return null;
     }
     if (a.status === 'denied') return h('p', { class: 'muted', text: t('chat.r.denied') });
@@ -432,7 +471,7 @@ export function render(root, ctx, actions) {
         } });
       const download = () => {
         // Only builder-controlled base names are downloadable. Never render an HTML preview.
-        if (!/^[A-Za-z0-9-]+\.(?:html|py|js|ps1|txt)$/.test(file.name)) return;
+        if (!/^[A-Za-z0-9-]+\.(?:html|py|js|ps1|txt|rs)$/.test(file.name)) return;
         const url = URL.createObjectURL(new Blob([file.content], { type: 'application/octet-stream' }));
         const a = h('a', { href: url, download: file.name });
         document.body.appendChild(a);
@@ -445,6 +484,8 @@ export function render(root, ctx, actions) {
           h('span', { class: 'file-tag', text: file.name.split('.').pop().toUpperCase() }),
           h('strong', { class: 'file-name', text: file.name }),
           h('div', { class: 'file-actions' }, toggle,
+            h('button', { type: 'button', class: 'btn small ghost', text: 'Canvas',
+              onclick: () => canvas.open({ title: file.name, text: file.content }) }),
             h('button', { type: 'button', class: 'btn small ghost', text: t('common.copy'),
               onclick: () => copyText(file.content) }),
             h('button', { type: 'button', class: 'btn small primary', text: pt ? 'Baixar' : 'Download',
@@ -509,6 +550,11 @@ export function render(root, ctx, actions) {
         text: pt ? 'Carregar mais mudanças' : 'Load more changes' }) : null,
       m.delayed ? h('small', { text: (pt ? 'Pesquisa do pedido ' : 'Research for request ') + m.in_reply_to }) : null,
       m.lesson ? lessonCard(m) : null,
+      m.review ? h('details', { class: 'cv-research' },
+        h('summary', { text: pt ? 'Conferir trechos e fontes' : 'Check passages and sources' }),
+        h('p', { text: m.review }),
+        h('button', { type: 'button', class: 'btn small', text: pt ? 'Revisar no Canvas' : 'Review in Canvas',
+          onclick: () => canvas.open({ title: m.lesson.title, text: m.review }) })) : null,
       m.files?.length ? fileGroup(m.files) : null,
       m.guides?.length ? guideList(m.guides) : null,
       m.references ? h('div', { class: 'offline-cites' }, m.references.map(r =>
@@ -541,6 +587,8 @@ export function render(root, ctx, actions) {
       }) : null,
       details(m),
       h('div', { class: 'message-tools' },
+        m.text && !m.files?.length ? h('button', { type: 'button', class: 'tool-copy', title: pt ? 'Editar no Canvas' : 'Edit in Canvas',
+          onclick: () => canvas.open({ text: m.text, title: m.lesson?.title || '' }) }, icon('edit'), 'Canvas') : null,
         h('button', { class: 'tool-copy', type: 'button', title: pt ? 'Copiar resposta' : 'Copy answer',
           'aria-label': pt ? 'Copiar resposta' : 'Copy answer', onclick: async () => {
             try { await navigator.clipboard.writeText(m.text || ''); toast(pt ? 'Resposta copiada' : 'Answer copied', 'good'); }
@@ -616,6 +664,45 @@ export function render(root, ctx, actions) {
   }
 
   // -------------------------------------------------------------- dialogs
+  async function toolsMenu() {
+    const options = pt ? [
+      ['Página HTML', 'Crie um portfólio em HTML com o título "Meus projetos", tema escuro e contato.'],
+      ['Script para Intune', 'Crie um script de manutenção do Windows 11 para remediação no Intune.'],
+      ['Plano de estudos', 'Faça um plano de estudos sobre fotossíntese em 3 dias offline.'],
+      ['Conversor em Python', 'Crie um script em Python para converter CSV em JSON sem linhas duplicadas.'],
+    ] : [
+      ['HTML page', 'Build an HTML portfolio titled "My work" with a dark theme and contact.'],
+      ['Intune script', 'Create a Windows 11 maintenance script for Intune remediation.'],
+      ['Study plan', 'Make an offline study plan about fotossíntese in 3 days.'],
+      ['Python converter', 'Create a Python script to convert CSV to JSON without duplicates.'],
+    ];
+    const topics = pt ? ['Qual é a tecnologia?', 'Quais são os limites?', 'Que alternativas existem?'] :
+      ['What is the technology?', 'What are its limits?', 'Which alternatives exist?'];
+    const inputs = topics.map((label, i) => h('input', { type: 'text', maxlength: 180,
+      placeholder: label, 'aria-label': (pt ? 'Consulta ' : 'Question ') + (i + 1) }));
+    const title = pt ? 'Pesquisa avançada' : 'Advanced research';
+    const body = h('div', { class: 'cv-history' },
+      h('p', { text: pt ? 'Escreva até três consultas públicas. Revise o plano no chat antes de enviar para pesquisa na web.' :
+        'Enter up to three public queries. Review the plan in chat before submitting for web research.' }),
+      inputs.map((el, i) => h('label', { class: 'profile-field' }, (pt ? 'Consulta ' : 'Question ') + (i+1), el)),
+      h('strong', { text: pt ? 'Outros exemplos para o chat' : 'More examples for chat' }),
+      h('div', { class: 'cv-row cv-apply' }, options.map(([label], i) =>
+        h('button', { class: 'btn small', type: 'button', text: label,
+          onclick: e => e.target.closest('dialog').close('ex' + i) }))));
+    const choice = await openDialog({ title, body, actions: [
+      { label: t('common.cancel'), value: '' },
+      { label: pt ? 'Montar plano' : 'Build plan', value: 'plan', primary: true }] });
+    if (!choice || !alive) return;
+    const list = inputs.map(el => el.value.trim()).filter(Boolean);
+    if (choice === 'plan' && !list.length) {
+      toast(pt ? 'Digite pelo menos uma consulta.' : 'Enter at least one question.', 'warning');
+      return;
+    }
+    const prompt = choice === 'plan' ? (pt ? 'investigar: ' : 'investigate: ') + list.join(' | ') : options[Number(choice.slice(2))][1];
+    if (!input.value.trim() || await confirmDialog({ title, text: pt ? 'Substituir a mensagem em edição?' : 'Replace the current message?',
+      confirm: pt ? 'Substituir' : 'Replace' })) insert(prompt);
+  }
+
   async function showSkills() {
     let data;
     try { data = await get('/api/chat/skills?thread=' + thread); } catch (e) { toast(errorText(e), 'warning'); return; }
@@ -745,7 +832,7 @@ export function render(root, ctx, actions) {
     const interruptions = select('interruptions', [['changes','Mudanças','Changes'],['alerts','Só alertas','Alerts only'],['none','Nenhuma','None']]);
     const quiet = h('input', { value: cfg.quiet || '', placeholder: '22:00-07:00', maxlength: 11 });
     const zone = h('input', { value: cfg.zone || 'America/Sao_Paulo', maxlength: 64 });
-    const tone = select('voice', [['direct','Direto','Direct'],['teacher','Didático','Teacher'],
+    const tone = select('voice', [['direct','Direto','Direct'],['teacher','Didático','Teacher'],['analyst','Analista','Analyst'],
       ['playful','Bem-humorado','Playful'],['grumpy','Ranzinza','Grumpy']]);
     const level = select('level', [['auto','Automático','Auto'],['beginner','Iniciante','Beginner'],['expert','Especialista','Expert']]);
     const format = select('format', [['auto','Automático','Auto'],['short','Resumido','Brief'],['steps','Passos primeiro','Steps first']]);
@@ -805,6 +892,7 @@ export function render(root, ctx, actions) {
     if (!(await confirmDialog({ title: t('chat.clear'), text: t('chat.clearText'), confirm: t('chat.clear'), danger: true }))) return;
     try {
       await runJob('/api/chat/clear', { thread });
+      canvas.clear(session);
       sent.length = 0;
       input.value = '';
       try { if (draftKey) sessionStorage.removeItem(draftKey); } catch (_) { /* storage off */ }
@@ -818,22 +906,24 @@ export function render(root, ctx, actions) {
   // --------------------------------------------------------------- layout
   const action = (i, label, onClick, full = false) => h('button', { class: 'action-link', type: 'button',
     onclick: onClick, title: label, 'aria-label': label }, icon(i), full && h('span', { text: label }));
-  mount(actions, action('target', pt ? 'Objetivos' : 'Goals', showGoals, true), action('layers', t('chat.skillsButton'), showSkills),
+  const trigger = action('edit', 'Canvas', canvas.toggle, true);
+  trigger.classList.add('canvas-trigger');
+  mount(actions, trigger, action('target', pt ? 'Objetivos' : 'Goals', showGoals, true), action('layers', t('chat.skillsButton'), showSkills),
     action('archive', t('chat.clear'), clearChat), action('user', t('chat.settings'), showSettings, true));
   const picks = pt ? [
+    ['edit', 'Abrir Canvas', 'Escrever e revisar um documento', () => canvas.open(null, 'review')],
+    ['gate', 'Comparar opções', 'Testar pesos e critérios', () => canvas.open(null, 'compare')],
+    ['cpu', 'Desenvolver em Rust', 'Gerar estruturas com JSON', () => canvas.open(null, 'rust')],
     ['target', 'Acompanhar grupo', 'Definir prazo e alertas de sincronização', null],
     ['spark', 'Ensinar uma regra', 'Investigar fatos e ver a prova', 'lógica: Todo projeto exige uma licença.'],
-    ['layers', 'Criar scripts', 'Detecção e remediação no Intune', 'Crie um script de manutenção do Windows 11 para remediação no Intune.'],
-    ['globe', 'Montar uma página', 'HTML e CSS em um arquivo', 'Crie um portfólio em HTML com o título "Meus projetos", tema escuro e contato.'],
-    ['book', 'Estudar offline', 'Revisão com perguntas e respostas', 'Faça um plano de estudos sobre fotossíntese em 3 dias offline.'],
-    ['cpu', 'Programar em Python', 'Converter uma tabela CSV em JSON', 'Crie um script em Python para converter CSV em JSON sem linhas duplicadas.']
+    ['book', 'Dossiê local', 'Cruzar notas e referências', () => canvas.open(null, 'dossier')]
   ] : [
+    ['edit', 'Open Canvas', 'Write and review a document', () => canvas.open(null, 'review')],
+    ['gate', 'Compare options', 'Test weights and criteria', () => canvas.open(null, 'compare')],
+    ['cpu', 'Develop in Rust', 'Generate structs from JSON', () => canvas.open(null, 'rust')],
     ['target', 'Monitor a group', 'Set a deadline and sync alerts', null],
     ['spark', 'Teach a rule', 'Explore facts and see the proof', 'logic: Every project requires a licence.'],
-    ['layers', 'Create scripts', 'Intune detection and remediation', 'Create a Windows 11 maintenance script for Intune remediation.'],
-    ['globe', 'Build a web page', 'HTML and CSS in one file', 'Build an HTML portfolio titled "My work" with a dark theme and contact.'],
-    ['book', 'Study offline', 'Review with practice questions', 'Make an offline study plan about fotossíntese in 3 days.'],
-    ['cpu', 'Write Python', 'Convert a CSV table to JSON', 'Create a Python script to convert CSV to JSON without duplicates.']
+    ['book', 'Local dossier', 'Cross-check notes and references', () => canvas.open(null, 'dossier')]
   ];
   const insert = text => {
     input.value = text;
@@ -842,22 +932,25 @@ export function render(root, ctx, actions) {
   };
   mount(starters, h('div', { class: 'welcome-hero' },
     mark(60),
-    h('h2', { text: pt ? 'O que vamos acompanhar?' : 'What shall we track?' }),
-    h('p', { text: pt ? 'Monitore um grupo, investigue uma mudança ou ensine o Atlas com exemplos.' : 'Track a group, investigate a change or teach Atlas with examples.' })),
+    h('h2', { text: pt ? 'O que vamos explorar?' : 'What shall we explore?' }),
+    h('p', { text: pt ? 'Investigue uma ideia, compare alternativas ou trabalhe em um texto no Canvas.' : 'Investigate an idea, compare options or work on a draft in Canvas.' })),
     h('div', { class: 'picks' }, picks.map(([i,title,desc,example]) =>
-      h('button', { type: 'button', class: 'pick', onclick: () => example ? insert(example) : showGoals(true) },
+      h('button', { type: 'button', class: 'pick', onclick: typeof example === 'function' ? example : () => example ? insert(example) : showGoals(true) },
         h('span', { class: 'pick-icon' }, icon(i)), h('span', null, h('strong', { text: title }), h('small', { text: desc }))))));
   const mode = (i, label, prefix) => h('button', { class: 'mode', type: 'button', onclick: () =>
     insert(prefix + input.value.replace(/^(?:offline: |pesquise |research |lógica: |logic: )/i, '')) }, icon(i), label);
   mount(inputModes, mode('book', 'Offline', 'offline: '), mode('globe', pt ? 'Pesquisar' : 'Research', pt ? 'Pesquise ' : 'Research '),
-    mode('cpu', pt ? 'Lógica' : 'Logic', pt ? 'lógica: ' : 'logic: '), voice, stop);
+    mode('cpu', pt ? 'Lógica' : 'Logic', pt ? 'lógica: ' : 'logic: '),
+    h('button', { class: 'mode', type: 'button', onclick: toolsMenu,
+      title: pt ? 'Pesquisa avançada e exemplos' : 'Advanced research and examples' },
+      icon('layers'), pt ? 'Ferramentas' : 'Tools'), voice, stop);
   root.classList.add('is-empty');
   const pulse = h('button', { class: 'watch-pulse', type: 'button', hidden: true, onclick: showGoals });
   mount(root, h('section', { class: 'card chat' }, pulse, list, starters,
     h('div', { class: 'composer-area' },
       h('div', { class: 'composer' }, input, h('div', { class: 'compose-bottom' }, inputModes, sendBtn)),
       h('p', { class: 'chat-foot', text: pt ? 'Memória local  ·  Enter envia  ·  Shift + Enter quebra a linha' :
-        'Local memory  ·  Enter to send  ·  Shift + Enter for a new line' }))));
+        'Local memory  ·  Enter to send  ·  Shift + Enter for a new line' }))), canvas.panel);
   (async () => {
     try {
       const data = await get('/api/chat/history?limit=300&thread=' + thread);
@@ -927,5 +1020,5 @@ export function render(root, ctx, actions) {
   };
   document.addEventListener('visibilitychange', notices);
   const timer = setInterval(notices, 30000);
-  return () => { alive = false; stopAudio(); clearInterval(timer); document.removeEventListener('visibilitychange', notices); root.classList.remove('is-empty'); };
+  return () => { alive = false; canvas.destroy(); stopAudio(); clearInterval(timer); document.removeEventListener('visibilitychange', notices); root.classList.remove('is-empty'); };
 }

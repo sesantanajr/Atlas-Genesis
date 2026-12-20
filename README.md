@@ -2,6 +2,8 @@
 
 # Atlas Genesis 0.8.0
 
+> **Atlas Studio preview in this checkout.** Edit a versioned Canvas, compare choices, review evidence, research up to three questions or infer Rust structs from JSON. Build the optional native engine with `python packaging/build_native.py`, then run `python -m atlas_lab`. The published 0.8.0 installers below predate these changes. [Technical decision](docs/adr/0021-studio.md) · [Portuguese guide](docs/atlas-studio.pt-BR.md)
+
 **[Português do Brasil](README.pt-BR.md) · [Baixar para Windows em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.8.0/AtlasGenesis-0.8.0-x64-pt-BR.msi) · [Wiki em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR)**
 
 Atlas Genesis is a personal symbolic assistant. Look up a subject offline, teach it a procedure by example or ask it to explain a deduction. It runs on your CPU and keeps your personal memory in SQLite. No generative model, GPU, paid API or inference service is required.

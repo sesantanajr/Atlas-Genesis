@@ -44,7 +44,7 @@ from ..representation.interpreter import run
 from . import arith, commands
 from ..knowledge.adaptive import Adaptive
 from .adaptive import express, local
-from . import goals, offline, workshop
+from . import goals, offline, studio, workshop
 from .practice import practice
 from ..knowledge.notebook import private
 from .research import LESSON_INTENTS, ResearchMixin
@@ -456,6 +456,10 @@ class Conversation(ResearchMixin):
 
     # ----------------------------------------------------------- routing
     def _dispatch(self, text: str, lang: str) -> dict:
+        result = studio.command(self, text, lang)
+        if result:
+            self.state["pending"] = None
+            return result
         folded = fold(text)
         exercise = practice(self, text, lang)
         if exercise:

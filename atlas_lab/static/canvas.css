@@ -1,0 +1,117 @@
+/* The editor shares the shell's colour scheme and never interprets user HTML. */
+.canvas-trigger { color:var(--accent); background:var(--accent-soft); font-weight:600 }
+.cv-research { border:1px solid var(--line); border-radius:12px; padding:12px; font-size:13px; overflow-wrap:anywhere }
+.cv-research summary { cursor:pointer; color:var(--accent); font-weight:600 }
+.chat-log > .cv-research { border-color:var(--accent-line); background:var(--surface-2); flex:none; margin-left:42px }
+.chat-log > .cv-research p { margin:8px 0 14px }
+.cv-history .profile-field { gap:3px; font-size:13px }
+.cv-history .cv-row { justify-content:flex-start }
+.msg .cv-research p { margin:12px 0 }
+#view.with-canvas { display:grid; grid-template-columns:minmax(320px, .9fr) minmax(446px, 1.1fr); overflow:hidden }
+.with-canvas .card.chat { width:100%; min-width:0; overflow:auto; min-height:0 }
+.with-canvas .welcome, .with-canvas .composer-area { width:calc(100% - 32px) }
+.with-canvas .welcome-hero { padding:20px; min-height:0 }
+.with-canvas .welcome-hero p { max-width:85%; font-size:13px }
+.with-canvas .welcome-hero h2 { font-size:25px; max-width:none }
+.with-canvas .welcome-hero img { width:34px; height:34px }
+.with-canvas .picks { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px }
+.with-canvas .pick { align-items:center; gap:7px; padding:9px; min-height:52px }
+.with-canvas .pick .pick-icon { width:28px; height:28px; border-radius:9px }
+.with-canvas .pick strong { font-size:12.5px }
+.with-canvas .pick small { display:none }
+.with-canvas .mode { font-size:12px; padding:6px 8px }
+.with-canvas .mode:not(.voice-mode) svg { display:none }
+.with-canvas .chat-log { padding:20px 16px }
+.with-canvas .msg { min-width:0; gap:9px; font-size:14px; overflow-wrap:anywhere }
+.with-canvas .msg .bubble { min-width:0 }
+.with-canvas .chat-foot { font-size:11px }
+.with-canvas .message-tools { flex-wrap:wrap }
+.with-canvas .file-head { flex-wrap:wrap }
+.with-canvas .file-actions { flex-wrap:wrap }
+.with-canvas .avatar, .with-canvas .avatar img { width:26px; height:26px }
+#view.wide-canvas { grid-template-columns:minmax(0,1fr) }
+.wide-canvas .card.chat { display:none }
+.cv { --pad:clamp(14px, 1.5vw, 26px); display:flex; flex-direction:column; min-height:0; min-width:0;
+  background:var(--surface); color:var(--ink); border-left:1px solid var(--line-2); overflow:auto }
+.cv-row { display:flex; align-items:center; gap:8px; min-width:0 }
+.cv-head { padding:10px var(--pad); border-bottom:1px solid var(--line); color:var(--accent);
+  background:var(--surface-2); font-size:14px }
+.cv-state, .cv-count, .cv-result small { color:var(--ink-2); font-size:12px; font-variant-numeric:tabular-nums }
+.cv-grow { flex:1 }
+.cv .cv-icon { flex:none; width:30px; padding:0; justify-content:center }
+.cv .btn[aria-pressed=true] { background:var(--accent-soft); color:var(--accent) }
+.cv-tools { padding:16px var(--pad) 10px; gap:5px }
+.cv .cv-title { flex:1; padding:5px 0; min-width:0; background:none; border:none; font:650 18px/1.35 var(--sans);
+  color:var(--ink); letter-spacing:-.4px; border-radius:0 }
+.cv .cv-title:focus { box-shadow:none; outline:none; border-bottom:1px solid var(--accent-line) }
+.cv .cv-paper { flex:1; min-height:110px; width:100%; overflow:auto; border:0; resize:none; border-radius:0;
+  background:var(--surface); margin:0; padding:10px var(--pad) 24px; color:var(--ink); font:400 15px/1.75 var(--sans);
+  caret-color:var(--accent); tab-size:4; outline-offset:-2px; overflow-wrap:anywhere }
+.cv .cv-paper:focus { outline:none; box-shadow:inset 2px 0 var(--accent-line) }
+.cv .cv-code,.cv pre { font:13px/1.7 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere; tab-size:4 }
+.cv .cv-preview h2,.cv .cv-preview h3,.cv .cv-preview h4 { margin:.4em 0; line-height:1.4 }
+.cv .cv-preview p { margin:0; white-space:pre-wrap }
+.cv-footer { padding:10px var(--pad); border-top:1px solid var(--line) }
+.cv-assist { display:grid; gap:10px; padding:14px var(--pad) 17px; border-top:1px solid var(--line); background:var(--surface-2) }
+.cv-prompt { font-size:12px; color:var(--ink-2); line-height:1.5; justify-content:space-between }
+.cv-assist .cv-sample { flex:none; color:var(--accent); font-weight:600; border-color:var(--accent-line); background:var(--surface) }
+.cv-controls { flex-wrap:wrap }
+.cv-controls input, .cv-controls select, .cv-history select { font:13px var(--sans); min-width:0; color:var(--ink);
+  border:1px solid var(--line-2); border-radius:9px; background:var(--surface); padding:8px 10px; height:38px }
+.cv-controls input { flex:1 1 120px; width:120px }
+.cv-controls select { flex:1 1 140px }
+.cv-controls .btn { min-height:38px; padding:0 14px; justify-content:center }
+.cv-result { flex:0 1 auto; min-height:140px; max-height:42%; display:flex; flex-direction:column; gap:8px;
+  margin:0 var(--pad) 14px; padding:10px 13px 12px; background:var(--surface-2); border:1px solid var(--accent-line); border-radius:14px }
+.cv-result .cv-row { color:var(--accent); font-size:13px }
+.cv-readout { overflow:auto; overscroll-behavior:contain; min-height:52px; padding-right:7px }
+.cv-readout p { margin:0; white-space:pre-wrap; font:14px/1.6 var(--sans); overflow-wrap:anywhere }
+.cv-apply { flex-wrap:wrap; justify-content:flex-end }
+.cv-history { display:grid; gap:16px; font-size:14px }
+.cv-history select { width:100% }
+.cv-diff { font:13px/1.65 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere; margin-top:10px }
+.cv-diff del,.cv-diff ins { display:block; padding:10px; border-left:3px solid; text-decoration:none }
+.cv-diff del { background:#c6554b18; border-color:#bb4c43 }
+.cv-diff ins { background:#37856018; border-color:#378560 }
+.cv-weight, .cv-score { display:grid; grid-template-columns:minmax(62px,1fr) 2fr 50px; align-items:center; gap:12px;
+  font-variant-numeric:tabular-nums; font-size:13px; overflow-wrap:anywhere }
+.cv-weight input, .cv-score meter { width:100%; min-width:0; accent-color:var(--accent) }
+.cv-weight output,.cv-score strong { text-align:right }
+.cv-chart { display:grid; gap:8px }
+.cv-chart p { font-size:13px; margin:5px 0 0 }
+.cv-chart .cv-row { justify-content:space-between; flex-wrap:wrap }
+.cv-chart .cv-row strong { overflow-wrap:anywhere }
+.cv-chart summary { color:var(--accent); font-size:13px; cursor:pointer }
+.cv-chart meter { height:14px; appearance:none; background:transparent; border:none }
+.cv-chart meter::-webkit-meter-bar { background:var(--line); border:none; border-radius:10px }
+.cv-chart meter::-webkit-meter-optimum-value { background:var(--accent); border-radius:10px }
+.cv-chart meter::-moz-meter-bar { background:var(--accent); border-radius:10px }
+dialog.cv-deck { width:100vw; height:100dvh; max-width:none; max-height:none; border-radius:0; border:none; padding:0; margin:0 }
+dialog.cv-deck[open] { display:grid; grid-template-rows:auto minmax(0,1fr) auto; background:var(--surface) }
+.cv-deck .cv-row { padding:18px 4vw; background:var(--surface-2); gap:15px; color:var(--accent); justify-content:center }
+.cv-deck .cv-row strong { overflow-wrap:anywhere }
+.cv-slide { overflow:auto; overflow-wrap:anywhere; padding:7vh 10vw; font:clamp(19px,2.1vw,40px)/1.6 var(--sans); white-space:pre-wrap }
+.cv-slide h2,.cv-slide h3 { font-size:1.8em; line-height:1.25; margin-bottom:1em; letter-spacing:-.025em; color:var(--accent) }
+.cv-slide pre { white-space:pre-wrap }
+@media (max-width:1080px) {
+  #view.with-canvas { grid-template-columns:minmax(0,1fr) }
+  .with-canvas .card.chat, .cv .cv-expand { display:none }
+  .cv { border-left:none }
+}
+@media (max-width:590px) {
+  [data-page="chat"] .page-head .row { gap:1px }
+  [data-page="chat"] .page-head { flex-wrap:nowrap; padding-left:48px }
+  [data-page="chat"] .page-head h1 { font-size:15px }
+  [data-page="chat"] .page-head .action-link { padding:7px }
+  .cv-head,.cv-footer,.cv-apply { gap:4px }
+  .cv-head .btn,.cv-apply .btn { font-size:12px; padding:0 6px }
+  .cv-tools { padding-top:8px }
+  .cv .cv-title { font-size:16px }
+  .cv-assist { padding-block:9px; gap:6px }
+  .cv-controls input { order:-1; flex-basis:100% }
+  .cv-result { margin:0 8px 6px; padding:6px 8px; min-height:155px }
+  .cv .cv-paper { font-size:16px }
+  .cv .cv-code { font-size:13px }
+  .message-tools,.file-actions { flex-wrap:wrap }
+}
+@media (max-width:364px) { [data-page="chat"] .page-head h1 { position:absolute; clip-path:inset(100%) } }

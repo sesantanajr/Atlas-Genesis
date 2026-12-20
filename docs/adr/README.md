@@ -30,6 +30,7 @@ what evidence would justify revisiting it.
 | [0018](0018-isolated-adapters.md) | Adaptadores opcionais e acesso privado | Proposed | 2026-12-16 |
 | [0019](0019-incremental-retraction.md) | Retração incremental na CIR | Proposed | 2026-12-16 |
 | [0020](0020-calibration-and-time.md) | Calibração por domínio e evidência temporal | Proposed | 2026-12-16 |
+| [0021](0021-studio.md) | Bounded Rust inference, Canvas revisions and paired controls | Proposed | 2026-12-19 |
 
 ## How the decisions fit together
 

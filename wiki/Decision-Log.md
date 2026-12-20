@@ -28,6 +28,7 @@ Architectural decisions are recorded as Architecture Decision Records (ADRs) in 
 | 0018 | Isolated adapters | Restrict the optional companion to explicitly granted read capabilities. | Proposed, 2026-12-16 |
 | 0019 | Incremental retraction | Recompute dependent predicates where safe and compare with full closure. | Proposed, 2026-12-16 |
 | 0020 | Domain calibration and time evidence | Keep program confidence within its measured population. Compare reported times to immutable incident thresholds. | Proposed, 2026-12-16 |
+| [0021](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/adr/0021-studio.md) | Studio preview | Use bounded native analysis, explicit saves and scoped presentation or goal control. | Proposed, 2026-12-19 |
 
 The repository's [ADR index](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/adr/README.md) explains how the decisions fit together.
 

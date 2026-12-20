@@ -23,6 +23,7 @@ from typing import List, Optional, Sequence
 from atlas_genesis.core.atlas import AtlasConfig, AtlasGenesis
 from atlas_genesis.core.task import Task
 from atlas_genesis.dialogue import Conversation
+from atlas_genesis.dialogue import studio
 from atlas_genesis.language.controlled import format_value, parse_examples, parse_inputs
 from atlas_genesis.learning.curriculum import build_suite, generate
 from atlas_genesis.representation import types as T
@@ -280,7 +281,24 @@ def op_study(atlas: AtlasGenesis, job, docs: List[dict], request: dict, trace: O
     """Learn what the research read, and answer the question with a lesson."""
     job.progress = {"stage": "learn", "documents": len(docs)}
     atlas.memory.ucs.audit("research", "read", {"pages": len(docs)})
-    return Conversation(atlas, thread=request.get("thread", "main")).study(docs, request, trace)
+    conv = Conversation(atlas, thread=request.get("thread", "main"))
+    reply = conv.study(docs, request, trace)
+    # Add a transient second reading only after the lesson's retention policy
+    # has run. Never promote a rejected page or persist raw research passages.
+    lesson = reply.get("lesson") or {}
+    allowed = {s["url"] for s in lesson.get("sources", []) if s.get("url")}
+    sources = [{"title": (doc.get("title") or doc["url"])[:160], "url": doc["url"],
+                "procedure": request.get("intent") == "howto",
+                "body": "\n".join(b["text"][:800] for b in doc.get("blocks", [])[:40]
+                                  if b.get("kind") == "para" and b.get("text"))[:4000]}
+               for doc in docs if doc.get("url") in allowed][:10]
+    if sources and not lesson.get("conflicts"):
+        focus = request.get("keywords") or request.get("query") or ""
+        analysis = studio.execute(conv.brain, "review", "", focus[:180],
+                                  reply.get("lang", "pt-BR"), sources=sources)
+        if analysis["output"]:
+            reply["review"] = analysis["output"]
+    return reply
 
 
 def op_study_failed(atlas: AtlasGenesis, job, request: dict, error: str) -> dict:
@@ -349,7 +367,10 @@ def op_notebook(atlas, job, action, args):
 
 
 def op_chat_clear(atlas: AtlasGenesis, job, thread="main") -> dict:
-    Conversation(atlas, thread=thread).clear_history()
+    from . import canvas
+    conv = Conversation(atlas, thread=thread)
+    canvas.erase(atlas.memory, thread, canvas.read(atlas.memory, thread)["revision"])
+    conv.clear_history()
     return {"cleared": True}
 
 

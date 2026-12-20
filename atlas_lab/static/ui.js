@@ -57,6 +57,7 @@ export function mount(el, ...children) {
 // ------------------------------------------------------------------ icons
 // Simple 24x24 line icons drawn for Atlas Lab.
 const ICONS = {
+  download: [['path', { d: 'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4' }]],
   lab: [['path', { d: 'M9 3h6M10 3v6l-5.4 9.3A1.8 1.8 0 0 0 6.2 21h11.6a1.8 1.8 0 0 0 1.6-2.7L14 9V3M7.4 15h9.2' }]],
   evolution: [['polyline', { points: '3 17 9 11 13 15 21 7' }], ['polyline', { points: '15 7 21 7 21 13' }]],
   training: [['path', { d: 'M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4' }]],

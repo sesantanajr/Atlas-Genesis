@@ -119,3 +119,69 @@ class CompanionTests(unittest.TestCase):
         with AtlasGenesis(str(dest)) as a:
             self.assertEqual(len(a.commitments.list()), 2)
             self.assertTrue(a.memory.ucs.verify_audit())
+
+    def test_read_only_pair_cannot_control(self):
+        self.login()
+        g = self.request("goals")["goals"][0]
+        self.assertFalse(g["control"])
+        self.request("pause", 403, goal=1, revision=g["revision"], confirmed=True)
+
+    def test_presentation_never_discloses_text_or_goals(self):
+        from atlas_lab.presenter import Presenter
+        slides = Presenter(clock=lambda: self.time)
+        self.app = Companion(self.path, self.host, "phone", [], presenter=slides, clock=lambda: self.time)
+        self.login()
+        self.request("goals", 403)
+        self.request("start", 403)
+        self.request("next", 403, revision=0)
+        key = slides.local("start", "", 3)["key"]
+        status = self.request("poll")
+        self.assertEqual(set(status), {"slide", "count", "revision"})
+        self.assertEqual(self.request("next", revision=status["revision"])["slide"], 2)
+        self.request("next", 403, revision=status["revision"])
+        local = slides.local("poll", key, 0)
+        self.assertEqual(local["slide"], 2)
+        self.assertEqual(self.request("back", revision=local["revision"])["slide"], 1)
+        self.request("stop", 403)
+        self.time += 16
+        self.assertEqual(self.request("poll")["count"], 0)
+        self.request("next", 403, revision=slides.revision)
+        with self.assertRaises(PermissionError):
+            slides.local("next", key, 0)
+        fresh = slides.local("start", "", 4)
+        with self.assertRaises(PermissionError):
+            slides.local("stop", key, 0)
+        slides.local("stop", fresh["key"], 0)
+        self.assertEqual(self.request("poll")["count"], 0)
+
+    def test_scoped_control_uses_worker_and_rechecks_revision(self):
+        from atlas_lab.server import LabApp
+        lab = LabApp(str(self.path), "test", autopilot=False, clock=self.fleet.clock,
+                     catalogue=self.fleet.catalogue)
+        lab.start(port=0, background=True)
+        self.addCleanup(lab.stop)
+        with self.assertRaises(ValueError):
+            Companion(self.path, self.host, "phone", [1], control_goals=[2], worker=lab.worker)
+        self.app = Companion(self.path, self.host, "phone", [1, 2], clock=lambda: self.time,
+                             control_goals=[1], worker=lab.worker)
+        self.login()
+        first, second = self.request("goals")["goals"]
+        self.assertTrue(first["control"])
+        self.assertFalse(second["control"])
+        fields = dict(goal=1, revision=first["revision"], confirmed=True)
+        for invalid in ({"goal": True}, {"confirmed": 1}, {"revision": True}, {"goal": 2},
+                        {"confirmed": False}, {"text": "action"}):
+            self.request("pause", 403, **{**fields, **invalid})
+        self.request("cancel", 403, **fields)
+        self.request("pause", 403, origin="https://other.invalid", **fields)
+        paused = self.request("pause", **fields)
+        self.assertEqual(paused["state"], "paused")
+        self.request("resume", 403, **fields)
+        self.request("pause", 403, **fields)
+        fields["revision"] = paused["revision"]
+        self.assertEqual(self.request("resume", **fields)["state"], "active")
+        self.request("resume", 403, **fields)
+        self.app.revoke()
+        self.request("pause", 403, **fields)
+        with lab.views.memory() as memory:
+            self.assertTrue(memory.ucs.verify_audit())

@@ -30,6 +30,7 @@ function reset() {
   csrf = device = '';
   form.reset();
   byId('lookup').reset();
+  byId('lookup').hidden = false;
   list.replaceChildren();
   view.hidden = true;
   form.hidden = false;
@@ -53,11 +54,33 @@ async function refresh(text) {
   previous = data.goals.length === 1 ? data.goals[0].id : null;
   byId('notice').textContent = '';
   byId('status').textContent = data.clarify ? (pt ? 'Qual objetivo?' : 'Which goal?') :
+    data.goals.some(g => g.control) ? (pt ? 'Pausa e retomada autorizadas' : 'Pause and resume enabled') :
     (pt ? 'Somente leitura' : 'Read only');
   list.replaceChildren(...data.goals.map(g => {
     const card = document.createElement('article');
     card.className = 'goal-entry';
     card.append(goalView(g.card, pt));
+    if (g.control && ['active', 'paused'].includes(g.state)) {
+      const pause = g.state === 'active';
+      const op = pause ? 'pause' : 'resume';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn';
+      button.textContent = (pause ? (pt ? 'Pausar meta ' : 'Pause goal ') :
+        (pt ? 'Retomar meta ' : 'Resume goal ')) + '#' + g.id;
+      button.onclick = async () => {
+        if (!window.confirm(button.textContent + '?')) return;
+        button.disabled = true;
+        try {
+          await call(op, { goal: g.id, revision: g.revision, confirmed: true });
+          if (id === sessionId) await refresh('');
+        } catch (_) {
+          if (id === sessionId) byId('notice').textContent = pt ?
+            'Não foi possível confirmar. Consulte a meta de novo.' : 'Could not confirm. Refresh the goal.';
+        } finally { button.disabled = false; }
+      };
+      card.append(button);
+    }
     return card;
   }));
 }
@@ -78,6 +101,38 @@ function denied() {
   reset();
   byId('status').textContent = pt ? 'Consulta ou sessão indisponível.' : 'Request or session unavailable.';
 }
+
+async function slides(id) {
+  byId('lookup').hidden = true;
+  byId('status').textContent = pt ? 'Canvas · Apresentação' : 'Canvas · Presentation';
+  const prev = document.createElement('button'), next = document.createElement('button');
+  prev.className = 'btn';
+  next.className = 'btn primary';
+  prev.textContent = pt ? 'Voltar' : 'Previous';
+  next.textContent = pt ? 'Avançar' : 'Next';
+  list.replaceChildren(prev, next);
+  let revision = 0, busy = false;
+  async function move(operation) {
+    if (busy || id !== sessionId) return;
+    busy = true;
+    prev.disabled = next.disabled = true;
+    try {
+      const r = await call(operation, { revision });
+      if (id !== sessionId) return;
+      revision = r.revision;
+      byId('notice').textContent = r.count ? r.slide + ' / ' + r.count :
+        (pt ? 'Aguardando apresentação no computador.' : 'Waiting for a presentation on the computer.');
+      prev.disabled = r.slide <= 1;
+      next.disabled = r.slide >= r.count;
+    } catch (_) {
+      if (id === sessionId && operation === 'poll') denied();
+    } finally { busy = false; }
+  }
+  prev.onclick = () => move('back');
+  next.onclick = () => move('next');
+  await move('poll');
+  if (id === sessionId) timer = setInterval(() => move('poll'), 4000);
+}
 form.onsubmit = async (e) => {
   e.preventDefault();
   const id = ++sessionId;
@@ -90,6 +145,7 @@ form.onsubmit = async (e) => {
     form.reset();
     form.hidden = true;
     view.hidden = false;
+    if (grant.presenter) { await slides(id); return; }
     await refresh('');
     if (id === sessionId) timer = setInterval(notices, 30000);
   } catch (_) { if (id === sessionId) denied(); }

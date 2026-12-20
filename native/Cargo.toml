@@ -1,0 +1,9 @@
+[package]
+name = "atlas_policy"
+version = "0.8.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "policy.rs"
+crate-type = ["cdylib", "rlib"]

@@ -36,10 +36,11 @@ from urllib.parse import parse_qs
 
 from atlas_genesis import __version__
 from atlas_genesis.commitments import Scope, zone
+from atlas_genesis.dialogue.studio import COMMANDS, LIMIT
 
 from atlas_research import ResearchHost
 
-from . import service
+from . import canvas, service
 from .recycle import Recycler
 from .views import Views
 from .worker import CognitiveWorker
@@ -105,6 +106,7 @@ class LabApp:
                  clock=time.time, catalogue=None, scope=Scope()):
         self.updater = updater
         self.ui_session = secrets.token_hex(12)
+        self.presenter = None
         self.pending_installer = None
         self._install_lock = threading.Lock()
         self.db_path = str(db_path)
@@ -158,6 +160,10 @@ class LabApp:
             ("GET", re.compile(r"^/api/notifications$"), self.h_notifications),
             ("POST", re.compile(r"^/api/chat/confirm$"), self.h_chat_confirm),
             ("POST", re.compile(r"^/api/chat/clear$"), self.h_chat_clear),
+            ("GET", re.compile(r"^/api/canvas$"), self.h_canvas),
+            ("POST", re.compile(r"^/api/canvas$"), self.h_canvas_edit),
+            ("POST", re.compile(r"^/api/canvas/analyze$"), self.h_canvas_analyze),
+            ("POST", re.compile(r"^/api/canvas/present$"), self.h_present),
             ("GET", re.compile(r"^/api/chats$"), self.h_chats),
             ("POST", re.compile(r"^/api/chats$"), self.h_chat_new),
             ("GET", re.compile(r"^/api/brain$"), self.h_brain),
@@ -227,6 +233,7 @@ class LabApp:
     # ----------------------------------------------------------- handlers
     def h_status(self, q, body):
         return {"version": __version__, "profile": self.profile,
+                "studio": "Rust" if hasattr(self.worker.atlas.route_policy, "studio") else "Python",
                 "worker": self.worker.status(), "pulse": self.views.pulse(),
                 "updater": self.updater is not None}
 
@@ -435,7 +442,7 @@ class LabApp:
         changes = {}
         options = {"formality": ("neutral", "formal", "informal"), "channel": ("lab", "silent"),
                    "interruptions": ("changes", "alerts", "none"),
-                   "voice": ("direct", "teacher", "playful", "grumpy"),
+                   "voice": ("direct", "teacher", "analyst", "playful", "grumpy"),
                    "level": ("auto", "beginner", "expert"), "format": ("auto", "short", "steps")}
         for key, allowed in options.items():
             if key in body:
@@ -506,6 +513,8 @@ class LabApp:
             return self._job_response(self._submit("chat", service.op_proof, self._thread(body),
                                                    answer_id, lang, label="proof"))
         message = _field(body, "message", str, max_len=4_000).strip()
+        if not canvas.valid(message):
+            raise ApiError(400, "bad_text")
         if not message:
             raise ApiError(400, "empty_message", "the message is empty")
         lang = _field(body, "lang", str, default=None, max_len=8)
@@ -530,6 +539,49 @@ class LabApp:
     def h_chat_clear(self, q, body):
         return self._job_response(self._submit("chat", service.op_chat_clear, self._thread(body), label="clear"))
 
+    def h_canvas(self, q, body):
+        thread = self._thread(q)
+        with self.views.memory() as memory:
+            if not canvas.exists(memory, thread):
+                raise ApiError(404, "unknown_thread")
+            return dict(canvas.read(memory, thread), session=self.ui_session, presenter=self.presenter is not None)
+
+    def h_present(self, q, body):
+        if self.presenter is None:
+            raise ApiError(404, "not_found")
+        action = _field(body, "action", str, max_len=8)
+        key = _field(body, "key", str, default="", max_len=32)
+        count = _field(body, "count", int, default=0, lo=0, hi=100)
+        try:
+            return self.presenter.local(action, key, count)
+        except PermissionError:
+            raise ApiError(403, "expired") from None
+
+    def h_canvas_edit(self, q, body):
+        thread = self._thread(body)
+        revision = _field(body, "revision", int, lo=0, hi=2**53-1)
+        action = _field(body, "action", str)
+        if action not in ("save", "delete"):
+            raise ApiError(400, "bad_request")
+        title = _field(body, "title", str, default="", max_len=80).strip()
+        text = _field(body, "text", str, max_len=LIMIT) if action == "save" else ""
+        if not canvas.valid(title + text):
+            raise ApiError(400, "bad_text")
+        return self._job_response(self._submit("chat", canvas.edit, thread, revision,
+                                               action, title, text, label="canvas"))
+
+    def h_canvas_analyze(self, q, body):
+        mode = _field(body, "mode", str)
+        query = _field(body, "query", str, default="", max_len=180).strip()
+        text = _field(body, "text", str, default="", max_len=LIMIT)
+        lang = _field(body, "lang", str, default="pt-BR")
+        seed = _field(body, "seed", int, default=0, lo=0, hi=2**32-1)
+        if (mode not in COMMANDS.values() or lang not in ("pt-BR", "en") or not canvas.valid(query+text)
+                or (not query if mode == "dossier" else not text.strip())):
+            raise ApiError(400, "bad_request")
+        return self._job_response(self._submit("chat", canvas.analyze, self._thread(body), mode,
+                                               text, query, lang, seed, label="canvas"))
+
     # ---------------------------------------------------------- research
     def _study(self, docs, request, trace):
         return self.worker.submit("study", service.op_study, docs, request, trace, label="study")
@@ -543,6 +595,8 @@ class LabApp:
         held = self.chat_host.take(token, self._thread(body))
         if held is None or held.get("kind") != "research":
             raise ApiError(404, "expired", "this research request is no longer valid")
+        if self.research.mode() == "deny":
+            raise ApiError(403, "research_disabled")
         if always:
             self.research.update({"internet": "allow"})
         requests = held["requests"]

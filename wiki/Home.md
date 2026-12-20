@@ -2,6 +2,8 @@
 
 # Atlas Genesis 0.8.0
 
+The Studio source preview adds Canvas, weighted comparisons and multi-question research. See the [design and limitations](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/adr/0021-studio.md). The published 0.8.0 MSI predates the preview.
+
 **[Leia em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR)** · [User guide](https://github.com/sesantanajr/Atlas-Genesis/wiki/Getting-Started) · [Source code](https://github.com/sesantanajr/Atlas-Genesis) · [Release notes](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.8.0)
 
 Atlas Genesis is a personal symbolic assistant for offline reference, learning from examples and controlled deduction. Your conversations, taught skills and personal notes stay in your local SQLite database. The application runs on CPU with no generative model or API subscription.

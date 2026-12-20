@@ -126,6 +126,10 @@ def evaluate(kb, brain, docs, analysis, trace, excluded):
                                 kb.db.execute("SELECT * FROM kb_sources"))
         index, refs, added = {}, {}, []
         for doc in docs:
+            # Legacy direct-URL routes used the reserved personal correction
+            # label. Never give a page the trust or attribution of a correction.
+            if doc.get("engine") == "user":
+                doc = dict(doc, engine="direct")
             try:
                 item = tmp.add_document(doc, topic)
             except (TypeError, ValueError):
