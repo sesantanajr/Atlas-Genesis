@@ -257,6 +257,25 @@
 #updater .worker {border-top:1px solid #3d3b35;padding-top:10px}
 #updater .btn {width:100%;justify-content:center;color:#f3ddaf;border-color:#806538;background:#2e2b28}
 #updater .btn:hover {background:#423724}
+#updater .update-available {background:#f2d59f;color:#382407;font-weight:650}
+#updater .update-available:hover {background:#f9e5c2}
+.update-details {display:grid;gap:16px;line-height:1.55}
+.update-steps {display:flex;gap:6px;margin:0;padding:0;list-style:none}
+.update-steps li {flex:1;min-width:0;text-align:center;font-size:12px;border-top:3px solid var(--line);padding-top:7px;color:var(--ink-2)}
+.update-steps li[aria-current] {color:var(--accent);font-weight:700;border-color:currentColor}
+.update-summary {padding:16px;display:grid;gap:8px;background:var(--surface-2);border-radius:12px}
+.update-summary h3,.update-summary p,.update-details [role=alert] {margin:0}
+.update-summary h3 {font-size:19px}
+.update-summary .update-version {font-weight:600;font-size:13px;color:var(--accent)}
+.update-summary progress {width:100%;height:10px;accent-color:var(--accent)}
+.update-details .primary {justify-content:center;min-height:44px}
+.update-details small {color:var(--ink-2)}
+.update-links {display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.update-details [role=alert] {border-left:3px solid var(--accent);padding-left:10px}
+@media (max-height:800px) {
+  .sidebar {gap:10px;padding-top:12px;padding-bottom:12px}
+  #recent {min-height:115px;padding-top:10px}
+}
 .welcome {width:min(820px,100% - 46px);padding-top:clamp(12px,3vh,38px)}
 .welcome-hero {text-align:left;border-radius:18px;min-height:184px;padding:24px 28px;
   background:linear-gradient(90deg,rgba(11,17,25,.98) 0%,rgba(11,17,25,.88) 45%,rgba(11,17,25,.18) 100%),url('/static/icons/atlas-hero.jpg') right center/cover no-repeat;

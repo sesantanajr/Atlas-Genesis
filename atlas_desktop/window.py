@@ -111,8 +111,9 @@ def confirm_update() -> bool:
     return ctypes.windll.user32.MessageBoxW(
         None,
         "Fechar o Atlas Genesis e abrir o instalador verificado?\n"
-        "O SHA-256 confere, mas isso não substitui uma assinatura confiável. "
-        "O Windows pode exibir um aviso.\n\n"
+        "Salve seu trabalho em todas as janelas. O MSI não é assinado. "
+        "Conclua o assistente do Windows e reabra o Atlas pelo menu Iniciar.\n\n"
         "Close Atlas Genesis and open the verified installer? "
-        "Windows security warnings may still appear.",
+        "Save your work in every window. The MSI is unsigned. Finish Windows Setup "
+        "and reopen Atlas from the Start menu.",
         "Atlas Genesis", 0x04 | 0x30 | 0x100 | 0x40000) == 6

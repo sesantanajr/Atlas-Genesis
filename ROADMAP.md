@@ -4,6 +4,10 @@
 
 | Version | Available to users |
 | --- | --- |
+| [0.9.3](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.9.3) | [Windows update panel](docs/windows-app.md), recovery on reload, verified retries and upgrade tests from 0.9.1. |
+| [0.9.2](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.9.2) | Public search with citations, follow-up research and per-source controls. |
+| [0.9.1](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.9.1) | Natural Portuguese requests, conversation search, editing and shopping comparisons. |
+| [0.9.0](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.9.0) | Versioned Canvas, local comparison tools and opt-in presentation controls. |
 | [0.8.0](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.8.0) | [Read-only goals](https://github.com/sesantanajr/Atlas-Genesis/wiki/Monitoring-and-Continuity), incident chronology, evidence-preserving feedback and [domain calibration](docs/metacognition.md). |
 | [0.7.4](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.7.4) | Verified update flow, offline cache isolation and release checks. |
 | [0.6.0](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.6.0) | [Code and study files](docs/conversation.md#files-in-chat), source checks and relevance filtering. |

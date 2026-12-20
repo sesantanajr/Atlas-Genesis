@@ -1,10 +1,10 @@
 # Atlas Genesis Studio
 
-**Atlas Genesis 0.9.2 para Windows x64.** O Atlas trabalha na CPU, mantém a memória em SQLite e oferece um Canvas por conversa. A classificação de evidências, a comparação de alternativas e a geração experimental por caracteres rodam localmente em Rust. Não há mensalidade de inferência, chave de API de IA ou cobrança por token.
+**Atlas Genesis 0.9.3 para Windows x64.** O Atlas trabalha na CPU, mantém a memória em SQLite e oferece um Canvas por conversa. A classificação de evidências, a comparação de alternativas e a geração experimental por caracteres rodam localmente em Rust. Não há mensalidade de inferência, chave de API de IA ou cobrança por token.
 
 ## Comece em dois minutos
 
-1. Antes de atualizar, feche o Atlas e faça uma cópia do banco em `%LOCALAPPDATA%\AtlasGenesis`. Confira o SHA-256 do MSI, instale a versão 0.9.2 e abra **Atlas Genesis** pelo menu Iniciar. A instalação requer administrador. O MSI não tem assinatura digital. A edição portátil opcional abre com **AtlasStudio.exe** e mantém os dados em `%LOCALAPPDATA%\AtlasGenesisStudio` separadamente.
+1. Antes de atualizar, feche o Atlas e faça uma cópia do banco em `%LOCALAPPDATA%\AtlasGenesis`. Confira o SHA-256 do MSI, instale a versão 0.9.3 e abra **Atlas Genesis** pelo menu Iniciar. A instalação requer administrador. O MSI não tem assinatura digital. A edição portátil opcional abre com **AtlasStudio.exe** e mantém os dados em `%LOCALAPPDATA%\AtlasGenesisStudio` separadamente.
 2. Selecione **Comparar opções → Usar exemplo → Comparar**. O plano A vence por meio ponto. Em **Ajustar pesos**, troque o peso de Economia de 3 para 8 e recalcule. O plano B passa à frente. Em **Ver cálculos**, confira os totais.
 3. Em **Salvar versão** ou **Ctrl+S**, guarde a decisão. Edite uma nota, salve de novo e abra **Versões**. Compare os trechos modificados antes de restaurar. Salve a restauração para criar uma nova versão.
 

@@ -13,7 +13,7 @@ import re
 import tempfile
 import time
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from atlas_genesis.memory.store import Memory
 from atlas_lab.server import LabApp, LabHTTPServer
@@ -207,6 +207,27 @@ class LabServerTests(unittest.TestCase):
                                                 "Access-Control-Request-Method": "POST"})
         self.assertEqual(status, 405)
         self.assertIsNone(resp.getheader("Access-Control-Allow-Origin"))
+
+    def test_update_status_and_native_consent(self):
+        updater = Mock()
+        updater.snapshot.return_value = {"state": "available", "version": "1.2.3"}
+        with patch.object(self.app, "updater", updater), patch.object(self.app, "pending_installer", None), \
+                patch("atlas_desktop.window.confirm_update", return_value=False) as native:
+            url = "/api/update/install"
+            self.assertEqual(self.api("GET", "/api/status")["update"], self.api("GET", "/api/update"))
+            self.assertEqual(self.request("POST", url, {"confirmed": True})[0], 409)
+            native.assert_not_called()
+            updater.snapshot.return_value = {"state": "ready"}
+            self.assertEqual(self.request("POST", url, {"confirmed": 1})[0], 400)
+            native.assert_not_called()
+            self.assertEqual(self.api("POST", url, {"confirmed": True})["state"], "ready")
+            native.assert_called_once()
+            updater.installer.assert_not_called()
+            native.return_value = True
+            self.assertEqual(self.api("POST", url, {"confirmed": True})["state"], "closing")
+            self.assertEqual(self.api("GET", "/api/status")["update"]["state"], "closing")
+            self.assertEqual(self.request("POST", url, {"confirmed": True})[0], 403)
+            updater.installer.assert_called_once()
 
     def test_update_requests_do_not_interrupt_native_confirmation(self):
         updater = Mock()

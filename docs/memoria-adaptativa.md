@@ -1,15 +1,19 @@
-# Atlas Genesis 0.9.2 · Guia prático
+# Atlas Genesis 0.9.3 · Guia prático
 
-A versão 0.9.2 traz o [Studio com Canvas e revisão crítica](atlas-studio.pt-BR.md). A versão 0.8.0 acrescentou [objetivos com prazo, provas por resposta e treino de inglês](guia-evolucao.md). As mudanças de escopo estão no [guia de privacidade](privacidade-evolucao.md).
+A versão 0.9.3 inclui o [Studio com Canvas e revisão crítica](atlas-studio.pt-BR.md). A versão 0.8.0 acrescentou [objetivos com prazo, provas por resposta e treino de inglês](guia-evolucao.md). As mudanças de escopo estão no [guia de privacidade](privacidade-evolucao.md).
+
+## Atualizar pelo Windows
+
+Na versão 0.9.1 ou 0.9.2, clique em **Verificar atualização**, depois em **Baixar atualização** e, ao fim, **Instalar atualização**. Conclua o assistente e reabra o Atlas pelo menu Iniciar. Verifique **v0.9.3** no canto superior esquerdo. [Falha na atualização ou versão antiga no aplicativo](https://github.com/sesantanajr/Atlas-Genesis/wiki/Windows-App).
 
 > **Memória seletiva (0.7.1):** em Conhecimento, consulte temas recorrentes e relevância de 1 a 10. Nas configurações do chat, escolha se deseja aprender temas e ativar a retenção de pequenos trechos públicos (até 30 dias). Use `evidências: Conditional Access` para consultar a memória offline. Desative a retenção para excluir os trechos da busca; desligar o aprendizado também remove pontuações. Históricos e notas são separados. Não armazene dados confidenciais.
 
 
-[Baixar para Windows x64 em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.2/AtlasGenesis-0.9.2-x64-pt-BR.msi) · [Versão em inglês](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.2/AtlasGenesis-0.9.2-x64-en-US.msi) · [Conferir SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.2/SHA256SUMS.txt)
+[Baixar para Windows x64 em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.3/AtlasGenesis-0.9.3-x64-pt-BR.msi) · [Versão em inglês](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.3/AtlasGenesis-0.9.3-x64-en-US.msi) · [Conferir SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.3/SHA256SUMS.txt)
 
 [Wiki em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · [Instalação no Windows](windows-app.md) · [Guia da biblioteca em inglês](offline-library.md)
 
-O download de cada MSI é de aproximadamente **736 MB**. A instalação ocupa cerca de **965 MB** e requer privilégios de administrador. Reserve espaço adicional para o download, temporários e dados pessoais. Ao clonar o repositório, siga a seção [Recriar o acervo](#recriar-o-acervo-ao-usar-o-código-fonte) para incluir a enciclopédia na execução local.
+O download de cada MSI é de aproximadamente **737 MB**. A instalação ocupa cerca de **965 MB** e requer privilégios de administrador. Reserve espaço adicional para o download, temporários e dados pessoais. Ao clonar o repositório, siga a seção [Recriar o acervo](#recriar-o-acervo-ao-usar-o-código-fonte) para incluir a enciclopédia na execução local.
 
 O Atlas aprende com exemplos, fatos, regras e avaliações. Trabalha em CPU, sem serviço generativo, chaves de API ou modelo de linguagem. Ele reconhece formas de pergunta delimitadas. Se não entender, reformule ou ensine um exemplo.
 

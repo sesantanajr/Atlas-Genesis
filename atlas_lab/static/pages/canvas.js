@@ -3,6 +3,7 @@ import { get, post, runJob } from '../api.js';
 import { h, icon, mount, confirmDialog, openDialog, copyText, toast, errorText } from '../ui.js';
 
 const drafts = new Map();
+export const hasCanvasDraft = () => drafts.size > 0;
 const LIMIT = 16000;
 const supported = /\.(?:txt|md|rs|json|csv|py|js|ts|html|css|ps1)$/i;
 window.addEventListener('beforeunload', e => {

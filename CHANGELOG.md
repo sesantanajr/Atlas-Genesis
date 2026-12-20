@@ -7,6 +7,28 @@ and the project intends to follow [Semantic Versioning](https://semver.org/spec/
 
 ## [Unreleased]
 
+## [0.9.3] — 2026-12-20
+
+### Português
+
+**Atualização para Windows x64** · [Baixar em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.3/AtlasGenesis-0.9.3-x64-pt-BR.msi) · [Verificar SHA-256](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.3/SHA256SUMS.txt)
+
+Na 0.9.1 ou 0.9.2, salve seu trabalho e faça uma cópia do perfil. Use **Verificar atualização → Baixar atualização → Instalar atualização**. Conclua o assistente do Windows e reabra o Atlas pelo menu Iniciar. Se a versão continuar antiga, feche o Atlas e execute o MSI acima. O MSI exige administrador e ainda não tem assinatura digital. [Guia de atualização](https://github.com/sesantanajr/Atlas-Genesis/wiki/Windows-App).
+
+- A 0.9.3 mostra cada etapa em uma janela própria e recupera o progresso ao recarregar a interface com o Atlas aberto.
+- Uma consulta alternativa ao GitHub trata falhas da API e respostas antigas. Downloads interrompidos têm até duas novas tentativas e passam por verificação de tamanho e SHA-256.
+- O Atlas protege rascunhos da janela ativa antes de instalar e confere a versão em execução ao reabrir.
+- Os guias, imagens e links de instalação foram revisados. A automação de lançamento agora testa a atualização sobre a versão 0.9.1.
+
+### English
+
+**Windows x64** · [English installer](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.3/AtlasGenesis-0.9.3-x64-en-US.msi) · [SHA-256 checksums](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.3/SHA256SUMS.txt)
+
+On 0.9.1 or 0.9.2, back up your profile and choose **Check for updates → Download update → Install update**. Finish Windows Setup and reopen Atlas from Start. If the previous version persists, close Atlas and run the verified MSI. The installer is unsigned and requires administrator rights.
+
+- A dedicated panel restores progress on reload. Interrupted transfers can resume after a range check. The running version confirms setup on the next launch.
+- An alternative release manifest helps when the API is stale or unavailable. The Windows release workflow exercises an upgrade from 0.9.1 and a fresh English installation.
+
 ## [0.9.2] — 2026-12-20
 
 ### Português

@@ -2,9 +2,13 @@
 
 [Guia em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · [Install](https://github.com/sesantanajr/Atlas-Genesis/wiki/Windows-App) · [Examples](https://github.com/sesantanajr/Atlas-Genesis/wiki/Conversation)
 
+### How do I finish an update?
+
+The 0.9.1 and 0.9.2 sidebar buttons change after each step. Complete the download, select **Install update** and finish Windows Setup. Reopen from Start and confirm **v0.9.3**. [Windows troubleshooting in Portuguese and English](https://github.com/sesantanajr/Atlas-Genesis/wiki/Windows-App).
+
 ### What is the current release?
 
-[Atlas Genesis 0.9.2](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.9.2) is the application. [v5.0 Phase 0](https://github.com/sesantanajr/Atlas-Genesis/wiki/v5-Phase-0) is the name of an earlier research programme measured on 0.3.0. The [synthesis results](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/core-results.md) describe specific tasks and hardware.
+[Atlas Genesis 0.9.3](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.9.3) is the application. [v5.0 Phase 0](https://github.com/sesantanajr/Atlas-Genesis/wiki/v5-Phase-0) is the name of an earlier research programme measured on 0.3.0. The [synthesis results](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/core-results.md) describe specific tasks and hardware.
 
 ### Can it write arbitrary software?
 

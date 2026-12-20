@@ -133,7 +133,7 @@ def serve(args) -> int:
             try:
                 if proc is not None and proc.poll() is None:
                     proc.terminate()
-                os.startfile(str(updater.installer()))
+                os.startfile(str(updater.handoff()))
             except Exception as exc:
                 window.message_box(APP_NAME, "Não foi possível abrir o instalador: " + str(exc))
     return 0

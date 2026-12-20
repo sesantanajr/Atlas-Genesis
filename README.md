@@ -1,10 +1,14 @@
-![Atlas Genesis](docs/assets/atlas-genesis-cover.jpg)
+# Atlas Genesis 0.9.3
 
-# Atlas Genesis 0.9.2
+**[Baixar 0.9.3 em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.3/AtlasGenesis-0.9.3-x64-pt-BR.msi) · [Windows x64 in English](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.3/AtlasGenesis-0.9.3-x64-en-US.msi) · [GitHub Releases](https://github.com/sesantanajr/Atlas-Genesis/releases/latest)**
+
+**Updating from 0.9.1 or 0.9.2?** In the sidebar choose **Check for updates → Download update → Install update**. Finish Windows Setup. If the version stays the same, [upgrade with the MSI](https://github.com/sesantanajr/Atlas-Genesis/wiki/Windows-App) and reopen Atlas from Start.
+
+![Atlas Genesis](docs/assets/atlas-genesis-cover.jpg)
 
 > **Atlas Studio is included.** Edit a versioned Canvas, compare measurements, review evidence, research up to three questions and infer Rust structs from JSON. [Studio guide in Portuguese](docs/atlas-studio.pt-BR.md).
 
-**[Português do Brasil](README.pt-BR.md) · [Baixar para Windows em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.2/AtlasGenesis-0.9.2-x64-pt-BR.msi) · [Wiki em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR)**
+**[Português do Brasil](README.pt-BR.md) · [Baixar para Windows em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.3/AtlasGenesis-0.9.3-x64-pt-BR.msi) · [Wiki em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR)**
 
 Atlas Genesis is a personal symbolic assistant. Look up a subject offline, teach it a procedure by example or ask it to explain a deduction. It runs on your CPU and keeps your personal memory in SQLite. No generative model, GPU, paid API or inference service is required.
 
@@ -12,25 +16,31 @@ Atlas Genesis is a personal symbolic assistant. Look up a subject offline, teach
 
 ## Download the offline edition
 
-[![Download Atlas Genesis 0.9.2 for Windows x64 in English](docs/assets/download-msi-en.svg)](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.2/AtlasGenesis-0.9.2-x64-en-US.msi)
+[![Download Atlas Genesis 0.9.3 for Windows x64 in English](docs/assets/download-msi-en.svg?v=0.9.3)](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.3/AtlasGenesis-0.9.3-x64-en-US.msi)
 
-[Portuguese installer](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.2/AtlasGenesis-0.9.2-x64-pt-BR.msi) · [SHA-256 checksums](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.2/SHA256SUMS.txt) · [Release notes](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.9.2) · [Windows guide](docs/windows-app.md) · [Wiki](https://github.com/sesantanajr/Atlas-Genesis/wiki)
+[Portuguese installer](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.3/AtlasGenesis-0.9.3-x64-pt-BR.msi) · [SHA-256 checksums](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.3/SHA256SUMS.txt) · [Release notes](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.9.3) · [Windows guide](docs/windows-app.md) · [Wiki](https://github.com/sesantanajr/Atlas-Genesis/wiki)
 
-Both Windows 10/11 x64 installers are about **736 MB**. They ship the same **Portuguese** reference collection and a bilingual interface. The installed files take about **965 MB**. Allow extra space for the download, temporary files and personal data. Installation requires administrator privileges. The MSI is unsigned. Close Atlas and back up `%LOCALAPPDATA%\AtlasGenesis` before upgrading.
+Both Windows 10/11 x64 installers are about **737 MB**. They ship the same **Portuguese** reference collection and a bilingual interface. The installed files take about **965 MB**. Allow extra space for the download, temporary files and personal data. Installation requires administrator privileges. The MSI is unsigned. Close Atlas and back up `%LOCALAPPDATA%\AtlasGenesis` before upgrading.
 
-![Atlas Genesis 0.9.0 Canvas in Portuguese](docs/assets/atlas-090-studio.png)
+![Atlas Genesis 0.9.3 Canvas in Portuguese](docs/assets/atlas-093-studio.png)
 
-## What's new in 0.9.2
+## What's new in 0.9.3
+
+The update window shows the running version, installer size and next action. If the API fails or reports no upgrade, Atlas also checks the stable release file on GitHub. You choose when to download and install. Reloading the window restores progress while Atlas stays open.
+
+If Windows Setup stops early, Atlas reports it the next time it starts. Look for **v0.9.3** below the app name. [Upgrade and troubleshooting guide](https://github.com/sesantanajr/Atlas-Genesis/wiki/Windows-App).
+
+### Web research
 
 Try `What's new in Python 3.14?` or `How do I cancel a Claude subscription?`. When local information is insufficient, Atlas can read public help pages, reformulate a query and follow references. Use **Web** below the composer to ask first, search automatically or stay offline.
 
 Expand the page count to check the sources and choose **Dig deeper** to widen the search. Extracts, index abstracts and related documentation are labelled. Coverage depends on the accessible sources. Atlas cannot check your account or guarantee an offer. Local analysis uses Rust and extraction rules without a paid AI API or per-token billing.
 
-### Features in 0.9.1
+### Chat and shopping
 
 Use **Ctrl+K** to search recent messages or edit a prompt and resend it. In Brazilian Portuguese, try `Compare TVs 4K de 50 polegadas`. Each live search requires approval and covers one Brazilian retailer, KaBuM!. Paste one quote per line to compare installment totals and shipping offline. Draft email in Portuguese and ask for a shorter or more formal revision. The local dialogue engine uses rules and has limited language coverage.
 
-### Features in 0.9.0
+### Compare and review in Canvas
 
 Open **Compare options**, load the sample and run the comparison. Change the second weight from 3 to 8 and inspect the new ranking. Canvas keeps up to ten saved versions per conversation.
 
@@ -52,8 +62,6 @@ Ask **“Create a Windows 11 maintenance script for Intune remediation.”** Atl
 
 Try `Create a Python CSV to JSON converter`, `Build an HTML portfolio with a dark theme` or `Make a study plan about fotossíntese in 5 days`. These tasks use local rules and reusable components. The supported range is limited. [Examples and safe use](docs/conversation.md#files-in-chat)
 
-![Local file delivery in Atlas Genesis 0.7.3](docs/assets/atlas-073-delivery.jpg)
-
 ## Try it offline
 
 Open **Atlas Genesis** from the Start menu. Send these messages separately. You can turn off web research in **Knowledge → Internet → Off**.
@@ -70,8 +78,6 @@ Open **Atlas Genesis** from the Start menu. Send these messages separately. You 
 The **Library** contains **1,111,309 article introductions** from the [November 2023 Portuguese Wikipedia dataset](https://huggingface.co/datasets/wikimedia/wikipedia/tree/b04c8d1ceb2f5cd4588862100d08de323dccfbaa/20231101.pt). Its read-only SQLite file takes about 923 MB. It indexes titles and the beginning of each text. Extracts can be incomplete or out of date. Open the source link for the article and its history. [Collection credits and license](packaging/offline/CREDITOS.txt).
 
 ## What Atlas learns
-
-![Knowledge panel in Atlas Genesis 0.7.3](docs/assets/atlas-073-knowledge.jpg)
 
 - **Personal notes.** Observe an answer for 7 days, or 14 for a matching interest. Repeat the same observation at least 24 hours later, before expiry, to keep it for 120 days. Reading it back does not count. Pin it to retain it indefinitely. Conflicting versions await your decision. You can load a TXT or Markdown file of up to 3,600 characters.
 - **Procedures.** Give input/output examples, name the resulting program and reuse it. The [laboratory](docs/lab.md) shows search effort, uncertainty and the validation of proposed abstractions.
@@ -106,7 +112,7 @@ On Windows, select **Check for updates** in the sidebar, then **Download update*
 
 ## Research and release history
 
-**0.9.2** is the application release. **v5.0 Phase 0** names an experimental research programme. Its results and the original synthesis benchmarks cover specific tasks and hardware. They do not measure general conversational accuracy.
+**0.9.3** is the application release. **v5.0 Phase 0** names an experimental research programme. Its results and the original synthesis benchmarks cover specific tasks and hardware. They do not measure general conversational accuracy.
 
 [Release history](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Core results and original goals](docs/core-results.md) · [Phase 0 report](experiments/phase0-v5/REPORT.md) · [Whitepaper](docs/whitepaper.md) · [Decision log](docs/adr/)
 

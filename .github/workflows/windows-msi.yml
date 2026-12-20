@@ -6,7 +6,7 @@ name: windows-msi
 # passes. The explicitly approved 0.7.x milestones can also publish from main.
 on:
   push:
-    branches: [main]
+    branches: [main, 'release/**']
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
@@ -36,7 +36,26 @@ jobs:
         shell: pwsh
         run: ./packaging/windows/build.ps1
 
-      - name: Install, check and uninstall
+      - name: Install the public 0.9.1 baseline for the upgrade test
+        if: github.event_name != 'pull_request'
+        shell: pwsh
+        run: |
+          $name = 'AtlasGenesis-0.9.1-x64-pt-BR.msi'
+          $old = Join-Path $env:RUNNER_TEMP $name
+          $ProgressPreference = 'SilentlyContinue'
+          Invoke-WebRequest "https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.1/$name" -OutFile $old
+          if ((Get-FileHash -LiteralPath $old -Algorithm SHA256).Hash -ne '9cfae1c0d8327811dede9ee3554c505d22477951283af4b137e6260b7c7fa84b') {
+            throw 'Unexpected baseline installer'
+          }
+          $p = Start-Process msiexec.exe -WindowStyle Hidden -Wait -PassThru -ArgumentList @('/i', "`"$old`"", '/qn', '/norestart')
+          if ($p.ExitCode -ne 0) { throw "0.9.1 installation failed with $($p.ExitCode)" }
+          & "$env:ProgramFiles\Atlas Genesis\runtime\python.exe" -I -B -c "import atlas_genesis as a; assert a.__version__ == '0.9.1'"
+          if ($LASTEXITCODE) { throw 'Baseline app unavailable' }
+          $profilePath = Join-Path $env:LOCALAPPDATA 'AtlasGenesis'
+          New-Item -Type Directory -Path $profilePath -Force | Out-Null
+          Set-Content -LiteralPath "$profilePath\upgrade-test.txt" -Value 'preserve'
+
+      - name: Upgrade pt-BR, clean install en-US, check both and uninstall
         shell: pwsh
         run: |
           $expected = (Select-String -Path atlas_genesis/__init__.py -Pattern '^__version__ = "([0-9]+\.[0-9]+\.[0-9]+)"').Matches[0].Groups[1].Value
@@ -46,6 +65,12 @@ jobs:
             $p = Start-Process msiexec.exe -Wait -PassThru -ArgumentList @('/i', "`"$($msi.FullName)`"", '/qn', '/norestart', '/l*v', "`"$log`"")
             if ($p.ExitCode -ne 0) { Get-Content $log -Tail 80; throw "install failed: $($p.ExitCode)" }
             $root = Join-Path $env:ProgramFiles 'Atlas Genesis'
+            $products = @(Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' |
+              Where-Object { $_.DisplayName -eq 'Atlas Genesis' })
+            if ($products.Count -ne 1 -or $products[0].DisplayVersion -ne $expected) { throw 'Unexpected version or duplicate installation' }
+            if ($culture -eq 'pt-BR' -and $env:GITHUB_EVENT_NAME -ne 'pull_request') {
+              if ((Get-Content -LiteralPath "$env:LOCALAPPDATA\AtlasGenesis\upgrade-test.txt") -ne 'preserve') { throw 'Profile missing after upgrade' }
+            }
             foreach ($f in 'AtlasGenesis.exe', 'bin\atlas.exe', 'runtime\python.exe', 'runtime\pythonw.exe',
                            'app\atlas_genesis\__init__.py', 'app\atlas_lab\static\index.html', 'app\atlas_desktop\__main__.py') {
               if (-not (Test-Path (Join-Path $root $f))) { throw "missing after install: $f" }
@@ -73,12 +98,13 @@ jobs:
                 if ($r.version -eq $expected) { $ok = $true; break }
               } catch { }
             }
-            Get-Process pythonw -ErrorAction SilentlyContinue | Stop-Process -Force
+            $server = Get-Process pythonw -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq "$root\runtime\pythonw.exe" }
+            $server | Stop-Process -Force
             # Do not let the first locale's launcher satisfy the second locale's probe.
-            Get-Process pythonw -ErrorAction SilentlyContinue | Wait-Process -Timeout 15
+            $server | Wait-Process -Timeout 15
             if (-not $ok) { throw 'AtlasGenesis.exe did not start the server' }
 
-            $p = Start-Process msiexec.exe -Wait -PassThru -ArgumentList @('/x', "`"$($msi.FullName)`"", '/qn', '/norestart')
+            $p = Start-Process msiexec.exe -WindowStyle Hidden -Wait -PassThru -ArgumentList @('/x', "`"$($msi.FullName)`"", '/qn', '/norestart')
             if ($p.ExitCode -ne 0) { throw "uninstall failed: $($p.ExitCode)" }
             if (Test-Path (Join-Path $root 'runtime')) { throw 'files left after uninstall' }
             Write-Host "$culture install, self-test, command, window launcher and uninstall: OK"
@@ -128,4 +154,16 @@ jobs:
           fi
           awk -v v="${tag#v}" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ && f {exit} f' CHANGELOG.md > notes.md
           (cd dist && sha256sum -c SHA256SUMS.txt)
-          gh release create "$tag" dist/* --target "$GITHUB_SHA" --title "Atlas Genesis ${tag#v}" --notes-file notes.md
+          test -s notes.md
+          python3 packaging/windows/release_manifest.py dist "$tag"
+          gh release create "$tag" dist/* --verify-tag --latest --target "$GITHUB_SHA" --title "Atlas Genesis ${tag#v}" --notes-file notes.md
+          gh release view "$tag" --json assets,isDraft,isPrerelease,tagName > published.json
+          python3 - <<'PY'
+          import json, pathlib
+          info = json.loads(pathlib.Path('published.json').read_text())
+          manifest = json.loads(pathlib.Path('dist/atlas-update.json').read_text())
+          assert info['tagName'] == manifest['tag_name'] and not info['isDraft'] and not info['isPrerelease']
+          actual = {a['name']: a['size'] for a in info['assets']}
+          for p in pathlib.Path('dist').iterdir():
+              assert actual[p.name] == p.stat().st_size, p.name
+          PY

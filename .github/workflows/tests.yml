@@ -48,6 +48,11 @@ jobs:
       - name: Service worker regression tests
         if: runner.os == 'Linux'
         run: node --test tests/test_service_worker.js
+      - name: Exercise the Windows update UI with synthetic releases
+        if: matrix.python == '3.13' && runner.os == 'Linux'
+        run: |
+          python -m pip install "playwright==1.66.1"
+          python -m benchmarks.update_browser --channel chrome
       - name: CLI smoke test
         run: python -m atlas_genesis --db ci.db --profile test solve "[3, 1, 2] -> [3, 2, 1]; [5, 9, 0] -> [9, 5, 0]"
       - name: Atlas Lab smoke test

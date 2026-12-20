@@ -4,7 +4,7 @@
 
 ## Released application
 
-[0.9.2](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.9.2) brings a versioned Canvas, cited comparison tools and opt-in presentation controls.
+[0.9.3](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.9.3) adds a visible Windows update flow, recovery after page reload and checks of the installed version on restart. [0.9.2](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.9.2) added public source discovery, citations and web settings. Versions 0.9.0 and 0.9.1 introduced Canvas, local analysis and conversation tools.
 
 [0.8.0](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.8.0) adds [read-only monitoring](https://github.com/sesantanajr/Atlas-Genesis/wiki/Monitoring-and-Continuity), reviewable proofs and corrections that persist across sessions. [0.7.4](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.7.4) established update and offline-cache checks.
 

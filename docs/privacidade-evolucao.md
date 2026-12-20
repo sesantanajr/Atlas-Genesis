@@ -2,7 +2,7 @@
 
 ## Onde cada dado fica
 
-A versão 0.9.2 destina-se a um operador por ambiente. Use dados sintéticos nos experimentos e nos adaptadores opcionais. Mantenha bancos, pastas de configuração, perfis de navegador e serviços separados por proprietário, tenant, área e projeto. Não misture o banco profissional com o pessoal nem o envie a uma VPS pessoal.
+A versão 0.9.3 destina-se a um operador por ambiente. Use dados sintéticos nos experimentos e nos adaptadores opcionais. Mantenha bancos, pastas de configuração, perfis de navegador e serviços separados por proprietário, tenant, área e projeto. Não misture o banco profissional com o pessoal nem o envie a uma VPS pessoal.
 
 | Objeto | Escopo e retenção |
 |---|---|

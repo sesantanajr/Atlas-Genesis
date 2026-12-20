@@ -236,9 +236,12 @@ class LabApp:
         return {"version": __version__, "profile": self.profile,
                 "studio": "Rust" if hasattr(self.worker.atlas.route_policy, "studio") else "Python",
                 "worker": self.worker.status(), "pulse": self.views.pulse(),
-                "updater": self.updater is not None}
+                "updater": self.updater is not None,
+                "update": self.h_update(q, body) if self.updater else None}
 
     def h_update(self, q, body):
+        if self.pending_installer:
+            return {"state": "closing"}
         return self.updater.snapshot() if self.updater else {"state": "unavailable"}
 
     def _update_action(self, action):
@@ -267,12 +270,17 @@ class LabApp:
         def prepare():
             if body.get("confirmed") is not True:
                 raise ApiError(400, "confirmation_required", "Explicit confirmation is required")
+            if self.updater.snapshot()["state"] != "ready":
+                raise ApiError(409, "update_error", "No verified update ready")
             status = self.worker.status()
             if status.get("running") or status.get("queued"):
                 raise ApiError(409, "busy", "Wait for the current Atlas tasks to finish")
             from atlas_desktop.window import confirm_update
             if not confirm_update():
                 return self.updater.snapshot()
+            status = self.worker.status()
+            if status.get("running") or status.get("queued"):
+                raise ApiError(409, "busy", "Wait for the current Atlas tasks to finish")
             self.pending_installer = self.updater.installer()
             return {"state": "closing"}
         return self._update_action(prepare)

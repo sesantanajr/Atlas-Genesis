@@ -1,8 +1,8 @@
-# Atlas Genesis 0.9.2 for Windows
+# Atlas Genesis 0.9.3 for Windows
 
-[Guia em português](memoria-adaptativa.md) · [Release notes](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.9.2) · [Offline library and backup](offline-library.md)
+[Guia em português](memoria-adaptativa.md) · [Release notes](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.9.3) · [Offline library and backup](offline-library.md)
 
-Windows 10 or 11 x64 and administrator access are required for installation. Each **736 MB** installer includes Python, the native Rust policy, the interface in both languages and a read-only **923 MB** SQLite edition of 1,111,309 Portuguese Wikipedia introductions. The installed files occupy about **965 MB**. Allow additional space for the MSI, installer cache, temporary files and personal data. [Collection credits](../packaging/offline/CREDITOS.txt).
+Windows 10 or 11 x64 and administrator access are required for installation. Each **737 MB** installer includes Python, the native Rust policy, the interface in both languages and a read-only **923 MB** SQLite edition of 1,111,309 Portuguese Wikipedia introductions. The installed files occupy about **965 MB**. Allow additional space for the MSI, installer cache, temporary files and personal data. [Collection credits](../packaging/offline/CREDITOS.txt).
 
 The installer includes the [Studio tools](atlas-studio.pt-BR.md) and pairing dependencies. The remote service is off unless explicitly configured and started. The local application runs on CPU without internet. Public web research requires permission. Close the app and back up `%LOCALAPPDATA%\AtlasGenesis` before upgrading.
 
@@ -13,9 +13,9 @@ See [Files in chat](conversation.md#files-in-chat) for code and study examples, 
 ## Install
 
 <p align="center">
-  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.2/AtlasGenesis-0.9.2-x64-en-US.msi"><img src="assets/download-msi-en.svg" alt="Download Atlas Genesis 0.9.2 for Windows (MSI x64, English)" width="340"></a>
+  <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.3/AtlasGenesis-0.9.3-x64-en-US.msi"><img src="assets/download-msi-en.svg?v=0.9.3" alt="Download Atlas Genesis 0.9.3 for Windows (MSI x64, English)" width="340"></a>
   <br>
-  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.2/AtlasGenesis-0.9.2-x64-pt-BR.msi">Portuguese installer</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.2/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">All releases</a></sub>
+  <sub><a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.3/AtlasGenesis-0.9.3-x64-pt-BR.msi">Portuguese installer</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.3/SHA256SUMS.txt">SHA256SUMS</a> · <a href="https://github.com/sesantanajr/Atlas-Genesis/releases">All releases</a></sub>
 </p>
 
 1. Download `AtlasGenesis-<version>-x64-pt-BR.msi` (Portuguese) or
@@ -23,16 +23,16 @@ See [Files in chat](conversation.md#files-in-chat) for code and study examples, 
    [releases](https://github.com/sesantanajr/Atlas-Genesis/releases) or from
    the artifact of the `windows-msi` workflow.
 2. Check its SHA-256 against `SHA256SUMS.txt`:
-   `Get-FileHash .\AtlasGenesis-0.9.2-x64-pt-BR.msi`.
+   `Get-FileHash .\AtlasGenesis-0.9.3-x64-pt-BR.msi`.
 3. Run it. Windows asks for administrator rights (the app goes to Program
    Files). The installer is unsigned. Verify the source and checksum before proceeding.
 
 Silent install (for example with Intune or another deployment tool):
 
 ```powershell
-msiexec /i AtlasGenesis-0.9.2-x64-pt-BR.msi /qn /norestart
-msiexec /i AtlasGenesis-0.9.2-x64-pt-BR.msi /qn INSTALLDESKTOPSHORTCUT=0   # no desktop icon
-msiexec /x AtlasGenesis-0.9.2-x64-pt-BR.msi /qn                             # uninstall
+msiexec /i AtlasGenesis-0.9.3-x64-pt-BR.msi /qn /norestart
+msiexec /i AtlasGenesis-0.9.3-x64-pt-BR.msi /qn INSTALLDESKTOPSHORTCUT=0   # no desktop icon
+msiexec /x AtlasGenesis-0.9.3-x64-pt-BR.msi /qn                             # uninstall
 ```
 
 Microsoft Edge displays the application window.
@@ -143,15 +143,23 @@ checks that nothing is left. A release is created for explicitly approved versio
 | Research never starts | Internet research may be *Off*: Knowledge page → Internet → *Always ask* or *Allow*. |
 
 
-## In-app updates (since 0.7.2)
+## Upgrade from 0.9.1 or 0.9.2
+
+The first click checks GitHub. Wait for the sidebar button to change, then select **Download update** and **Install update** in order. Keep Atlas open through verification. Save your work in all windows, confirm the prompt, complete Windows Setup, then reopen Atlas from Start. Verify **v0.9.3** under the app name.
+
+If you see “Up to date” on an older build, compare with the [latest stable release](https://github.com/sesantanajr/Atlas-Genesis/releases/latest). Retry in a few minutes or close Atlas, back up your profile and run the verified MSI above over the current installation. [Portuguese troubleshooting guide](https://github.com/sesantanajr/Atlas-Genesis/wiki/Windows-App).
+
+## In-app updates in 0.9.3
+
+An update panel shows the installed and available versions. Reloading the page restores the state of the running app. Closing Atlas ends the download. If the API is unavailable or reports no newer version, Atlas checks the published release manifest. Brief transfer failures allow two retries with range validation. A cancelled setup is reported when the app reopens.
 
 In the Windows desktop app, use **Check for updates** in the sidebar. Only stable
 published releases of this repository are considered, with a matching x64 MSI
-for the selected interface language. Select **Download update** to download
+for the selected interface language. Select **Download** to fetch
 the full MSI (not a delta update). Atlas validates its size and the release's
 SHA-256 manifest (also the GitHub asset digest when available). It removes
 partial or invalid downloads. The verified file is staged in the user data
-folder. **Install update** requests native confirmation, saves and closes
+folder. **Install** requests native confirmation and closes
 Atlas, then opens the normal Windows installer. Administrator rights may
 be required for the per-machine upgrade. This does not bypass UAC or
 SmartScreen; checksums check integrity, not publisher identity. Back up your

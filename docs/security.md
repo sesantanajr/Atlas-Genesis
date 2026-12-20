@@ -1,12 +1,18 @@
 # Security guide and threat model
 
-## Studio in 0.9.2
+## Windows updates in 0.9.3
+
+A user action starts a release check. When the public API is unavailable or shows no newer version, the client also requests the latest stable release asset `atlas-update.json`. Both locations are controlled by the same GitHub repository. The second path improves availability. It cannot establish publisher identity independently.
+
+Atlas checks canonical versioned URLs, installer size, SHA-256 and the asset digest when provided. An interrupted download can resume in the same process. A full response restarts the transfer. Only an exact partial range can extend a file. The updater rechecks the file before handoff to Windows. The local receipt contains only the expected version and can never launch a program. No unattended installation is requested. The MSI is unsigned.
+
+## Studio in 0.9.3
 
 Canvas saves up to ten plaintext revisions per chat in the local database. Clearing the chat also clears the Canvas. Web reviews are transient until explicitly saved. A page selected by URL is web evidence, even when the address was typed by the operator. Report text and code are inert in the editor. Exported files require independent review.
 
 The standalone private companion remains read-only. [Studio controls](atlas-studio.pt-BR.md) use a separate, opt-in host. Its presentation grant only reads and moves a bounded slide counter. Its goal grant can pause and resume listed goals through the local worker with revision and session checks. Do not expose the Lab. A simulated proxy test does not verify real TLS, network policies or the physical device.
 
-## Application 0.9.2
+## Application 0.9.3
 
 Keep the unauthenticated local Lab on loopback. The optional companion is a separate read-only process, bound to 127.0.0.1 on port 18766. Never forward the Lab, its admin panel or the simulation port. Private HTTPS is an operator configuration still awaiting network and physical-device validation. Pairing grants one device label access to explicitly selected goal IDs. Revocation, expiry, CSRF checks and the application allowlist operate independently of network identity headers. The optional backup covers a full small database. The live file remains unencrypted.
 

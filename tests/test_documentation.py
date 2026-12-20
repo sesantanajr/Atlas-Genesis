@@ -69,6 +69,23 @@ class DocumentationTests(unittest.TestCase):
             for path in GUIDES:
                 self.assertIn(size, read(path), path)
 
+    def test_current_release_surfaces(self):
+        screenshot = "atlas-" + VERSION.replace(".", "") + "-studio.png"
+        for path in ("README.md", "README.pt-BR.md", "wiki/Home.md", "wiki/Home-pt-BR.md"):
+            body = read(path)
+            top = body.split("![Atlas Genesis]", 1)[0]
+            self.assertIn("# Atlas Genesis " + VERSION, top, path)
+            self.assertIn(REPO + "/releases/latest", top, path)
+            for name in INSTALLERS:
+                self.assertIn(DOWNLOAD + name, top, path)
+            self.assertIn(WIKI + "Windows-App", top, path)
+            self.assertEqual(re.findall(r"atlas-\d+-[a-z]+\.(?:png|jpg)", body), [screenshot], path)
+        for path in ("ROADMAP.md", "wiki/Roadmap.md"):
+            self.assertIn(REPO + "/releases/tag/v" + VERSION, read(path), path)
+        self.assertIn("CACHE_PREFIX + '" + VERSION + "'", read("atlas_lab/static/sw.js"))
+        self.assertIn(f'version = "{VERSION}"', read("native/Cargo.toml").splitlines())
+        self.assertIn("/static/updater.js", read("atlas_lab/static/sw.js"))
+
     def test_repository_links(self):
         checked = set()
         for page in documents():
