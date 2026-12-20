@@ -190,11 +190,47 @@ fn scenarios(input: &str) -> Option<Vec<u32>> {
     Some(out)
 }
 
+// Each row is (installment amount in cents, number of installments, freight
+// in cents). Rank only explicit amounts, preserving input order for ties.
+fn delivered_prices(input: &str) -> Option<Vec<u32>> {
+    let mut rows = Vec::new();
+    for (index, line) in input.lines().enumerate() {
+        if index >= 60 {
+            return None;
+        }
+        let mut fields = line.split(',');
+        let mut read = || {
+            let value = fields.next()?;
+            if !value.bytes().all(|c| c.is_ascii_digit()) {
+                return None;
+            }
+            value.parse::<u32>().ok()
+        };
+        let (price, count, freight) = (read()?, read()?, read()?);
+        if fields.next().is_some() || price == 0 || !(1..=120).contains(&count) {
+            return None;
+        }
+        let total = price.checked_mul(count)?.checked_add(freight)?;
+        rows.push((total, index as u32));
+    }
+    if rows.is_empty() {
+        return None;
+    }
+    rows.sort_unstable();
+    let best = rows[0].0;
+    Some(
+        rows.into_iter()
+            .flat_map(|(total, id)| [id, total, total - best])
+            .collect(),
+    )
+}
+
 /// # Safety
 /// The host must pass a readable byte slice and a separate writable, aligned
 /// u32 array of the declared sizes. Neither pointer is retained after return.
 /// Operation 1 returns triples (index, coverage, centrality). Operation 2
 /// returns Unicode scalar values. Operation 3 returns weighted scenarios.
+/// Operation 4 returns (row, total cents, difference from the minimum).
 /// Zero means no result. Negative means error.
 #[no_mangle]
 pub unsafe extern "C" fn atlas_studio_v1(
@@ -220,6 +256,10 @@ pub unsafe extern "C" fn atlas_studio_v1(
                 Some(values) => values,
                 None => return -1,
             },
+            4 => match delivered_prices(input) {
+                Some(values) => values,
+                None => return -1,
+            },
             _ => return -1,
         };
         if result.len() > capacity {
@@ -235,6 +275,32 @@ pub unsafe extern "C" fn atlas_studio_v1(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn compare_delivered_costs_without_rounding() {
+        assert_eq!(
+            delivered_prices("999,10,22\n10000,1,0\n1000,10,0"),
+            Some(vec![1, 10000, 0, 2, 10000, 0, 0, 10012, 12])
+        );
+    }
+
+    #[test]
+    fn reject_invalid_installments_and_overflow() {
+        for input in [
+            "",
+            "0,1,0",
+            "350,0,0",
+            "99,121,0",
+            "3,1",
+            "-5,1,0",
+            "1,1,0,2",
+            "4294967295,1,1",
+            "4294967295,2,0",
+        ] {
+            assert!(delivered_prices(input).is_none());
+        }
+        assert!(delivered_prices(&"20,1,1\n".repeat(61)).is_none());
+    }
     #[test]
     fn removing_an_assumption_can_change_the_winner() {
         assert_eq!(

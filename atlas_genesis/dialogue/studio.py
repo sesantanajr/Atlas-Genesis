@@ -34,7 +34,15 @@ _UNITS = {
 }
 _QUANTITY = re.compile(r"(?<!\w)([+-]?\d+(?:[.,]\d+)*)(?:\s*(" +
                        "|".join(k + ("s?" if len(k) > 2 else "") for k in _UNITS) + r")\b)?")
-_PERIOD = re.compile(r"^(?:(?:em|no ano de|in) (?:19|20)\d{2})\b")
+_PERIOD = re.compile(r"^(?:(?:em|no ano de|in) (?:19|20)\d{2}|ontem|hoje|amanha|today|yesterday|tomorrow)\b")
+_TAIL = re.compile(r" ((?:em|no ano de|in) (?:19|20)\d{2}|ontem|hoje|amanha|today|yesterday|tomorrow)$")
+_IDENTIFIER = re.compile(r"(?:^| )(?:produto|item|lote|modelo|pedido|loja|sala|linha|artigo|versao|"
+                         r"filial|product|model|order|batch|room|version|id) (?:n[ºo] ?)?$")
+_SMALL = dict(zip("zero um dois tres quatro cinco seis sete oito nove dez onze doze treze quatorze quinze "
+                  "dezesseis dezessete dezoito dezenove vinte".split(), range(21)), duas=2, catorze=14)
+_COUNT = re.compile(r"\b(" + "|".join(w for w in _SMALL if w != "um") + r")(?= [a-z]{2,}s\b)")
+_ACTIVE = re.compile(r"^([oa] .+?) (aceitou|aprovou|recusou|rejeitou) ([oa] .+)$")
+_PASSIVE = re.compile(r"^([oa] .+?) foi (aceit[oa]|aprovad[oa]|recusad[oa]|rejeitad[oa]) pel([oa] .+)$")
 _NEGATIVE = re.compile(r"\b(?:nao|not|never|nunca)\b")
 _CATEGORICAL = re.compile(r"\b(?:todos?|sempre|nunca|garantid[ao]|all|always|never|guaranteed)\b")
 # Match a few specific predicate alternations. Keep subject, units and
@@ -75,10 +83,25 @@ def _claim(sentence, pt):
     plain = fold(sentence).strip(" .!?")
     period = _PERIOD.match(plain)
     context = period[0] if period else ""
+    plain = plain[len(context):].strip(" ,")
+    tail = _TAIL.search(plain)
+    # A final year qualifies another measure, but may itself be the disputed date.
+    if tail and not context and (not tail[1][-1].isdigit() or _QUANTITY.search(plain[:tail.start()])):
+        plain, context = plain[:tail.start()], tail[1]
+    if pt:
+        plain = _COUNT.sub(lambda m: str(_SMALL[m[1]]), plain)
+        plain = re.sub(r"\br\$\s*([\d.,]+)(?: reais?)?", r"\1 reais", plain)
+        plain = re.sub(r"(\d) real\b", r"\1 reais", plain)
+        active, passive = _ACTIVE.fullmatch(plain), _PASSIVE.fullmatch(plain)
+        if (active or passive) and not _NEGATIVE.search(plain):
+            agent, verb, obj = active.groups() if active else (passive[3], passive[2], passive[1])
+            return (context, agent + " / " + obj, "decisao"), (), verb.startswith(("recus", "rejeit"))
     numbers = []
 
     def replace(match):
         value, unit = match.groups()
+        if not unit and _IDENTIFIER.search(plain[:match.start()]):
+            return value
         canonical = value.translate(str.maketrans(".,", ",.")) if pt else value
         if not re.fullmatch(r"[+-]?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?", canonical):
             return match[0]
@@ -87,7 +110,7 @@ def _claim(sentence, pt):
         return "#" + dimension
 
     negative = bool(_NEGATIVE.search(plain))
-    body = _QUANTITY.sub(replace, plain[len(context):]).strip()
+    body = _QUANTITY.sub(replace, plain).strip()
     measure = _MEASURE.fullmatch(body)
     if measure and not negative:
         noun, article, subject, value = measure.groups()

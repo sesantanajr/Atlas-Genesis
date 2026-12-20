@@ -84,6 +84,19 @@ def portable(op, text, seed=0):
         return _rank(text)
     if op == 2:
         return _remix(text, seed)
+    if op == 4:
+        rows = []
+        for idx, line in enumerate(text.splitlines()):
+            parts = line.split(",")
+            if idx >= 60 or len(parts) != 3 or not all(p.isascii() and p.isdecimal() for p in parts):
+                raise ValueError("invalid amounts")
+            price, count, shipping = map(int, parts)
+            total = price*count + shipping
+            if not price or not 1 <= count <= 120 or total > 0xffffffff:
+                raise ValueError("invalid total")
+            rows.append((total, idx))
+        rows.sort()
+        return [value for total, idx in rows for value in (idx, total, total - rows[0][0])]
     if op == 3:
         w, *rows = [list(map(int, line.split(","))) for line in text.splitlines()]
         if not (2 <= len(w) <= 12 and 2 <= len(rows) <= 20 and min(w) > 0 and max(w) <= 100

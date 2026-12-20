@@ -4,7 +4,7 @@
 
 ### What is the current release?
 
-[Atlas Genesis 0.9.0](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.9.0) is the application. [v5.0 Phase 0](https://github.com/sesantanajr/Atlas-Genesis/wiki/v5-Phase-0) is the name of an earlier research programme measured on 0.3.0. The [synthesis results](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/core-results.md) describe specific tasks and hardware.
+[Atlas Genesis 0.9.1](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.9.1) is the application. [v5.0 Phase 0](https://github.com/sesantanajr/Atlas-Genesis/wiki/v5-Phase-0) is the name of an earlier research programme measured on 0.3.0. The [synthesis results](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/core-results.md) describe specific tasks and hardware.
 
 ### Can it write arbitrary software?
 

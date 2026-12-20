@@ -155,6 +155,18 @@ def run_selftest() -> int:
             model = _chat(base, 'rust: [{"id":1,"nome":"Teste"},{"id":2}]')
             check("Rust draft without execution", not model["actions"] and
                   "pub nome: Option<String>" in model["files"][0]["content"])
+            search = _chat(base, "Procure uma TV 4K de 50 polegadas por até R$ 2.500")
+            task = (search.get("actions") or [{}])[0]
+            check("product filters and one-time consent", task.get("status") == "consent"
+                  and task.get("query") == "tv 50 4k" and task["shopping"]["limit"] == 250000)
+            quotes = _chat(base, "Opção A R$ 1.999,90\nOpção B R$ 2.050")
+            check("local comparison in cents", not quotes["actions"] and "R$ 50,10" in quotes["text"])
+            mail = _chat(base, "Escreva um e-mail pedindo orçamento para 12 mesas")
+            short = _chat(base, "Mais curto")
+            check("draft and revision without sending", "12 mesas" in short["text"] and
+                  len(short["text"]) < len(mail["text"]) and not (short["actions"] or mail["actions"]))
+            matches = _call(base, "api/chats/search", {"query":"orcamento"})["chats"]
+            check("local transcript search", bool(matches) and "orçamento" in matches[0]["snippet"])
             if _call(base, "api/library")["edition"]["entries"]:
                 r = _chat(base, "offline: fotossíntese")
                 check("Portuguese offline index", bool(r.get("references")) and not r["actions"]

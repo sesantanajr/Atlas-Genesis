@@ -36,7 +36,7 @@ function voiceOn() {
   try { return localStorage.getItem(VOICE_KEY) === '1'; } catch (_) { return false; }
 }
 
-function speak(text) {
+function speak(text, stop) {
   if (!voiceOn() || !('speechSynthesis' in window) || !text) return;
   const u = new SpeechSynthesisUtterance(text.replace(/[\[\]→•]/g, ' ').slice(0, 600));
   u.lang = lang() === 'pt-BR' ? 'pt-BR' : 'en-US';
@@ -46,6 +46,8 @@ function speak(text) {
   try { selected = localStorage.getItem('atlas-local-voice-id') || ''; } catch (_) { /* optional */ }
   u.voice = local.find(v => v.voiceURI === selected) || local.find(v => v.lang === u.lang) || local[0];
   speechSynthesis.cancel();
+  u.onstart = () => { stop.hidden = false; };
+  u.onend = u.onerror = () => { if (!speechSynthesis.speaking) stop.hidden = true; };
   speechSynthesis.speak(u);
 }
 
@@ -60,6 +62,7 @@ export function render(root, ctx, actions) {
   const sent = [];
   let listening = null;
   const stopAudio = () => {
+    stop.hidden = true;
     if (listening) listening.abort();
     listening = null;
     if ('speechSynthesis' in window) speechSynthesis.cancel();
@@ -70,6 +73,7 @@ export function render(root, ctx, actions) {
   const stop = h('button', { type: 'button', class: 'mode voice-mode',
     title: pt ? 'Parar áudio' : 'Stop audio', 'aria-label': pt ? 'Parar áudio' : 'Stop audio',
     onclick: stopAudio }, icon('stop'));
+  stop.hidden = true;
   voice.onclick = async () => {
     if (listening) { stopAudio(); return; }
     stopAudio();
@@ -117,9 +121,10 @@ export function render(root, ctx, actions) {
   let recall = -1;
 
   const list = h('div', { class: 'chat-log', role: 'log', 'aria-live': 'polite', 'aria-label': t('chat.log') });
+  const placeholder = pt ? 'O que você quer fazer?' : 'How can I help?';
   const input = h('textarea', {
     id: 'chat-input', rows: 1, spellcheck: 'true', autocomplete: 'off', maxlength: 4000,
-    placeholder: t('chat.placeholder'), 'aria-label': t('chat.placeholder'),
+    placeholder, 'aria-label': placeholder,
   });
   const sendBtn = h('button', { class: 'btn primary', type: 'button', title: t('chat.send'), 'aria-label': t('chat.send'),
     onclick: () => send(input.value) }, icon('arrow'));
@@ -371,7 +376,7 @@ export function render(root, ctx, actions) {
       if (snap.state === 'done') {
         el.remove();
         following.delete(id);
-        if (!quiet && snap.result) { add(snap.result); if (!snap.result.delayed) speak(snap.result.text); }
+        if (!quiet && snap.result) { add(snap.result); if (!snap.result.delayed) speak(snap.result.text, stop); }
         if (quiet && shown && snap.result) add(snap.result);
         collect(id, snap.result);
         ctx.poll();
@@ -397,11 +402,13 @@ export function render(root, ctx, actions) {
 
   function consentCard(m, acts) {
     const a = acts[0];
+    const shopping = !!a.shopping;
     const queries = acts.map((x) => (x.urls && x.urls.length ? x.urls.join(', ') : x.query)).filter(Boolean);
     const row = h('div', { class: 'row' });
-    const card = h('div', { class: 'consent', role: 'group', 'aria-label': t('chat.r.consentTitle') },
-      h('div', { class: 'consent-head' }, icon('globe'), h('strong', { text: t('chat.r.consentTitle') })),
-      h('p', { text: t('chat.r.consentText', { q: queries.join(' · ') }) }), row);
+    const card = h('div', { class: shopping ? 'consent catalogue-consent' : 'consent', role: 'group', 'aria-label': t('chat.r.consentTitle') },
+      h('div', { class: 'consent-head' }, icon('globe'), h('strong', { text: shopping ? 'Consultar a KaBuM! agora?' : t('chat.r.consentTitle') })),
+      h('p', { text: shopping ? 'A loja receberá apenas “' + queries[0] + '”. Seu orçamento fica aqui. A consulta não faz compras.' :
+        t('chat.r.consentText', { q: queries.join(' · ') }) }), row);
     const lock = (on) => row.querySelectorAll('button').forEach((b) => { b.disabled = on; });
     const go = async (always) => {
       lock(true);
@@ -424,8 +431,8 @@ export function render(root, ctx, actions) {
       }
     };
     row.append(
-      h('button', { class: 'btn primary small', type: 'button', onclick: () => go(false) }, icon('search'), h('span', { text: t('chat.r.now') })),
-      h('button', { class: 'btn small', type: 'button', onclick: () => go(true) }, icon('check'), h('span', { text: t('chat.r.always') })),
+      h('button', { class: 'btn primary small', type: 'button', onclick: () => go(false) }, icon('search'), h('span', { text: shopping ? 'Comparar preços' : t('chat.r.now') })),
+      ...(shopping ? [] : [h('button', { class: 'btn small', type: 'button', onclick: () => go(true) }, icon('check'), h('span', { text: t('chat.r.always') }))]),
       h('button', { class: 'btn small ghost', type: 'button', onclick: no }, icon('x'), h('span', { text: t('chat.r.no') })));
     return card;
   }
@@ -535,15 +542,58 @@ export function render(root, ctx, actions) {
     return form;
   }
 
-  function bubble(m, live) {
+  const brl = cents => (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  function productList(c) {
+    return h('div', { class: 'prices' },
+      h('p', { text: c.intro }),
+      h('section', { class: 'price-list', 'aria-label': 'Produtos por preço' },
+        h('div', { class: 'price-head' }, h('strong', { text: c.heading }), h('small', { text: 'KaBuM! · por preço' })),
+        c.items.map((row, i) => h('div', { class: 'price-item' },
+          h('span', { class: 'price-n', text: String(i + 1) }),
+          h('div', { class: 'price-title' }, extLink(row.url, row.title),
+            row.features?.length ? h('small', { text: row.features.join(' · ') }) : null),
+          h('div', { class: 'price-amount' }, h('strong', { text: brl(row.cents) }),
+            h('small', { text: row.cents === c.items[0].cents ? 'Menor preço' : '+ ' + brl(row.cents - c.items[0].cents) }))))),
+      c.pick ? h('p', { class: 'tradeoff', text: c.pick }) : null,
+      h('p', { text: c.tip }), h('small', { text: c.note }));
+  }
+
+  async function editMessage(original) {
+    const field = h('textarea', { rows: 5, maxlength: 4000, class: 'rewrite-box',
+      'aria-label': pt ? 'Texto da mensagem' : 'Message text', value: original });
+    const ok = await openDialog({ title: pt ? 'Editar mensagem' : 'Edit message',
+      body: h('div', { class: 'stack' }, field, h('small', { text: pt ?
+        'A revisão será enviada como uma nova mensagem. O texto original continuará no histórico.' :
+        'This sends a new message and keeps the original in your history.' })),
+      actions: [{ label: t('common.cancel'), value: '' },
+        { label: pt ? 'Enviar revisão' : 'Send revision', value: 'send', primary: true }] });
+    if (ok === 'send' && alive && field.value.trim()) {
+      if (busy) return toast(pt ? 'Aguarde a resposta atual.' : 'Wait for the current reply.', 'warning');
+      await send(field.value, true);
+    }
+  }
+
+  function bubble(m, live, original = null) {
     const mine = m.role === 'user';
     if (mine) {
-      return h('div', { class: 'msg user' }, h('div', { class: 'bubble' }, h('p', { text: m.text })));
+      const label = pt ? 'Editar mensagem' : 'Edit message';
+      return h('div', { class: 'msg user' }, h('div', { class: 'bubble' }, h('p', { text: m.text })),
+        h('button', { class: 'tool-copy edit-message', type: 'button', title: label,
+          'aria-label': label, onclick: () => editMessage(m.text) }, icon('edit')));
     }
+    const oldFailure = !live && m.intent?.name === 'unknown' && original && m.text?.includes('Não entendi esse pedido');
+    if (oldFailure) return h('div', { class: 'msg atlas past-miss' },
+      h('div', { class: 'avatar' }, mark(32)), h('div', { class: 'bubble' },
+        h('p', { text: 'Essa pergunta ficou sem resposta na versão anterior. Quer tentar outra vez?' }),
+        h('button', { type: 'button', class: 'btn small retry-original', onclick: () => editMessage(original) },
+          icon('refresh'), 'Revisar e tentar de novo'),
+        h('details', { class: 'old-answer' }, h('summary', { text: 'Ver resposta anterior' }), h('p', { text: m.text }))));
     const lines = m.lesson ? String(m.note || '').split('\n').filter(Boolean) : String(m.text || '').split('\n');
     const body = h('div', { class: ['bubble', m.goal && 'goal-summary', m.lesson && 'has-lesson', m.files?.length && 'with-files'] },
       m.saved && m.card ? h('p', { text: pt ? 'Objetivo salvo.' : 'Goal saved.' }) : null,
-      m.card ? goalView(m.card, pt, true) : lines.map((line) => h('p', { class: line.startsWith('• ') ? 'li' : null, text: line })),
+      m.card ? goalView(m.card, pt, true) : m.comparison ? productList(m.comparison) :
+        m.note_draft ? h('section', { class: 'letter' }, h('small', { text: m.note_draft }), h('p', { text: m.text })) :
+        lines.map((line) => h('p', { class: line.startsWith('• ') ? 'li' : null, text: line })),
       live && m.evidence?.limit_at && !m.evidence.reported ? compareTime(m) : null,
       m.more_changes ? h('button', { type: 'button', class: 'btn small',
         onclick: () => send((pt ? 'Mostre a meta ' : 'Show goal ') + m.goal.id),
@@ -562,7 +612,7 @@ export function render(root, ctx, actions) {
           rel: 'noopener noreferrer' }, icon('book'), r.title + ' ↗')),
         h('a', { href: 'https://creativecommons.org/licenses/by-sa/4.0/', target: '_blank',
           rel: 'noopener noreferrer', text: 'CC BY-SA 4.0 ↗' })) : null,
-      m.review ? h('a', { class: 'btn small', href: '#/library', text: pt ? 'Resolver na Biblioteca' : 'Review in Library' }) : null,
+      m.review && !m.lesson ? h('a', { class: 'btn small', href: '#/library', text: pt ? 'Resolver na Biblioteca' : 'Review in Library' }) : null,
       m.vote_query && m.references?.length ? offlineVote(m) : null,
       researchRow(m, live),
       m.lesson ? howLearned(m) : null,
@@ -577,7 +627,10 @@ export function render(root, ctx, actions) {
       m.feedback && m.details?.episode_id ? h('div', { class: 'row chat-feedback' },
         h('button', { class: 'btn small', type: 'button', onclick: e => feedback(m, true, e) }, icon('check'), t('chat.right')),
         h('button', { class: 'btn small', type: 'button', onclick: e => feedback(m, false, e) }, icon('x'), t('chat.wrong'))) : null,
-      chips(m.suggestions, 'chat-suggestions', (s) => { input.value = s; input.focus(); autosize(); }),
+      chips(m.suggestions, 'chat-suggestions', (s) => {
+        if (m.intent?.name === 'shopping' || m.intent?.name === 'draft') return send(s, true);
+        insert(s);
+      }),
       m.has_answer && m.answer_id ? chips([pt ? 'Por quê?' : 'Why?'], 'chat-options', async () => {
         try {
           const r = await runJob('/api/chat', { answer_id: m.answer_id, thread, lang: lang() });
@@ -587,24 +640,39 @@ export function render(root, ctx, actions) {
       }) : null,
       details(m),
       h('div', { class: 'message-tools' },
-        m.text && !m.files?.length ? h('button', { type: 'button', class: 'tool-copy', title: pt ? 'Editar no Canvas' : 'Edit in Canvas',
+        m.text && !m.files?.length && !m.actions?.length && m.intent?.name !== 'unknown' ? h('button', { type: 'button', class: 'tool-copy', title: pt ? 'Editar no Canvas' : 'Edit in Canvas',
           onclick: () => canvas.open({ text: m.text, title: m.lesson?.title || '' }) }, icon('edit'), 'Canvas') : null,
         h('button', { class: 'tool-copy', type: 'button', title: pt ? 'Copiar resposta' : 'Copy answer',
           'aria-label': pt ? 'Copiar resposta' : 'Copy answer', onclick: async () => {
             try { await navigator.clipboard.writeText(m.text || ''); toast(pt ? 'Resposta copiada' : 'Answer copied', 'good'); }
             catch (e) { toast(errorText(e), 'warning'); }
-          } }, icon('copy')), understood(m)));
+          } }, icon('copy')),
+        original && !m.actions?.length ? h('button', { class: 'tool-copy', type: 'button',
+          title: pt ? 'Revisar pedido' : 'Revise request', 'aria-label': pt ? 'Revisar pedido' : 'Revise request',
+          onclick: () => editMessage(original) }, icon('refresh')) : null,
+        m.intent?.rule ? h('details', { class: 'trace-note' },
+          h('summary', { title: pt ? 'Como o Atlas interpretou' : 'How Atlas interpreted this', 'aria-label': pt ? 'Detalhes da resposta' : 'Response details' },
+            icon('info')), understood(m)) : null));
     return h('div', { class: 'msg atlas' }, h('div', { class: 'avatar' }, mark(32)), body);
   }
 
   function add(m) {
     if (!alive) return;
+    if (m.role === 'user') list.querySelectorAll('.catalogue-consent').forEach(el => el.remove());
     if (m.lesson && !m.delayed) list.querySelectorAll('.lesson-feedback').forEach((el) => el.remove());
     list.querySelectorAll('.watch-compare').forEach(el => el.remove());
-    list.append(bubble(m, true));
+    const item = bubble(m, true, m.role !== 'user' && !m.delayed ? sent[sent.length - 1] : null);
+    const nearEnd = list.scrollHeight - list.clientHeight - list.scrollTop < 120;
+    list.append(item);
     starters.hidden = true;
     root.classList.remove('is-empty');
-    scrollDown();
+    if (m.role === 'user' || nearEnd || !m.delayed) {
+      scrollDown();
+      if (m.role !== 'user') {
+        const gap = item.getBoundingClientRect().top - list.getBoundingClientRect().top;
+        if (gap < 12) list.scrollTop += gap - 12;
+      }
+    }
   }
 
   function thinking(label) {
@@ -649,7 +717,7 @@ export function render(root, ctx, actions) {
       if (!alive) return;
       add(reply);
       if (reply.goal || reply.goals) notices();
-      speak(reply.text);
+      speak(reply.text, stop);
       await clientActions(reply);
       ctx.refreshChats();
     } catch (e) {
@@ -914,8 +982,8 @@ export function render(root, ctx, actions) {
     ['edit', 'Abrir Canvas', 'Escrever e revisar um documento', () => canvas.open(null, 'review')],
     ['gate', 'Comparar opções', 'Testar pesos e critérios', () => canvas.open(null, 'compare')],
     ['cpu', 'Desenvolver em Rust', 'Gerar estruturas com JSON', () => canvas.open(null, 'rust')],
-    ['target', 'Acompanhar grupo', 'Definir prazo e alertas de sincronização', null],
-    ['spark', 'Ensinar uma regra', 'Investigar fatos e ver a prova', 'lógica: Todo projeto exige uma licença.'],
+    ['spark', 'Escrever e-mail', 'Ajustar o tom e o tamanho', 'Escreva um e-mail pedindo orçamento para 12 notebooks'],
+    ['search', 'Comparar preços', 'Pesquisar modelos e ofertas', 'Quais TVs 4K de 50 polegadas têm bom custo-benefício?'],
     ['book', 'Dossiê local', 'Cruzar notas e referências', () => canvas.open(null, 'dossier')]
   ] : [
     ['edit', 'Open Canvas', 'Write and review a document', () => canvas.open(null, 'review')],
@@ -965,7 +1033,8 @@ export function render(root, ctx, actions) {
       const msgs = data.messages || [];
       const lastLesson = msgs.map((m) => !!m.lesson).lastIndexOf(true);
       msgs.forEach((m, i) => {
-        const el = bubble(m, false);
+        const previous = msgs[i - 1];
+        const el = bubble(m, false, previous?.role === 'user' ? previous.text : null);
         if (i !== lastLesson) el.querySelectorAll('.lesson-feedback').forEach((x) => x.remove());
         list.append(el);
         sent.push(m.role === 'user' ? m.text : null);
@@ -974,6 +1043,7 @@ export function render(root, ctx, actions) {
       starters.hidden = msgs.length > 0;
       root.classList.toggle('is-empty', !msgs.length && !sent.length);
       scrollDown();
+      ctx.reveal?.();
     } catch (e) {
       toast(errorText(e), 'warning');
     }

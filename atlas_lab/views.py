@@ -49,6 +49,33 @@ class Views:
             return [dict(r) for r in m.ucs.db.execute(
                 "SELECT * FROM atlas_dialogues WHERE title<>'' OR id='main' ORDER BY updated DESC")]
 
+    def search_chats(self, query):
+        """Search recent transcripts locally without sending the whole archive to the UI."""
+        from atlas_genesis.dialogue.text import fold
+        needle = fold(query)
+        if len(needle) < 2:
+            return []
+        hits = []
+        with self.memory() as m:
+            for row in m.ucs.db.execute("SELECT id,title FROM atlas_dialogues WHERE title<>'' "
+                                        "ORDER BY updated DESC LIMIT 100"):
+                key = "dialogue.history" + ("" if row["id"] == "main" else "." + row["id"])
+                history = m.get(key) or []
+                for idx in reversed(range(len(history))):
+                    text = " ".join(str(history[idx].get("text", "")).split())
+                    i = fold(text).find(needle)
+                    if i < 0:
+                        continue
+                    start = max(i-26, 0)
+                    hits.append(dict(row, index=idx, snippet=("…" if start else "")+text[start:start+110]))
+                    break
+                else:
+                    if needle in fold(row["title"]):
+                        hits.append(dict(row))
+                if len(hits) >= 24:
+                    break
+        return hits
+
     def library(self, policy, query=""):
         import time
         from atlas_genesis.knowledge.library import describe, search

@@ -304,7 +304,58 @@
 .companion [hidden] { display:none }
 .companion .goal-entry { margin-block:18px }
 .input-modes { flex-wrap:wrap }
+
+/* Conversation, prompt editing and source-linked offers */
+.chat-log .bubble { min-width:0; overflow-wrap:anywhere }
+.chat-log .msg.user { align-items:center; gap:6px }
+.msg.user .edit-message { order:-1; opacity:.72; flex:none }
+.msg.user:hover .edit-message, .msg.user .edit-message:focus { opacity:1 }
+.msg.user .bubble { min-width:0; max-width:100% }
+.rewrite-box { box-sizing:border-box; width:100%; resize:vertical; font:inherit; line-height:1.55;
+  background:var(--surface); color:var(--ink); border:1px solid var(--line-2); border-radius:12px; padding:14px }
+.msg.atlas .message-tools { gap:3px; flex-wrap:wrap }
+.trace-note { display:flex; align-items:center; gap:4px }
+.trace-note summary { list-style:none; padding:5px; cursor:pointer; color:var(--ink-2); display:flex; align-items:center }
+.trace-note summary svg { width:15px; height:15px }
+.trace-note .chat-meta { padding:4px 6px; white-space:normal }
+.chat-log .chat-suggestions .chip, .chat-log .chat-options .chip { font:500 13px/1.4 var(--sans); text-align:left; white-space:normal; max-width:100%; padding:7px 12px }
+.msg .old-answer { color:var(--ink-2); font-size:13px }
+.old-answer summary { cursor:pointer }
+.msg .retry-original { align-self:flex-start }
+.msg .letter { border-radius:14px; background:var(--surface); border:1px solid var(--line); padding:18px 21px }
+.letter small { display:block; color:var(--ink-2); margin-bottom:13px }
+.prices { display:flex; flex-direction:column; gap:12px; min-width:0 }
+.prices small { font-size:12px; color:var(--ink-2); line-height:1.55 }
+.price-list { border:1px solid var(--line-2); background:var(--surface); border-radius:16px; overflow:hidden }
+.price-head { display:flex; gap:7px; justify-content:space-between; align-items:center; flex-wrap:wrap; background:var(--surface-2); padding:12px 17px }
+.price-item { display:grid; grid-template-columns:22px minmax(0,1fr) auto; align-items:start; gap:12px; padding:14px 17px; border-top:1px solid var(--line) }
+.price-n { background:var(--surface-2); color:var(--ink-2); display:grid; place-items:center; font-size:12px; font-weight:600; width:23px; height:23px; border-radius:50% }
+.price-title a { color:var(--ink); font-weight:550; text-decoration:none; font-size:14px; line-height:1.45 }
+.price-title a:hover,.price-title a:focus { color:var(--accent); text-decoration:underline }
+.price-title a::after { content:" ↗"; color:var(--accent) }
+.price-title small,.price-amount small { display:block; margin-top:4px }
+.price-amount { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums }
+.price-item:nth-child(2) .price-n { color:var(--accent); background:var(--accent-soft) }
+.price-item:nth-child(2) .price-amount small { color:var(--accent); font-weight:650 }
+.tradeoff { padding-left:14px; border-left:3px solid var(--accent-line) }
+.find-chat kbd { font:11px var(--sans); padding:2px 5px; border:1px solid #ffffff32; border-radius:5px; white-space:nowrap }
+.find-chat:focus-within kbd { display:none }
+.thread-links .history-hit { padding:3px 0 0; display:block; overflow:hidden; text-overflow:ellipsis; font-size:11px }
+.found-message { outline:2px solid var(--accent-line); outline-offset:5px; border-radius:12px }
+.msg.atlas .consent { border-radius:14px; max-width:100%; box-sizing:border-box }
+.consent .row { flex-wrap:wrap }
+.consent .btn.primary { width:auto; }
+@media (max-width:600px) {
+  .price-item { gap:6px 10px; padding:12px; grid-template-columns:22px minmax(0,1fr) }
+  .price-amount { grid-column:2; display:flex; align-items:center; gap:10px; flex-wrap:wrap; text-align:left }
+  .price-amount small { margin:0 }
+  .chat-log .msg.atlas { gap:7px }
+  .chat-log .msg.atlas .avatar, .chat-log .msg.atlas .avatar img { width:24px; height:24px }
+  .chat-log .msg.user { max-width:95% }
+  .find-chat kbd { display:none }
+}
 .voice-mode { color:var(--accent) }
+.voice-mode[hidden] { display:none }
 @media (max-width:490px) {
   .mode:not(.voice-mode) svg { display:none }
   .mode { font-size:12px; padding:8px 6px }

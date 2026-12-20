@@ -1,10 +1,10 @@
 ![Atlas Genesis](docs/assets/atlas-genesis-cover.jpg)
 
-# Atlas Genesis 0.9.0
+# Atlas Genesis 0.9.1
 
 > **Atlas Studio is included.** Edit a versioned Canvas, compare measurements, review evidence, research up to three questions and infer Rust structs from JSON. [Studio guide in Portuguese](docs/atlas-studio.pt-BR.md).
 
-**[Português do Brasil](README.pt-BR.md) · [Baixar para Windows em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.0/AtlasGenesis-0.9.0-x64-pt-BR.msi) · [Wiki em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR)**
+**[Português do Brasil](README.pt-BR.md) · [Baixar para Windows em português](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.1/AtlasGenesis-0.9.1-x64-pt-BR.msi) · [Wiki em português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR)**
 
 Atlas Genesis is a personal symbolic assistant. Look up a subject offline, teach it a procedure by example or ask it to explain a deduction. It runs on your CPU and keeps your personal memory in SQLite. No generative model, GPU, paid API or inference service is required.
 
@@ -12,15 +12,19 @@ Atlas Genesis is a personal symbolic assistant. Look up a subject offline, teach
 
 ## Download the offline edition
 
-[![Download Atlas Genesis 0.9.0 for Windows x64 in English](docs/assets/download-msi-en.svg)](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.0/AtlasGenesis-0.9.0-x64-en-US.msi)
+[![Download Atlas Genesis 0.9.1 for Windows x64 in English](docs/assets/download-msi-en.svg)](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.1/AtlasGenesis-0.9.1-x64-en-US.msi)
 
-[Portuguese installer](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.0/AtlasGenesis-0.9.0-x64-pt-BR.msi) · [SHA-256 checksums](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.0/SHA256SUMS.txt) · [Release notes](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.9.0) · [Windows guide](docs/windows-app.md) · [Wiki](https://github.com/sesantanajr/Atlas-Genesis/wiki)
+[Portuguese installer](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.1/AtlasGenesis-0.9.1-x64-pt-BR.msi) · [SHA-256 checksums](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.1/SHA256SUMS.txt) · [Release notes](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.9.1) · [Windows guide](docs/windows-app.md) · [Wiki](https://github.com/sesantanajr/Atlas-Genesis/wiki)
 
 Both Windows 10/11 x64 installers are about **736 MB**. They ship the same **Portuguese** reference collection and a bilingual interface. The installed files take about **965 MB**. Allow extra space for the download, temporary files and personal data. Installation requires administrator privileges. The MSI is unsigned. Close Atlas and back up `%LOCALAPPDATA%\AtlasGenesis` before upgrading.
 
 ![Atlas Genesis 0.9.0 Canvas in Portuguese](docs/assets/atlas-090-studio.png)
 
-## What's new in 0.9.0
+## What's new in 0.9.1
+
+Use **Ctrl+K** to search recent messages or edit a prompt and resend it. In Brazilian Portuguese, try `Compare TVs 4K de 50 polegadas`. Each live search requires approval and covers one Brazilian retailer, KaBuM!. Paste one quote per line to compare installment totals and shipping offline. Draft email in Portuguese and ask for a shorter or more formal revision. The local dialogue engine uses rules and has limited language coverage.
+
+### Features in 0.9.0
 
 Open **Compare options**, load the sample and run the comparison. Change the second weight from 3 to 8 and inspect the new ranking. Canvas keeps up to ten saved versions per conversation.
 
@@ -96,7 +100,7 @@ On Windows, select **Check for updates** in the sidebar, then **Download update*
 
 ## Research and release history
 
-**0.9.0** is the application release. **v5.0 Phase 0** names an experimental research programme. Its results and the original synthesis benchmarks cover specific tasks and hardware. They do not measure general conversational accuracy.
+**0.9.1** is the application release. **v5.0 Phase 0** names an experimental research programme. Its results and the original synthesis benchmarks cover specific tasks and hardware. They do not measure general conversational accuracy.
 
 [Release history](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Core results and original goals](docs/core-results.md) · [Phase 0 report](experiments/phase0-v5/REPORT.md) · [Whitepaper](docs/whitepaper.md) · [Decision log](docs/adr/)
 

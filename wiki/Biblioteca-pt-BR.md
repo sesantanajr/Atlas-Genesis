@@ -1,6 +1,6 @@
-# Biblioteca offline e memória pessoal · 0.9.0
+# Biblioteca offline e memória pessoal · 0.9.1
 
-[Início](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · [English](https://github.com/sesantanajr/Atlas-Genesis/wiki/Offline-Library) · [Baixar o MSI](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.0/AtlasGenesis-0.9.0-x64-pt-BR.msi) · [Guia completo](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/memoria-adaptativa.md)
+[Início](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · [English](https://github.com/sesantanajr/Atlas-Genesis/wiki/Offline-Library) · [Baixar o MSI](https://github.com/sesantanajr/Atlas-Genesis/releases/download/v0.9.1/AtlasGenesis-0.9.1-x64-pt-BR.msi) · [Guia completo](https://github.com/sesantanajr/Atlas-Genesis/blob/main/docs/memoria-adaptativa.md)
 
 A Biblioteca reúne duas fontes de informação. O acervo enciclopédico acompanha a instalação. As lembranças pessoais pertencem ao seu perfil e sobrevivem à atualização do programa.
 

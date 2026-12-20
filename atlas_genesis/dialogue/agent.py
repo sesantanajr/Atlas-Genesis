@@ -31,7 +31,6 @@ the memory file, so the conversation survives restarts.
 from __future__ import annotations
 
 import datetime as _dt
-import difflib
 import re
 import time
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
@@ -44,7 +43,7 @@ from ..representation.interpreter import run
 from . import arith, commands
 from ..knowledge.adaptive import Adaptive
 from .adaptive import express, local
-from . import goals, offline, studio, workshop
+from . import goals, natural, offline, shopping, studio, workshop
 from .practice import practice
 from ..knowledge.notebook import private
 from .research import LESSON_INTENTS, ResearchMixin
@@ -441,6 +440,7 @@ class Conversation(ResearchMixin):
         return (self.memory.get(self.history_key) or [])[-limit:]
 
     def clear_history(self) -> None:
+        getattr(self.atlas, "_offer_cache", {}).pop(self.thread, None)
         self.memory.ucs.set_meta(self.history_key, [])
         self.brain.db.execute("UPDATE atlas_dialogues SET title='' WHERE id=?", (self.thread,))
         self.state.clear()
@@ -456,11 +456,27 @@ class Conversation(ResearchMixin):
 
     # ----------------------------------------------------------- routing
     def _dispatch(self, text: str, lang: str) -> dict:
+        if (fold(text).partition(":")[0] in ("investigar","investigate","pesquisa avancada","deep research")
+                and natural.local_only(fold(text))):
+            return self._reply("clarify","local",1.,"A pesquisa avançada usa a internet. Posso consultar a biblioteca local."
+                               if lang == "pt-BR" else "Deep research uses the internet. I can use the offline library.")
         result = studio.command(self, text, lang)
         if result:
+            self.state.pop("shop", None)
+            self.state.pop("shop_turn", None)
             self.state["pending"] = None
             return result
         folded = fold(text)
+        conversational = natural.handle(self, text, folded, lang) or shopping.handle(self, text, lang)
+        if conversational:
+            if self.state.get("shop_turn") != self.state["turn"]:
+                self.state.pop("shop", None)
+                self.state.pop("shop_turn", None)
+            self.state["pending"] = None
+            self.state.pop("exercise", None)
+            return conversational
+        self.state.pop("shop", None)
+        self.state.pop("shop_turn", None)
         exercise = practice(self, text, lang)
         if exercise:
             self.state["pending"] = None
@@ -1225,15 +1241,18 @@ class Conversation(ResearchMixin):
 
     def _unknown(self, text: str, lang: str) -> dict:
         self.state["last_unknown"] = text
-        candidates = HELP[lang] + [s["name"] for s in self.skill_list()]
-        close = difflib.get_close_matches(fold(text), [fold(c) for c in candidates], n=3, cutoff=0.35)
-        by_fold = {fold(c): c for c in candidates}
-        suggestions = [by_fold[c] for c in close] or HELP[lang][:4]
+        pt = lang == "pt-BR"
+        suggestions = []
         offer = self.research_offer(text, lang)
         if offer:
-            suggestions = [offer] + [x for x in suggestions if x != offer][:3]
+            suggestions.append(offer)
+        else:
+            suggestions.append("O que você consegue fazer?" if pt else "What can you do?")
         return self._reply("unknown", "nenhuma regra reconheceu a mensagem", 0.0,
-                           _say("unknown", lang) + "\n" + _say("unknown_tip", lang),
+                           ("Quer que eu pesquise esse assunto ou ajude a escrever algo sobre ele?" if pt else
+                            "Should I research that topic or help you write about it?") if offer else
+                           ("Pode me dar um pouco mais de contexto? O que gostaria de conseguir?" if pt else
+                            "Could you give me a little more context? What would you like to achieve?"),
                            suggestions=suggestions)
 
     # ---------------------------------------------------------- storage
@@ -1266,6 +1285,7 @@ class Conversation(ResearchMixin):
         # Lessons carry their sources and how they were made; older ones keep only their text.
         for old in hist[:-RICH_HISTORY]:
             old.pop("files", None)
+            old.pop("comparison", None)
             if "lesson" in old or (old.get("details") or {}).get("research"):
                 old.pop("lesson", None)
                 old.pop("details", None)

@@ -22,7 +22,7 @@ from typing import List, Optional
 from ..knowledge.working import evaluate
 from .adaptive import express, style
 from ..knowledge import KnowledgeBase, analyze, compose, lesson_text
-from . import workshop
+from . import shopping, workshop
 from ..knowledge.textproc import clip, content_words, fold
 
 RP = {
@@ -32,12 +32,12 @@ RP = {
                         "Para atualizar, diga “pesquise de novo”.",
                         "I have studied this (read the sources on {date}); here is what I learned. "
                         "To refresh it, say “search again”."),
-    "research_none": ("Pesquisei e li {n} página(s), mas não encontrei uma resposta confiável. Guardei a "
-                      "pergunta na fila de estudo. Você pode reformular ou me ensinar: “correção: …”.",
+    "research_none": ("Não encontrei fontes suficientes para confirmar a resposta. Guardei a pergunta na fila de estudo. "
+                      "Se você tiver um link ou um trecho do documento, posso analisar o conteúdo.",
                       "I searched and read {n} page(s) but found no reliable answer. I kept the question "
                       "in the study queue. You can rephrase it or teach me: “correction: …”."),
-    "research_offline": ("Não consegui pesquisar agora ({error}).", "I couldn't research right now ({error})."),
-    "research_offline_memory": ("Não consegui pesquisar agora ({error}); respondo com o que já sei:",
+    "research_offline": ("Não consegui consultar a internet agora. Posso analisar um texto offline se você colar o trecho aqui.", "I couldn't reach the sources. Try again or paste the text here."),
+    "research_offline_memory": ("Não consegui atualizar as fontes agora. Encontrei isto na memória local.",
                                 "I couldn't research right now ({error}); here is what I already know:"),
     "research_off": ("A pesquisa na internet está desligada. Para eu pesquisar, ligue em Conhecimento \u2192 "
                      "Internet. Guardei a pergunta na fila de estudo.",
@@ -235,6 +235,8 @@ class ResearchMixin:
         q = ", ".join(kw["urls"]) if kw.get("urls") else analysis["query"]
         text = (prefix + "\n" if prefix else "") + _rp(key, lang, q=q)
         self.state["last_research"] = {"question": analysis["question"], "lang": lang, "topic": analysis["topic"]}
+        if not kw.get("urls") and len(analysis["query"]) < 160:
+            self.state["last_research"].update(query=analysis["query"],turn=self.state.get("turn"))
         return self._reply("research", "pergunta que pede pesquisa", 0.8, text, actions=[action])
 
     def _offline_answer(self, analysis: dict, lang: str, prefix: str = "") -> dict:
@@ -262,11 +264,15 @@ class ResearchMixin:
                 path = re.sub(r"^https?://[^/]+", "", urls[0])
                 a = dict(analyze(" ".join(re.split(r"[/\-_.?=&#]+", path)), lang), question=text.strip())
             return self._start_research(a, lang, urls=urls[:3], reason="url")
-        if lits and not urls:
+        # Numbers, quoted titles and inch marks belong to ordinary questions.
+        # A list/program literal is never implicitly submitted as a query.
+        if lits and not urls and (re.search(r"[\[\]{}]|->|=>", text) or not (question or explicit)):
             return None
         if not (explicit or question):
             return None
-        if not explicit and self._about_the_user(folded):
+        if (not explicit and self._about_the_user(folded)) or re.search(
+                r"\b(?:meu|minha|meus|minhas|my) (?:nome|endereco|telefone|e-?mail|senha|name|address|phone|password)\b"
+                r"|\b\S+@\S+\.\S+|\b(?:\d[ .-]?){10,}\b", folded):
             return self._reply("recall", "pergunta sobre algo que você me contou", 0.6, _rp("personal_unknown", lang),
                                suggestions=["lembre que " if lang == "pt-BR" else "remember that "])
         a = analyze(text, lang)
@@ -311,7 +317,9 @@ class ResearchMixin:
         words = content_words(fold(text))
         if not words or not any(len(w) >= 4 for w in words) or len(text) > 300:
             return None
-        return ("pesquise sobre " if lang == "pt-BR" else "research ") + text.strip().rstrip("?.!")
+        if _RESEARCH_VERB.search(fold(text)) or self._about_the_user(fold(text)):
+            return None
+        return ("Pesquise sobre " if lang == "pt-BR" else "Research ") + text.strip().rstrip("?.!")
 
     def _lesson_feedback(self, text, lits, sk, folded, lang):
         last = self.state.get("last_lesson") if self.state.get("last_kind") == "lesson" else None
@@ -510,6 +518,10 @@ class ResearchMixin:
     # ------------------------------------------------------ host entry points
     def _deliver(self, fn, request, *args):
         turn = request.get("turn")
+        if request.get("shopping") and turn is not None and turn != self.state.get("shop_turn"):
+            # Do not restore a cleared thread or replace a later set of filters.
+            return dict(self._reply("shopping","local",1.,"A consulta anterior foi descartada."),
+                        role="atlas", delayed=True, in_reply_to=turn)
         delayed = turn is not None and turn != self.state.get("turn")
         import copy
         self._delivery_state = copy.deepcopy(self.state) if delayed else None
@@ -528,6 +540,8 @@ class ResearchMixin:
     def _study_result(self, docs: List[dict], request: dict, trace: Optional[dict] = None) -> dict:
         """The host read ``docs`` for ``request``: learn them and answer."""
         lang = request.get("lang") or self.state.get("lang") or "pt-BR"
+        if request.get("shopping"):
+            return self._finish(shopping.result(self, docs, request, trace or {}), lang)
         if request.get("check") in workshop.CHECKS:
             return self._finish(workshop.verify(self, request, docs, lang), lang)
         a = analyze(request.get("query") or request.get("question") or "", lang)
@@ -569,6 +583,8 @@ class ResearchMixin:
     def _failure(self, request: dict, error: str) -> dict:
         """The host could not research (offline, blocked): answer from memory if possible."""
         lang = request.get("lang") or self.state.get("lang") or "pt-BR"
+        if request.get("shopping"):
+            return self._finish(shopping.result(self, [], request, {"catalogue":"unavailable"}), lang)
         if request.get("check") in workshop.CHECKS:
             return self._finish(workshop.verify(self, request, [], lang), lang)
         a = analyze(request.get("query") or request.get("question") or "", lang)

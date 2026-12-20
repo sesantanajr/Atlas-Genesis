@@ -166,6 +166,7 @@ class LabApp:
             ("POST", re.compile(r"^/api/canvas/present$"), self.h_present),
             ("GET", re.compile(r"^/api/chats$"), self.h_chats),
             ("POST", re.compile(r"^/api/chats$"), self.h_chat_new),
+            ("POST", re.compile(r"^/api/chats/search$"), self.h_search_chats),
             ("GET", re.compile(r"^/api/brain$"), self.h_brain),
             ("GET", re.compile(r"^/api/library$"), self.h_library),
             ("POST", re.compile(r"^/api/library/search$"), self.h_library_search),
@@ -409,6 +410,12 @@ class LabApp:
     def h_chats(self, q, body):
         return {"chats": self.views.chats()}
 
+    def h_search_chats(self, q, body):
+        query = _field(body, "query", str, max_len=100)
+        if not canvas.valid(query):
+            raise ApiError(400, "bad_text")
+        return {"chats": self.views.search_chats(query)}
+
     def h_chat_new(self, q, body):
         return self._job_response(self._submit("chat", service.op_new_chat, label="new"))
 
@@ -601,9 +608,18 @@ class LabApp:
             raise ApiError(404, "expired", "this research request is no longer valid")
         if self.research.mode() == "deny":
             raise ApiError(403, "research_disabled")
+        requests = held["requests"]
+        for request in requests:
+            if request.get("shopping"):
+                if always:
+                    raise ApiError(400, "one_time_consent_only")
+                thread = self._thread(body)
+                with self.views.memory() as memory:
+                    state = memory.get("dialogue.state" + ("" if thread == "main" else "." + thread)) or {}
+                if request.get("turn") != state.get("shop_turn") or state.get("turn") != request.get("turn"):
+                    raise ApiError(404, "expired")
         if always:
             self.research.update({"internet": "allow"})
-        requests = held["requests"]
         ids = self.research.start_many(requests)
         self._submit("chat", service.op_research_consent, [str(r.get("query")) for r in requests], always, True,
                      label="consent")
@@ -622,6 +638,9 @@ class LabApp:
                           if pt else "OK, I didn't research it. If you change your mind, say \u201csearch again\u201d."),
                  "intent": {"name": "research", "rule": "pesquisa recusada" if pt else "research declined",
                             "confidence": 1.0}}
+        if pt and any(r.get("shopping") for r in held["requests"]):
+            entry["text"] = ("Não consultei a loja. Você pode colar propostas aqui, uma por linha, "
+                             "e eu comparo os totais com as parcelas e o frete.")
         audit = {"kind": "research", "target": str(held.get("target"))[:200], "status": "declined"}
         return self._job_response(self._submit("chat", service.op_chat_record, entry, audit, held.get("thread", "main"), label="decline"))
 

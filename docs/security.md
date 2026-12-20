@@ -1,12 +1,12 @@
 # Security guide and threat model
 
-## Studio in 0.9.0
+## Studio in 0.9.1
 
 Canvas saves up to ten plaintext revisions per chat in the local database. Clearing the chat also clears the Canvas. Web reviews are transient until explicitly saved. A page selected by URL is web evidence, even when the address was typed by the operator. Report text and code are inert in the editor. Exported files require independent review.
 
 The standalone private companion remains read-only. [Studio controls](atlas-studio.pt-BR.md) use a separate, opt-in host. Its presentation grant only reads and moves a bounded slide counter. Its goal grant can pause and resume listed goals through the local worker with revision and session checks. Do not expose the Lab. A simulated proxy test does not verify real TLS, network policies or the physical device.
 
-## Application 0.9.0
+## Application 0.9.1
 
 Keep the unauthenticated local Lab on loopback. The optional companion is a separate read-only process, bound to 127.0.0.1 on port 18766. Never forward the Lab, its admin panel or the simulation port. Private HTTPS is an operator configuration still awaiting network and physical-device validation. Pairing grants one device label access to explicitly selected goal IDs. Revocation, expiry, CSRF checks and the application allowlist operate independently of network identity headers. The optional backup covers a full small database. The live file remains unencrypted.
 
@@ -437,3 +437,7 @@ Include: the commit or version, your platform and Python version, a minimal
 reproduction, the impact you observed or expect, and whether the issue is
 already public. Coordinated disclosure is appreciated; no bug bounty is
 offered.
+
+## Shopping and local drafts in 0.9.1
+
+The Portuguese product flow always asks before fetching public JSON-LD from KaBuM!, even when general search is enabled. The outbound URL uses a product slug. Price ceilings and messages remain on device. The retailer still receives network metadata. Offer links lead to a third-party site when opened. Results are untrusted data. The app never signs in or places orders. It may reuse a matching in-memory response for 15 minutes. Selected prices, URLs and the retrieval time remain in local chat history. Email drafts and pasted quotes also use local history. The app does not send mail.

@@ -138,6 +138,9 @@ class Researcher:
     def run(self, request: dict, progress: Optional[Callable] = None,
             enabled: Optional[Dict[str, bool]] = None) -> Tuple[List[dict], dict]:
         progress = progress or (lambda *a: None)
+        if request.get("shopping"):
+            from .catalog import search
+            return search(self.fetcher, request, progress)
         started = time.monotonic()
         deadline = started + self.time_budget
         lang = request.get("lang") or "pt-BR"
@@ -452,7 +455,7 @@ class ResearchHost:
                 self._run(rid, req)
 
     def _run(self, rid: str, request: dict) -> None:
-        if request.get("reason") == "investigation" and self.mode() == "deny":
+        if self.mode() == "deny":
             self._set(rid, state="error", stage="error", error="offline")
             return
         self._set(rid, state="running", stage="search")

@@ -1,14 +1,37 @@
 # Atlas Genesis Studio
 
-**Atlas Genesis 0.9.0 para Windows x64.** O Atlas trabalha na CPU, mantém a memória em SQLite e oferece um Canvas por conversa. A classificação de evidências, a comparação de alternativas e a geração experimental por caracteres rodam localmente em Rust. Não há mensalidade de inferência, chave de API de IA ou cobrança por token.
+**Atlas Genesis 0.9.1 para Windows x64.** O Atlas trabalha na CPU, mantém a memória em SQLite e oferece um Canvas por conversa. A classificação de evidências, a comparação de alternativas e a geração experimental por caracteres rodam localmente em Rust. Não há mensalidade de inferência, chave de API de IA ou cobrança por token.
 
 ## Comece em dois minutos
 
-1. Antes de atualizar, feche o Atlas e faça uma cópia do banco em `%LOCALAPPDATA%\AtlasGenesis`. Confira o SHA-256 do MSI, instale a versão 0.9.0 e abra **Atlas Genesis** pelo menu Iniciar. A instalação requer administrador. O MSI não tem assinatura digital. A edição portátil opcional abre com **AtlasStudio.exe** e mantém os dados em `%LOCALAPPDATA%\AtlasGenesisStudio` separadamente.
+1. Antes de atualizar, feche o Atlas e faça uma cópia do banco em `%LOCALAPPDATA%\AtlasGenesis`. Confira o SHA-256 do MSI, instale a versão 0.9.1 e abra **Atlas Genesis** pelo menu Iniciar. A instalação requer administrador. O MSI não tem assinatura digital. A edição portátil opcional abre com **AtlasStudio.exe** e mantém os dados em `%LOCALAPPDATA%\AtlasGenesisStudio` separadamente.
 2. Selecione **Comparar opções → Usar exemplo → Comparar**. O plano A vence por meio ponto. Em **Ajustar pesos**, troque o peso de Economia de 3 para 8 e recalcule. O plano B passa à frente. Em **Ver cálculos**, confira os totais.
 3. Em **Salvar versão** ou **Ctrl+S**, guarde a decisão. Edite uma nota, salve de novo e abra **Versões**. Compare os trechos modificados antes de restaurar. Salve a restauração para criar uma nova versão.
 
 ## Conversa e Canvas
+
+### Fazer uma pergunta e continuar
+
+Escreva `Encontre uma TV 4K de 50 polegadas com bom custo-benefício`. Confira os dados da consulta e clique em **Comparar preços**. Continue com `E até R$ 2.300?`, `Compare as duas primeiras` ou `E de 55?`. Em **Conhecimento → Internet**, a opção **Desligado** bloqueia a consulta. Mesmo no modo **Permitir**, cada busca no catálogo exige uma confirmação específica.
+
+A comparação automática cobre somente o catálogo público brasileiro da KaBuM!. O Atlas envia um termo reduzido como `tv-50-4k`. O site recebe os dados normais da conexão, como o endereço IP. Orçamento e restante do diálogo ficam locais. O Atlas lê os nomes, preços em reais e links dos produtos anunciados. Rejeita ofertas marcadas como indisponíveis e usa os primeiros 30 itens válidos para mostrar até cinco opções ordenadas pelo preço. A data é a da consulta. A lista não mede a qualidade real da tela, a reputação do vendedor ou o preço de todo o mercado. A sugestão geral destaca recursos citados no título por até 15% a mais. Pergunte “E para jogos?” ou “E para filmes?” para procurar características específicas entre os itens exibidos, sem esse limite adicional. Ausência no título não significa ausência do recurso.
+
+O cache de ofertas em memória dura até 15 minutos para refinamentos. **Atualize os preços** inicia outra consulta. O cartão e o texto da comparação ficam no histórico local da conversa, inclusive após o preço mudar. Não há compra automática. Se faltarem dados verificáveis, o Atlas pede outra fonte. Para usar duas lojas mesmo sem internet, cole os dois valores na mesma mensagem, um por linha.
+
+```text
+Loja A 10x de R$ 129,90 + R$ 30 de frete
+Loja B R$ 1.310,00
+```
+
+A Loja B custa R$ 19,00 a menos, considerando somente os valores informados. O núcleo Rust soma de 1 a 120 parcelas e o frete, em centavos. O chat aceita de 2 a 15 propostas. Confira juros, descontos e encargos faltantes.
+
+### Escrever, revisar e encontrar uma conversa
+
+Peça `Escreva um e-mail pedindo orçamento para 12 notebooks`. Continue com `Mais formal` ou `Mais curto`. O Atlas produz um rascunho por regras e não envia e-mails. O botão **Canvas** abre o texto para revisão. O lápis ao lado da mensagem permite corrigir e reenviar seu pedido sem remover o original. Perguntas que ficaram sem resposta na 0.9.0 podem ser retomadas com **Revisar e tentar de novo**.
+
+Pressione **Ctrl+K** e procure `orcamento`, mesmo sem acento. A busca é local, considera até 100 conversas recentes e as últimas 300 mensagens de cada uma. Apresenta até 24 resultados. Selecione a conversa para destacar a ocorrência mais recente. **Esc** volta ao campo de mensagem.
+
+### Trabalhar com um documento
 
 No chat, use o botão **Canvas** em uma resposta ou arquivo. O editor importa texto UTF-8, permite trabalhar em uma seleção, apresenta uma prévia simples de Markdown e exporta o arquivo. A interface não executa o código do documento. Use **Acrescentar** ou **Substituir** para aplicar uma sugestão. Sem seleção, a ferramenta considera o documento inteiro.
 
@@ -102,6 +125,8 @@ Essas medições comparam as duas implementações das novas funções. Não med
 Criei 20 pares curtos em português e usei esse conjunto para ajustar as regras. A primeira rodada sinalizou 5 de 11 divergências e gerou dois alertas indevidos. Depois de normalizar números, comparar unidades e separar períodos explícitos, a revisão sinalizou 9 das 11 divergências. Os 9 alertas citaram os dois trechos originais. Os outros 9 pares não produziram alertas indevidos. Em mais 8 exemplos, o filtro selecionou ou rejeitou o trecho esperado, inclusive distinguindo a sigla “IA” do final da palavra “economia”.
 
 A 0.9.0 introduz regras de capacidade, custo, peso e duração em português, alguns pares de estados opostos e diferenças numéricas para unidades físicas simples. Na repetição dos mesmos 20 pares, os 11 alertas esperados citaram os dois trechos e os nove controles ficaram sem alertas. O conjunto serviu para desenvolvimento. Esses resultados não estimam a precisão em documentos inéditos.
+
+Uma segunda avaliação com 24 pares em português encontrou quatro omissões e dois alertas indevidos na 0.9.0. Na 0.9.1, após ajustes com esses mesmos exemplos, os 12 pares divergentes geraram alertas com os dois trechos citados e os 12 controles passaram sem alerta. Reproduza com `python -m benchmarks.conversation_quality`. O teste usa dados de desenvolvimento.
 
 A revisão ainda pode perder, por exemplo, “Cabem quarenta pessoas na sala” e “A lotação máxima é de 50 pessoas”. Os separadores numéricos seguem o idioma da interface. Confirme a entidade, a data e as condições nas fontes antes de concluir.
 

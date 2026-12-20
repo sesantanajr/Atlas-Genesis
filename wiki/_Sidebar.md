@@ -1,5 +1,5 @@
-### [Atlas Genesis 0.9.0](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home)
-[Português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · [English](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home) · [Release](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.9.0)
+### [Atlas Genesis 0.9.1](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home)
+[Português](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home-pt-BR) · [English](https://github.com/sesantanajr/Atlas-Genesis/wiki/Home) · [Release](https://github.com/sesantanajr/Atlas-Genesis/releases/tag/v0.9.1)
 
 **Use o Atlas · Get started**
 - [Windows x64 · Instalação](https://github.com/sesantanajr/Atlas-Genesis/wiki/Windows-App)

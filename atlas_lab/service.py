@@ -256,6 +256,9 @@ def _research(atlas: AtlasGenesis, host: ChatHost, actions: List[dict]) -> None:
     the user's consent (asked each time, or "always" in the settings)."""
     research = host.research
     mode = research.mode() if research is not None else "deny"
+    # A global search-engine preference cannot grant a new retailer access.
+    if mode == "allow" and any(a.get("shopping") for a in actions):
+        mode = "ask"
     if mode == "allow":
         for a, rid in zip(actions, research.start_many(actions)):
             a["status"], a["research_id"] = "running", rid

@@ -7,6 +7,18 @@ and the project intends to follow [Semantic Versioning](https://semver.org/spec/
 
 ## [Unreleased]
 
+## [0.9.1] — 2026-12-19
+
+### Português
+
+O Atlas reconhece pedidos de pesquisa com números e medidas em português e permite refinar uma comparação na conversa. Experimente `Quais TVs 4K de 50 polegadas têm bom custo-benefício?` e depois `E até R$ 2.300?`. Cada consulta de preços pede autorização e cobre o catálogo público de uma loja brasileira, a KaBuM!. A lista mostra valores anunciados, data e links. Confira o frete, o pagamento e a disponibilidade na loja.
+
+Para comparar propostas offline, cole uma por linha. O núcleo Rust soma parcelas e frete em centavos. O chat também permite escrever e ajustar um e-mail sem enviá-lo, editar e reenviar pedidos e localizar mensagens com **Ctrl+K**. A revisão crítica distingue mais unidades monetárias, períodos e identificadores. O [guia](https://github.com/sesantanajr/Atlas-Genesis/blob/v0.9.1/docs/atlas-studio.pt-BR.md) explica exemplos e limites.
+
+### English
+
+Search recent messages with **Ctrl+K**, edit and resend prompts, and inspect response details on demand. Brazilian Portuguese now supports product comparisons, follow-up filters and email drafts. Each live price check requires approval and covers one Brazilian store. The Rust engine compares installments and shipping locally. Critical review better distinguishes identifiers, dates and prices. No AI API key or per-token billing is required.
+
 ## [0.9.0] — 2026-12-19
 
 ### Português

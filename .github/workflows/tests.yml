@@ -38,6 +38,8 @@ jobs:
           python packaging/build_native.py
           python -c "from atlas_research.policy import load_policy; assert hasattr(load_policy(), 'studio')"
           python -W error::ResourceWarning -m unittest discover -s tests -p test_studio.py -v
+          python -W error::ResourceWarning -m unittest discover -s tests -p test_natural.py -v
+          python -X utf8 -m benchmarks.conversation_quality
       - name: Paired companion with optional dependency
         if: matrix.python == '3.13' && runner.os == 'Linux'
         run: |

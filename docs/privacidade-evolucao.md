@@ -2,7 +2,7 @@
 
 ## Onde cada dado fica
 
-A versão 0.9.0 destina-se a um operador por ambiente. Use dados sintéticos nos experimentos e nos adaptadores opcionais. Mantenha bancos, pastas de configuração, perfis de navegador e serviços separados por proprietário, tenant, área e projeto. Não misture o banco profissional com o pessoal nem o envie a uma VPS pessoal.
+A versão 0.9.1 destina-se a um operador por ambiente. Use dados sintéticos nos experimentos e nos adaptadores opcionais. Mantenha bancos, pastas de configuração, perfis de navegador e serviços separados por proprietário, tenant, área e projeto. Não misture o banco profissional com o pessoal nem o envie a uma VPS pessoal.
 
 | Objeto | Escopo e retenção |
 |---|---|
@@ -55,3 +55,7 @@ O processo permite um pareamento por vez e até 50 IDs. Só oferece estado, obje
 - O calendário usa `/me/events` com token delegado. O leitor GitHub limita a consulta à primeira página de até 50 itens e exclui PRs. O [agente Windows](../atlas_desktop/inventory.py) publica um inventário mínimo via HTTPS somente por chamada explícita, para registro previamente provisionado. Exige confirmação HTTP 204. Informa a idade do último contato disponível. Cadastro central, recepção e distribuição do agente ainda estão pendentes.
 - `python -m atlas_desktop.inspect_file` abre um seletor local, e também aceita um caminho explícito. Suporta TXT e Markdown UTF-8, até 500 linhas. Imagens PNG, JPEG e TIFF exigem o extra `ocr`, Tesseract local e idiomas `por+eng`. Limite de 8 MiB por arquivo, 5 páginas e 12 MP por página. O resultado indica região, página e palavras com escore inferior a 70. A saída não é enviada ao roteador de ações. O teste de imagem injeta OCR fictício.
 - A [API de fala no navegador](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API/Using_the_Web_Speech_API) precisa informar disponibilidade de processamento local para o idioma. Sem isso o Lab mantém a entrada de texto. O Atlas não instala pacotes de voz nem guarda áudio. A qualidade real de ditado e leitura depende do aparelho.
+
+## Comparações e rascunhos na 0.9.1
+
+A pergunta inteira e o orçamento ficam no computador. A busca de ofertas pede autorização a cada consulta e envia à KaBuM! o tipo do produto e características como tamanho e resolução. O site recebe o IP e outros metadados normais da conexão. Os resultados selecionados, links, preços e horário ficam no histórico local, assim como propostas coladas e rascunhos. O cache de ofertas pode ser reutilizado por até 15 minutos. Limpar a conversa remove a cópia do histórico e o cache correspondente. A busca de mensagens é local. O Atlas não compra nem envia o e-mail.

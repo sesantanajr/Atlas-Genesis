@@ -53,6 +53,25 @@ document.getElementById('side').addEventListener('click', (e) => {
   if (e.target.closest('a')) toggleDrawer(false);
 });
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleDrawer(false); });
+window.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'k' || document.querySelector('dialog[open]')) return;
+  const input = document.querySelector('.find-chat input');
+  if (!input) return;
+  e.preventDefault();
+  if (drawer.getClientRects().length) toggleDrawer(true);
+  input.focus();
+  input.select();
+});
+
+ctx.reveal = () => {
+  if (!ctx.match || ctx.match.thread !== ctx.thread) return;
+  const el = document.querySelectorAll('.chat-log > .msg:not(.thinking):not(.research-progress)')[ctx.match.index];
+  ctx.match = null;
+  if (!el) return;
+  el.scrollIntoView({ block: 'center' });
+  el.classList.add('found-message');
+  setTimeout(() => el.classList.remove('found-message'), 3500);
+};
 
 async function refreshChats() {
   const version = ++navVersion;
@@ -61,20 +80,46 @@ async function refreshChats() {
   try {
     const { chats } = await get('/api/chats');
     if (version !== navVersion) return;
-    const filter = h('input', { type: 'search', placeholder: pt() ? 'Buscar conversas' : 'Find a chat',
-      'aria-label': label, autocomplete: 'off' });
+    const filter = h('input', { type: 'search', placeholder: pt() ? 'Buscar mensagens' : 'Search messages',
+      'aria-label': pt() ? 'Buscar conversas' : 'Search chats', maxlength: 100, autocomplete: 'off' });
     const links = h('div', { class: 'thread-links' });
-    function draw() {
-      const q = filter.value.toLocaleLowerCase();
-      mount(links, chats.filter(c => c.title && c.title.toLocaleLowerCase().includes(q)).map(c =>
+    let lookup = 0, timer = null;
+    async function draw(openFirst = false) {
+      const q = filter.value.trim().toLocaleLowerCase(), seq = ++lookup;
+      let rows = chats.filter(c => c.title && c.title.toLocaleLowerCase().includes(q));
+      if (q.length > 1) {
+        try {
+          rows = (await post('/api/chats/search', { query: q })).chats;
+        } catch (_) { /* title search still works with an older local server */ }
+        if (seq !== lookup || version !== navVersion || filter.value.trim().toLocaleLowerCase() !== q) return;
+      }
+      mount(links, rows.map(c =>
         h('a', { href: c.id === 'main' ? '#/chat' : '#/chat/' + c.id, title: c.title,
           'aria-current': state.page === 'chat' && c.id === ctx.thread ? 'page' : null },
-        icon('chat'), h('span', { class: 'truncate', text: c.title }))));
+        icon('chat'), h('span', { class: 'truncate' }, c.title,
+          c.snippet && h('small', { class: 'history-hit', text: c.snippet })))
+      ));
+      Array.from(links.children).forEach((link, i) => link.addEventListener('click', e => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+        const c = rows[i];
+        ctx.match = c.index === undefined ? null : { thread: c.id, index: c.index };
+        if (state.page === 'chat' && c.id === ctx.thread) {
+          e.preventDefault();
+          toggleDrawer(false);
+          ctx.reveal();
+        }
+      }));
+      if (openFirst) links.querySelector('a')?.click();
       if (!links.childElementCount) links.append(h('small', { text: q ? (pt() ? 'Nenhum resultado' : 'No matches')
         : (pt() ? 'Suas conversas aparecerão aqui.' : 'Your chats will appear here.') }));
     }
-    filter.addEventListener('input', draw);
-    mount(wrap, h('div', { class: 'side-label', text: label }), h('label', { class: 'find-chat' }, icon('search'), filter), links);
+    filter.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(draw, 160); });
+    filter.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { clearTimeout(timer); draw(true); }
+      if (e.key === 'Escape') { filter.value = ''; draw(); toggleDrawer(false); document.getElementById('chat-input')?.focus(); }
+    });
+    mount(wrap, h('div', { class: 'side-label', text: label }), h('label', { class: 'find-chat' },
+      icon('search'), filter, h('kbd', { text: 'Ctrl K' })), links);
     draw();
   } catch (e) { toast(errorText(e), 'warning'); }
 }
