@@ -80,6 +80,7 @@ def exercise(browser, folder, screenshots):
         dialog = page.locator(".update-details")
         action = dialog.locator(".primary")
         expect(action).to_have_text("Tentar novamente", timeout=9000)
+        expect(page.locator("dialog[open]")).not_to_contain_text("null")
         expect(dialog.locator("a")).to_have_attribute("href", "https://github.com/sesantanajr/Atlas-Genesis/releases/latest")
         offline.clear()
         action.click()

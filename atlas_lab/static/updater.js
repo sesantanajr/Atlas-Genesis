@@ -101,7 +101,8 @@ function describe(u) {
         network: L('Confira a conexão com o GitHub e tente de novo.', 'Check your connection to GitHub and try again.'),
         stale: L('O GitHub ainda mostra uma versão anterior. Tente novamente em alguns minutos.', 'GitHub still shows an older release. Try again in a few minutes.'),
       };
-      return [L('Falha na atualização', 'Update failed'), messages[u.error] ||
+      return [u.error === 'stale' ? L('Versão ainda não confirmada', 'Version unconfirmed')
+        : L('Falha na atualização', 'Update failed'), messages[u.error] ||
         L('O GitHub não confirmou os arquivos desta versão.', 'GitHub could not confirm the release files.'),
         L('Tentar novamente', 'Try again'), 'check'];
     }

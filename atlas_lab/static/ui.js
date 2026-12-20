@@ -185,7 +185,7 @@ export function openDialog({ title, body, actions = [], narrow = false, titleExt
   const closeBtn = h('button', {
     class: 'btn ghost icon', type: 'button', 'aria-label': t('common.close'), onclick: () => dlg.close(''),
   }, icon('x'));
-  dlg.append(
+  mount(dlg,
     h('div', { class: 'dialog-head' }, h('h2', null, h('span', { text: title }), titleExtra), closeBtn),
     h('div', { class: 'dialog-body' }, body),
     actions.length ? h('div', { class: 'dialog-foot' }, actions.map((a) => h('button', {

@@ -62,7 +62,7 @@ jobs:
           foreach ($culture in 'pt-BR', 'en-US') {
             $msi = Get-Item "dist/AtlasGenesis-$expected-x64-$culture.msi"
             $log = Join-Path $env:RUNNER_TEMP "install-$culture.log"
-            $p = Start-Process msiexec.exe -Wait -PassThru -ArgumentList @('/i', "`"$($msi.FullName)`"", '/qn', '/norestart', '/l*v', "`"$log`"")
+            $p = Start-Process msiexec.exe -WindowStyle Hidden -Wait -PassThru -ArgumentList @('/i', "`"$($msi.FullName)`"", '/qn', '/norestart', '/l*v', "`"$log`"")
             if ($p.ExitCode -ne 0) { Get-Content $log -Tail 80; throw "install failed: $($p.ExitCode)" }
             $root = Join-Path $env:ProgramFiles 'Atlas Genesis'
             $products = @(Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' |
@@ -89,7 +89,7 @@ jobs:
             if (-not ($out -match '= 42')) { throw "atlas.exe did not answer: $out" }
 
             # The window launcher starts the server; the server answers on loopback.
-            Start-Process (Join-Path $root 'AtlasGenesis.exe') -ArgumentList '--no-window', '--port', '18765'
+            Start-Process (Join-Path $root 'AtlasGenesis.exe') -WindowStyle Hidden -ArgumentList '--no-window', '--port', '18765'
             $ok = $false
             foreach ($i in 1..40) {
               Start-Sleep -Milliseconds 500

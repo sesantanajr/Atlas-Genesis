@@ -126,6 +126,13 @@ class UpdaterTests(unittest.TestCase):
         with self.assertRaisesRegex(UpdateError, "metadata"):
             check_release("0.7.2", "pt-BR", missing_digest)
 
+        def cached_only(url):
+            if url == MANIFEST:
+                raise TimeoutError()
+            return opener(url)
+        with self.assertRaisesRegex(UpdateError, "metadata"):
+            check_release("0.8.0", "pt-BR", cached_only)
+
     def test_release_manifest_matches_both_official_installers(self):
         script = Path(__file__).resolve().parents[1] / "packaging/windows/release_manifest.py"
         create = runpy.run_path(str(script))["create"]

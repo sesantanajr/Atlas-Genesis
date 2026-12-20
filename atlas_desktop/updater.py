@@ -128,9 +128,9 @@ def check_release(installed, language, opener=_open):
             if data.get("draft") is not False or data.get("prerelease") is not False:
                 raise UpdateError("Expected a stable release")
             version = data["tag_name"][1:]
+            if url == MANIFEST and (not offer or not offer["digest"]):
+                raise UpdateError("Missing release digest")
             if offer and version_tuple(version) > version_tuple(installed):
-                if url == MANIFEST and not offer["digest"]:
-                    raise UpdateError("Missing release digest")
                 return offer, version, source
             if url == MANIFEST and version == installed:
                 return None, version, source
@@ -144,7 +144,8 @@ def check_release(installed, language, opener=_open):
                 exc.close()
             failures.append("metadata" if isinstance(exc, (ValueError, UpdateError)) else "network")
     if "api_current" in failures and "stale" not in failures:
-        return None, installed, "api"
+        # A cached API response alone cannot confirm that no newer version exists.
+        raise UpdateError("metadata")
     raise UpdateError("stale" if "stale" in failures else
                       "metadata" if "metadata" in failures else "network")
 
